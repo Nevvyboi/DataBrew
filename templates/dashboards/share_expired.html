@@ -1,0 +1,15 @@
+{% extends 'base_minimal.html' %}
+{% block title %}Link Expired — DataBrew{% endblock %}
+{% block content %}
+<div style="text-align:center;padding:6rem 2rem;">
+  <div style="font-size:4rem;margin-bottom:1rem;">&#9200;</div>
+  <h1 style="font-family:'Newsreader',serif;font-size:2rem;margin-bottom:.5rem;">
+    This link has expired
+  </h1>
+  <p style="color:var(--ink-2);max-width:400px;margin:0 auto 2rem;">
+    The shared dashboard for <strong>{{ tenant_name }}</strong> is no longer available.
+    Ask the person who shared it to generate a new link.
+  </p>
+  <a href="/" class="btn btn-primary" style="display:inline-flex;padding:.6rem 1.5rem;background:var(--brand);color:#fff;text-decoration:none;border-radius:8px;font-weight:600;">Go to DataBrew</a>
+</div>
+{% endblock %}

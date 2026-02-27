@@ -1,0 +1,1032 @@
+{% load static humanize %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title }} — DataBrew</title>
+  <link rel="icon" type="image/png" href="{% static 'img/brand-icon.png' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    :root {
+      --bg: #ffffff;
+      --bg-1: #f8f7f4;
+      --bg-2: #f2f1ee;
+      --surface: rgba(0,0,0,.03);
+      --surface-hover: rgba(0,0,0,.05);
+      --glass: rgba(255,255,255,.85);
+      --glass-border: rgba(0,0,0,.06);
+      --ink-0: #1a1a1a;
+      --ink-1: #3a3a3a;
+      --ink-2: #6a6a6a;
+      --ink-3: #9a9a9a;
+      --ink-4: #c0c0c0;
+      --brand: #e8740c;
+      --brand-soft: rgba(232,116,12,.12);
+      --brand-glow: rgba(232,116,12,.3);
+      --accent: #2cb67d;
+      --accent-soft: rgba(44,182,125,.12);
+      --blue: #3b82f6;
+      --blue-soft: rgba(59,130,246,.12);
+      --violet: #8b5cf6;
+      --violet-soft: rgba(139,92,246,.12);
+      --r: 14px;
+      --r-sm: 8px;
+      --mono: 'SF Mono', 'Cascadia Code', 'Fira Code', monospace;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink-0);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Background gradient mesh */
+    .bg-mesh {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      overflow: hidden;
+    }
+    .bg-mesh .orb {
+      position: absolute; border-radius: 50%; filter: blur(100px);
+    }
+    .bg-mesh .orb-1 {
+      width: 700px; height: 700px; top: -300px; right: -200px;
+      background: radial-gradient(circle, rgba(232,116,12,.2), transparent 65%);
+    }
+    .bg-mesh .orb-2 {
+      width: 500px; height: 500px; bottom: -200px; left: -100px;
+      background: radial-gradient(circle, rgba(44,182,125,.15), transparent 65%);
+    }
+    .bg-mesh .orb-3 {
+      width: 400px; height: 400px; top: 40%; left: 50%;
+      transform: translateX(-50%);
+      background: radial-gradient(circle, rgba(59,130,246,.1), transparent 65%);
+    }
+
+    .wrap {
+      max-width: 1100px; margin: 0 auto;
+      padding: 2rem 2rem 3rem;
+      position: relative; z-index: 1;
+    }
+
+    /* ── Scroll Reveal ── */
+    .reveal {
+      opacity: 0; transform: translateY(24px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal.d1 { transition-delay: .1s; }
+    .reveal.d2 { transition-delay: .2s; }
+    .reveal.d3 { transition-delay: .3s; }
+
+    /* ── Header ── */
+    .hdr {
+      display: flex; justify-content: space-between;
+      align-items: flex-start; margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .hdr-brand {
+      display: flex; align-items: center; gap: .5rem;
+      margin-bottom: .75rem;
+    }
+    .hdr-logo {
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg, #e8740c, #f5a623);
+      border-radius: 9px; display: flex;
+      align-items: center; justify-content: center;
+      box-shadow: 0 4px 20px var(--brand-glow);
+    }
+    .hdr-logo svg {
+      width: 18px; height: 18px; stroke: #fff; fill: none;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .hdr-logo-t { font-size: .92rem; font-weight: 700; }
+    .hdr-logo-t span { color: var(--brand); }
+    .hdr-title {
+      font-size: 1.8rem; font-weight: 900; letter-spacing: -.03em;
+      line-height: 1.15; margin-bottom: .3rem;
+    }
+    .hdr-subtitle { font-size: .82rem; color: var(--ink-2); }
+    .hdr-right {
+      display: flex; flex-direction: column;
+      align-items: flex-end; gap: .5rem; flex-shrink: 0;
+    }
+    .hdr-badge {
+      font-size: .62rem; font-weight: 700; padding: .3rem .75rem;
+      background: var(--brand-soft); color: var(--brand);
+      border: 1px solid rgba(232,116,12,.15);
+      border-radius: 20px; text-transform: uppercase; letter-spacing: .04em;
+    }
+    .hdr-meta { font-size: .68rem; color: var(--ink-3); text-align: right; }
+
+    /* ── Glass Card ── */
+    .gc {
+      background: var(--glass); border: 1px solid var(--glass-border);
+      border-radius: var(--r); backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    /* ── KPI Strip ── */
+    .kpi-strip {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: .65rem; margin-bottom: 1.5rem;
+    }
+    .kpi { padding: 1.1rem 1.25rem; position: relative; overflow: hidden; }
+    .kpi::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0;
+      height: 2px; opacity: .3;
+    }
+    .kpi-brand::before { background: linear-gradient(90deg, var(--brand), #f5a623); opacity: 1; }
+    .kpi-accent::before { background: linear-gradient(90deg, var(--accent), #5be8b0); opacity: .7; }
+    .kpi-blue::before { background: linear-gradient(90deg, var(--blue), #60a5fa); opacity: .7; }
+    .kpi-violet::before { background: linear-gradient(90deg, var(--violet), #a78bfa); opacity: .7; }
+    .kpi-label {
+      font-size: .58rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: .06em; color: var(--ink-2); margin-bottom: .35rem;
+    }
+    .kpi-val {
+      font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em;
+      line-height: 1.15;
+    }
+    .kpi-brand .kpi-val { color: var(--brand); }
+    .kpi-accent .kpi-val { color: var(--accent); }
+    .kpi-blue .kpi-val { color: var(--blue); }
+    .kpi-violet .kpi-val { color: var(--violet); }
+    .kpi-sub {
+      font-size: .62rem; color: var(--ink-3); margin-top: .15rem;
+      font-family: var(--mono);
+    }
+
+    /* ── Chart Container ── */
+    .chart-wrap {
+      position: relative; height: 220px;
+      padding: 1rem 1.25rem;
+    }
+
+    /* ── Trend Chart ── */
+    .trend { margin-bottom: 1.5rem; }
+    .trend-hd {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: .85rem 1.25rem; border-bottom: 1px solid var(--glass-border);
+    }
+    .trend-t { font-size: .82rem; font-weight: 700; }
+    .trend-legend {
+      display: flex; gap: .75rem; font-size: .6rem; color: var(--ink-3);
+    }
+    .trend-legend span::before {
+      content: ''; display: inline-block;
+      width: 8px; height: 8px; border-radius: 2px;
+      margin-right: .3rem; vertical-align: middle;
+    }
+    .trend-legend .lg-rev::before { background: var(--brand); }
+    .trend-legend .lg-vol::before { background: var(--accent); }
+
+    /* ── Section ── */
+    .sec { margin-bottom: 1.25rem; }
+    .sec-hd {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: .85rem 1.25rem; border-bottom: 1px solid var(--glass-border);
+    }
+    .sec-t {
+      font-size: .82rem; font-weight: 700;
+      display: flex; align-items: center; gap: .45rem;
+    }
+    .sec-t svg { width: 15px; height: 15px; stroke: var(--ink-2); fill: none; stroke-width: 2; }
+    .sec-cnt {
+      font-size: .6rem; color: var(--ink-3);
+      background: var(--surface); padding: .15rem .5rem; border-radius: 6px;
+    }
+    .sec-body { padding: .35rem 0; }
+
+    /* ── Two Column Layout ── */
+    .cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    /* ── Product Row ── */
+    .pr {
+      display: flex; align-items: center; gap: .65rem;
+      padding: .55rem 1.25rem; transition: background .15s;
+      position: relative;
+    }
+    .pr:hover { background: var(--surface-hover); }
+    .pr-rank {
+      width: 22px; height: 22px; border-radius: 6px;
+      background: var(--surface); display: flex;
+      align-items: center; justify-content: center;
+      font-size: .6rem; font-weight: 700; color: var(--ink-2); flex-shrink: 0;
+    }
+    .pr:nth-child(1) .pr-rank { background: linear-gradient(135deg, #f5a623, #e8740c); color: #fff; }
+    .pr:nth-child(2) .pr-rank { background: rgba(192,192,192,.15); color: #c0c0c0; }
+    .pr:nth-child(3) .pr-rank { background: rgba(205,127,50,.12); color: #cd7f32; }
+    .pr-info { flex: 1; min-width: 0; }
+    .pr-name {
+      font-size: .78rem; font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .pr-bar-w {
+      height: 3px; border-radius: 2px; background: var(--surface);
+      margin-top: .3rem; overflow: hidden;
+    }
+    .pr-bar {
+      height: 100%; border-radius: 2px;
+      background: linear-gradient(90deg, var(--brand), #f5a623);
+    }
+    .pr-pct {
+      font-size: .58rem; color: var(--ink-3); min-width: 32px;
+      text-align: right; font-family: var(--mono); font-weight: 600;
+    }
+    .pr-qty {
+      font-size: .58rem; color: var(--ink-3); min-width: 45px;
+      text-align: right;
+    }
+    .pr-val {
+      font-size: .78rem; font-weight: 700; min-width: 72px;
+      text-align: right; font-family: var(--mono);
+    }
+    .pr-tip {
+      position: absolute; top: -28px; left: 50%; transform: translateX(-50%);
+      background: rgba(0,0,0,.88); color: #f0f0f5; font-size: .6rem;
+      padding: .2rem .5rem; border-radius: 6px; pointer-events: none;
+      opacity: 0; transition: opacity .15s; white-space: nowrap; z-index: 10;
+    }
+    .pr:hover .pr-tip { opacity: 1; }
+
+    /* ── Location Row ── */
+    .lr {
+      display: flex; align-items: center; gap: .65rem;
+      padding: .55rem 1.25rem; transition: background .15s;
+    }
+    .lr:hover { background: var(--surface-hover); }
+    .lr-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent); flex-shrink: 0;
+      box-shadow: 0 0 8px rgba(44,182,125,.4);
+    }
+    .lr-info { flex: 1; min-width: 0; }
+    .lr-name {
+      font-size: .78rem; font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .lr-bar-w {
+      height: 3px; border-radius: 2px; background: var(--surface);
+      margin-top: .3rem; overflow: hidden;
+    }
+    .lr-bar {
+      height: 100%; border-radius: 2px;
+      background: linear-gradient(90deg, var(--accent), #5be8b0);
+    }
+    .lr-extra {
+      font-size: .58rem; color: var(--ink-3); min-width: 50px;
+      text-align: right;
+    }
+    .lr-val {
+      font-size: .78rem; font-weight: 700; min-width: 72px;
+      text-align: right; font-family: var(--mono);
+    }
+
+    /* ── Category Doughnut + Legend ── */
+    .cat-chart-wrap {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: .75rem; padding: .85rem 1.25rem; align-items: center;
+    }
+    .cat-legend { display: flex; flex-direction: column; gap: .35rem; }
+    .cat-legend-item {
+      display: flex; align-items: center; gap: .45rem; font-size: .68rem;
+    }
+    .cat-legend-dot {
+      width: 8px; height: 8px; border-radius: 3px; flex-shrink: 0;
+    }
+    .cat-legend-val {
+      margin-left: auto; font-family: var(--mono);
+      font-weight: 600; color: var(--ink-0); font-size: .65rem;
+    }
+    .cat-legend-name { color: var(--ink-1); }
+
+    /* ── Category Chips ── */
+    .cat-grid {
+      display: flex; flex-wrap: wrap; gap: .4rem;
+      padding: .65rem 1.25rem;
+      border-top: 1px solid var(--glass-border);
+    }
+    .cat-chip {
+      display: flex; align-items: center; gap: .4rem;
+      padding: .3rem .6rem; border-radius: 8px;
+      background: var(--surface); border: 1px solid var(--glass-border);
+      font-size: .65rem; transition: all .15s;
+    }
+    .cat-chip:hover { background: var(--surface-hover); border-color: rgba(255,255,255,.12); }
+    .cat-name { font-weight: 600; color: var(--ink-0); }
+    .cat-val { font-family: var(--mono); color: var(--brand); font-weight: 600; font-size: .62rem; }
+    .cat-cnt { font-size: .52rem; color: var(--ink-3); }
+
+    /* ── Location Map ── */
+    .leaflet-container { background: var(--bg-2) !important; }
+    #locMiniMap { border-radius: 0 0 var(--r) var(--r); overflow: hidden; }
+    .leaflet-dark-tip {
+      background: rgba(9,9,15,.92) !important; color: #f0f0f5 !important;
+      border: 1px solid rgba(255,255,255,.1) !important; border-radius: 8px !important;
+      font-family: 'Inter', sans-serif !important; font-size: .68rem !important;
+      padding: .4rem .6rem !important; box-shadow: 0 4px 20px rgba(0,0,0,.4) !important;
+    }
+    .leaflet-dark-tip::before { border-top-color: rgba(9,9,15,.92) !important; }
+
+    /* ── Insight Card ── */
+    .insight-card {
+      display: flex; align-items: center; gap: .75rem;
+      padding: .85rem 1.25rem;
+    }
+    .insight-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; flex-shrink: 0;
+    }
+    .insight-text {
+      font-size: .72rem; color: var(--ink-1); line-height: 1.45;
+    }
+    .insight-text strong { color: var(--brand); font-weight: 700; }
+
+    /* ── Summary Grid ── */
+    .sum-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: .5rem; padding: .85rem 1.25rem;
+    }
+    .sum-item { text-align: center; padding: .5rem; }
+    .sum-val { font-size: 1.1rem; font-weight: 800; }
+    .sum-label {
+      font-size: .55rem; color: var(--ink-3); text-transform: uppercase;
+      font-weight: 600; letter-spacing: .05em; margin-top: .1rem;
+    }
+
+    /* ── Footer ── */
+    .ftr {
+      text-align: center; margin-top: 2.5rem;
+      padding-top: 1.25rem; border-top: 1px solid var(--glass-border);
+    }
+    .ftr-brand {
+      display: inline-flex; align-items: center; gap: .35rem;
+      font-size: .75rem; font-weight: 600; color: var(--ink-2);
+      margin-bottom: .3rem;
+    }
+    .ftr-brand svg { width: 13px; height: 13px; }
+    .ftr-brand span { color: var(--brand); }
+    .ftr-info { font-size: .62rem; color: var(--ink-3); }
+
+    /* ── Filter Bar ── */
+    .sf-bar {
+      display: flex; align-items: center; gap: .5rem;
+      padding: .6rem .85rem; margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .sf-bar label {
+      font-size: .6rem; font-weight: 600; color: var(--ink-3);
+      text-transform: uppercase; letter-spacing: .04em;
+    }
+    .sf-select {
+      appearance: none; -webkit-appearance: none;
+      padding: .3rem 1.6rem .3rem .5rem; background: var(--surface);
+      border: 1px solid var(--glass-border); border-radius: 8px;
+      color: var(--ink-0); font-size: .72rem; font-weight: 500; font-family: inherit;
+      cursor: pointer; transition: border-color .15s;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23888' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right .5rem center;
+    }
+    .sf-select:hover { border-color: var(--brand); }
+    .sf-select:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 2px rgba(232,116,12,.15); }
+    .sf-select option { background: var(--bg-1); color: var(--ink-0); }
+    .sf-clear {
+      font-size: .62rem; font-weight: 600; color: var(--brand);
+      cursor: pointer; border: none; background: none;
+      padding: .2rem .4rem; border-radius: 4px;
+      transition: background .15s; margin-left: auto;
+    }
+    .sf-clear:hover { background: var(--brand-soft); }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .wrap { padding: 1.25rem 1rem 2rem; }
+      .hdr { flex-direction: column; gap: 1rem; }
+      .hdr-right { align-items: flex-start; }
+      .hdr-title { font-size: 1.35rem; }
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+      .cols-2 { grid-template-columns: 1fr; }
+      .kpi-val { font-size: 1.2rem; }
+      .chart-wrap { height: 180px; }
+      .cat-chart-wrap { grid-template-columns: 1fr; }
+      #locMiniMap { height: 220px !important; }
+    }
+    @media (max-width: 480px) {
+      .kpi-strip { grid-template-columns: 1fr; }
+      .pr-val, .lr-val { min-width: 55px; font-size: .72rem; }
+      .chart-wrap { height: 150px; }
+      #locMiniMap { height: 180px !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="wrap">
+    {# ── Header ── #}
+    <div class="hdr">
+      <div>
+        <div class="hdr-brand">
+          <div class="hdr-logo">
+            <svg viewBox="0 0 24 24">
+              <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+              <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+              <line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/>
+            </svg>
+          </div>
+          <div class="hdr-logo-t">Data<span>Brew</span></div>
+        </div>
+        <h1 class="hdr-title">{{ title }}</h1>
+        <div class="hdr-subtitle">
+          {{ tenant.name }}{% if share.date_from and share.date_to %} &middot; {{ share.date_from|date:"d M Y" }} &mdash; {{ share.date_to|date:"d M Y" }}{% endif %}
+        </div>
+      </div>
+      <div class="hdr-right">
+        <span class="hdr-badge">Shared Dashboard</span>
+        <div class="hdr-meta">
+          Shared {{ share.created_at|date:"d M Y" }}<br>
+          {% if share.expires_at %}Expires {{ share.expires_at|date:"d M Y, H:i" }}{% else %}No expiry{% endif %}
+        </div>
+      </div>
+    </div>
+
+    {# ── Filter Bar ── #}
+    {% if filter_sources|length > 1 or filter_locations|length > 1 or filter_months|length > 1 %}
+    <div class="gc sf-bar">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ink-3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+
+      {% if filter_sources|length > 1 %}
+      <label>Source</label>
+      <select class="sf-select" onchange="applyFilter('source', this.value)">
+        <option value="">All Sources</option>
+        {% for s in filter_sources %}
+        <option value="{{ s.id }}" {% if f_source == s.id|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>
+        {% endfor %}
+      </select>
+      {% endif %}
+
+      {% if filter_locations|length > 1 %}
+      <label>Location</label>
+      <select class="sf-select" onchange="applyFilter('location', this.value)">
+        <option value="">All Locations</option>
+        {% for loc in filter_locations %}
+        <option value="{{ loc }}" {% if f_location == loc %}selected{% endif %}>{{ loc }}</option>
+        {% endfor %}
+      </select>
+      {% endif %}
+
+      {% if filter_months|length > 1 %}
+      <label>Period</label>
+      <select class="sf-select" onchange="applyFilter('month', this.value)">
+        <option value="">All Time</option>
+        {% for m in filter_months %}
+        <option value="{{ m.value }}" {% if f_month == m.value %}selected{% endif %}>{{ m.label }}</option>
+        {% endfor %}
+      </select>
+      {% endif %}
+
+      {% if has_filters %}
+      <button class="sf-clear" onclick="clearFilters()">Clear Filters</button>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if share.show_revenue and revenue %}
+    {# ── KPI Strip ── #}
+    <div class="kpi-strip reveal">
+      <div class="gc kpi kpi-brand">
+        <div class="kpi-label">Total Revenue</div>
+        <div class="kpi-val" data-count="{{ revenue|floatformat:0 }}" data-prefix="{{ currency }}">0</div>
+      </div>
+      {% if total_qty %}
+      <div class="gc kpi kpi-accent">
+        <div class="kpi-label">Units Sold</div>
+        <div class="kpi-val" data-count="{{ total_qty|floatformat:0 }}">0</div>
+      </div>
+      {% endif %}
+      {% if total_records %}
+      <div class="gc kpi kpi-blue">
+        <div class="kpi-label">Transactions</div>
+        <div class="kpi-val" data-count="{{ total_records }}">0</div>
+      </div>
+      {% endif %}
+      {% if avg_txn %}
+      <div class="gc kpi">
+        <div class="kpi-label">Avg Transaction</div>
+        <div class="kpi-val" data-count="{{ avg_txn|floatformat:0 }}" data-prefix="{{ currency }}">0</div>
+      </div>
+      {% endif %}
+      {% if share.show_cost and total_margin %}
+      <div class="gc kpi kpi-violet">
+        <div class="kpi-label">Gross Margin</div>
+        <div class="kpi-val" data-count="{{ total_margin|floatformat:0 }}" data-prefix="{{ currency }}">0</div>
+        {% if margin_pct %}<div class="kpi-sub">{{ margin_pct }}% margin</div>{% endif %}
+      </div>
+      {% endif %}
+      {% if share.show_quality and mapped_pct %}
+      <div class="gc kpi">
+        <div class="kpi-label">Data Quality</div>
+        <div class="kpi-val" data-count="{{ mapped_pct|floatformat:0 }}" data-suffix="%">0</div>
+        <div class="kpi-sub">mapped</div>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if monthly_trend %}
+    {# ── Monthly Revenue Trend (Chart.js) ── #}
+    <div class="gc trend reveal">
+      <div class="trend-hd">
+        <span class="trend-t">Monthly Trend</span>
+        <div class="trend-legend">
+          <span class="lg-rev">Revenue</span>
+          <span class="lg-vol">Volume</span>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="trendChart"></canvas>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="cols-2 reveal">
+      {% if share.show_products and top_products %}
+      {# ── Top Products ── #}
+      <div class="gc sec">
+        <div class="sec-hd">
+          <div class="sec-t">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+            Top Products
+          </div>
+          <span class="sec-cnt">{{ top_products|length }}</span>
+        </div>
+        <div class="sec-body">
+          {% for p in top_products %}
+          <div class="pr">
+            <div class="pr-tip">{{ currency }}{{ p.total|floatformat:0|intcomma }} &middot; {{ p.pct }}% of total</div>
+            <div class="pr-rank">{{ forloop.counter }}</div>
+            <div class="pr-info">
+              <div class="pr-name">{{ p.mapped_product_name|truncatechars:35 }}</div>
+              {% if top_products.0.total %}
+              <div class="pr-bar-w">
+                <div class="pr-bar" style="width:{% widthratio p.total top_products.0.total 100 %}%"></div>
+              </div>
+              {% endif %}
+            </div>
+            <div class="pr-pct">{{ p.pct }}%</div>
+            {% if p.qty %}<div class="pr-qty">{{ p.qty|floatformat:0|intcomma }}u</div>{% endif %}
+            <div class="pr-val">{{ currency }}{{ p.total|floatformat:0|intcomma }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if share.show_locations and locations %}
+      {# ── Locations ── #}
+      <div class="gc sec">
+        <div class="sec-hd">
+          <div class="sec-t">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            Locations
+          </div>
+          <span class="sec-cnt">{{ locations|length }}</span>
+        </div>
+        <div class="sec-body">
+          {% for loc in locations %}
+          <div class="lr">
+            <div class="lr-dot"></div>
+            <div class="lr-info">
+              <div class="lr-name">{{ loc.mapped_location_name }}</div>
+              {% if locations.0.total %}
+              <div class="lr-bar-w">
+                <div class="lr-bar" style="width:{% widthratio loc.total locations.0.total 100 %}%"></div>
+              </div>
+              {% endif %}
+            </div>
+            <div class="lr-extra">{{ loc.products }} SKUs</div>
+            <div class="lr-val">{{ currency }}{{ loc.total|floatformat:0|intcomma }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if share.show_locations and has_coordinates %}
+    {# ── Location Map ── #}
+    <div class="gc sec reveal" style="margin-top:1.25rem;">
+      <div class="sec-hd">
+        <div class="sec-t">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          Location Map
+        </div>
+      </div>
+      <div id="locMiniMap" style="height:300px;"></div>
+    </div>
+    {% endif %}
+
+    {% if categories %}
+    {# ── Category Breakdown (Doughnut + Chips) ── #}
+    <div class="gc sec reveal" style="margin-top:1.25rem;">
+      <div class="sec-hd">
+        <div class="sec-t">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          Categories
+        </div>
+        <span class="sec-cnt">{{ categories|length }}</span>
+      </div>
+      <div class="cat-chart-wrap">
+        <div style="position:relative;height:200px;">
+          <canvas id="catDoughnut"></canvas>
+        </div>
+        <div class="cat-legend" id="catLegend"></div>
+      </div>
+      <div class="cat-grid">
+        {% for cat in categories %}
+        <div class="cat-chip">
+          <span class="cat-name">{{ cat.mapped_category|truncatechars:25 }}</span>
+          <span class="cat-val">{{ currency }}{{ cat.total|floatformat:0|intcomma }}</span>
+          <span class="cat-cnt">({{ cat.count }} items)</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if insights %}
+    {# ── Insights ── #}
+    <div class="gc sec reveal" style="margin-top:1.25rem;">
+      <div class="sec-hd">
+        <div class="sec-t">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+          Insights
+        </div>
+      </div>
+      <div id="insightsSection"></div>
+    </div>
+    {% endif %}
+
+    {# ── Data Summary ── #}
+    <div class="gc sec reveal" style="margin-top:1.25rem;">
+      <div class="sec-hd">
+        <div class="sec-t">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          Data Summary
+        </div>
+      </div>
+      <div class="sum-grid">
+        {% if unique_products %}
+        <div class="sum-item">
+          <div class="sum-val" data-count="{{ unique_products }}">0</div>
+          <div class="sum-label">Unique Products</div>
+        </div>
+        {% endif %}
+        {% if unique_locations %}
+        <div class="sum-item">
+          <div class="sum-val" data-count="{{ unique_locations }}">0</div>
+          <div class="sum-label">Locations</div>
+        </div>
+        {% endif %}
+        {% if total_records %}
+        <div class="sum-item">
+          <div class="sum-val" data-count="{{ total_records }}">0</div>
+          <div class="sum-label">Total Records</div>
+        </div>
+        {% endif %}
+        {% if share.show_quality and mapped_pct %}
+        <div class="sum-item">
+          <div class="sum-val" style="color:var(--accent);" data-count="{{ mapped_pct|floatformat:0 }}" data-suffix="%">0</div>
+          <div class="sum-label">Mapped Quality</div>
+        </div>
+        {% endif %}
+        {% if categories %}
+        <div class="sum-item">
+          <div class="sum-val" data-count="{{ categories|length }}">0</div>
+          <div class="sum-label">Categories</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {# ── Footer ── #}
+    <div class="ftr">
+      <div class="ftr-brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+          <line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/>
+        </svg>
+        Powered by Data<span>Brew</span>
+      </div>
+      <div class="ftr-info">
+        Read-only shared view &middot;
+        {% if share.expires_at %}Expires {{ share.expires_at|date:"d M Y, H:i" }}{% else %}No expiry{% endif %}
+        &middot; {{ share.view_count }} view{{ share.view_count|pluralize }}
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7" integrity="sha384-JpSFDs6kSMNPBKAwNhJHCLNJFmfFziKCAeVXjF3YSyPGEGTO3P2Dfr0TaIpBLI0" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv7JXGnFR1XFkA3cVSyUQ5sFxWsn1ItyKRKkdN" crossorigin="anonymous"></script>
+  <script>
+  // ── Filter navigation (global — called from onchange/onclick) ──
+  function applyFilter(key, value) {
+    var url = new URL(window.location);
+    if (value) {
+      url.searchParams.set(key, value);
+    } else {
+      url.searchParams.delete(key);
+    }
+    window.location.href = url.toString();
+  }
+  function clearFilters() {
+    var url = new URL(window.location);
+    url.searchParams.delete('source');
+    url.searchParams.delete('location');
+    url.searchParams.delete('month');
+    window.location.href = url.toString();
+  }
+
+  (function() {
+    var PC = ['#e8740c','#3b82f6','#2cb67d','#8b5cf6','#f43f5e','#f59e0b','#6b7280','#14b8a6'];
+    var brand = '#e8740c';
+    var accent = '#2cb67d';
+    var sym = '{{ currency }}';
+
+    // Chart.js global light theme
+    if (typeof Chart !== 'undefined') {
+      Chart.defaults.color = '#6a6a6a';
+      Chart.defaults.borderColor = 'rgba(0,0,0,.06)';
+    }
+
+    function fmtR(v) {
+      if (v >= 1e6) return sym + (v/1e6).toFixed(1) + 'm';
+      if (v >= 1e3) return sym + (v/1e3).toFixed(1) + 'k';
+      return sym + Math.round(v);
+    }
+
+    // ── 1. Revenue Trend Combo Chart ──
+    {% if monthly_trend %}
+    var trendData = {{ monthly_trend|safe }};
+    if (trendData.length) {
+      var tCtx = document.getElementById('trendChart');
+      if (tCtx) {
+        new Chart(tCtx, {
+          type: 'bar',
+          data: {
+            labels: trendData.map(function(d) { return d.month_short; }),
+            datasets: [
+              {
+                type: 'line',
+                label: 'Revenue',
+                data: trendData.map(function(d) { return d.rev; }),
+                borderColor: brand,
+                backgroundColor: 'rgba(232,116,12,.1)',
+                fill: true,
+                tension: .35,
+                pointRadius: 3,
+                pointHoverRadius: 5,
+                pointBackgroundColor: brand,
+                yAxisID: 'y',
+                order: 1,
+              },
+              {
+                type: 'bar',
+                label: 'Volume',
+                data: trendData.map(function(d) { return d.vol; }),
+                backgroundColor: accent + '55',
+                hoverBackgroundColor: accent + '88',
+                borderColor: accent,
+                borderWidth: 1,
+                borderRadius: 4,
+                yAxisID: 'y1',
+                order: 2,
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            animation: { duration: 1000, easing: 'easeOutQuart' },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: 'rgba(9,9,15,.92)',
+                titleColor: '#f0f0f5',
+                bodyColor: '#c8c8d4',
+                borderColor: 'rgba(255,255,255,.1)',
+                borderWidth: 1,
+                cornerRadius: 8,
+                padding: 10,
+                titleFont: { weight: '600' },
+                callbacks: {
+                  label: function(ctx) {
+                    if (ctx.datasetIndex === 0) return 'Revenue: ' + fmtR(ctx.parsed.y);
+                    return 'Volume: ' + ctx.parsed.y.toLocaleString() + ' units';
+                  }
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                position: 'left',
+                grid: { color: 'rgba(0,0,0,.06)' },
+                ticks: { callback: function(v) { return fmtR(v); }, font: { size: 10 } }
+              },
+              y1: {
+                beginAtZero: true,
+                position: 'right',
+                grid: { drawOnChartArea: false },
+                ticks: { callback: function(v) { return v >= 1e3 ? (v/1e3).toFixed(0) + 'k' : v; }, font: { size: 10 } }
+              },
+              x: {
+                grid: { display: false },
+                ticks: { font: { size: 10, weight: '600' } }
+              }
+            }
+          }
+        });
+      }
+    }
+    {% endif %}
+
+    // ── 2. Category Doughnut ──
+    {% if categories_json %}
+    var catData = {{ categories_json|safe }};
+    if (catData.length) {
+      var catCtx = document.getElementById('catDoughnut');
+      if (catCtx) {
+        new Chart(catCtx, {
+          type: 'doughnut',
+          data: {
+            labels: catData.map(function(c) { return c.name; }),
+            datasets: [{
+              data: catData.map(function(c) { return c.total; }),
+              backgroundColor: PC,
+              borderWidth: 0,
+              hoverOffset: 6,
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '55%',
+            animation: { animateRotate: true, duration: 1200, easing: 'easeOutQuart' },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: 'rgba(9,9,15,.92)',
+                titleColor: '#f0f0f5',
+                bodyColor: '#c8c8d4',
+                borderColor: 'rgba(255,255,255,.1)',
+                borderWidth: 1,
+                cornerRadius: 8,
+                padding: 10,
+                callbacks: {
+                  label: function(ctx) {
+                    var total = ctx.dataset.data.reduce(function(a,b){ return a+b; }, 0);
+                    var pct = total > 0 ? (ctx.parsed / total * 100).toFixed(1) : 0;
+                    return ctx.label + ': ' + fmtR(ctx.parsed) + ' (' + pct + '%)';
+                  }
+                }
+              }
+            }
+          }
+        });
+
+        // Custom legend
+        var legEl = document.getElementById('catLegend');
+        if (legEl) {
+          var h = '';
+          catData.forEach(function(c, i) {
+            h += '<div class="cat-legend-item">';
+            h += '<span class="cat-legend-dot" style="background:' + PC[i % PC.length] + '"></span>';
+            h += '<span class="cat-legend-name">' + c.name + '</span>';
+            h += '<span class="cat-legend-val">' + fmtR(c.total) + '</span>';
+            h += '</div>';
+          });
+          legEl.innerHTML = h;
+        }
+      }
+    }
+    {% endif %}
+
+    // ── 3. Animated KPI Counters ──
+    var counterObs = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (!entry.isIntersecting) return;
+        var el = entry.target;
+        if (el.dataset.animated) return;
+        el.dataset.animated = '1';
+
+        var target = parseFloat(el.dataset.count.replace(/,/g, ''));
+        if (isNaN(target)) return;
+        var prefix = el.dataset.prefix || '';
+        var suffix = el.dataset.suffix || '';
+        var duration = 1400;
+        var start = performance.now();
+
+        function step(now) {
+          var elapsed = now - start;
+          var progress = Math.min(elapsed / duration, 1);
+          var eased = 1 - Math.pow(1 - progress, 3);
+          var current = Math.round(target * eased);
+          el.textContent = prefix + current.toLocaleString() + suffix;
+          if (progress < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+    }, { threshold: 0.3 });
+
+    document.querySelectorAll('[data-count]').forEach(function(el) {
+      counterObs.observe(el);
+    });
+
+    // ── 4. Scroll Reveal ──
+    var revealObs = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(function(el) {
+      revealObs.observe(el);
+    });
+
+    // ── 5. Location Mini-Map ──
+    {% if has_coordinates and locations_json %}
+    var locData = {{ locations_json|safe }};
+    var mapEl = document.getElementById('locMiniMap');
+    if (mapEl && typeof L !== 'undefined' && locData.length) {
+      var map = L.map('locMiniMap', {
+        dragging: true, zoomControl: true, scrollWheelZoom: false,
+        doubleClickZoom: true, touchZoom: true, attributionControl: false
+      });
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        maxZoom: 18, subdomains: 'abcd'
+      }).addTo(map);
+
+      var bounds = [];
+      locData.forEach(function(loc) {
+        if (loc.lat != null && loc.lng != null) {
+          var r = Math.max(6, Math.min(14, (loc.pct || 1) * 0.8));
+          var marker = L.circleMarker([loc.lat, loc.lng], {
+            radius: r, fillColor: brand, fillOpacity: .7,
+            color: brand, weight: 2, opacity: .9
+          }).addTo(map);
+          marker.bindTooltip(
+            '<strong>' + loc.name + '</strong><br>' +
+            fmtR(loc.total) + ' &middot; ' + loc.qty.toLocaleString() + ' units' +
+            (loc.region ? '<br><span style="color:#8888a0">' + loc.region + '</span>' : ''),
+            { className: 'leaflet-dark-tip', direction: 'top', offset: [0, -8] }
+          );
+          bounds.push([loc.lat, loc.lng]);
+        }
+      });
+
+      if (bounds.length > 1) {
+        map.fitBounds(bounds, { padding: [40, 40] });
+      } else if (bounds.length === 1) {
+        map.setView(bounds[0], 10);
+      }
+    }
+    {% endif %}
+
+    // ── 6. Insights ──
+    {% if insights %}
+    var insights = {{ insights|safe }};
+    var insEl = document.getElementById('insightsSection');
+    if (insEl && insights.top_rev_product) {
+      var card = document.createElement('div');
+      card.className = 'insight-card';
+      var icon = document.createElement('div');
+      icon.className = 'insight-icon';
+      icon.style.cssText = 'background:var(--brand-soft);color:var(--brand);';
+      icon.innerHTML = '&#9889;';
+      var text = document.createElement('div');
+      text.className = 'insight-text';
+      text.textContent = 'Your top revenue product is "' + insights.top_rev_product + '" (' + fmtR(insights.top_rev_value) + '), while the highest volume seller is "' + insights.top_vol_product + '" (' + insights.top_vol_value.toLocaleString() + ' units).';
+      card.appendChild(icon);
+      card.appendChild(text);
+      insEl.appendChild(card);
+    }
+    {% endif %}
+  })();
+  </script>
+</body>
+</html>

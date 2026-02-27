@@ -1,0 +1,13 @@
+{% extends 'base_minimal.html' %}
+{% block title %}Access Denied — DataBrew{% endblock %}
+{% block content %}
+<div style="text-align:center;padding:6rem 2rem;">
+  <div style="font-size:4rem;margin-bottom:1rem;">🔒</div>
+  <h1 style="font-size:1.6rem;font-weight:700;margin-bottom:.5rem;">Access denied</h1>
+  <p style="color:var(--ink-2);max-width:400px;margin:0 auto 2rem;font-size:.9rem;">
+    You don't have permission to view this page. Contact your administrator
+    if you think this is a mistake.
+  </p>
+  <a href="/" class="btn btn-primary">Go to Dashboard</a>
+</div>
+{% endblock %}

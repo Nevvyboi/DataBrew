@@ -1,0 +1,14 @@
+{% extends 'base_minimal.html' %}
+{% block title %}Server Error — DataBrew{% endblock %}
+{% block content %}
+<div style="text-align:center;padding:6rem 2rem;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+    <div style="font-size:4rem;margin-bottom:1rem;">⚠️</div>
+    <h1 style="font-family:'Newsreader',serif;font-size:2rem;margin-bottom:.5rem;">
+        Something went wrong
+    </h1>
+    <p style="color:var(--ink-2);max-width:400px;margin:0 auto 2rem;font-size:.9rem;">
+        We've been notified and are looking into it. Try refreshing the page.
+    </p>
+    <a href="/" class="btn btn-primary">Go to Dashboard</a>
+</div>
+{% endblock %}

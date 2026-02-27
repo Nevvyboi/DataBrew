@@ -1,0 +1,181 @@
+{% load permissions %}
+{# ── Sidebar v2 — server-rendered with role-based visibility ── #}
+<aside class="sb" id="sb">
+  <div class="sb-logo">
+    <div class="sb-logo-i">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+        <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+        <line x1="6" y1="2" x2="6" y2="4"/>
+        <line x1="10" y1="2" x2="10" y2="4"/>
+        <line x1="14" y1="2" x2="14" y2="4"/>
+      </svg>
+    </div>
+    <div class="sb-logo-t">Data<span>Brew</span></div>
+  </div>
+
+  <nav class="sb-nav">
+    {# ── Overview ── #}
+    <div class="sb-sec">
+      <div class="sb-lbl">Overview</div>
+
+      <a href="{% url 'delivery:dashboard' %}"
+         class="sb-it{% if request.resolver_match.url_name == 'dashboard' and request.resolver_match.app_name == 'delivery' %} on{% endif %}">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </a>
+
+      {% if request.user.is_internal %}
+      <a href="{% url 'analytics:overview' %}"
+         class="sb-it{% if request.resolver_match.app_name == 'analytics' %} on{% endif %}">
+        <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/></svg>
+        Analytics
+      </a>
+      {% endif %}
+
+      {% if request.user.role == 'superadmin' or request.user.role == 'delivery' %}
+      <a href="{% url 'delivery:clients' %}"
+         class="sb-it{% if request.resolver_match.url_name == 'clients' %} on{% endif %}">
+        <svg viewBox="0 0 24 24"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8"/></svg>
+        Clients
+        {% if total_clients %}<span class="sb-bg i">{{ total_clients }}</span>{% endif %}
+      </a>
+      {% elif request.user.role == 'data_engineer' %}
+      <a class="sb-it locked" title="Requires delivery or superadmin access">
+        <svg viewBox="0 0 24 24"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8"/></svg>
+        Clients
+        <span class="sb-lock">&#128274;</span>
+      </a>
+      {% endif %}
+    </div>
+
+    {# ── Data ── #}
+    {% if request.user.is_internal %}
+    <div class="sb-sec">
+      <div class="sb-lbl">Data</div>
+
+      <a href="{% url 'ingestion:source_list' %}"
+         class="sb-it{% if request.resolver_match.app_name == 'ingestion' %} on{% endif %}">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Imports
+        {% if pending_count %}<span class="sb-bg w">{{ pending_count }}</span>{% endif %}
+      </a>
+    </div>
+    {% endif %}
+
+    {# ── Mapping ── #}
+    {% if request.user.role == 'superadmin' or request.user.role == 'mapper' or request.user.role == 'delivery' %}
+    <div class="sb-sec">
+      <div class="sb-lbl">Mapping</div>
+
+      <a href="/mapping/"
+         class="sb-it{% if request.resolver_match.app_name == 'mapping' %} on{% endif %}">
+        <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        Mapping
+        {% if unmapped_count %}<span class="sb-bg d">{{ unmapped_count }}</span>{% endif %}
+      </a>
+    </div>
+    {% elif request.user.role == 'data_engineer' %}
+    <div class="sb-sec">
+      <div class="sb-lbl">Mapping</div>
+      <a class="sb-it locked" title="Requires mapper or superadmin access">
+        <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        Mapping
+        <span class="sb-lock">&#128274;</span>
+      </a>
+    </div>
+    {% endif %}
+
+    <div class="sb-div"></div>
+
+    {# ── Operations ── #}
+    {% if request.user.is_internal %}
+    <div class="sb-sec">
+      <div class="sb-lbl">Operations</div>
+
+      <a href="{% url 'delivery:tracker' %}"
+         class="sb-it{% if request.resolver_match.url_name == 'tracker' %} on{% endif %}">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Delivery
+      </a>
+
+      {% if request.user.role == 'superadmin' or request.user.role == 'delivery' %}
+      <a href="{% url 'notifications:list' %}"
+         class="sb-it{% if request.resolver_match.app_name == 'notifications' %} on{% endif %}">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        Notifications
+        {% if unread_count %}<span class="sb-bg d">{{ unread_count }}</span>{% endif %}
+      </a>
+      {% endif %}
+
+    </div>
+    {% endif %}
+
+    <div class="sb-div"></div>
+
+    {# ── Admin ── #}
+    {% if request.user.role == 'superadmin' or request.user.role == 'delivery' %}
+    <div class="sb-sec">
+      <div class="sb-lbl">Admin</div>
+
+      {% if request.user.role == 'superadmin' or request.user.role == 'delivery' %}
+      <a href="{% url 'accounts:user_list' %}"
+         class="sb-it{% if request.resolver_match.url_name == 'user_list' %} on{% endif %}">
+        <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+        Users
+      </a>
+      {% endif %}
+
+      {% if request.user.is_internal %}
+      <a href="{% url 'delivery:audit' %}"
+         class="sb-it{% if request.resolver_match.url_name == 'audit' %} on{% endif %}">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Audit Log
+      </a>
+      {% endif %}
+
+    </div>
+    {% endif %}
+
+    {# ── System ── #}
+    {% if request.user.is_internal %}
+    <div class="sb-div"></div>
+    <div class="sb-sec">
+      <div class="sb-lbl">System</div>
+
+      <a href="{% url 'operations:database_schema' %}"
+         class="sb-it{% if request.resolver_match.url_name == 'database_schema' %} on{% endif %}">
+        <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        Database
+      </a>
+
+      <a href="{% url 'operations:ml_models' %}"
+         class="sb-it{% if request.resolver_match.url_name == 'ml_models' %} on{% endif %}">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        Models
+      </a>
+
+      <a href="{% url 'operations:system_settings' %}"
+         class="sb-it{% if request.resolver_match.url_name == 'system_settings' %} on{% endif %}">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </a>
+    </div>
+    {% endif %}
+  </nav>
+
+  {# ── Sidebar user footer ── #}
+  {% if request.user.is_authenticated %}
+  <div class="sb-user">
+    {% if request.user.avatar_url %}
+      <img src="{{ request.user.avatar_url }}" alt="{{ request.user.get_full_name }}" style="width:32px;height:32px;border-radius:8px;object-fit:cover;">
+    {% else %}
+      <div class="sb-av" style="background:{{ request.user.profile_color }}">{{ request.user.get_initials }}</div>
+    {% endif %}
+    <div style="overflow:hidden;">
+      <div class="sb-uname">{{ request.user.get_full_name|default:request.user.email }}</div>
+      <div class="sb-utitle">{{ request.user.job_title|default:request.user.get_role_display }}</div>
+    </div>
+  </div>
+  {% endif %}
+</aside>

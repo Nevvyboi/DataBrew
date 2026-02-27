@@ -1,0 +1,23 @@
+<tr id="rule-{{ rule.id }}" class="fade-in">
+  <td style="font-weight:600; font-size:.85rem;">{{ rule.raw_name }}</td>
+  <td style="font-size:.82rem; color:var(--ink-2);">{{ rule.tenant.name }}</td>
+  <td>
+    {% if rule.master_product %}
+    <span style="font-size:.82rem; color:var(--accent);">{{ rule.master_product.name }}</span>
+    {% else %}
+    <span style="font-size:.82rem; color:var(--ink-3);">—</span>
+    {% endif %}
+  </td>
+  <td>
+    {% if rule.confidence %}
+    <span class="confidence-bar" style="--conf:{% widthratio rule.confidence 1 100 %}%;">
+      {% widthratio rule.confidence 1 100 %}%
+    </span>
+    {% endif %}
+  </td>
+  <td>
+    <span class="badge badge-success" style="font-size:.7rem;">{{ rule.get_status_display }}</span>
+  </td>
+  <td>{{ rule.approved_at|date:"Y-m-d H:i"|default:"—" }}</td>
+  <td></td>
+</tr>

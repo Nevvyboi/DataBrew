@@ -1,0 +1,68 @@
+{% load i18n humanize %}
+
+<div class="cd-tab-fade" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:.85rem;">
+  {# ── Quick Exports ── #}
+  <div class="cd-card">
+    <div class="cd-card-hd"><div class="cd-card-hd-t">{% trans "Quick Export" %}</div></div>
+    <div class="cd-card-body">
+      <p style="color:var(--i3);font-size:.78rem;margin-bottom:.85rem;">{% trans "Download your data in CSV or printable format." %}</p>
+
+      <div style="display:flex;flex-direction:column;gap:.45rem;">
+        <a href="{% url 'portal:export_download' tenant.slug %}?format=csv{% if export_qs %}&{{ export_qs }}{% endif %}"
+           class="modal-file" style="text-decoration:none;color:inherit;cursor:pointer;">
+          <div class="modal-file-ic csv">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </div>
+          <div class="modal-file-info">
+            <div class="modal-file-name">{% trans "CSV Export" %}</div>
+            <div class="modal-file-meta"><span>{% trans "Selected months" %}</span><span>{% trans "All transactions" %}</span></div>
+          </div>
+        </a>
+
+        <a href="{% url 'portal:export_download' tenant.slug %}?format=csv&range=all{% if export_filter_qs %}&{{ export_filter_qs }}{% endif %}"
+           class="modal-file" style="text-decoration:none;color:inherit;cursor:pointer;">
+          <div class="modal-file-ic csv">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </div>
+          <div class="modal-file-info">
+            <div class="modal-file-name">{% trans "Full CSV Export" %}</div>
+            <div class="modal-file-meta"><span>{% trans "All time" %}</span><span>{% trans "All transactions" %}</span></div>
+          </div>
+        </a>
+
+        <a href="{% url 'portal:export_download' tenant.slug %}?format=xlsx{% if export_qs %}&{{ export_qs }}{% endif %}"
+           class="modal-file" style="text-decoration:none;color:inherit;cursor:pointer;">
+          <div class="modal-file-ic" style="background:rgba(59,130,246,.1);color:var(--info,#3b82f6);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13l3 4m0-4l-3 4"/></svg>
+          </div>
+          <div class="modal-file-info">
+            <div class="modal-file-name">{% trans "Excel Report" %}</div>
+            <div class="modal-file-meta"><span>{% trans "Multi-sheet workbook" %}</span><span>{% trans "Charts + raw data" %}</span></div>
+          </div>
+        </a>
+
+        <a href="{% url 'portal:export_download' tenant.slug %}?format=pdf{% if export_qs %}&{{ export_qs }}{% endif %}"
+           class="modal-file pdf-export-link" style="text-decoration:none;color:inherit;cursor:pointer;"
+           onclick="this.href=this.href.replace(/&theme=[^&]*/g,'').replace(/&accent=[^&]*/g,'')+'&theme=light&accent='+(document.documentElement.getAttribute('data-accent')||'orange')">
+          <div class="modal-file-ic pdf">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <div class="modal-file-info">
+            <div class="modal-file-name">{% trans "Print Summary" %}</div>
+            <div class="modal-file-meta"><span>{% trans "PDF-ready" %}</span><span>{% trans "KPIs + top products" %}</span></div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  {# ── Scheduled Reports ── #}
+  <div class="cd-card">
+    <div class="cd-card-hd"><div class="cd-card-hd-t">{% trans "Scheduled Reports" %}</div></div>
+    <div class="cd-card-body" style="text-align:center;padding:2rem;">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:.5rem;opacity:.4;display:inline-block;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <div style="font-size:.88rem;font-weight:600;color:var(--i2);">{% trans "Coming Soon" %}</div>
+      <p style="font-size:.78rem;color:var(--i3);margin-top:.25rem;">{% trans "Schedule automated weekly or monthly reports delivered to your inbox." %}</p>
+    </div>
+  </div>
+</div>

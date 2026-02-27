@@ -1,0 +1,129 @@
+{% load i18n humanize %}
+
+<div class="cd-tab-fade">
+
+{# ── Data Quality Score ── #}
+<div class="cd-row" style="margin-bottom:.75rem;">
+  <div class="cd-card">
+    <div class="cd-card-hd">
+      <div class="cd-card-hd-t">{% trans "Data Quality" %}</div>
+    </div>
+    <div class="cd-card-body" style="display:flex;align-items:center;gap:1.5rem;">
+      <div class="cd-score-ring" style="background:conic-gradient(
+        {% if overall_score >= 90 %}var(--accent){% elif overall_score >= 70 %}var(--warning){% else %}var(--danger){% endif %} {{ overall_score }}%,
+        var(--bg-3) {{ overall_score }}%);
+        color:{% if overall_score >= 90 %}var(--accent){% elif overall_score >= 70 %}var(--warning){% else %}var(--danger){% endif %};">
+        {{ overall_score }}
+      </div>
+      <div style="flex:1;">
+        <div class="cd-quality-row">
+          <div class="cd-quality-lbl">{% trans "Mapping Coverage" %}</div>
+          <div class="cd-quality-bar">
+            <div class="cd-quality-fill" style="width:{{ mapping_pct }}%;background:{% if mapping_pct >= 90 %}var(--accent){% elif mapping_pct >= 70 %}var(--warning){% else %}var(--danger){% endif %};"></div>
+          </div>
+          <div class="cd-quality-val">{{ mapping_pct }}%</div>
+        </div>
+        <div class="cd-quality-row">
+          <div class="cd-quality-lbl">{% trans "Error Rate" %}</div>
+          <div class="cd-quality-bar">
+            <div class="cd-quality-fill" style="width:{% widthratio error_rate 10 100 %}%;background:{% if error_rate <= 1 %}var(--accent){% elif error_rate <= 5 %}var(--warning){% else %}var(--danger){% endif %};"></div>
+          </div>
+          <div class="cd-quality-val">{{ error_rate }}%</div>
+        </div>
+        <div class="cd-quality-row">
+          <div class="cd-quality-lbl">{% trans "Duplicate Rate" %}</div>
+          <div class="cd-quality-bar">
+            <div class="cd-quality-fill" style="width:{% widthratio dupe_rate 10 100 %}%;background:{% if dupe_rate <= 1 %}var(--accent){% elif dupe_rate <= 5 %}var(--warning){% else %}var(--danger){% endif %};"></div>
+          </div>
+          <div class="cd-quality-val">{{ dupe_rate }}%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cd-card">
+    <div class="cd-card-hd">
+      <div class="cd-card-hd-t">{% trans "Data Summary" %}</div>
+    </div>
+    <div class="cd-card-body">
+      <div class="cd-kpi-grid" style="margin-bottom:0;">
+        <div class="cd-kpi">
+          <div class="cd-kpi-v">{{ total_rows|intcomma }}</div>
+          <div class="cd-kpi-l">{% trans "Total Rows" %}</div>
+        </div>
+        <div class="cd-kpi">
+          <div class="cd-kpi-v" style="color:{% if error_rows %}var(--danger){% else %}var(--accent){% endif %};">{{ error_rows|intcomma }}</div>
+          <div class="cd-kpi-l">{% trans "Errors" %}</div>
+        </div>
+        <div class="cd-kpi">
+          <div class="cd-kpi-v" style="color:{% if dupe_rows %}var(--warning){% else %}var(--accent){% endif %};">{{ dupe_rows|intcomma }}</div>
+          <div class="cd-kpi-l">{% trans "Duplicates" %}</div>
+        </div>
+        <div class="cd-kpi">
+          <div class="cd-kpi-v">{{ mapped_products }}<span style="font-size:.8rem;font-weight:400">/{{ total_products }}</span></div>
+          <div class="cd-kpi-l">{% trans "Products Mapped" %}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ── Insights ── #}
+{% if insights %}
+<div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--i3);margin-bottom:.5rem;margin-top:.25rem;">{% trans "Insights & Trends" %}</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:.65rem;">
+  {% for ins in insights %}
+  <div class="cd-card">
+    <div class="cd-card-body" style="display:flex;gap:.75rem;align-items:flex-start;">
+      <div style="width:36px;height:36px;border-radius:var(--r1);display:flex;align-items:center;justify-content:center;flex-shrink:0;
+           {% if ins.severity == 'w' %}background:var(--warning-soft);color:var(--warning);
+           {% elif ins.severity == 'd' %}background:var(--danger-soft);color:var(--danger);
+           {% elif ins.severity == 'ok' %}background:var(--accent-soft);color:var(--accent);
+           {% else %}background:var(--info-soft);color:var(--info);{% endif %}">
+        {% if ins.icon == 'trending-up' %}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        {% elif ins.icon == 'trending-down' %}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+        {% elif ins.icon == 'star' %}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        {% elif ins.icon == 'alert-triangle' %}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        {% elif ins.icon == 'pie-chart' %}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+        {% elif ins.icon == 'map-pin' %}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        {% elif ins.icon == 'dollar-sign' %}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        {% elif ins.icon == 'package' %}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        {% elif ins.icon == 'clock' %}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        {% elif ins.icon == 'zap' %}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        {% elif ins.icon == 'link' %}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        {% else %}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        {% endif %}
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:.82rem;font-weight:700;">{{ ins.title }}</div>
+        <p style="font-size:.74rem;color:var(--i2);margin-top:.15rem;line-height:1.5;">{{ ins.body }}</p>
+      </div>
+      {% if ins.value %}
+      <div style="font-size:1rem;font-weight:800;flex-shrink:0;font-family:var(--mono);
+           {% if ins.severity == 'ok' %}color:var(--accent);{% elif ins.severity == 'd' %}color:var(--danger);{% elif ins.severity == 'w' %}color:var(--warning);{% else %}color:var(--info);{% endif %}">{{ ins.value }}</div>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="cd-card" style="text-align:center;padding:2rem;margin-top:.5rem;">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:.4rem;opacity:.4;display:inline-block;"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+  <div style="font-size:.82rem;font-weight:600;color:var(--i2);">{% trans "No insights yet" %}</div>
+  <p style="font-size:.74rem;color:var(--i3);margin-top:.2rem;">{% trans "Import data covering at least two periods to see automated insights." %}</p>
+</div>
+{% endif %}
+
+</div>

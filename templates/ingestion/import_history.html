@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Import History — {{ source.name }}{% endblock %}
+{% block toolbar_title %}Imports{% endblock %}
+{% block toolbar_crumb %}/ {{ source.tenant.name }} / {{ source.name }} / History{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── History wrap ── */
+.ih-wrap { position: relative; min-height: 80vh; padding-bottom: 2rem; }
+.ih-wrap::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image: radial-gradient(circle, var(--edge-1) 1px, transparent 1px);
+  background-size: 28px 28px; opacity: .25;
+  animation: ihGrid 20s linear infinite;
+}
+@keyframes ihGrid { from { background-position: 0 0; } to { background-position: 28px 28px; } }
+.ih-wrap > * { position: relative; z-index: 1; }
+
+/* ── Page header ── */
+.ih-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1rem; flex-wrap: wrap; gap: .5rem;
+}
+.ih-header h1 {
+  font-size: 1.25rem; font-weight: 800; color: var(--ink-0);
+  margin: 0; letter-spacing: -.02em;
+}
+.ih-header-sub { font-size: .78rem; color: var(--ink-3); }
+
+/* ── Filter pills ── */
+.ih-filters {
+  display: flex; align-items: center; gap: .4rem; margin-bottom: 1rem;
+  flex-wrap: wrap; animation: ihUp .4s ease both .05s;
+}
+.ih-pill {
+  padding: .3rem .65rem; border-radius: 8px; font-size: .72rem;
+  font-weight: 600; border: 1px solid var(--edge-0);
+  background: var(--bg-2); color: var(--ink-2); cursor: pointer;
+  transition: all .15s; font-family: var(--font-sans);
+  display: inline-flex; align-items: center; gap: .3rem;
+}
+.ih-pill:hover { border-color: var(--edge-2, var(--edge-1)); color: var(--ink-1); }
+.ih-pill.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+.ih-pill-ct {
+  font-size: .58rem; font-weight: 700; padding: .1rem .3rem;
+  border-radius: 4px; background: rgba(255,255,255,.15);
+  min-width: 16px; text-align: center;
+}
+.ih-pill.active .ih-pill-ct { background: rgba(255,255,255,.25); }
+.ih-sep { width: 1px; height: 20px; background: var(--edge-0); margin: 0 .3rem; flex-shrink: 0; }
+
+/* ── Timeline ── */
+.tl { position: relative; padding-left: 28px; }
+.tl::before {
+  content: ''; position: absolute; left: 8px; top: 0; bottom: 0;
+  width: 2px; background: var(--edge-1);
+}
+.tl-item {
+  position: relative; margin-bottom: .85rem; padding: 1rem 1.25rem;
+  background: var(--bg-2); border: 1px solid var(--edge-0);
+  border-radius: 12px; transition: border-color .2s, box-shadow .2s;
+  animation: ihUp .4s ease both;
+}
+.tl-item:hover {
+  border-color: var(--edge-2, var(--edge-1));
+  box-shadow: 0 4px 16px rgba(0,0,0,.04);
+}
+.tl-item a { color: inherit; text-decoration: none; display: block; }
+.tl-dot {
+  position: absolute; left: -24px; top: 22px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--edge-1); border: 2px solid var(--bg-0);
+}
+.tl-dot.dot-published, .tl-dot.dot-committed { background: var(--accent); }
+.tl-dot.dot-review { background: var(--brand); }
+.tl-dot.dot-failed, .tl-dot.dot-duplicate { background: var(--danger); }
+.tl-dot.dot-curating, .tl-dot.dot-validating { background: var(--info, #3b82f6); }
+
+.tl-top { display: flex; align-items: center; gap: .5rem; margin-bottom: .4rem; flex-wrap: wrap; }
+.tl-file { font-weight: 700; font-size: .85rem; color: var(--ink-0); }
+.tl-date { font-size: .72rem; color: var(--ink-3); }
+
+.tl-stats { display: flex; gap: 1rem; font-size: .76rem; color: var(--ink-2); flex-wrap: wrap; }
+.tl-stats span { display: flex; align-items: center; gap: 4px; }
+.tl-stats .num { font-weight: 700; color: var(--ink-1); font-variant-numeric: tabular-nums; }
+
+.tl-no-results {
+  display: none; padding: 2rem; text-align: center;
+  font-size: .82rem; color: var(--ink-3);
+  background: var(--bg-2); border: 1px solid var(--edge-0);
+  border-radius: 12px;
+}
+
+@keyframes ihUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ih-wrap">
+
+  {# ── Header ── #}
+  <div class="ih-header">
+    <div>
+      <h1>Import History</h1>
+      <div class="ih-header-sub">{{ source.name }} &middot; {{ source.get_source_type_display }} &middot; {{ total_count }} import{{ total_count|pluralize }}</div>
+    </div>
+    <a href="{% url 'ingestion:source_detail' source.id %}" class="btn-v2 btn-sm" style="text-decoration:none;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      Back
+    </a>
+  </div>
+
+  {# ── Filter Pills ── #}
+  {% if jobs %}
+  <div class="ih-filters">
+    <button class="ih-pill active" data-filter="all" onclick="filterStatus('all',this)">
+      All <span class="ih-pill-ct">{{ total_count }}</span>
+    </button>
+    {% if review_count %}
+    <button class="ih-pill" data-filter="review" onclick="filterStatus('review',this)">
+      Review <span class="ih-pill-ct">{{ review_count }}</span>
+    </button>
+    {% endif %}
+    {% if published_count %}
+    <button class="ih-pill" data-filter="published" onclick="filterStatus('published',this)">
+      Published <span class="ih-pill-ct">{{ published_count }}</span>
+    </button>
+    {% endif %}
+    {% if failed_count %}
+    <button class="ih-pill" data-filter="failed" onclick="filterStatus('failed',this)">
+      Failed <span class="ih-pill-ct">{{ failed_count }}</span>
+    </button>
+    {% endif %}
+
+    <div class="ih-sep"></div>
+
+    <button class="ih-pill" data-days="7" onclick="filterDays(7,this)">7d</button>
+    <button class="ih-pill" data-days="30" onclick="filterDays(30,this)">30d</button>
+    <button class="ih-pill" data-days="90" onclick="filterDays(90,this)">90d</button>
+    <button class="ih-pill active" data-days="0" onclick="filterDays(0,this)">All time</button>
+  </div>
+  {% endif %}
+
+  {# ── Timeline ── #}
+  {% if jobs %}
+  <div class="tl">
+    {% for job in jobs %}
+    <div class="tl-item"
+         data-status="{{ job.status }}"
+         data-date="{{ job.created_at|date:'Y-m-d' }}">
+      <div class="tl-dot dot-{{ job.status }}"></div>
+      <a href="{% url 'ingestion:import_review' job.id %}">
+        <div class="tl-top">
+          <span class="tl-file">{{ job.file_name|default:"Unnamed" }}</span>
+          <span class="st st-{% if job.status == 'published' or job.status == 'committed' %}ok{% elif job.status == 'failed' or job.status == 'duplicate' %}d{% elif job.status == 'review' %}w{% else %}i{% endif %}">
+            <span class="sd"></span>{{ job.get_status_display }}
+          </span>
+          <span class="tl-date">{{ job.created_at|date:"d M Y, H:i" }}</span>
+        </div>
+        <div class="tl-stats">
+          <span><span class="num">{{ job.total_rows|default:0|intcomma }}</span> rows</span>
+          <span><span class="num">{{ job.valid_rows|default:0|intcomma }}</span> valid</span>
+          <span><span class="num">{{ job.error_rows|default:0 }}</span> errors</span>
+          {% if job.total_revenue %}
+          <span>R<span class="num">{{ job.total_revenue|floatformat:0|intcomma }}</span></span>
+          {% endif %}
+          {% if job.quality_score %}
+          <span><span class="num">{{ job.quality_score|floatformat:0 }}%</span> quality</span>
+          {% endif %}
+        </div>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="tl-no-results" id="ihNoResults">No imports match your filters.</div>
+  {% else %}
+  <div style="text-align:center;padding:3rem;background:var(--bg-2);border:1px solid var(--edge-0);border-radius:12px;">
+    <p style="color:var(--ink-3);font-size:.88rem;">No imports yet for this data source.</p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+var activeStatus = 'all';
+var activeDays = 0;
+
+function filterStatus(status, btn) {
+  activeStatus = status;
+  document.querySelectorAll('.ih-pill[data-filter]').forEach(function(p) { p.classList.remove('active'); });
+  btn.classList.add('active');
+  applyFilters();
+}
+
+function filterDays(days, btn) {
+  activeDays = days;
+  document.querySelectorAll('.ih-pill[data-days]').forEach(function(p) { p.classList.remove('active'); });
+  btn.classList.add('active');
+  applyFilters();
+}
+
+function applyFilters() {
+  var now = new Date();
+  var cutoff = activeDays > 0 ? new Date(now.getTime() - activeDays * 86400000) : null;
+  var items = document.querySelectorAll('.tl-item');
+  var visible = 0;
+
+  items.forEach(function(item) {
+    var s = item.dataset.status;
+    var d = new Date(item.dataset.date);
+
+    var statusOk = (activeStatus === 'all') ||
+      (activeStatus === 'review' && s === 'review') ||
+      (activeStatus === 'published' && (s === 'published' || s === 'committed' || s === 'curating')) ||
+      (activeStatus === 'failed' && (s === 'failed' || s === 'duplicate'));
+
+    var dateOk = !cutoff || d >= cutoff;
+
+    if (statusOk && dateOk) {
+      item.style.display = '';
+      visible++;
+    } else {
+      item.style.display = 'none';
+    }
+  });
+
+  var nr = document.getElementById('ihNoResults');
+  if (nr) nr.style.display = items.length && !visible ? 'block' : 'none';
+}
+</script>
+{% endblock %}

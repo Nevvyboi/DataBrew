@@ -1,0 +1,425 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Data Imports — DataBrew{% endblock %}
+{% block toolbar_title %}Imports{% endblock %}
+{% block toolbar_crumb %}/ Sources{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ══════════════════════════════════════════════════════════════
+   DATA IMPORTS — immersive source list
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── Animated dot-grid background ── */
+.im-wrap { position: relative; min-height: 100vh; padding-bottom: 2rem; }
+.im-wrap::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image: radial-gradient(circle, var(--edge-1) 1px, transparent 1px);
+  background-size: 28px 28px; opacity: .35;
+  animation: imGrid 20s linear infinite;
+}
+@keyframes imGrid { from { background-position: 0 0; } to { background-position: 28px 28px; } }
+.im-wrap > * { position: relative; z-index: 1; }
+
+/* ── Hero banner ── */
+.im-hero {
+  position: relative; overflow: hidden;
+  background: linear-gradient(135deg, var(--brand-soft) 0%, rgba(128,128,128,.04) 50%, var(--brand-soft) 100%);
+  border: 1px solid var(--edge-0); border-radius: 16px;
+  padding: 1.8rem 2rem 1.4rem; margin-bottom: 1.2rem;
+}
+.im-hero::before {
+  content: ''; position: absolute; top: -80px; right: -80px;
+  width: 300px; height: 300px; border-radius: 50%;
+  background: radial-gradient(circle, var(--brand-glow), transparent 70%);
+  animation: imOrb 8s ease-in-out infinite alternate;
+}
+.im-hero::after {
+  content: ''; position: absolute; bottom: -60px; left: -40px;
+  width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, var(--brand-glow), transparent 70%);
+  animation: imOrb 10s ease-in-out infinite alternate-reverse;
+}
+@keyframes imOrb { from { transform: scale(1) translate(0,0); } to { transform: scale(1.3) translate(20px,-15px); } }
+
+.im-hero-inner {
+  position: relative; z-index: 1;
+  display: flex; align-items: flex-start; gap: 2rem; flex-wrap: wrap;
+}
+.im-hero-text { flex: 1; min-width: 250px; }
+.im-hero h1 {
+  font-size: 1.5rem; font-weight: 800; color: var(--ink-0);
+  margin: 0 0 .3rem; letter-spacing: -.02em;
+}
+.im-hero h1 span {
+  background: linear-gradient(135deg, #3b82f6 0%, #06b6d4 50%, #10b981 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.im-hero-sub { font-size: .82rem; color: var(--ink-3); line-height: 1.5; }
+
+/* ── Orbital visualization ── */
+.im-orbit { width: 200px; height: 200px; position: relative; flex-shrink: 0; }
+.im-orbit-ring {
+  position: absolute; border: 1px dashed var(--edge-1); border-radius: 50%;
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+  animation: imSpin linear infinite;
+}
+.im-orbit-ring:nth-child(1) { width: 80px; height: 80px; animation-duration: 12s; }
+.im-orbit-ring:nth-child(2) { width: 130px; height: 130px; animation-duration: 18s; animation-direction: reverse; }
+.im-orbit-ring:nth-child(3) { width: 180px; height: 180px; animation-duration: 25s; }
+@keyframes imSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+.im-orbit-node {
+  position: absolute; width: 10px; height: 10px; border-radius: 50%;
+  top: -5px; left: 50%; transform: translateX(-50%);
+  box-shadow: 0 0 8px currentColor;
+}
+.im-orbit-center {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 32px; height: 32px; background: var(--bg-2);
+  border: 2px solid var(--edge-1); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ── KPI row ── */
+.im-kpis {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  gap: .6rem; margin-bottom: 1.2rem;
+}
+@media (max-width: 1100px) { .im-kpis { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 600px)  { .im-kpis { grid-template-columns: repeat(2, 1fr); } }
+
+.im-kpi {
+  background: var(--bg-2); border: 1px solid var(--edge-0);
+  border-radius: 12px; padding: .85rem 1rem;
+  position: relative; overflow: hidden;
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+  animation: imUp .4s ease both;
+  text-decoration: none; display: block;
+}
+.im-kpi:nth-child(1) { animation-delay: .06s; }
+.im-kpi:nth-child(2) { animation-delay: .10s; }
+.im-kpi:nth-child(3) { animation-delay: .14s; }
+.im-kpi:nth-child(4) { animation-delay: .18s; }
+.im-kpi:nth-child(5) { animation-delay: .22s; }
+
+.im-kpi:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,.06);
+  border-color: var(--edge-2, var(--edge-1));
+}
+.im-kpi-val {
+  font-size: 1.35rem; font-weight: 800; color: var(--ink-0);
+  letter-spacing: -.02em;
+}
+.im-kpi-lbl {
+  font-size: .68rem; color: var(--ink-3); text-transform: uppercase;
+  letter-spacing: .04em; margin-top: .1rem;
+}
+.im-kpi-glow {
+  position: absolute; top: 0; right: 0;
+  width: 48px; height: 48px; border-radius: 0 12px 0 24px;
+  opacity: .07;
+}
+
+/* ── Filters bar ── */
+.im-filters {
+  display: flex; align-items: center; gap: .65rem;
+  margin-bottom: .85rem; flex-wrap: wrap;
+  animation: imUp .4s ease both .28s;
+}
+.im-search-box {
+  flex: 1; min-width: 220px; display: flex; align-items: center; gap: .4rem;
+  background: var(--bg-2); border: 1px solid var(--edge-0); border-radius: 10px;
+  padding: .45rem .75rem; transition: border-color .2s;
+}
+.im-search-box:focus-within { border-color: var(--brand); }
+.im-search-box svg { width: 14px; height: 14px; color: var(--ink-3); flex-shrink: 0; }
+.im-search-box input {
+  border: none; background: transparent; color: var(--ink-0);
+  font-size: .78rem; flex: 1; outline: none;
+  font-family: var(--font-sans);
+}
+.im-search-box input::placeholder { color: var(--ink-3); }
+.im-filter-group { display: flex; gap: .4rem; flex-wrap: wrap; }
+.im-filter-group select {
+  background: var(--bg-2); border: 1px solid var(--edge-0);
+  border-radius: 8px; padding: .4rem .6rem; font-size: .72rem;
+  color: var(--ink-1); font-family: var(--font-sans); cursor: pointer;
+  transition: border-color .2s;
+}
+.im-filter-group select:focus { border-color: var(--brand); outline: none; }
+.im-no-results {
+  display: none; padding: 2rem; text-align: center;
+  font-size: .82rem; color: var(--ink-3);
+}
+
+/* ── Table card ── */
+.im-card {
+  background: var(--bg-2); border: 1px solid var(--edge-0);
+  border-radius: 14px; overflow: hidden;
+  transition: border-color .2s, box-shadow .2s;
+  animation: imUp .4s ease both .32s;
+}
+.im-table { width: 100%; border-collapse: collapse; }
+.im-table thead th {
+  font-size: .68rem; font-weight: 600; color: var(--ink-3);
+  text-transform: uppercase; letter-spacing: .04em;
+  padding: .65rem 1rem; border-bottom: 1px solid var(--edge-0);
+  text-align: left; white-space: nowrap;
+}
+.im-table tbody tr {
+  cursor: pointer; transition: background .15s;
+  border-bottom: 1px solid var(--edge-0);
+}
+.im-table tbody tr:last-child { border-bottom: none; }
+.im-table tbody tr:hover { background: var(--bg-3, rgba(128,128,128,.04)); }
+.im-table td { padding: .6rem 1rem; font-size: .78rem; vertical-align: middle; }
+
+.im-src-name { font-weight: 700; color: var(--ink-0); }
+.im-src-id { font-family: var(--font-mono); font-size: .62rem; color: var(--ink-3); }
+.im-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  box-shadow: 0 0 6px currentColor;
+}
+.im-empty {
+  padding: 3rem; text-align: center; color: var(--ink-3);
+}
+
+/* ── Entrance animation ── */
+@keyframes imUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Responsive ── */
+@media (max-width: 700px) {
+  .im-orbit { display: none; }
+  .im-hero-inner { flex-direction: column; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="im-wrap">
+
+  {# ── Hero Banner ── #}
+  <div class="im-hero">
+    <div class="im-hero-inner">
+      <div class="im-hero-text">
+        <h1>Data <span>Imports</span></h1>
+        <div class="im-hero-sub">
+          {{ total_sources }} configured source{{ total_sources|pluralize }} &middot;
+          {{ imports_today }} import{{ imports_today|pluralize }} today
+          {% if failed_count %} &middot; <span style="color:var(--danger)">{{ failed_count }} failed</span>{% endif %}
+        </div>
+      </div>
+      <div class="im-orbit">
+        <div class="im-orbit-ring">
+          <div class="im-orbit-node" style="color:#3b82f6;background:#3b82f6;"></div>
+        </div>
+        <div class="im-orbit-ring">
+          <div class="im-orbit-node" style="color:#06b6d4;background:#06b6d4;"></div>
+        </div>
+        <div class="im-orbit-ring">
+          <div class="im-orbit-node" style="color:#10b981;background:#10b981;"></div>
+        </div>
+        <div class="im-orbit-center">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--ink-2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# ── KPI Cards ── #}
+  <div class="im-kpis">
+    <div class="im-kpi">
+      <div class="im-kpi-val">{{ total_sources }}</div>
+      <div class="im-kpi-lbl">Sources</div>
+      <div class="im-kpi-glow" style="background:var(--brand);"></div>
+    </div>
+    <div class="im-kpi">
+      <div class="im-kpi-val">{{ imports_today }}</div>
+      <div class="im-kpi-lbl">Imports Today</div>
+      <div class="im-kpi-glow" style="background:var(--brand);"></div>
+    </div>
+    <div class="im-kpi">
+      <div class="im-kpi-val">{{ rows_today|intcomma }}</div>
+      <div class="im-kpi-lbl">Rows Today</div>
+      <div class="im-kpi-glow" style="background:var(--accent);"></div>
+    </div>
+    <div class="im-kpi">
+      <div class="im-kpi-val">{{ avg_quality }}%</div>
+      <div class="im-kpi-lbl">Avg Quality</div>
+      <div class="im-kpi-glow" style="background:var(--brand);"></div>
+    </div>
+    <a class="im-kpi" href="{% url 'ingestion:review_queue' %}" style="text-decoration:none;">
+      <div class="im-kpi-val" style="{% if review_count %}color:var(--warning){% endif %}">{{ review_count }}</div>
+      <div class="im-kpi-lbl">Needs Review</div>
+      <div class="im-kpi-glow" style="background:var(--warning);"></div>
+    </a>
+  </div>
+
+  {# ── Search & Filters ── #}
+  <div class="im-filters">
+    <div class="im-search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="imSearch" placeholder="Search sources or clients..." oninput="filterSources()">
+    </div>
+    <div class="im-filter-group">
+      <select id="imStatusFilter" onchange="filterSources()">
+        <option value="all">All Status</option>
+        <option value="review">Has Review</option>
+        <option value="failed">Has Failed</option>
+        <option value="clear">All Clear</option>
+      </select>
+      <select id="imFreqFilter" onchange="filterSources()">
+        <option value="all">All Frequencies</option>
+        <option value="daily">Daily</option>
+        <option value="weekly">Weekly</option>
+        <option value="monthly">Monthly</option>
+        <option value="manual">Manual</option>
+      </select>
+      <select id="imQualityFilter" onchange="filterSources()">
+        <option value="all">All Quality</option>
+        <option value="high">High (90%+)</option>
+        <option value="medium">Medium (70-90%)</option>
+        <option value="low">Low (&lt;70%)</option>
+      </select>
+    </div>
+  </div>
+
+  {# ── Sources Table ── #}
+  <div class="im-card">
+    {% if source_data %}
+    <table class="im-table">
+      <thead>
+        <tr>
+          <th>Source</th>
+          <th>Client</th>
+          <th>Type</th>
+          <th>Frequency</th>
+          <th>Status</th>
+          <th>Last Import</th>
+          <th style="text-align:right;">Files</th>
+          <th style="text-align:right;">Quality</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in source_data %}
+        <tr class="im-row"
+            onclick="window.location='{% url 'ingestion:source_detail' item.source.pk %}'"
+            data-source="{{ item.source.name|lower }}"
+            data-tenant="{{ item.source.tenant.name|lower }}"
+            data-freq="{{ item.source.refresh_frequency }}"
+            data-status="{% if item.has_review %}review{% elif item.has_failed %}failed{% else %}clear{% endif %}"
+            data-quality="{{ item.quality_tier }}">
+          <td>
+            <div style="display:flex;align-items:center;gap:.5rem;">
+              <div class="im-dot" style="color:{% if item.latest_job.status == 'committed' or item.latest_job.status == 'published' %}var(--accent){% elif item.latest_job.status == 'failed' %}var(--danger){% elif item.latest_job.status == 'review' %}var(--warning){% elif item.latest_job %}var(--info){% else %}var(--edge-1){% endif %};background:currentColor;"></div>
+              <div>
+                <div class="im-src-name">{{ item.source.name }}</div>
+                <div class="im-src-id">{{ item.source.pk|truncatechars:8 }}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div style="display:flex;align-items:center;gap:.4rem;">
+              {% if item.source.tenant.logo_url %}
+              <img src="{{ item.source.tenant.logo_url }}" style="width:20px;height:20px;border-radius:4px;object-fit:cover;" alt="">
+              {% endif %}
+              <span>{{ item.source.tenant.name }}</span>
+            </div>
+          </td>
+          <td>
+            <span class="st st-{% if item.source.source_type == 'upload' %}i{% else %}ok{% endif %}">
+              <span class="sd"></span>{{ item.source.get_source_type_display|truncatechars:12 }}
+            </span>
+          </td>
+          <td style="font-size:.76rem;">{{ item.source.get_refresh_frequency_display }}</td>
+          <td>
+            {% if item.latest_job %}
+            <span class="st st-{% if item.latest_job.status == 'published' or item.latest_job.status == 'committed' %}ok{% elif item.latest_job.status == 'failed' or item.latest_job.status == 'duplicate' %}d{% elif item.latest_job.status == 'review' %}w{% else %}i{% endif %}">
+              <span class="sd"></span>{{ item.latest_job.get_status_display }}
+            </span>
+            {% else %}
+            <span class="st st-off"><span class="sd"></span>No imports</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if item.latest_job %}
+            <div style="font-size:.76rem;">{{ item.latest_job.created_at|date:"M j, Y" }}</div>
+            <div style="font-size:.64rem;color:var(--ink-3);">{{ item.latest_job.created_at|timesince }} ago{% if item.latest_job.uploaded_by %} &middot; {{ item.latest_job.uploaded_by.get_full_name|default:item.latest_job.uploaded_by.email }}{% endif %}</div>
+            {% else %}
+            <span style="color:var(--ink-3);">&mdash;</span>
+            {% endif %}
+          </td>
+          <td style="text-align:right;font-variant-numeric:tabular-nums;font-weight:600;">{{ item.job_count }}</td>
+          <td style="text-align:right;">
+            {% if item.latest_job and item.latest_job.quality_score %}
+            <span style="font-weight:700;color:{% if item.latest_job.quality_score >= 90 %}var(--accent){% elif item.latest_job.quality_score >= 70 %}var(--warning){% else %}var(--danger){% endif %};">
+              {{ item.latest_job.quality_score|floatformat:0 }}%
+            </span>
+            {% else %}&mdash;{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="im-no-results" id="imNoResults">No sources match your filters.</div>
+    {% else %}
+    <div class="im-empty">
+      <div style="font-size:.88rem;font-weight:600;margin-bottom:.25rem;">No active data sources yet.</div>
+      <p style="font-size:.78rem;color:var(--ink-4);">Onboard a new client to create data sources.</p>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function filterSources() {
+  var q = document.getElementById('imSearch').value.toLowerCase().trim();
+  var sf = document.getElementById('imStatusFilter').value;
+  var ff = document.getElementById('imFreqFilter').value;
+  var qf = document.getElementById('imQualityFilter').value;
+  var rows = document.querySelectorAll('.im-row');
+  var visible = 0;
+
+  rows.forEach(function(row) {
+    var source = row.dataset.source || '';
+    var tenant = row.dataset.tenant || '';
+    var status = row.dataset.status || '';
+    var freq   = row.dataset.freq || '';
+    var qual   = row.dataset.quality || '';
+
+    var matchText = !q || source.indexOf(q) !== -1 || tenant.indexOf(q) !== -1;
+    var matchStatus = sf === 'all' || status === sf;
+    var matchFreq = ff === 'all' || freq === ff;
+    var matchQual = qf === 'all' || qual === qf;
+
+    if (matchText && matchStatus && matchFreq && matchQual) {
+      row.style.display = '';
+      visible++;
+    } else {
+      row.style.display = 'none';
+    }
+  });
+
+  var noResults = document.getElementById('imNoResults');
+  if (noResults) {
+    noResults.style.display = rows.length && !visible ? 'block' : 'none';
+  }
+}
+</script>
+{% endblock %}

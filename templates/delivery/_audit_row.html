@@ -1,0 +1,65 @@
+{# Single audit timeline entry — included from audit.html with context: cat, icon_cat #}
+<div class="audit-entry" onclick="showAuditDetail({{ entry.pk }})">
+    {# ── Icon ── #}
+    <div class="ae-icon {{ icon_cat }}">
+        {% if icon_cat == "import" %}
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        {% elif icon_cat == "mapping" %}
+        <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        {% elif icon_cat == "publish" %}
+        <svg viewBox="0 0 24 24"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><polyline points="12 12 12 21"/><polyline points="8 17 12 21 16 17"/></svg>
+        {% elif icon_cat == "auth" %}
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        {% elif icon_cat == "tenant" %}
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        {% elif icon_cat == "error" or icon_cat == "system" %}
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        {% else %}
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        {% endif %}
+    </div>
+
+    {# ── Body ── #}
+    <div class="ae-body">
+        <div class="ae-main">
+            <span class="ae-action">{{ entry.get_action_display }}</span>
+            {% if entry.target_label %}
+            <span class="ae-resource" title="{{ entry.target_label }}">{{ entry.target_label }}</span>
+            {% endif %}
+        </div>
+        <div class="ae-meta">
+            {% if entry.user %}
+            <span class="ae-meta-item">
+                <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <strong>{{ entry.user.get_full_name|default:entry.user.email }}</strong>
+            </span>
+            {% else %}
+            <span class="ae-meta-item">
+                <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                <strong>System</strong>
+            </span>
+            {% endif %}
+            {% if entry.tenant %}
+            <span class="ae-meta-item">
+                <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                {{ entry.tenant.name }}
+            </span>
+            {% endif %}
+            {% if entry.ip_address %}
+            <span class="ae-meta-item">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                {{ entry.ip_address }}
+            </span>
+            {% endif %}
+        </div>
+    </div>
+
+    {# ── Right: time + type badge ── #}
+    <div class="ae-right">
+        <span class="ae-time">{{ entry.created_at|timesince }} ago</span>
+        <span class="ae-type t-{{ cat }}">
+            <span class="sd"></span>
+            {{ cat|title }}
+        </span>
+    </div>
+</div>

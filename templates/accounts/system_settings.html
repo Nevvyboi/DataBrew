@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Settings — DataBrew{% endblock %}
+{% block toolbar_title %}Settings{% endblock %}
+{% block toolbar_crumb %}/ System{% endblock %}
+
+{% block content %}
+{# ── Page Header ── #}
+<div class="ph">
+    <div>
+        <h1>System Settings</h1>
+        <p>Global configuration for the DataBrew platform.</p>
+    </div>
+</div>
+
+<div class="split2">
+    {# ── General Settings ── #}
+    <div class="cd">
+        <div class="cd-h">
+            <div class="cd-t">General</div>
+        </div>
+        <div style="padding:1rem 1.15rem;">
+            <div class="sf-fld">
+                <label>Platform Name</label>
+                <input type="text" value="DataBrew" disabled>
+                <div class="sf-hint">Contact support to change.</div>
+            </div>
+            <div class="sf-fld">
+                <label>Default Timezone</label>
+                <select disabled>
+                    <option selected>Africa/Johannesburg (SAST)</option>
+                </select>
+            </div>
+            <div class="sf-fld">
+                <label>Default Currency</label>
+                <select disabled>
+                    <option selected>ZAR (R)</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    {# ── Quick Links ── #}
+    <div class="cd">
+        <div class="cd-h">
+            <div class="cd-t">Administration</div>
+        </div>
+        <div style="padding:.45rem;">
+            <a href="{% url 'accounts:user_list' %}" class="ap-i" style="text-decoration:none;">
+                <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+                Manage Users
+            </a>
+            <a href="{% url 'delivery:clients' %}" class="ap-i" style="text-decoration:none;">
+                <svg viewBox="0 0 24 24"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8"/></svg>
+                Manage Clients
+            </a>
+            <a href="{% url 'delivery:audit' %}" class="ap-i" style="text-decoration:none;">
+                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                Audit Log
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="split2" style="margin-top:.85rem;">
+    {# ── Data Pipeline ── #}
+    <div class="cd">
+        <div class="cd-h">
+            <div class="cd-t">Data Pipeline</div>
+            <span class="st st-ok"><span class="sd"></span>Operational</span>
+        </div>
+        <div style="padding:1rem 1.15rem;">
+            <div class="sf-fld">
+                <label>Auto-commit Threshold</label>
+                <input type="text" value="Quality score >= 90%" disabled>
+                <div class="sf-hint">Imports above this quality score are auto-committed.</div>
+            </div>
+            <div class="sf-fld">
+                <label>Duplicate Detection</label>
+                <input type="text" value="Enabled (file hash + row count)" disabled>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div style="margin-top:1.25rem;padding:1rem 0;">
+    <p style="font-size:.72rem;color:var(--i4);text-align:center;">
+        System settings are managed via environment variables.
+        Contact your administrator for changes.
+    </p>
+</div>
+{% endblock %}

@@ -1,0 +1,1752 @@
+# French translations for DataBrew client portal.
+# Copyright (C) 2026 DataBrew
+# This file is distributed under the same license as the DataBrew package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: DataBrew 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-02-25 00:00+0200\n"
+"PO-Revision-Date: 2026-02-25 00:00+0200\n"
+"Last-Translator: DataBrew <dev@databrew.co.za>\n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "1 hour"
+msgstr "1 heure"
+
+msgid "24 hours"
+msgstr "24 heures"
+
+msgid "30 days"
+msgstr "30 jours"
+
+msgid "7 days"
+msgstr "7 jours"
+
+msgid "Accent"
+msgstr "Accent"
+
+msgid "Account Settings"
+msgstr "Paramètres du compte"
+
+msgid "Active"
+msgstr "Actif"
+
+msgid "Active Links"
+msgstr "Liens actifs"
+
+msgid "Active clients"
+msgstr "Clients actifs"
+
+msgid "Admin"
+msgstr "Administration"
+
+msgid "All"
+msgstr "Tout"
+
+msgid "All Categories"
+msgstr "Toutes les catégories"
+
+msgid "All Companies"
+msgstr "Toutes les entreprises"
+
+msgid "All Data"
+msgstr "Toutes les données"
+
+msgid "All Locations"
+msgstr "Tous les emplacements"
+
+msgid "All Regions"
+msgstr "Toutes les régions"
+
+msgid "All Sources"
+msgstr "Toutes les sources"
+
+msgid "All Time"
+msgstr "Depuis le début"
+
+msgid "All time"
+msgstr "Depuis le début"
+
+msgid "All transactions"
+msgstr "Toutes les transactions"
+
+msgid "Apply"
+msgstr "Appliquer"
+
+msgid "Avg Margin"
+msgstr "Marge moy."
+
+msgid "Avg Price"
+msgstr "Prix moy."
+
+msgid "Avg load time"
+msgstr "Temps de chargement moy."
+
+msgid "Back to Shared"
+msgstr "Retour aux partages"
+
+msgid "Back to sign in"
+msgstr "Retour à la connexion"
+
+msgid "Branch"
+msgstr "Succursale"
+
+msgid "Branch Compare"
+msgstr "Comparaison des succursales"
+
+msgid "Branch Leaderboard"
+msgstr "Classement des succursales"
+
+msgid "Branches"
+msgstr "Succursales"
+
+msgid "Budget"
+msgstr "Budget"
+
+msgid "CSV Export"
+msgstr "Export CSV"
+
+msgid "CSV Exports"
+msgstr "Exports CSV"
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Cards"
+msgstr "Cartes"
+
+msgid "Catalog"
+msgstr "Catalogue"
+
+msgid "Categories"
+msgstr "Catégories"
+
+msgid "Category"
+msgstr "Catégorie"
+
+msgid "Category Mix"
+msgstr "Répartition par catégorie"
+
+msgid "Category Revenue Trends"
+msgstr "Tendances du chiffre d'affaires par catégorie"
+
+msgid "Charts + raw data"
+msgstr "Graphiques + données brutes"
+
+msgid "Classic Caesar Salad"
+msgstr "Salade César classique"
+
+msgid "Clear insights"
+msgstr "Analyses claires"
+
+msgid "Coffee Shops"
+msgstr "Cafés"
+
+msgid "Coming Soon"
+msgstr "Bientôt disponible"
+
+msgid "Committed"
+msgstr "Validé"
+
+msgid "Compare"
+msgstr "Comparer"
+
+msgid "Completeness"
+msgstr "Complétude"
+
+msgid "Contribute"
+msgstr "Contribuer"
+
+msgid "Convenience"
+msgstr "Proximité"
+
+msgid "Copy"
+msgstr "Copier"
+
+msgid "Cost"
+msgstr "Coût"
+
+msgid "Create Another"
+msgstr "Créer un autre"
+
+msgid "Create Share Link"
+msgstr "Créer un lien de partage"
+
+msgid "Create one to share dashboard data."
+msgstr "Créez-en un pour partager les données du tableau de bord."
+
+msgid "Create public share links and manage portal visibility."
+msgstr "Créez des liens de partage publics et gérez la visibilité du portail."
+
+msgid "Crunching your data"
+msgstr "Traitement de vos données en cours"
+
+msgid "Custom Date Range"
+msgstr "Plage de dates personnalisée"
+
+msgid "Custom Range..."
+msgstr "Plage personnalisée..."
+
+msgid "Daily"
+msgstr "Quotidien"
+
+msgid "Dark"
+msgstr "Sombre"
+
+msgid "Dashboard"
+msgstr "Tableau de bord"
+
+msgid "Data"
+msgstr "Données"
+
+msgid "Data Quality"
+msgstr "Qualité des données"
+
+msgid "Data Quality Score"
+msgstr "Score de qualité des données"
+
+msgid "Data Source"
+msgstr "Source de données"
+
+msgid "Data Sources"
+msgstr "Sources de données"
+
+msgid "Data Summary"
+msgstr "Synthèse des données"
+
+msgid "DataBrew"
+msgstr "DataBrew"
+
+msgid "DataBrew — Log In"
+msgstr "DataBrew — Connexion"
+
+msgid "Demo Client - DataBrew"
+msgstr "Client démo - DataBrew"
+
+msgid "Download your data in CSV or printable format."
+msgstr "Téléchargez vos données au format CSV ou imprimable."
+
+msgid "Drive"
+msgstr "Drive"
+
+msgid "Duplicate Rate"
+msgstr "Taux de doublons"
+
+msgid "Duplicates"
+msgstr "Doublons"
+
+msgid "Email Imports"
+msgstr "Imports par e-mail"
+
+msgid "Email address"
+msgstr "Adresse e-mail"
+
+msgid "Error Rate"
+msgstr "Taux d'erreurs"
+
+msgid "Errors"
+msgstr "Erreurs"
+
+msgid ""
+"Every client gets KPIs trends product rankings and location performance - "
+"all in real time."
+msgstr ""
+"Chaque client accède à ses indicateurs clés, tendances, classements produits"
+" et performances par emplacement — le tout en temps réel."
+
+msgid ""
+"Every import scored on mapping freshness completeness and consistency — "
+"anomalies flagged automatically."
+msgstr ""
+"Chaque import est évalué sur le mapping, la fraîcheur, la complétude et la "
+"cohérence — les anomalies sont signalées automatiquement."
+
+msgid "Excel (.xlsx)"
+msgstr "Excel (.xlsx)"
+
+msgid "Excel Report"
+msgstr "Rapport Excel"
+
+msgid "Excl"
+msgstr "HT"
+
+msgid "Exit Fullscreen"
+msgstr "Quitter le plein écran"
+
+msgid "Exp."
+msgstr "Exp."
+
+msgid "Expired"
+msgstr "Expiré"
+
+msgid "Expires After"
+msgstr "Expire après"
+
+msgid "Exports"
+msgstr "Exports"
+
+msgid "Failed"
+msgstr "Échoué"
+
+msgid "Forecast"
+msgstr "Prévisions"
+
+msgid "Forgot password?"
+msgstr "Mot de passe oublié ?"
+
+msgid "Formats & Industries"
+msgstr "Formats et secteurs"
+
+msgid "Freshness"
+msgstr "Fraîcheur"
+
+msgid "From"
+msgstr "Du"
+
+msgid "Full CSV Export"
+msgstr "Export CSV complet"
+
+msgid "Fullscreen (F)"
+msgstr "Plein écran (F)"
+
+msgid "Generate Link"
+msgstr "Générer le lien"
+
+msgid "Generate a public link to share dashboard data."
+msgstr "Générez un lien public pour partager les données du tableau de bord."
+
+msgid "Grilled Chicken Burger"
+msgstr "Burger au poulet grillé"
+
+msgid "Help"
+msgstr "Aide"
+
+msgid "Home"
+msgstr "Accueil"
+
+msgid "Hotels"
+msgstr "Hôtels"
+
+msgid "Import data covering at least two periods to see automated insights."
+msgstr ""
+"Importez des données couvrant au moins deux périodes pour visualiser les "
+"analyses automatiques."
+
+msgid ""
+"Import data will appear here once files are uploaded and processed through "
+"the pipeline."
+msgstr ""
+"Les données importées apparaîtront ici une fois les fichiers téléversés et "
+"traités par le pipeline."
+
+msgid "Imports"
+msgstr "Imports"
+
+msgid "Incl"
+msgstr "TTC"
+
+msgid "Insights & Trends"
+msgstr "Analyses et tendances"
+
+msgid "Intelligence"
+msgstr "Intelligence"
+
+msgid ""
+"Invalid email or password. Contact your administrator if you need access."
+msgstr ""
+"Adresse e-mail ou mot de passe incorrect. Contactez votre administrateur si "
+"vous avez besoin d'un accès."
+
+msgid "Invalid email or password. Please try again."
+msgstr "Adresse e-mail ou mot de passe incorrect. Veuillez réessayer."
+
+msgid "KPIs + top products"
+msgstr "Indicateurs clés + meilleurs produits"
+
+msgid "Know your data"
+msgstr "Maîtrisez vos données"
+
+msgid "Language"
+msgstr "Langue"
+
+msgid "Last 10"
+msgstr "10 derniers"
+
+msgid "Last 3"
+msgstr "3 derniers"
+
+msgid "Last 6"
+msgstr "6 derniers"
+
+msgid "Last import"
+msgstr "Dernier import"
+
+msgid "Light"
+msgstr "Clair"
+
+msgid "Link created!"
+msgstr "Lien créé !"
+
+msgid "Loading breakdown..."
+msgstr "Chargement de la ventilation..."
+
+msgid "Loading dashboard..."
+msgstr "Chargement du tableau de bord..."
+
+msgid "Loading location data..."
+msgstr "Chargement des données de localisation..."
+
+msgid "Loading more..."
+msgstr "Chargement en cours..."
+
+msgid "Loading..."
+msgstr "Chargement..."
+
+msgid "Location Performance"
+msgstr "Performance par emplacement"
+
+msgid ""
+"Location data appears once your data includes branch or location "
+"information."
+msgstr ""
+"Les données de localisation apparaîtront dès que vos données contiendront "
+"des informations de succursale ou d'emplacement."
+
+msgid "Locations"
+msgstr "Emplacements"
+
+msgid "Log Out"
+msgstr "Déconnexion"
+
+msgid "Make up remaining"
+msgstr "Compléter le solde"
+
+msgid "Mapped"
+msgstr "Mappé"
+
+msgid "Mapping"
+msgstr "Mapping"
+
+msgid "Mapping Coverage"
+msgstr "Couverture du mapping"
+
+msgid "Margin"
+msgstr "Marge"
+
+msgid "Mixed"
+msgstr "Mixte"
+
+msgid "Monthly"
+msgstr "Mensuel"
+
+msgid "Multi-sheet workbook"
+msgstr "Classeur multi-feuilles"
+
+msgid "Name A-Z"
+msgstr "Nom A-Z"
+
+msgid "Needs Review"
+msgstr "À vérifier"
+
+msgid "Never"
+msgstr "Jamais"
+
+msgid "New"
+msgstr "Nouveau"
+
+msgid "No expiry"
+msgstr "Sans expiration"
+
+msgid "No imports yet"
+msgstr "Aucun import pour le moment"
+
+msgid "No insights yet"
+msgstr "Aucune analyse pour le moment"
+
+msgid "No locations yet"
+msgstr "Aucun emplacement pour le moment"
+
+msgid "No share links yet"
+msgstr "Aucun lien de partage pour le moment"
+
+msgid "Overview"
+msgstr "Vue d'ensemble"
+
+msgid "PDF Reports"
+msgstr "Rapports PDF"
+
+msgid "PDF-ready"
+msgstr "Prêt pour PDF"
+
+msgid "POS Data"
+msgstr "Données de caisse"
+
+msgid "Password"
+msgstr "Mot de passe"
+
+msgid "Password must be at least 8 characters"
+msgstr "Le mot de passe doit contenir au moins 8 caractères"
+
+msgid "Per-client"
+msgstr "Par client"
+
+msgid "Performance for"
+msgstr "Performance pour"
+
+msgid "Peri-Peri Prawns"
+msgstr "Crevettes Peri-Peri"
+
+msgid "Period"
+msgstr "Période"
+
+msgid "Pipeline"
+msgstr "Pipeline"
+
+msgid "Please enter a valid email address"
+msgstr "Veuillez saisir une adresse e-mail valide"
+
+msgid "Portal"
+msgstr "Portail"
+
+msgid "Print Summary"
+msgstr "Imprimer la synthèse"
+
+msgid "Product"
+msgstr "Produit"
+
+msgid "Product ABC / Pareto Analysis"
+msgstr "Analyse ABC / Pareto des produits"
+
+msgid "Products"
+msgstr "Produits"
+
+msgid "Products Mapped"
+msgstr "Produits mappés"
+
+msgid "Products in Catalog"
+msgstr "Produits au catalogue"
+
+msgid "Published"
+msgstr "Publié"
+
+msgid "QSR & Fast Food"
+msgstr "Restauration rapide"
+
+msgid "Quality"
+msgstr "Qualité"
+
+msgid "Quantity"
+msgstr "Quantité"
+
+msgid "Quick Export"
+msgstr "Export rapide"
+
+msgid "Raw data in."
+msgstr "Données brutes importées."
+
+msgid "Read-only"
+msgstr "Lecture seule"
+
+msgid "Read-only access"
+msgstr "Accès en lecture seule"
+
+msgid "Recent Imports"
+msgstr "Imports récents"
+
+msgid "Redirecting you to your dashboard..."
+msgstr "Redirection vers votre tableau de bord..."
+
+msgid "Region"
+msgstr "Région"
+
+msgid "Region:"
+msgstr "Région :"
+
+msgid "Remember me"
+msgstr "Se souvenir de moi"
+
+msgid "Reset password"
+msgstr "Réinitialiser le mot de passe"
+
+msgid "Restaurants"
+msgstr "Restaurants"
+
+msgid "Retail Chains"
+msgstr "Chaînes de distribution"
+
+msgid "Revenue"
+msgstr "Chiffre d'affaires"
+
+msgid "Revenue Concentration"
+msgstr "Concentration du chiffre d'affaires"
+
+msgid "Revenue by Category"
+msgstr "Chiffre d'affaires par catégorie"
+
+msgid "Revoke"
+msgstr "Révoquer"
+
+msgid "Revoked"
+msgstr "Révoqué"
+
+msgid "Rows"
+msgstr "Lignes"
+
+msgid "Rows daily"
+msgstr "Lignes par jour"
+
+msgid "Save"
+msgstr "Enregistrer"
+
+msgid "Save Current View"
+msgstr "Enregistrer la vue actuelle"
+
+msgid "Saved Views"
+msgstr "Vues enregistrées"
+
+msgid "Schedule automated weekly or monthly reports delivered to your inbox."
+msgstr ""
+"Planifiez des rapports automatiques hebdomadaires ou mensuels envoyés dans "
+"votre boîte de réception."
+
+msgid "Scheduled Reports"
+msgstr "Rapports planifiés"
+
+msgid "Search by name brand barcode company..."
+msgstr "Rechercher par nom, marque, code-barres, entreprise..."
+
+msgid "Search products..."
+msgstr "Rechercher des produits..."
+
+msgid "Select a comparison period to see what changed."
+msgstr "Sélectionnez une période de comparaison pour voir les évolutions."
+
+msgid "Selected months"
+msgstr "Mois sélectionnés"
+
+msgid "Send Reset Link"
+msgstr "Envoyer le lien de réinitialisation"
+
+msgid "Settings"
+msgstr "Paramètres"
+
+msgid "Share"
+msgstr "Partager"
+
+msgid "Shared"
+msgstr "Partagé"
+
+msgid "Shared Dashboard"
+msgstr "Tableau de bord partagé"
+
+msgid "Shared With You"
+msgstr "Partagé avec vous"
+
+msgid "Shared with You"
+msgstr "Partagé avec vous"
+
+msgid "Sharing & Links"
+msgstr "Partage et liens"
+
+msgid "Shift+click for range"
+msgstr "Maj+clic pour sélectionner une plage"
+
+msgid "Sign in to DataBrew"
+msgstr "Connexion à DataBrew"
+
+msgid "Sign in with credentials provided by your administrator."
+msgstr ""
+"Connectez-vous avec les identifiants fournis par votre administrateur."
+
+msgid "Table"
+msgstr "Tableau"
+
+msgid "Target"
+msgstr "Objectif"
+
+msgid "Target:"
+msgstr "Objectif :"
+
+msgid "Theme"
+msgstr "Thème"
+
+msgid "Title (optional)"
+msgstr "Titre (facultatif)"
+
+msgid "To"
+msgstr "Au"
+
+msgid "Top 10 Products"
+msgstr "Top 10 des produits"
+
+msgid "Top Decliners"
+msgstr "Plus fortes baisses"
+
+msgid "Top Gainers"
+msgstr "Plus fortes hausses"
+
+msgid "Total Imports"
+msgstr "Total des imports"
+
+msgid "Total Revenue"
+msgstr "Chiffre d'affaires total"
+
+msgid "Total Rows"
+msgstr "Total des lignes"
+
+msgid ""
+"Track performance across branches regions and stores - with YoY comparison "
+"and target tracking."
+msgstr ""
+"Suivez la performance par succursale, région et point de vente — avec "
+"comparaison annuelle et suivi des objectifs."
+
+msgid "Trend"
+msgstr "Tendance"
+
+msgid "Units"
+msgstr "Unités"
+
+msgid "Units Sold"
+msgstr "Unités vendues"
+
+msgid "View name..."
+msgstr "Nom de la vue..."
+
+msgid "Views"
+msgstr "Vues"
+
+msgid "Visibility"
+msgstr "Visibilité"
+
+msgid "Volume by Category"
+msgstr "Volume par catégorie"
+
+msgid ""
+"We turn messy POS exports spreadsheets and PDFs into fast trusted dashboards"
+" your whole team can use."
+msgstr ""
+"Nous transformons vos exports de caisse, tableurs et PDF en tableaux de bord"
+" fiables et rapides, accessibles à toute votre équipe."
+
+msgid "We'll send you a reset link."
+msgstr "Nous vous enverrons un lien de réinitialisation."
+
+msgid "Weekly"
+msgstr "Hebdomadaire"
+
+msgid "Welcome back"
+msgstr "Bon retour"
+
+msgid "Welcome to DataBrew!"
+msgstr "Bienvenue sur DataBrew !"
+
+msgid "What Changed"
+msgstr "Ce qui a changé"
+
+msgid "YTD"
+msgstr "Cumul annuel"
+
+msgid "YoY"
+msgstr "A/A"
+
+msgid "ago"
+msgstr "il y a"
+
+msgid "analytics"
+msgstr "analytique"
+
+msgid "branches"
+msgstr "succursales"
+
+msgid "committed"
+msgstr "validé"
+
+msgid "dashboards."
+msgstr "tableaux de bord."
+
+msgid "e.g. January 2026 Report"
+msgstr "ex. Rapport janvier 2026"
+
+msgid "every"
+msgstr "chaque"
+
+msgid "failed"
+msgstr "échoué"
+
+msgid "granularity"
+msgstr "granularité"
+
+msgid "is"
+msgstr "est"
+
+msgid "location at a glance."
+msgstr "emplacement en un coup d'œil."
+
+msgid "of revenue"
+msgstr "du chiffre d'affaires"
+
+msgid "of revenue from top 20% of products"
+msgstr "du chiffre d'affaires provenant des 20 % de produits les plus vendus"
+
+msgid "out."
+msgstr "sortie."
+
+msgid "products"
+msgstr "produits"
+
+msgid "published"
+msgstr "publié"
+
+msgid "review"
+msgstr "à vérifier"
+
+msgid "to"
+msgstr "à"
+
+msgid "trustworthy"
+msgstr "fiable"
+
+msgid "view"
+msgstr "vue"
+
+msgid "you@company.com"
+msgstr "vous@entreprise.com"
+
+msgid ""
+"DataBrew turns raw POS exports, spreadsheets, and PDFs into fast, trusted "
+"revenue intelligence dashboards for restaurants, hotels, and retail chains."
+msgstr ""
+"DataBrew transforme les exports POS bruts, les feuilles de calcul et les PDF"
+" en tableaux de bord d'intelligence commerciale rapides et fiables pour les "
+"restaurants, hôtels et chaînes de distribution."
+
+msgid "DataBrew — Turn Raw Data Into Revenue Intelligence"
+msgstr "DataBrew — Transformez vos données brutes en intelligence commerciale"
+
+msgid "Turn messy sales data into clear dashboards your whole team can use."
+msgstr ""
+"Transformez des données de ventes désordonnées en tableaux de bord clairs "
+"que toute votre équipe peut utiliser."
+
+msgid "Features"
+msgstr "Fonctionnalités"
+
+msgid "How It Works"
+msgstr "Comment ça marche"
+
+msgid "FAQ"
+msgstr "FAQ"
+
+msgid "Sign In"
+msgstr "Se connecter"
+
+msgid "Trusted by 120+ South African venues"
+msgstr "Plus de 120 établissements sud-africains nous font confiance"
+
+msgid "Turn raw data into"
+msgstr "Transformez vos données brutes en"
+
+msgid "strategic foresight"
+msgstr "vision stratégique"
+
+msgid ""
+"DataBrew ingests messy PDFs, spreadsheets, and POS exports from your venues "
+"— and transforms them into clean, actionable dashboards. Automatically."
+msgstr ""
+"DataBrew ingère les PDF désordonnés, les feuilles de calcul et les exports "
+"POS de vos établissements — et les transforme en tableaux de bord clairs et "
+"exploitables. Automatiquement."
+
+msgid "Active Venues"
+msgstr "Établissements actifs"
+
+msgid "Records Processed"
+msgstr "Enregistrements traités"
+
+msgid "Data Accuracy"
+msgstr "Précision des données"
+
+msgid "SCROLL"
+msgstr "DÉFILER"
+
+msgid "Convenience Stores"
+msgstr "Supérettes"
+
+msgid "Bars & Taverns"
+msgstr "Bars et tavernes"
+
+msgid "Gaming Venues"
+msgstr "Salles de jeux"
+
+msgid "Liquor Stores"
+msgstr "Cavistes"
+
+msgid "Franchises"
+msgstr "Franchises"
+
+msgid "Corporate Catering"
+msgstr "Restauration collective"
+
+msgid "Distributors"
+msgstr "Distributeurs"
+
+msgid "The Difference"
+msgstr "La différence"
+
+msgid "this mess"
+msgstr "ce désordre"
+
+msgid "this clarity"
+msgstr "cette clarté"
+
+msgid "Here's what happens to your data before it reaches your dashboard."
+msgstr ""
+"Voici ce qui arrive à vos données avant qu'elles n'atteignent votre tableau "
+"de bord."
+
+msgid "What the raw data looks like"
+msgstr "À quoi ressemblent les données brutes"
+
+msgid "MISSING"
+msgstr "MANQUANT"
+
+msgid "Into the insights that drive decisions"
+msgstr "Vers les analyses qui guident les décisions"
+
+msgid "Mains"
+msgstr "Plats principaux"
+
+msgid "Starters"
+msgstr "Entrées"
+
+msgid "Flagged"
+msgstr "Signalé"
+
+msgid "Beverages"
+msgstr "Boissons"
+
+msgid ""
+"1 duplicate removed · 1 typo corrected · 2 aliases merged · 1 gap flagged"
+msgstr ""
+"1 doublon supprimé · 1 faute corrigée · 2 alias fusionnés · 1 lacune "
+"signalée"
+
+msgid "What You Get"
+msgstr "Ce que vous obtenez"
+
+msgid "Everything you need to"
+msgstr "Tout ce dont vous avez besoin pour"
+
+msgid "understand your business"
+msgstr "comprendre votre activité"
+
+msgid ""
+"No more spreadsheet wrangling. No more guessing. Just clear, reliable data "
+"you can act on."
+msgstr ""
+"Fini les batailles de tableurs. Fini les suppositions. Juste des données "
+"claires et fiables sur lesquelles agir."
+
+msgid "Effortless Data Collection"
+msgstr "Collecte de données sans effort"
+
+msgid ""
+"We connect to your existing POS, suppliers, and reporting systems. Send us "
+"anything — we handle the rest."
+msgstr ""
+"Nous nous connectons à vos systèmes POS, fournisseurs et de reporting "
+"existants. Envoyez-nous n'importe quoi — nous gérons le reste."
+
+msgid "Spotless Data Quality"
+msgstr "Qualité de données irréprochable"
+
+msgid ""
+"Duplicates, missing records, and inconsistencies are caught automatically — "
+"so you only ever see clean numbers."
+msgstr ""
+"Les doublons, enregistrements manquants et incohérences sont détectés "
+"automatiquement — vous ne voyez que des chiffres propres."
+
+msgid "Live Dashboards"
+msgstr "Tableaux de bord en temps réel"
+
+msgid ""
+"Sales trends, product rankings, location comparisons — all in real time on "
+"your branded analytics portal."
+msgstr ""
+"Tendances de ventes, classements produits, comparaisons de sites — le tout "
+"en temps réel sur votre portail analytique personnalisé."
+
+msgid "Multi-Location Insights"
+msgstr "Analyses multi-sites"
+
+msgid ""
+"Compare performance across branches, regions, and stores. See who's hitting "
+"targets and who needs attention."
+msgstr ""
+"Comparez les performances entre succursales, régions et magasins. Identifiez"
+" qui atteint ses objectifs et qui a besoin d'attention."
+
+msgid "One-Click Reports"
+msgstr "Rapports en un clic"
+
+msgid ""
+"Export ready-made reports for stakeholders, investors, or internal reviews. "
+"Formatted and branded to your specs."
+msgstr ""
+"Exportez des rapports prêts à l'emploi pour les parties prenantes, "
+"investisseurs ou revues internes. Formatés et personnalisés selon vos "
+"spécifications."
+
+msgid "Your Data, Your Access"
+msgstr "Vos données, votre accès"
+
+msgid ""
+"Role-based access means your team sees exactly what they need — nothing "
+"more, nothing less. Fully secure."
+msgstr ""
+"L'accès par rôle garantit que votre équipe voit exactement ce dont elle a "
+"besoin — ni plus, ni moins. Entièrement sécurisé."
+
+msgid "From chaos to"
+msgstr "Du chaos à la"
+
+msgid "clarity"
+msgstr "clarté"
+
+msgid "in four steps"
+msgstr "en quatre étapes"
+
+msgid "You focus on running your business. We handle the data."
+msgstr "Concentrez-vous sur votre activité. Nous gérons les données."
+
+msgid "Connect"
+msgstr "Connecter"
+
+msgid ""
+"We plug into your existing systems — POS, suppliers, spreadsheets. No "
+"changes on your side."
+msgstr ""
+"Nous nous branchons sur vos systèmes existants — POS, fournisseurs, "
+"tableurs. Aucun changement de votre côté."
+
+msgid "Clean"
+msgstr "Nettoyer"
+
+msgid ""
+"Messy data gets standardised automatically. Duplicates, gaps, and errors are"
+" caught before you see them."
+msgstr ""
+"Les données désordonnées sont standardisées automatiquement. Doublons, "
+"lacunes et erreurs sont détectés avant que vous ne les voyiez."
+
+msgid "Analyse"
+msgstr "Analyser"
+
+msgid ""
+"Your sales, products, and locations are broken down into clear trends and "
+"comparisons you can act on."
+msgstr ""
+"Vos ventes, produits et sites sont décomposés en tendances claires et "
+"comparaisons exploitables."
+
+msgid "Deliver"
+msgstr "Livrer"
+
+msgid ""
+"Log in to your branded dashboard anytime. Export reports, track targets, and"
+" share with your team."
+msgstr ""
+"Connectez-vous à votre tableau de bord personnalisé à tout moment. Exportez "
+"des rapports, suivez vos objectifs et partagez avec votre équipe."
+
+msgid "Dashboard Preview"
+msgstr "Aperçu du tableau de bord"
+
+msgid "See your data"
+msgstr "Voyez vos données"
+
+msgid "come alive"
+msgstr "prendre vie"
+
+msgid "Every client gets their own branded analytics portal."
+msgstr "Chaque client dispose de son propre portail analytique personnalisé."
+
+msgid "Sales Trends"
+msgstr "Tendances de ventes"
+
+msgid "Product Mix"
+msgstr "Mix produits"
+
+msgid "Transactions"
+msgstr "Transactions"
+
+msgid "Avg Basket"
+msgstr "Panier moyen"
+
+msgid "↑ 12.3% vs last month"
+msgstr "↑ 12,3 % vs mois dernier"
+
+msgid "↑ 8.1% vs last month"
+msgstr "↑ 8,1 % vs mois dernier"
+
+msgid "↑ 3.7% vs last month"
+msgstr "↑ 3,7 % vs mois dernier"
+
+msgid "Monthly Revenue — Last 12 Months"
+msgstr "Chiffre d'affaires mensuel — 12 derniers mois"
+
+msgid "What Our Clients Say"
+msgstr "Ce que disent nos clients"
+
+msgid ""
+"We used to spend <span>two full days</span> every month wrangling "
+"spreadsheets. DataBrew cut that to <span>under four hours</span> — and the "
+"data is more accurate than ever."
+msgstr ""
+"Nous passions <span>deux journées entières</span> chaque mois à lutter avec "
+"des tableurs. DataBrew a réduit ça à <span>moins de quatre heures</span> — "
+"et les données sont plus précises que jamais."
+
+msgid "Operations Director, Flamebird Grill Co"
+msgstr "Directeur des opérations, Flamebird Grill Co"
+
+msgid ""
+"Finally I can compare all <span>12 locations</span> side by side without "
+"waiting for someone to build a report. The dashboard just "
+"<span>works</span>."
+msgstr ""
+"Enfin je peux comparer les <span>12 établissements</span> côte à côte sans "
+"attendre qu'on me prépare un rapport. Le tableau de bord "
+"<span>fonctionne</span>, tout simplement."
+
+msgid "Regional Manager, Dros Restaurants"
+msgstr "Responsable régional, Dros Restaurants"
+
+msgid ""
+"Our supplier data was a nightmare — <span>different formats every "
+"month</span>. DataBrew handles it all, and we never think about it anymore."
+msgstr ""
+"Les données de nos fournisseurs étaient un cauchemar — <span>des formats "
+"différents chaque mois</span>. DataBrew gère tout, et nous n'y pensons même "
+"plus."
+
+msgid "Owner, Big Save Liquors"
+msgstr "Propriétaire, Big Save Liquors"
+
+msgid "Frequently Asked"
+msgstr "Questions fréquentes"
+
+msgid "Got questions?"
+msgstr "Des questions ?"
+
+msgid "We've got answers."
+msgstr "Nous avons les réponses."
+
+msgid "What data formats do you accept?"
+msgstr "Quels formats de données acceptez-vous ?"
+
+msgid ""
+"Everything. PDFs, Excel spreadsheets, CSV exports, POS system dumps — if it "
+"has numbers in it, we can work with it. We build custom parsers for each "
+"client so you never have to change how you do things."
+msgstr ""
+"Tout. PDF, feuilles de calcul Excel, exports CSV, dumps de systèmes POS — si"
+" ça contient des chiffres, nous pouvons le traiter. Nous construisons des "
+"parseurs personnalisés pour chaque client afin que vous n'ayez jamais à "
+"changer votre façon de faire."
+
+msgid "How long does it take to get set up?"
+msgstr "Combien de temps faut-il pour la mise en place ?"
+
+msgid ""
+"Most clients are live within a week. We handle all the technical setup on "
+"our side — connecting to your data sources, building your extraction logic, "
+"and configuring your dashboard. You just send us your files and we take it "
+"from there."
+msgstr ""
+"La plupart des clients sont opérationnels en une semaine. Nous gérons toute "
+"la configuration technique de notre côté — connexion à vos sources de "
+"données, construction de votre logique d'extraction et configuration de "
+"votre tableau de bord. Vous nous envoyez vos fichiers et nous prenons le "
+"relais."
+
+msgid "Can my team access the dashboards?"
+msgstr "Mon équipe peut-elle accéder aux tableaux de bord ?"
+
+msgid ""
+"Absolutely. You get admin access to invite anyone on your team. You control "
+"who sees what — give managers full access, or limit staff to specific "
+"locations or reports only."
+msgstr ""
+"Absolument. Vous avez un accès administrateur pour inviter n'importe qui "
+"dans votre équipe. Vous contrôlez qui voit quoi — donnez un accès complet "
+"aux managers, ou limitez le personnel à des sites ou rapports spécifiques."
+
+msgid "Is my data secure?"
+msgstr "Mes données sont-elles sécurisées ?"
+
+msgid ""
+"Yes. Each client's data is completely isolated — no other company can ever "
+"see your numbers. We use encrypted connections, role-based access controls, "
+"and full audit logging on every action."
+msgstr ""
+"Oui. Les données de chaque client sont entièrement isolées — aucune autre "
+"entreprise ne peut jamais voir vos chiffres. Nous utilisons des connexions "
+"chiffrées, des contrôles d'accès par rôle et un journal d'audit complet pour"
+" chaque action."
+
+msgid "What does it cost?"
+msgstr "Combien ça coûte ?"
+
+msgid ""
+"Pricing depends on the number of locations and data sources. Get in touch "
+"and we'll put together a plan that fits your business. No hidden fees, no "
+"lock-in contracts."
+msgstr ""
+"Les tarifs dépendent du nombre de sites et de sources de données. Contactez-"
+"nous et nous élaborerons un plan adapté à votre activité. Pas de frais "
+"cachés, pas de contrats à engagement."
+
+msgid "Ready to"
+msgstr "Prêt à"
+
+msgid "brew"
+msgstr "brasser"
+
+msgid "your data?"
+msgstr "vos données ?"
+
+msgid ""
+"Join 120+ South African venues already turning raw reports into revenue "
+"intelligence."
+msgstr ""
+"Rejoignez plus de 120 établissements sud-africains qui transforment déjà "
+"leurs rapports bruts en intelligence commerciale."
+
+msgid "Get Started"
+msgstr "Commencer"
+
+msgid "Let's brew something great"
+msgstr "Préparons quelque chose de grand"
+
+msgid ""
+"Tell us a bit about your business and we'll reach out to get you set up."
+msgstr ""
+"Parlez-nous un peu de votre activité et nous vous contacterons pour vous "
+"configurer."
+
+msgid "Your name"
+msgstr "Votre nom"
+
+msgid "Work email"
+msgstr "E-mail professionnel"
+
+msgid "Company / venue name"
+msgstr "Nom de l'entreprise / établissement"
+
+msgid "How can we help?"
+msgstr "Comment pouvons-nous vous aider ?"
+
+msgid "(optional)"
+msgstr "(facultatif)"
+
+msgid "e.g. 8 locations, currently using Excel..."
+msgstr "ex. 8 établissements, utilisant actuellement Excel..."
+
+msgid "Send to the DataBrew team →"
+msgstr "Envoyer à l'équipe DataBrew"
+
+msgid "We typically reply within a few hours."
+msgstr "Nous répondons généralement sous quelques heures."
+
+msgid "You're on the list!"
+msgstr "Vous êtes inscrit !"
+
+msgid ""
+"Someone from the DataBrew team will be in touch soon. Keep an eye on your "
+"inbox."
+msgstr ""
+"Un membre de l'équipe DataBrew vous contactera bientôt. Surveillez votre "
+"boîte de réception."
+
+msgid "Privacy"
+msgstr "Confidentialité"
+
+msgid "Terms"
+msgstr "Conditions"
+
+msgid "Support"
+msgstr "Assistance"
+
+msgid ""
+"Someone from the DataBrew team will be<br>in touch soon. Keep an eye on your"
+" inbox."
+msgstr ""
+"Un membre de l'équipe DataBrew vous<br>contactera bientôt. Surveillez votre "
+"boîte de réception."
+
+# Legal Center page translations
+
+msgid "Legal Center"
+msgstr "Centre juridique"
+
+msgid "Back to home"
+msgstr "Retour à l'accueil"
+
+msgid "Legal"
+msgstr "Juridique"
+
+msgid "Everything you need to know about using DataBrew — our privacy practices, terms of service, and how to get support."
+msgstr "Tout ce que vous devez savoir sur l'utilisation de DataBrew — nos pratiques de confidentialité, conditions d'utilisation et comment obtenir de l'aide."
+
+msgid "Last updated: 16 February 2026"
+msgstr "Dernière mise à jour : 16 février 2026"
+
+msgid "Who we are"
+msgstr "Qui sommes-nous"
+
+msgid "DataBrew is a data intelligence platform built for businesses that sell products across locations in Southern Africa and beyond. We help restaurants, bars, bottle stores, tuck shops, grocery stores, franchise groups, and any retail or hospitality operation turn raw point-of-sale data into revenue insights, product analytics, and delivery tracking dashboards."
+msgstr "DataBrew est une plateforme d'intelligence de données conçue pour les entreprises qui vendent des produits dans plusieurs points de vente en Afrique australe et au-delà. Nous aidons les restaurants, bars, cavistes, épiceries, groupes de franchises et toute opération de vente au détail ou d'hôtellerie à transformer les données brutes de points de vente en analyses de revenus, analyses de produits et tableaux de bord de suivi des livraisons."
+
+msgid "When we say \"we\", \"us\", or \"DataBrew\", we mean the DataBrew platform and its operators. When we say \"you\" or \"your\", we mean you as a user of our service."
+msgstr "Lorsque nous disons « nous » ou « DataBrew », nous désignons la plateforme DataBrew et ses opérateurs. Lorsque nous disons « vous » ou « votre », nous vous désignons en tant qu'utilisateur de notre service."
+
+msgid "What data we collect"
+msgstr "Quelles données nous collectons"
+
+msgid "We collect only what is necessary to provide our service:"
+msgstr "Nous ne collectons que ce qui est nécessaire pour fournir notre service :"
+
+msgid "Account information:"
+msgstr "Informations de compte :"
+
+msgid "email address, name, phone number, job title, and company/venue name when your account is created by an administrator."
+msgstr "adresse e-mail, nom, numéro de téléphone, titre du poste et nom de l'entreprise/établissement lorsque votre compte est créé par un administrateur."
+
+msgid "Business data:"
+msgstr "Données commerciales :"
+
+msgid "sales transactions, product catalogues, location/branch information, and pricing data that your organisation sends to us for processing and analysis."
+msgstr "transactions de vente, catalogues de produits, informations sur les succursales et données de prix que votre organisation nous envoie pour traitement et analyse."
+
+msgid "Usage data:"
+msgstr "Données d'utilisation :"
+
+msgid "login timestamps, IP addresses, pages visited, and actions taken within the platform for security auditing and service improvement."
+msgstr "horodatages de connexion, adresses IP, pages visitées et actions effectuées sur la plateforme pour l'audit de sécurité et l'amélioration du service."
+
+msgid "Contact submissions:"
+msgstr "Soumissions de contact :"
+
+msgid "name, email, company, and message when you use the \"Get Started\" form on our homepage."
+msgstr "nom, e-mail, entreprise et message lorsque vous utilisez le formulaire « Commencer » sur notre page d'accueil."
+
+msgid "We do not collect payment card details, personal identification numbers, or any data unrelated to your use of the platform."
+msgstr "Nous ne collectons pas les détails de cartes de paiement, les numéros d'identification personnelle ni aucune donnée sans rapport avec votre utilisation de la plateforme."
+
+msgid "How we use your data"
+msgstr "Comment nous utilisons vos données"
+
+msgid "Service delivery:"
+msgstr "Fourniture du service :"
+
+msgid "processing the data you send us through our pipeline (ingestion, validation, mapping, analytics) and displaying insights on your dashboard."
+msgstr "traitement des données que vous nous envoyez via notre pipeline (ingestion, validation, mapping, analyses) et affichage des informations sur votre tableau de bord."
+
+msgid "Account management:"
+msgstr "Gestion de compte :"
+
+msgid "authenticating your login, enforcing role-based access, and managing your organisation's tenant."
+msgstr "authentification de votre connexion, application de l'accès basé sur les rôles et gestion du locataire de votre organisation."
+
+msgid "Security:"
+msgstr "Sécurité :"
+
+msgid "detecting brute-force login attempts, logging access for audit compliance, and monitoring for unauthorised activity."
+msgstr "détection des tentatives de connexion par force brute, journalisation des accès pour la conformité d'audit et surveillance des activités non autorisées."
+
+msgid "Communication:"
+msgstr "Communication :"
+
+msgid "responding to your enquiries and notifying you of important changes to your account or the service."
+msgstr "réponse à vos demandes et notification des modifications importantes de votre compte ou du service."
+
+msgid "Multi-tenant data isolation"
+msgstr "Isolation des données multi-locataires"
+
+msgid "DataBrew is a multi-tenant platform. Your business data is strictly isolated from other organisations. Each tenant (client) has its own data boundary enforced at the database query level. Users from one tenant cannot access, view, or modify data belonging to another tenant. Internal DataBrew staff can only access client data for support purposes with appropriate authorisation."
+msgstr "DataBrew est une plateforme multi-locataires. Vos données commerciales sont strictement isolées des autres organisations. Chaque locataire (client) a sa propre limite de données appliquée au niveau des requêtes de base de données. Les utilisateurs d'un locataire ne peuvent pas accéder, voir ou modifier les données d'un autre locataire. Le personnel interne de DataBrew ne peut accéder aux données client qu'à des fins de support avec une autorisation appropriée."
+
+msgid "Data sharing"
+msgstr "Partage de données"
+
+msgid "We do not sell, rent, or trade your data to third parties. Your business data is shared only:"
+msgstr "Nous ne vendons, ne louons ni n'échangeons vos données à des tiers. Vos données commerciales ne sont partagées que :"
+
+msgid "With users within your own organisation (based on their assigned role and permissions)."
+msgstr "Avec les utilisateurs au sein de votre propre organisation (en fonction de leur rôle et de leurs permissions)."
+
+msgid "Via dashboard share links that you explicitly create, with visibility controls and optional expiry dates."
+msgstr "Via des liens de partage de tableau de bord que vous créez explicitement, avec des contrôles de visibilité et des dates d'expiration optionnelles."
+
+msgid "When required by law or valid legal process (e.g. a court order under South African law)."
+msgstr "Lorsque la loi l'exige ou en vertu d'une procédure juridique valide (par ex. une ordonnance du tribunal en vertu du droit sud-africain)."
+
+msgid "Data storage and security"
+msgstr "Stockage et sécurité des données"
+
+msgid "All data is stored in PostgreSQL databases with encrypted connections."
+msgstr "Toutes les données sont stockées dans des bases de données PostgreSQL avec des connexions chiffrées."
+
+msgid "Passwords are hashed using Django's PBKDF2 algorithm with SHA256 and are never stored in plain text."
+msgstr "Les mots de passe sont hachés à l'aide de l'algorithme PBKDF2 de Django avec SHA256 et ne sont jamais stockés en clair."
+
+msgid "Sessions expire after inactivity to prevent unauthorised access on shared devices."
+msgstr "Les sessions expirent après une période d'inactivité pour empêcher l'accès non autorisé sur les appareils partagés."
+
+msgid "Login attempts are rate-limited. Accounts are temporarily locked after repeated failed attempts."
+msgstr "Les tentatives de connexion sont limitées en fréquence. Les comptes sont temporairement verrouillés après des échecs répétés."
+
+msgid "All access is logged in an immutable audit trail."
+msgstr "Tous les accès sont enregistrés dans une piste d'audit immuable."
+
+msgid "Your rights (POPIA)"
+msgstr "Vos droits (POPIA)"
+
+msgid "Under the Protection of Personal Information Act (POPIA), you have the right to:"
+msgstr "En vertu de la loi sur la protection des informations personnelles (POPIA), vous avez le droit de :"
+
+msgid "Access"
+msgstr "Accéder à"
+
+msgid "your personal information held by DataBrew."
+msgstr "vos informations personnelles détenues par DataBrew."
+
+msgid "Correct"
+msgstr "Corriger"
+
+msgid "inaccurate or outdated information."
+msgstr "les informations inexactes ou obsolètes."
+
+msgid "Request deletion"
+msgstr "Demander la suppression"
+
+msgid "of your personal data (subject to our retention obligations)."
+msgstr "de vos données personnelles (sous réserve de nos obligations de conservation)."
+
+msgid "Object"
+msgstr "Vous opposer"
+
+msgid "to the processing of your personal information."
+msgstr "au traitement de vos informations personnelles."
+
+msgid "To exercise any of these rights, switch to the Support tab and contact us."
+msgstr "Pour exercer l'un de ces droits, passez à l'onglet Support et contactez-nous."
+
+msgid "Cookies"
+msgstr "Cookies"
+
+msgid "DataBrew uses essential cookies only. These are session cookies for authentication and CSRF protection tokens for form security. We do not use advertising cookies, tracking pixels, or third-party analytics scripts."
+msgstr "DataBrew utilise uniquement des cookies essentiels. Ce sont des cookies de session pour l'authentification et des jetons de protection CSRF pour la sécurité des formulaires. Nous n'utilisons pas de cookies publicitaires, de pixels de suivi ni de scripts d'analyse tiers."
+
+msgid "Changes to this policy"
+msgstr "Modifications de cette politique"
+
+msgid "We may update this privacy policy from time to time. Significant changes will be communicated via the platform or email. Continued use of DataBrew after changes constitutes acceptance of the updated policy."
+msgstr "Nous pouvons mettre à jour cette politique de confidentialité de temps à autre. Les modifications importantes seront communiquées via la plateforme ou par e-mail. L'utilisation continue de DataBrew après les modifications constitue l'acceptation de la politique mise à jour."
+
+msgid "1. Agreement"
+msgstr "1. Accord"
+
+msgid "By accessing or using the DataBrew platform, you agree to be bound by these Terms of Service. If you are using DataBrew on behalf of a business or organisation, you represent that you have the authority to bind that entity to these terms."
+msgstr "En accédant ou en utilisant la plateforme DataBrew, vous acceptez d'être lié par ces Conditions d'utilisation. Si vous utilisez DataBrew au nom d'une entreprise ou d'une organisation, vous déclarez avoir l'autorité pour engager cette entité à ces conditions."
+
+msgid "DataBrew provides a data intelligence service for businesses that sell products across locations, including restaurants, bars, bottle stores, grocery shops, tuck shops, franchise groups, and any retail or hospitality operation. Our platform covers data ingestion, product mapping, analytics dashboards, and delivery tracking. These terms govern your use of all features of the platform."
+msgstr "DataBrew fournit un service d'intelligence de données pour les entreprises qui vendent des produits dans plusieurs emplacements, y compris les restaurants, bars, cavistes, épiceries, groupes de franchises et toute opération de vente au détail ou d'hôtellerie. Notre plateforme couvre l'ingestion de données, le mapping de produits, les tableaux de bord analytiques et le suivi des livraisons. Ces conditions régissent votre utilisation de toutes les fonctionnalités de la plateforme."
+
+msgid "2. Accounts and access"
+msgstr "2. Comptes et accès"
+
+msgid "Account creation:"
+msgstr "Création de compte :"
+
+msgid "Accounts are created by DataBrew administrators or your organisation's admin. There is no self-registration. You receive your credentials from your administrator."
+msgstr "Les comptes sont créés par les administrateurs de DataBrew ou l'administrateur de votre organisation. Il n'y a pas d'auto-inscription. Vous recevez vos identifiants de votre administrateur."
+
+msgid "Credentials:"
+msgstr "Identifiants :"
+
+msgid "You are responsible for keeping your login credentials secure. Do not share your password with anyone. If you suspect unauthorised access, notify your administrator immediately."
+msgstr "Vous êtes responsable de la sécurité de vos identifiants de connexion. Ne partagez votre mot de passe avec personne. Si vous soupçonnez un accès non autorisé, informez immédiatement votre administrateur."
+
+msgid "Roles:"
+msgstr "Rôles :"
+
+msgid "Access is governed by your assigned role (e.g. client admin, client viewer, data engineer). Each role has specific permissions. Do not attempt to access features or data outside your assigned permissions."
+msgstr "L'accès est régi par votre rôle attribué (par ex. administrateur client, visualiseur client, ingénieur de données). Chaque rôle a des permissions spécifiques. N'essayez pas d'accéder à des fonctionnalités ou des données en dehors de vos permissions attribuées."
+
+msgid "Termination:"
+msgstr "Résiliation :"
+
+msgid "We may suspend or terminate access for violations of these terms, or at the request of your organisation's administrator."
+msgstr "Nous pouvons suspendre ou résilier l'accès en cas de violation de ces conditions, ou à la demande de l'administrateur de votre organisation."
+
+msgid "3. Your data"
+msgstr "3. Vos données"
+
+msgid "You own your data."
+msgstr "Vous êtes propriétaire de vos données."
+
+msgid "Sales transactions, product catalogues, location information, and any other business data provided to DataBrew remain your property. We do not claim ownership of your data."
+msgstr "Les transactions de vente, catalogues de produits, informations de localisation et toute autre donnée commerciale fournie à DataBrew restent votre propriété. Nous ne revendiquons pas la propriété de vos données."
+
+msgid "By providing your data to DataBrew (typically by sending files to our team, who then process and upload them on your behalf), you grant DataBrew a limited licence to process, transform, store, and display your data solely for the purpose of providing the service to you. This includes:"
+msgstr "En fournissant vos données à DataBrew (généralement en envoyant des fichiers à notre équipe, qui les traite et les télécharge en votre nom), vous accordez à DataBrew une licence limitée pour traiter, transformer, stocker et afficher vos données uniquement dans le but de vous fournir le service. Cela comprend :"
+
+msgid "Receiving and ingesting data files sent by your team via email, SFTP, or other delivery methods. This includes CSV, TSV, Excel, PDF, POS exports, and any other structured data format."
+msgstr "Réception et ingestion des fichiers de données envoyés par votre équipe par e-mail, SFTP ou d'autres méthodes de livraison. Cela inclut CSV, TSV, Excel, PDF, exportations POS et tout autre format de données structurées."
+
+msgid "Mapping raw product names to a standardised master catalogue."
+msgstr "Mapping des noms de produits bruts vers un catalogue maître standardisé."
+
+msgid "Aggregating transaction data for dashboard visualisation."
+msgstr "Agrégation des données de transaction pour la visualisation du tableau de bord."
+
+msgid "Generating analytics, trends, and insights from your data."
+msgstr "Génération d'analyses, de tendances et d'informations à partir de vos données."
+
+msgid "We will not use your business data for any purpose other than delivering the service to your organisation."
+msgstr "Nous n'utiliserons pas vos données commerciales à d'autres fins que la fourniture du service à votre organisation."
+
+msgid "4. Acceptable use"
+msgstr "4. Utilisation acceptable"
+
+msgid "You agree not to:"
+msgstr "Vous acceptez de ne pas :"
+
+msgid "Upload data you do not have the right to share (e.g. stolen or pirated data)."
+msgstr "Télécharger des données que vous n'avez pas le droit de partager (par ex. des données volées ou piratées)."
+
+msgid "Attempt to access other tenants' data or bypass access controls."
+msgstr "Tenter d'accéder aux données d'autres locataires ou contourner les contrôles d'accès."
+
+msgid "Use the platform for any illegal purpose or in violation of South African law."
+msgstr "Utiliser la plateforme à des fins illégales ou en violation de la loi sud-africaine."
+
+msgid "Reverse-engineer, decompile, or attempt to extract the source code of the platform."
+msgstr "Effectuer de l'ingénierie inverse, décompiler ou tenter d'extraire le code source de la plateforme."
+
+msgid "Introduce malware, scripts, or malicious content through file uploads."
+msgstr "Introduire des logiciels malveillants, des scripts ou du contenu malveillant via les téléchargements de fichiers."
+
+msgid "Overload the platform with excessive automated requests or scraping."
+msgstr "Surcharger la plateforme avec des requêtes automatisées excessives ou du scraping."
+
+msgid "5. Service availability"
+msgstr "5. Disponibilité du service"
+
+msgid "We strive to keep DataBrew available 24/7 but do not guarantee uninterrupted service. Planned maintenance, infrastructure issues, or force majeure events may cause temporary downtime. We will make reasonable efforts to notify you of scheduled maintenance in advance."
+msgstr "Nous nous efforçons de maintenir DataBrew disponible 24h/24 et 7j/7 mais ne garantissons pas un service ininterrompu. Des maintenances planifiées, des problèmes d'infrastructure ou des événements de force majeure peuvent causer des temps d'arrêt temporaires. Nous ferons des efforts raisonnables pour vous informer à l'avance des maintenances planifiées."
+
+msgid "DataBrew is provided \"as is\" without warranties of any kind, express or implied. We do not guarantee that analytics or insights generated from your data will be error-free or suitable for any specific business decision."
+msgstr "DataBrew est fourni « en l'état » sans garantie d'aucune sorte, expresse ou implicite. Nous ne garantissons pas que les analyses ou informations générées à partir de vos données seront sans erreur ou adaptées à une décision commerciale spécifique."
+
+msgid "6. Dashboard sharing"
+msgstr "6. Partage de tableau de bord"
+
+msgid "When you create a shared dashboard link, you are responsible for who receives that link. Shared links provide read-only access without authentication. You can control what data is visible (revenue, products, locations) and set expiry dates. You can revoke a shared link at any time."
+msgstr "Lorsque vous créez un lien de tableau de bord partagé, vous êtes responsable de qui reçoit ce lien. Les liens partagés fournissent un accès en lecture seule sans authentification. Vous pouvez contrôler quelles données sont visibles (revenus, produits, emplacements) et définir des dates d'expiration. Vous pouvez révoquer un lien partagé à tout moment."
+
+msgid "DataBrew logs all access to shared links for security purposes."
+msgstr "DataBrew enregistre tous les accès aux liens partagés à des fins de sécurité."
+
+msgid "7. Intellectual property"
+msgstr "7. Propriété intellectuelle"
+
+msgid "The DataBrew platform, including its design, code, branding, icons, and documentation, is the intellectual property of DataBrew. You may not copy, redistribute, or create derivative works from any part of the platform."
+msgstr "La plateforme DataBrew, y compris son design, code, image de marque, icônes et documentation, est la propriété intellectuelle de DataBrew. Vous ne pouvez pas copier, redistribuer ou créer des œuvres dérivées de toute partie de la plateforme."
+
+msgid "Your uploaded data and any reports you export (CSV, PDF) remain your property."
+msgstr "Vos données téléchargées et tout rapport que vous exportez (CSV, PDF) restent votre propriété."
+
+msgid "8. Analytics disclaimer"
+msgstr "8. Avertissement sur les analyses"
+
+msgid "DataBrew is an analytics and reporting tool. The dashboards, insights, trends, and figures we generate are based entirely on the data your organisation provides to us. We process and visualise this data, but we do not verify its accuracy at the source."
+msgstr "DataBrew est un outil d'analyse et de reporting. Les tableaux de bord, informations, tendances et chiffres que nous générons sont entièrement basés sur les données que votre organisation nous fournit. Nous traitons et visualisons ces données, mais nous ne vérifions pas leur exactitude à la source."
+
+msgid "The information displayed on DataBrew should not be treated as financial advice, auditing, or professional consulting. Any business decisions you make based on DataBrew analytics are your own responsibility. We recommend verifying critical figures with your own financial records before acting on them."
+msgstr "Les informations affichées sur DataBrew ne doivent pas être considérées comme des conseils financiers, un audit ou une consultation professionnelle. Toute décision commerciale que vous prenez sur la base des analyses de DataBrew relève de votre propre responsabilité. Nous vous recommandons de vérifier les chiffres critiques avec vos propres registres financiers avant d'agir."
+
+msgid "DataBrew does not guarantee that the data, calculations, or insights shown on the platform are free from errors. Data quality depends on the accuracy and completeness of the files provided to us by your organisation."
+msgstr "DataBrew ne garantit pas que les données, calculs ou informations affichés sur la plateforme sont exempts d'erreurs. La qualité des données dépend de l'exactitude et de l'exhaustivité des fichiers fournis par votre organisation."
+
+msgid "9. Limitation of liability"
+msgstr "9. Limitation de responsabilité"
+
+msgid "To the maximum extent permitted by South African law:"
+msgstr "Dans toute la mesure permise par la loi sud-africaine :"
+
+msgid "DataBrew shall not be liable for any indirect, incidental, special, or consequential damages arising from your use of the platform. This includes, but is not limited to, loss of revenue, loss of profit, loss of data, or loss of business opportunity."
+msgstr "DataBrew ne sera pas responsable des dommages indirects, accessoires, spéciaux ou consécutifs résultant de votre utilisation de la plateforme. Cela inclut, mais sans s'y limiter, la perte de revenus, la perte de bénéfices, la perte de données ou la perte d'opportunités commerciales."
+
+msgid "DataBrew shall not be liable for any losses resulting from business decisions made based on analytics, dashboards, or insights provided by the platform."
+msgstr "DataBrew ne sera pas responsable des pertes résultant de décisions commerciales prises sur la base d'analyses, de tableaux de bord ou d'informations fournis par la plateforme."
+
+msgid "DataBrew shall not be liable for inaccuracies in the data provided by your organisation, or for errors arising from incomplete or incorrectly formatted source files."
+msgstr "DataBrew ne sera pas responsable des inexactitudes dans les données fournies par votre organisation, ni des erreurs résultant de fichiers source incomplets ou mal formatés."
+
+msgid "Our total liability for any direct claim related to the service shall not exceed the fees paid by your organisation in the 12 months before the claim arose."
+msgstr "Notre responsabilité totale pour toute réclamation directe liée au service ne dépassera pas les frais payés par votre organisation au cours des 12 mois précédant la réclamation."
+
+msgid "Nothing in these terms excludes or limits our liability for fraud, gross negligence, or any liability that cannot be excluded under South African law."
+msgstr "Rien dans ces conditions n'exclut ou ne limite notre responsabilité en cas de fraude, de négligence grave ou de toute responsabilité qui ne peut être exclue en vertu de la loi sud-africaine."
+
+msgid "10. Data protection"
+msgstr "10. Protection des données"
+
+msgid "We process personal information in accordance with the Protection of Personal Information Act (POPIA). As a data operator, we take reasonable technical and organisational measures to protect the personal information we process on your behalf. For full details, see the Privacy tab."
+msgstr "Nous traitons les informations personnelles conformément à la loi sur la protection des informations personnelles (POPIA). En tant qu'opérateur de données, nous prenons des mesures techniques et organisationnelles raisonnables pour protéger les informations personnelles que nous traitons en votre nom. Pour plus de détails, consultez l'onglet Confidentialité."
+
+msgid "If a data breach occurs that affects your organisation's information, we will notify you as soon as reasonably possible and take immediate steps to contain and address the breach."
+msgstr "Si une violation de données survient affectant les informations de votre organisation, nous vous en informerons dès que raisonnablement possible et prendrons des mesures immédiates pour contenir et traiter la violation."
+
+msgid "11. Governing law"
+msgstr "11. Droit applicable"
+
+msgid "These terms are governed by the laws of the Republic of South Africa. Any disputes arising from these terms or your use of the platform will be subject to the jurisdiction of the courts of South Africa."
+msgstr "Ces conditions sont régies par les lois de la République d'Afrique du Sud. Tout litige découlant de ces conditions ou de votre utilisation de la plateforme sera soumis à la juridiction des tribunaux d'Afrique du Sud."
+
+msgid "12. Changes"
+msgstr "12. Modifications"
+
+msgid "We may update these terms from time to time. If we make significant changes, we will notify affected users via the platform or email. Continued use of DataBrew after changes take effect constitutes acceptance of the updated terms."
+msgstr "Nous pouvons mettre à jour ces conditions de temps à autre. Si nous apportons des modifications importantes, nous en informerons les utilisateurs concernés via la plateforme ou par e-mail. L'utilisation continue de DataBrew après l'entrée en vigueur des modifications constitue l'acceptation des conditions mises à jour."
+
+msgid "Questions about these terms? Switch to the Support tab and send us a message."
+msgstr "Des questions sur ces conditions ? Passez à l'onglet Support et envoyez-nous un message."
+
+msgid "Email us"
+msgstr "Écrivez-nous"
+
+msgid "Business hours"
+msgstr "Heures d'ouverture"
+
+msgid "Mon to Fri, 08:00 to 17:00 SAST"
+msgstr "Lun au Ven, 08h00 à 17h00 SAST"
+
+msgid "Response time"
+msgstr "Temps de réponse"
+
+msgid "We typically reply within a few hours during business days."
+msgstr "Nous répondons généralement dans les quelques heures pendant les jours ouvrables."
+
+msgid "Frequently asked questions"
+msgstr "Questions fréquemment posées"
+
+msgid "How do I upload my sales data?"
+msgstr "Comment télécharger mes données de ventes ?"
+
+msgid "Just email your data files to data@databrew.works and our team will process everything for you. We handle the ingestion, validation, mapping, and curation. Once processed, your data will appear on your dashboard automatically. No need to log in and upload anything yourself."
+msgstr "Envoyez simplement vos fichiers de données à data@databrew.works et notre équipe s'occupera de tout. Nous gérons l'ingestion, la validation, le mapping et la curation. Une fois traitées, vos données apparaîtront automatiquement sur votre tableau de bord. Pas besoin de vous connecter et de télécharger quoi que ce soit."
+
+msgid "What file formats are supported?"
+msgstr "Quels formats de fichiers sont supportés ?"
+
+msgid "We accept virtually any structured data format: CSV, TSV, Excel, PDF, POS system exports, and more. You can send files via email, SFTP, or any method that works for your business. Our team handles the rest. The only formats we don't support are image-based files (photos, scanned receipts). If your data is in a format we haven't seen before, we'll work with you to get it processed."
+msgstr "Nous acceptons pratiquement tous les formats de données structurées : CSV, TSV, Excel, PDF, exportations de systèmes POS, et plus encore. Vous pouvez envoyer des fichiers par e-mail, SFTP ou toute méthode qui convient à votre entreprise. Notre équipe s'occupe du reste. Les seuls formats que nous ne supportons pas sont les fichiers basés sur des images (photos, reçus scannés). Si vos données sont dans un format que nous n'avons pas encore vu, nous travaillerons avec vous pour les traiter."
+
+msgid "Why are some products showing as \"unmapped\"?"
+msgstr "Pourquoi certains produits apparaissent-ils comme « non mappés » ?"
+
+msgid "When we process your data, raw product names from your POS system are matched to our master product catalogue. New or unusual product names may not have a match yet. Our team will map these for you. If you notice something unmapped or incorrectly labelled, just let us know what the product is and we'll update it. Once mapped, the product will be recognised automatically in all future uploads."
+msgstr "Lorsque nous traitons vos données, les noms de produits bruts de votre système POS sont associés à notre catalogue de produits maître. Les noms de produits nouveaux ou inhabituels peuvent ne pas encore avoir de correspondance. Notre équipe les mappera pour vous. Si vous remarquez quelque chose de non mappé ou mal étiqueté, dites-nous simplement de quel produit il s'agit et nous le mettrons à jour. Une fois mappé, le produit sera reconnu automatiquement dans tous les téléchargements futurs."
+
+msgid "Can I share my dashboard with someone outside my organisation?"
+msgstr "Puis-je partager mon tableau de bord avec quelqu'un en dehors de mon organisation ?"
+
+msgid "Yes. From your dashboard, click the Share button to generate a read-only link. You control what's visible (revenue, products, locations), set an expiry date, and can revoke the link at any time. You can also send email invitations directly from the platform. Shared links do not require the recipient to have a DataBrew account."
+msgstr "Oui. Depuis votre tableau de bord, cliquez sur le bouton Partager pour générer un lien en lecture seule. Vous contrôlez ce qui est visible (revenus, produits, emplacements), définissez une date d'expiration et pouvez révoquer le lien à tout moment. Vous pouvez également envoyer des invitations par e-mail directement depuis la plateforme. Les liens partagés ne nécessitent pas que le destinataire ait un compte DataBrew."
+
+msgid "How do I export my data?"
+msgstr "Comment exporter mes données ?"
+
+msgid "Navigate to the Exports tab in your client portal. You can download your data as a CSV (for spreadsheets) or PDF (for reports). Choose your date range and optionally filter by location. The export includes all mapped transactions with revenue, quantities, and product details."
+msgstr "Accédez à l'onglet Exportations dans votre portail client. Vous pouvez télécharger vos données au format CSV (pour les tableurs) ou PDF (pour les rapports). Choisissez votre plage de dates et filtrez éventuellement par emplacement. L'exportation comprend toutes les transactions mappées avec les revenus, les quantités et les détails des produits."
+
+msgid "My account is locked. What do I do?"
+msgstr "Mon compte est verrouillé. Que dois-je faire ?"
+
+msgid "For security, accounts are temporarily locked after 5 failed login attempts. The lockout lasts 1 hour. If you can't wait, contact your administrator or use the form below and we can unlock your account manually. You can also use the Forgot Password link on the login page to reset your credentials."
+msgstr "Pour des raisons de sécurité, les comptes sont temporairement verrouillés après 5 tentatives de connexion échouées. Le verrouillage dure 1 heure. Si vous ne pouvez pas attendre, contactez votre administrateur ou utilisez le formulaire ci-dessous et nous pourrons déverrouiller votre compte manuellement. Vous pouvez également utiliser le lien Mot de passe oublié sur la page de connexion pour réinitialiser vos identifiants."
+
+msgid "What does VAT inclusive/exclusive mean on my dashboard?"
+msgstr "Que signifie TVA incluse/exclue sur mon tableau de bord ?"
+
+msgid "South African businesses typically record sales inclusive of 15% VAT. DataBrew stores both values. The VAT toggle on your dashboard lets you switch between viewing revenue including or excluding VAT. This is configured per data source based on how your POS exports the data."
+msgstr "Les entreprises sud-africaines enregistrent généralement les ventes TVA incluse à 15%. DataBrew stocke les deux valeurs. Le bouton TVA sur votre tableau de bord vous permet de basculer entre l'affichage des revenus TVA incluse ou TVA exclue. Ceci est configuré par source de données en fonction de la façon dont votre POS exporte les données."
+
+msgid "Send us a message"
+msgstr "Envoyez-nous un message"
+
+msgid "Can't find what you need? Describe your issue and we'll get back to you."
+msgstr "Vous ne trouvez pas ce dont vous avez besoin ? Décrivez votre problème et nous vous répondrons."
+
+msgid "John Smith"
+msgstr "Jean Dupont"
+
+msgid "john@restaurant.co.za"
+msgstr "jean@restaurant.co.za"
+
+msgid "Select a topic..."
+msgstr "Sélectionnez un sujet..."
+
+msgid "Data upload issue"
+msgstr "Problème de téléchargement de données"
+
+msgid "Dashboard or analytics"
+msgstr "Tableau de bord ou analyses"
+
+msgid "Account or login"
+msgstr "Compte ou connexion"
+
+msgid "Product mapping"
+msgstr "Mapping de produits"
+
+msgid "Exports or reports"
+msgstr "Exportations ou rapports"
+
+msgid "Billing or subscription"
+msgstr "Facturation ou abonnement"
+
+msgid "Something else"
+msgstr "Autre chose"
+
+msgid "Describe your issue"
+msgstr "Décrivez votre problème"
+
+msgid "Tell us what's happening and we'll help sort it out..."
+msgstr "Dites-nous ce qui se passe et nous vous aiderons à résoudre le problème..."
+
+msgid "Send message"
+msgstr "Envoyer le message"
+
+msgid "We'll reply to your email within one business day."
+msgstr "Nous répondrons à votre e-mail dans un délai d'un jour ouvrable."
+
+msgid "Message sent"
+msgstr "Message envoyé"
+
+msgid "Thanks for reaching out. We'll get back to you shortly."
+msgstr "Merci de nous avoir contactés. Nous vous répondrons rapidement."
+
+msgid "All rights reserved."
+msgstr "Tous droits réservés."

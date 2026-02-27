@@ -1,0 +1,66 @@
+{% extends 'base_client.html' %}
+{% block title %}Manage Shares — {{ tenant.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Shared Links</h1>
+  <p class="page-sub">Active and expired share links for {{ tenant.name }}.</p>
+</div>
+
+<div class="card" style="padding:0;overflow:hidden;">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Created</th>
+        <th>Expires</th>
+        <th>Views</th>
+        <th>Invites</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for share in shares %}
+      <tr>
+        <td style="font-weight:600;">{{ share.title|default:"Untitled" }}</td>
+        <td>{{ share.created_at|date:"d M Y, H:i" }}</td>
+        <td>{% if share.expires_at %}{{ share.expires_at|date:"d M Y, H:i" }}{% else %}Never{% endif %}</td>
+        <td>{{ share.view_count }}</td>
+        <td>{{ share.invites.count }}</td>
+        <td>
+          {% if not share.is_active %}
+            <span class="status-badge status-failed">Revoked</span>
+          {% elif share.is_expired %}
+            <span class="status-badge status-duplicate">Expired</span>
+          {% else %}
+            <span class="status-badge status-published">Active</span>
+          {% endif %}
+        </td>
+        <td style="text-align:right;">
+          {% if share.is_active and not share.is_expired %}
+            <button class="btn btn-sm btn-ghost"
+                    onclick="navigator.clipboard.writeText('{{ request.scheme }}://{{ request.get_host }}{{ share.share_url }}'); this.textContent='Copied!';">
+              Copy
+            </button>
+            <button class="btn btn-sm btn-ghost text-danger"
+                    hx-post="{% url 'portal:revoke_share' tenant.slug share.token %}"
+                    hx-confirm="Revoke this link? Anyone using it will lose access."
+                    hx-target="closest tr"
+                    hx-swap="outerHTML">
+              Revoke
+            </button>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="7" class="empty-state" style="padding:var(--sp-6);">
+          No shared links yet. Share your dashboard from the Dashboard page.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

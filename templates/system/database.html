@@ -1,0 +1,685 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Database Schema — DataBrew{% endblock %}
+{% block toolbar_title %}Database Schema{% endblock %}
+{% block toolbar_crumb %}/ System{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ══════════════════════════════════════════════════════════════
+   DATABASE SCHEMA VIEWER — immersive dark-glass design
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── Animated dot-grid background ── */
+.db-wrap {
+  position: relative; min-height: 100vh; padding-bottom: 2rem;
+}
+.db-wrap::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image: radial-gradient(circle, var(--edge-1) 1px, transparent 1px);
+  background-size: 28px 28px; opacity: .35;
+  animation: gridDrift 20s linear infinite;
+}
+@keyframes gridDrift { from { background-position: 0 0; } to { background-position: 28px 28px; } }
+.db-wrap > * { position: relative; z-index: 1; }
+
+/* ── Hero banner ── */
+.db-hero {
+  position: relative; overflow: hidden;
+  background: linear-gradient(135deg, var(--brand-soft) 0%, rgba(128,128,128,.04) 50%, var(--brand-soft) 100%);
+  border: 1px solid var(--edge-0); border-radius: var(--r3, 12px);
+  padding: 1.8rem 2rem 1.4rem; margin-bottom: 1.2rem;
+}
+.db-hero::before {
+  content: ''; position: absolute; top: -80px; right: -80px;
+  width: 300px; height: 300px; border-radius: 50%;
+  background: radial-gradient(circle, var(--brand-glow), transparent 70%);
+  animation: heroOrb 8s ease-in-out infinite alternate;
+}
+.db-hero::after {
+  content: ''; position: absolute; bottom: -60px; left: -40px;
+  width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, var(--brand-glow), transparent 70%);
+  animation: heroOrb 10s ease-in-out infinite alternate-reverse;
+}
+@keyframes heroOrb { from { transform: scale(1) translate(0,0); } to { transform: scale(1.3) translate(20px,-15px); } }
+
+.db-hero-inner { position: relative; z-index: 1; display: flex; align-items: flex-start; gap: 2rem; flex-wrap: wrap; }
+.db-hero-text { flex: 1; min-width: 250px; }
+.db-hero h1 {
+  font-size: 1.5rem; font-weight: 800; color: var(--ink-0); margin: 0 0 .3rem;
+  letter-spacing: -.02em;
+}
+.db-hero h1 span { color: var(--brand); -webkit-text-fill-color: var(--brand); }
+.db-hero-sub { font-size: .82rem; color: var(--ink-3); line-height: 1.5; }
+
+/* ── Orbital mini visualization ── */
+.db-orbit {
+  width: 200px; height: 200px; position: relative; flex-shrink: 0;
+}
+.db-orbit-ring {
+  position: absolute; border: 1px dashed var(--edge-1); border-radius: 50%;
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+  animation: orbitSpin linear infinite;
+}
+.db-orbit-ring:nth-child(1) { width: 80px; height: 80px; animation-duration: 12s; }
+.db-orbit-ring:nth-child(2) { width: 130px; height: 130px; animation-duration: 18s; animation-direction: reverse; }
+.db-orbit-ring:nth-child(3) { width: 180px; height: 180px; animation-duration: 25s; }
+@keyframes orbitSpin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+.db-orbit-node {
+  position: absolute; width: 10px; height: 10px; border-radius: 50%;
+  top: -5px; left: 50%; transform: translateX(-50%);
+  box-shadow: 0 0 8px currentColor;
+}
+
+/* ── KPI cards ── */
+.db-kpis {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: .6rem; margin-bottom: 1.4rem;
+}
+.db-kpi {
+  background: var(--bg-2); border: 1px solid var(--edge-0); border-radius: var(--r2);
+  padding: 1rem 1.2rem; position: relative; overflow: hidden;
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+}
+.db-kpi:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,.08);
+  border-color: var(--edge-2);
+}
+.db-kpi::after {
+  content: ''; position: absolute; top: 0; right: 0;
+  width: 60px; height: 60px; border-radius: 0 0 0 60px;
+  opacity: .06;
+}
+.db-kpi::after { background: var(--brand); }
+.db-kpi-v {
+  font-size: 1.6rem; font-weight: 800; color: var(--ink-0);
+  font-variant-numeric: tabular-nums; letter-spacing: -.02em;
+}
+.db-kpi-v { color: var(--brand); }
+.db-kpi-l {
+  font-size: .68rem; color: var(--ink-3); font-weight: 600;
+  text-transform: uppercase; letter-spacing: .06em; margin-top: .2rem;
+}
+
+/* ── Toolbar ── */
+.db-toolbar {
+  display: flex; align-items: center; gap: .5rem; margin-bottom: 1.2rem; flex-wrap: wrap;
+}
+.db-search {
+  flex: 1; min-width: 200px; padding: .55rem .85rem .55rem 2.2rem;
+  background: var(--bg-2); border: 1px solid var(--edge-0);
+  border-radius: 20px; color: var(--ink-0); font-size: .8rem;
+  transition: all .2s;
+}
+.db-search:focus {
+  border-color: var(--brand); outline: none;
+  box-shadow: 0 0 0 3px var(--brand-soft), 0 4px 12px rgba(0,0,0,.06);
+  background: var(--bg-1);
+}
+.db-search::placeholder { color: var(--ink-4); }
+.db-search-wrap {
+  position: relative; flex: 1; min-width: 200px;
+}
+.db-search-wrap svg {
+  position: absolute; left: .75rem; top: 50%; transform: translateY(-50%);
+  width: 14px; height: 14px; color: var(--ink-4); pointer-events: none;
+}
+
+.db-btn {
+  padding: .45rem .85rem; font-size: .7rem; font-weight: 600;
+  background: var(--bg-2); color: var(--ink-2); border: 1px solid var(--edge-0);
+  border-radius: 20px; cursor: pointer; transition: all .2s;
+  white-space: nowrap;
+}
+.db-btn:hover {
+  background: var(--brand-soft); color: var(--brand); border-color: var(--brand);
+  box-shadow: 0 2px 8px var(--brand-soft);
+}
+.db-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+.db-btn-group { display: flex; gap: 0; }
+.db-btn-group .db-btn { border-radius: 0; border-right-width: 0; }
+.db-btn-group .db-btn:first-child { border-radius: 20px 0 0 20px; }
+.db-btn-group .db-btn:last-child { border-radius: 0 20px 20px 0; border-right-width: 1px; }
+
+/* ── Legend ── */
+.db-legend {
+  display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1.2rem;
+  padding: .6rem 1rem; background: var(--bg-2); border: 1px solid var(--edge-0);
+  border-radius: 20px; font-size: .66rem;
+}
+.db-legend-item { display: flex; align-items: center; gap: .3rem; color: var(--ink-3); }
+
+/* ── App group ── */
+.db-app { margin-bottom: 1.6rem; animation: fadeUp .4s ease both; }
+.db-app:nth-child(1) { animation-delay: .05s; }
+.db-app:nth-child(2) { animation-delay: .1s; }
+.db-app:nth-child(3) { animation-delay: .15s; }
+.db-app:nth-child(4) { animation-delay: .2s; }
+.db-app:nth-child(5) { animation-delay: .25s; }
+.db-app:nth-child(6) { animation-delay: .3s; }
+.db-app:nth-child(7) { animation-delay: .35s; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+.db-app-hd {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .65rem 1.1rem; border-radius: 10px;
+  background: var(--bg-2); border: 1px solid var(--edge-0);
+  cursor: pointer; user-select: none; transition: all .2s;
+  position: relative; overflow: hidden;
+}
+.db-app-hd::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+  border-radius: 10px 0 0 10px;
+}
+.db-app-hd:hover { border-color: var(--edge-2); transform: translateX(2px); }
+.db-app-dot {
+  width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+  box-shadow: 0 0 6px currentColor;
+}
+.db-app-name { font-weight: 700; font-size: .88rem; color: var(--ink-0); }
+.db-app-stats { display: flex; gap: .8rem; margin-left: auto; align-items: center; }
+.db-app-stat {
+  font-size: .68rem; color: var(--ink-3); font-variant-numeric: tabular-nums;
+  display: flex; align-items: center; gap: .25rem;
+}
+.db-app-stat svg { width: 12px; height: 12px; opacity: .5; }
+.db-app-chev {
+  width: 16px; height: 16px; color: var(--ink-3);
+  transition: transform .25s cubic-bezier(.4,0,.2,1); flex-shrink: 0;
+}
+.db-app.collapsed .db-app-chev { transform: rotate(-90deg); }
+.db-app.collapsed .db-cards { max-height: 0; overflow: hidden; opacity: 0; margin-top: 0; }
+
+/* ── Card grid ── */
+.db-cards {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: .6rem; margin-top: .6rem;
+  max-height: 4000px; opacity: 1;
+  transition: max-height .4s ease, opacity .3s ease, margin-top .3s ease;
+}
+
+/* ── Model card ── */
+.db-card {
+  background: var(--bg-1); border: 1px solid var(--edge-0); border-radius: 10px;
+  overflow: hidden;
+  transition: all .25s cubic-bezier(.4,0,.2,1);
+  position: relative;
+}
+.db-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--card-color, var(--edge-1));
+}
+.db-card:hover {
+  border-color: var(--card-color, var(--edge-2));
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,.06), 0 0 0 1px rgba(var(--card-glow, 128,128,128), .1);
+}
+.db-card.highlighted {
+  border-color: var(--brand) !important;
+  animation: cardGlow 1.5s ease-in-out 2;
+}
+@keyframes cardGlow {
+  0%, 100% { box-shadow: 0 0 0 2px var(--brand-glow), 0 0 20px var(--brand-soft); }
+  50% { box-shadow: 0 0 0 3px var(--brand-glow), 0 0 40px var(--brand-glow); }
+}
+
+.db-card-hd {
+  padding: .75rem 1rem; cursor: pointer; display: flex; align-items: center;
+  gap: .5rem; user-select: none; transition: background .15s;
+}
+.db-card-hd:hover { background: var(--bg-2); }
+.db-card-info { flex: 1; min-width: 0; }
+.db-card-name { font-weight: 700; font-size: .84rem; color: var(--ink-0); }
+.db-card-tbl {
+  font-family: var(--font-mono, monospace); font-size: .62rem; color: var(--ink-4);
+  margin-top: .15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* Row count with mini bar */
+.db-card-rowcol { display: flex; flex-direction: column; align-items: flex-end; gap: .2rem; }
+.db-card-rows {
+  font-weight: 800; font-size: .82rem; font-variant-numeric: tabular-nums;
+  white-space: nowrap; letter-spacing: -.01em;
+}
+.db-card-bar {
+  width: 50px; height: 3px; border-radius: 2px; overflow: hidden;
+  background: var(--edge-0);
+}
+.db-card-bar-fill {
+  height: 100%; border-radius: 2px;
+  transition: width .6s cubic-bezier(.4,0,.2,1);
+}
+
+.db-card-chev {
+  width: 14px; height: 14px; color: var(--ink-4);
+  transition: transform .25s cubic-bezier(.4,0,.2,1); flex-shrink: 0;
+}
+.db-card.open .db-card-chev { transform: rotate(90deg); }
+
+/* ── Fields list ── */
+.db-card-fields {
+  border-top: 1px solid var(--edge-0);
+  max-height: 0; overflow: hidden;
+  transition: max-height .4s cubic-bezier(.4,0,.2,1);
+}
+.db-card.open .db-card-fields { max-height: 2000px; }
+
+.db-field {
+  display: flex; align-items: center; gap: .35rem;
+  padding: .3rem 1rem; font-size: .72rem;
+  border-bottom: 1px solid rgba(128,128,128,.06);
+  transition: all .15s;
+}
+.db-field:last-child { border-bottom: none; }
+.db-field:nth-child(odd) { background: rgba(128,128,128,.02); }
+.db-field.clickable { cursor: pointer; }
+.db-field.clickable:hover {
+  background: var(--brand-soft);
+  padding-left: 1.15rem;
+}
+.db-field.clickable::before {
+  content: ''; width: 0; height: 100%; position: absolute; left: 0; top: 0;
+  background: var(--brand); transition: width .15s;
+}
+.db-field.clickable { position: relative; }
+.db-field.clickable:hover::before { width: 2px; }
+
+.db-fname {
+  font-family: var(--font-mono, monospace); color: var(--ink-1);
+  min-width: 130px; flex-shrink: 0; font-size: .72rem;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.db-ftype {
+  font-family: var(--font-mono, monospace); color: var(--ink-4);
+  font-size: .64rem; min-width: 70px;
+}
+.db-badges { display: flex; gap: .2rem; flex-wrap: wrap; }
+.db-badge {
+  font-size: .5rem; padding: 1.5px 5px; border-radius: 4px;
+  font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+  line-height: 1.4;
+}
+.db-badge.pk  { background: var(--brand-soft); color: var(--brand); }
+.db-badge.fk  { background: linear-gradient(135deg, rgba(59,130,246,.15), rgba(59,130,246,.08)); color: #3b82f6; }
+.db-badge.o2o { background: var(--brand-soft); color: var(--brand); }
+.db-badge.m2m { background: linear-gradient(135deg, rgba(16,185,129,.15), rgba(16,185,129,.08)); color: #10b981; }
+.db-badge.uq  { background: linear-gradient(135deg, rgba(245,158,11,.15), rgba(245,158,11,.08)); color: #d97706; }
+.db-badge.idx { background: linear-gradient(135deg, rgba(6,182,212,.15), rgba(6,182,212,.08)); color: #0891b2; }
+.db-badge.null { background: rgba(128,128,128,.08); color: var(--ink-4); }
+
+.db-ftarget {
+  font-size: .62rem; color: var(--ink-3);
+  margin-left: auto; font-family: var(--font-mono, monospace);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  padding: 1px 6px; border-radius: 4px;
+  background: rgba(59,130,246,.06); border: 1px solid rgba(59,130,246,.12);
+  transition: all .15s;
+}
+.db-field.clickable:hover .db-ftarget {
+  background: rgba(59,130,246,.12); border-color: rgba(59,130,246,.25);
+  color: #3b82f6;
+}
+
+/* ── Compact view ── */
+.view-compact .db-cards { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .4rem; }
+.view-compact .db-card-fields { max-height: 0 !important; }
+.view-compact .db-card-chev { display: none; }
+.view-compact .db-card-tbl { display: none; }
+.view-compact .db-card-hd { padding: .5rem .75rem; }
+.view-compact .db-card-bar { display: none; }
+.view-compact .db-card { border-radius: 8px; }
+
+/* ── ERD view ── */
+.view-erd .db-cards { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.view-erd .db-card.open .db-card-fields { max-height: 600px; overflow-y: auto; }
+.view-erd .db-card-fields::-webkit-scrollbar { width: 3px; }
+.view-erd .db-card-fields::-webkit-scrollbar-thumb { background: var(--edge-1); border-radius: 3px; }
+
+/* ── SVG relationship overlay ── */
+#relSvg {
+  position: fixed; inset: 0; pointer-events: none; z-index: 50;
+  opacity: 0; transition: opacity .3s;
+}
+#relSvg.active { opacity: 1; }
+#relSvg line {
+  stroke: var(--brand); stroke-width: 2; stroke-dasharray: 6 4;
+  animation: dashFlow .8s linear infinite;
+}
+@keyframes dashFlow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -10; } }
+#relSvg circle { fill: var(--brand); }
+
+/* ── Responsive ── */
+@media (max-width: 700px) {
+  .db-cards { grid-template-columns: 1fr; }
+  .db-kpis { grid-template-columns: repeat(2, 1fr); }
+  .db-hero-inner { flex-direction: column; }
+  .db-orbit { display: none; }
+}
+
+/* ── Utility ── */
+.db-app[style*="display: none"] ~ .db-app { animation: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="db-wrap">
+
+{# ── Hero Banner ── #}
+<div class="db-hero">
+  <div class="db-hero-inner">
+    <div class="db-hero-text">
+      <h1>Database <span>Schema</span></h1>
+      <div class="db-hero-sub">
+        Live introspection of <strong>{{ total_tables }}</strong> models across <strong>{{ total_apps }}</strong> apps.
+        Click any card to inspect fields — click FK fields to navigate relationships.
+      </div>
+    </div>
+    <div class="db-orbit">
+      <div class="db-orbit-ring">
+        <div class="db-orbit-node" style="color:#3b82f6;background:#3b82f6;"></div>
+      </div>
+      <div class="db-orbit-ring">
+        <div class="db-orbit-node" style="color:var(--brand);background:var(--brand);"></div>
+        <div class="db-orbit-node" style="color:#f97316;background:#f97316;position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);top:auto;"></div>
+      </div>
+      <div class="db-orbit-ring">
+        <div class="db-orbit-node" style="color:#10b981;background:#10b981;"></div>
+        <div class="db-orbit-node" style="color:#06b6d4;background:#06b6d4;position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);top:auto;"></div>
+        <div class="db-orbit-node" style="color:#f43f5e;background:#f43f5e;position:absolute;top:50%;left:-5px;transform:translateY(-50%);"></div>
+      </div>
+      {# Center icon #}
+      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:32px;height:32px;background:var(--bg-2);border:2px solid var(--edge-1);border-radius:50%;display:flex;align-items:center;justify-content:center;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ── KPI Summary ── #}
+<div class="db-kpis">
+  <div class="db-kpi">
+    <div class="db-kpi-v" data-count="{{ total_tables }}">0</div>
+    <div class="db-kpi-l">Tables</div>
+  </div>
+  <div class="db-kpi">
+    <div class="db-kpi-v" data-count="{{ total_rows }}">0</div>
+    <div class="db-kpi-l">Total Rows</div>
+  </div>
+  <div class="db-kpi">
+    <div class="db-kpi-v" data-count="{{ total_apps }}">0</div>
+    <div class="db-kpi-l">Apps</div>
+  </div>
+  <div class="db-kpi">
+    <div class="db-kpi-v" data-count="{{ total_rels }}">0</div>
+    <div class="db-kpi-l">Relationships</div>
+  </div>
+</div>
+
+{# ── Toolbar ── #}
+<div class="db-toolbar">
+  <div class="db-search-wrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="schemaSearch" class="db-search" placeholder="Search models, fields, tables...">
+  </div>
+  <button class="db-btn" onclick="toggleAllCards(true)">Expand All</button>
+  <button class="db-btn" onclick="toggleAllCards(false)">Collapse All</button>
+  <div class="db-btn-group">
+    <button class="db-btn active" data-view="detailed" onclick="setView('detailed', this)">Detailed</button>
+    <button class="db-btn" data-view="compact" onclick="setView('compact', this)">Compact</button>
+    <button class="db-btn" data-view="erd" onclick="setView('erd', this)">ERD</button>
+  </div>
+</div>
+
+{# ── Legend ── #}
+<div class="db-legend">
+  <div class="db-legend-item"><span class="db-badge pk">PK</span> Primary Key</div>
+  <div class="db-legend-item"><span class="db-badge fk">FK</span> Foreign Key</div>
+  <div class="db-legend-item"><span class="db-badge o2o">1:1</span> One-to-One</div>
+  <div class="db-legend-item"><span class="db-badge m2m">M2M</span> Many-to-Many</div>
+  <div class="db-legend-item"><span class="db-badge uq">UQ</span> Unique</div>
+  <div class="db-legend-item"><span class="db-badge idx">IDX</span> Indexed</div>
+  <div class="db-legend-item"><span class="db-badge null">NULL</span> Nullable</div>
+</div>
+
+{# ── SVG relationship line overlay ── #}
+<svg id="relSvg"></svg>
+
+{# ── App Groups ── #}
+<div id="schemaContainer">
+{% for app_label, group in app_groups.items %}
+<div class="db-app" data-app="{{ app_label }}">
+  <div class="db-app-hd" onclick="toggleAppGroup(this)" style="--app-color: {{ group.color.text }};">
+    <span class="db-app-dot" style="background: {{ group.color.text }}; color: {{ group.color.text }};"></span>
+    <span class="db-app-name">{{ group.display_name }}</span>
+    <div class="db-app-stats">
+      <span class="db-app-stat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        {{ group.models|length }} model{{ group.models|length|pluralize }}
+      </span>
+      <span class="db-app-stat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        {{ group.total_rows|intcomma }} rows
+      </span>
+    </div>
+    <svg class="db-app-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="db-cards">
+    {% for m in group.models %}
+    <div class="db-card"
+         id="card-{{ m.table_id }}"
+         data-table-id="{{ m.table_id }}"
+         data-rows="{{ m.row_count }}"
+         style="--card-color: {{ group.color.text }}; --card-glow: {{ group.color.glow }};">
+      <div class="db-card-hd" onclick="toggleCard(this)">
+        <div class="db-card-info">
+          <div class="db-card-name">{{ m.verbose_name }}</div>
+          <div class="db-card-tbl">{{ m.db_table }}</div>
+        </div>
+        <div class="db-card-rowcol">
+          <div class="db-card-rows" style="color: {{ group.color.text }};">
+            {% if m.row_count >= 0 %}{{ m.row_count|intcomma }}{% else %}&mdash;{% endif %}
+          </div>
+          <div class="db-card-bar">
+            <div class="db-card-bar-fill" style="background: {{ group.color.text }}; width: 0%;" data-pct="{% widthratio m.row_count max_rows 100 %}"></div>
+          </div>
+        </div>
+        <svg class="db-card-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 6 15 12 9 18"/></svg>
+      </div>
+      <div class="db-card-fields">
+        {% for f in m.fields %}
+        <div class="db-field{% if f.is_fk or f.is_o2o or f.is_m2m %} clickable{% endif %}"
+             {% if f.target %}onclick="highlightTarget('{{ f.target }}')"{% endif %}>
+          <span class="db-fname">{{ f.name }}</span>
+          <span class="db-ftype">{{ f.type_label }}</span>
+          <span class="db-badges">
+            {% if f.is_pk %}<span class="db-badge pk">PK</span>{% endif %}
+            {% if f.is_fk %}<span class="db-badge fk">FK</span>{% endif %}
+            {% if f.is_o2o %}<span class="db-badge o2o">1:1</span>{% endif %}
+            {% if f.is_m2m %}<span class="db-badge m2m">M2M</span>{% endif %}
+            {% if f.is_unique and not f.is_pk %}<span class="db-badge uq">UQ</span>{% endif %}
+            {% if f.is_indexed %}<span class="db-badge idx">IDX</span>{% endif %}
+            {% if f.is_nullable %}<span class="db-badge null">NULL</span>{% endif %}
+          </span>
+          {% if f.target %}<span class="db-ftarget">&rarr; {{ f.target }}</span>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endfor %}
+</div>
+
+</div>{# .db-wrap #}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+/* ══════════════════════════════════════════════════════════════
+   DATABASE SCHEMA VIEWER — interactive JS
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── Animated number counters ── */
+(function() {
+  document.querySelectorAll('.db-kpi-v[data-count]').forEach(function(el) {
+    var target = parseInt(el.dataset.count, 10);
+    if (isNaN(target) || target === 0) { el.textContent = '0'; return; }
+    var duration = Math.min(1200, Math.max(400, Math.log10(target) * 300));
+    var start = performance.now();
+    function tick(now) {
+      var progress = Math.min((now - start) / duration, 1);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      var val = Math.round(eased * target);
+      el.textContent = val.toLocaleString();
+      if (progress < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
+})();
+
+/* ── Animate mini bar fills ── */
+setTimeout(function() {
+  document.querySelectorAll('.db-card-bar-fill[data-pct]').forEach(function(el) {
+    var pct = parseInt(el.dataset.pct, 10) || 0;
+    el.style.width = Math.max(pct, 2) + '%';
+  });
+}, 200);
+
+/* ── Card expand/collapse ── */
+function toggleCard(hd) {
+  var card = hd.closest('.db-card');
+  card.classList.toggle('open');
+  /* Draw relationship lines in ERD mode */
+  if (document.getElementById('schemaContainer').classList.contains('view-erd') && card.classList.contains('open')) {
+    drawRelationLines(card);
+  } else {
+    clearRelLines();
+  }
+}
+
+function toggleAppGroup(hd) {
+  hd.closest('.db-app').classList.toggle('collapsed');
+}
+
+function toggleAllCards(expand) {
+  document.querySelectorAll('.db-card').forEach(function(c) {
+    if (expand) c.classList.add('open');
+    else c.classList.remove('open');
+  });
+  if (!expand) clearRelLines();
+}
+
+/* ── View toggle ── */
+function setView(mode, btn) {
+  document.querySelectorAll('.db-btn-group .db-btn').forEach(function(b) { b.classList.remove('active'); });
+  btn.classList.add('active');
+  var ct = document.getElementById('schemaContainer');
+  ct.classList.remove('view-compact', 'view-erd');
+  if (mode !== 'detailed') ct.classList.add('view-' + mode);
+  if (mode === 'compact') {
+    document.querySelectorAll('.db-card.open').forEach(function(c) { c.classList.remove('open'); });
+  }
+  if (mode === 'erd') {
+    /* Auto-expand all in ERD mode */
+    document.querySelectorAll('.db-card').forEach(function(c) { c.classList.add('open'); });
+  }
+  clearRelLines();
+}
+
+/* ── FK target highlighting ── */
+var _hlTimeout;
+function highlightTarget(tableId) {
+  document.querySelectorAll('.db-card.highlighted').forEach(function(c) {
+    c.classList.remove('highlighted');
+  });
+  if (_hlTimeout) clearTimeout(_hlTimeout);
+
+  var card = document.getElementById('card-' + tableId);
+  if (!card) return;
+
+  var app = card.closest('.db-app');
+  if (app && app.classList.contains('collapsed')) app.classList.remove('collapsed');
+
+  card.classList.add('highlighted');
+  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+  _hlTimeout = setTimeout(function() { card.classList.remove('highlighted'); }, 3500);
+}
+
+/* ── SVG relationship lines ── */
+var RELS = {{ rels_json|safe }};
+
+function drawRelationLines(card) {
+  clearRelLines();
+  var svg = document.getElementById('relSvg');
+  var tableId = card.dataset.tableId;
+  if (!tableId) return;
+
+  var matching = RELS.filter(function(r) { return r.source === tableId; });
+  if (!matching.length) return;
+
+  svg.classList.add('active');
+  var srcRect = card.getBoundingClientRect();
+  var sx = srcRect.right;
+  var sy = srcRect.top + srcRect.height / 2;
+
+  matching.forEach(function(r) {
+    var target = document.getElementById('card-' + r.target);
+    if (!target) return;
+    var tRect = target.getBoundingClientRect();
+    var tx = tRect.left;
+    var ty = tRect.top + tRect.height / 2;
+
+    var line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', sx); line.setAttribute('y1', sy);
+    line.setAttribute('x2', tx); line.setAttribute('y2', ty);
+    svg.appendChild(line);
+
+    /* Target dot */
+    var dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    dot.setAttribute('cx', tx); dot.setAttribute('cy', ty); dot.setAttribute('r', 4);
+    svg.appendChild(dot);
+  });
+}
+
+function clearRelLines() {
+  var svg = document.getElementById('relSvg');
+  svg.classList.remove('active');
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+}
+
+/* ── Search / Filter ── */
+document.getElementById('schemaSearch').addEventListener('input', function(e) {
+  var q = e.target.value.toLowerCase().trim();
+  document.querySelectorAll('.db-card').forEach(function(card) {
+    var text = card.textContent.toLowerCase();
+    card.style.display = text.includes(q) || !q ? '' : 'none';
+  });
+  document.querySelectorAll('.db-app').forEach(function(app) {
+    var hasVisible = false;
+    app.querySelectorAll('.db-card').forEach(function(c) {
+      if (c.style.display !== 'none') hasVisible = true;
+    });
+    app.style.display = hasVisible ? '' : 'none';
+  });
+});
+
+/* ── Keyboard shortcut: Escape to clear search ── */
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    var search = document.getElementById('schemaSearch');
+    if (search.value) {
+      search.value = '';
+      search.dispatchEvent(new Event('input'));
+      search.blur();
+    }
+  }
+});
+</script>
+{% endblock %}

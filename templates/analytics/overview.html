@@ -1,0 +1,494 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Analytics — DataBrew{% endblock %}
+{% block toolbar_title %}Analytics{% endblock %}
+{% block toolbar_crumb %}/ Overview{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ══════════════════════════════════════════════════════════════
+   ANALYTICS DASHBOARD — immersive design
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── Animated dot-grid background ── */
+.an-wrap { position: relative; min-height: 100vh; padding-bottom: 2rem; }
+.an-wrap::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image: radial-gradient(circle, var(--edge-1) 1px, transparent 1px);
+  background-size: 28px 28px; opacity: .35;
+  animation: anGrid 20s linear infinite;
+}
+@keyframes anGrid { from { background-position: 0 0; } to { background-position: 28px 28px; } }
+.an-wrap > * { position: relative; z-index: 1; }
+
+/* ── Hero banner ── */
+.an-hero {
+  position: relative; overflow: hidden;
+  background: linear-gradient(135deg, var(--brand-soft) 0%, rgba(128,128,128,.04) 50%, var(--brand-soft) 100%);
+  border: 1px solid var(--edge-0); border-radius: 16px;
+  padding: 1.8rem 2rem 1.4rem; margin-bottom: 1.2rem;
+}
+.an-hero::before {
+  content: ''; position: absolute; top: -80px; right: -80px;
+  width: 300px; height: 300px; border-radius: 50%;
+  background: radial-gradient(circle, var(--brand-glow), transparent 70%);
+  animation: anOrb 8s ease-in-out infinite alternate;
+}
+.an-hero::after {
+  content: ''; position: absolute; bottom: -60px; left: -40px;
+  width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, var(--brand-glow), transparent 70%);
+  animation: anOrb 10s ease-in-out infinite alternate-reverse;
+}
+@keyframes anOrb { from { transform: scale(1) translate(0,0); } to { transform: scale(1.3) translate(20px,-15px); } }
+
+.an-hero-inner {
+  position: relative; z-index: 1;
+  display: flex; align-items: flex-start; gap: 2rem; flex-wrap: wrap;
+}
+.an-hero-text { flex: 1; min-width: 250px; }
+.an-hero h1 {
+  font-size: 1.5rem; font-weight: 800; color: var(--ink-0);
+  margin: 0 0 .3rem; letter-spacing: -.02em;
+}
+.an-hero h1 span {
+  color: var(--brand);
+  -webkit-text-fill-color: var(--brand);
+}
+.an-hero-sub { font-size: .82rem; color: var(--ink-3); line-height: 1.5; }
+
+/* ── Orbital visualization ── */
+.an-orbit { width: 200px; height: 200px; position: relative; flex-shrink: 0; }
+.an-orbit-ring {
+  position: absolute; border: 1px dashed var(--edge-1); border-radius: 50%;
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+  animation: anSpin linear infinite;
+}
+.an-orbit-ring:nth-child(1) { width: 80px; height: 80px; animation-duration: 12s; }
+.an-orbit-ring:nth-child(2) { width: 130px; height: 130px; animation-duration: 18s; animation-direction: reverse; }
+.an-orbit-ring:nth-child(3) { width: 180px; height: 180px; animation-duration: 25s; }
+@keyframes anSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+.an-orbit-node {
+  position: absolute; width: 10px; height: 10px; border-radius: 50%;
+  top: -5px; left: 50%; transform: translateX(-50%);
+  box-shadow: 0 0 8px currentColor;
+}
+.an-orbit-center {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 32px; height: 32px; background: var(--bg-2);
+  border: 2px solid var(--edge-1); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ── KPI cards ── */
+.an-kpis {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  gap: .6rem; margin-bottom: 1.4rem;
+}
+@media (max-width: 1100px) { .an-kpis { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 600px)  { .an-kpis { grid-template-columns: repeat(2, 1fr); } }
+
+.an-kpi {
+  background: var(--bg-2); border: 1px solid var(--edge-0);
+  border-radius: 12px; padding: 1rem 1.2rem;
+  position: relative; overflow: hidden;
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+  animation: anUp .4s ease both;
+}
+.an-kpi:nth-child(1) { animation-delay: .05s; }
+.an-kpi:nth-child(2) { animation-delay: .10s; }
+.an-kpi:nth-child(3) { animation-delay: .15s; }
+.an-kpi:nth-child(4) { animation-delay: .20s; }
+.an-kpi:nth-child(5) { animation-delay: .25s; }
+
+.an-kpi:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,.08);
+  border-color: var(--edge-2, var(--edge-1));
+}
+
+/* Corner accent splash */
+.an-kpi::after {
+  content: ''; position: absolute; top: 0; right: 0;
+  width: 60px; height: 60px; border-radius: 0 0 0 60px; opacity: .06;
+}
+.an-kpi::after { background: var(--brand); }
+
+.an-kpi-v {
+  font-size: 1.6rem; font-weight: 800;
+  font-variant-numeric: tabular-nums; letter-spacing: -.02em;
+}
+.an-kpi-v { color: var(--brand); }
+
+.an-kpi-l {
+  font-size: .68rem; color: var(--ink-3); font-weight: 600;
+  text-transform: uppercase; letter-spacing: .06em; margin-top: .2rem;
+}
+.an-kpi-s { font-size: .66rem; color: var(--ink-4, var(--ink-3)); margin-top: .15rem; }
+
+/* ── Glass cards ── */
+.an-card {
+  background: var(--bg-2); border: 1px solid var(--edge-0);
+  border-radius: 12px; overflow: hidden;
+  transition: all .25s cubic-bezier(.4,0,.2,1);
+  animation: anUp .4s ease both;
+}
+.an-card:hover {
+  border-color: var(--edge-2, var(--edge-1));
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,.06);
+}
+.an-card-h {
+  padding: .65rem 1rem; border-bottom: 1px solid var(--edge-0);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.an-card-t { font-size: .82rem; font-weight: 700; color: var(--ink-1); }
+.an-card-tag {
+  font-size: .62rem; color: var(--ink-4, var(--ink-3)); font-weight: 600;
+  text-transform: uppercase; letter-spacing: .04em;
+  padding: 2px 8px; border-radius: 10px;
+  background: var(--bg-3, var(--bg-2)); border: 1px solid var(--edge-0);
+}
+.an-card-b { padding: .85rem 1rem; }
+
+/* ── Charts grid ── */
+.an-charts {
+  display: grid; grid-template-columns: 3fr 2fr;
+  gap: .85rem; margin-bottom: .85rem;
+}
+.an-charts .an-card:nth-child(1) { animation-delay: .30s; }
+.an-charts .an-card:nth-child(2) { animation-delay: .35s; }
+@media (max-width: 900px) { .an-charts { grid-template-columns: 1fr; } }
+
+/* ── Bottom row ── */
+.an-bottom {
+  display: grid; grid-template-columns: 3fr 2fr;
+  gap: .85rem; margin-bottom: .85rem;
+}
+.an-bottom .an-card:nth-child(1) { animation-delay: .40s; }
+.an-bottom .an-card:nth-child(2) { animation-delay: .45s; }
+@media (max-width: 900px) { .an-bottom { grid-template-columns: 1fr; } }
+
+/* ── Client table ── */
+.an-tbl { width: 100%; border-collapse: collapse; font-size: .78rem; }
+.an-tbl th {
+  text-align: left; font-size: .66rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3);
+  padding: .45rem .65rem; border-bottom: 1px solid var(--edge-0);
+}
+.an-tbl td {
+  padding: .5rem .65rem; border-bottom: 1px solid var(--edge-0); color: var(--ink-1);
+}
+.an-tbl tr:last-child td { border-bottom: none; }
+.an-tbl tr:hover td { background: var(--bg-3, rgba(128,128,128,.04)); }
+.an-tbl .mono { font-family: var(--font-mono, monospace); font-size: .76rem; font-variant-numeric: tabular-nums; }
+
+/* Status indicators */
+.an-st { display: inline-flex; align-items: center; gap: .25rem; font-size: .72rem; font-weight: 600; }
+.an-st .an-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.an-st-g { color: var(--accent, #10b981); }
+.an-st-g .an-dot { background: var(--accent, #10b981); box-shadow: 0 0 6px var(--accent, #10b981); }
+.an-st-y { color: var(--warning, #f59e0b); }
+.an-st-y .an-dot { background: var(--warning, #f59e0b); box-shadow: 0 0 6px var(--warning, #f59e0b); }
+.an-st-x { color: var(--ink-4, var(--ink-3)); }
+.an-st-x .an-dot { background: var(--ink-4, var(--ink-3)); }
+
+.an-link {
+  font-size: .72rem; font-weight: 600; color: var(--brand);
+  text-decoration: none; padding: 3px 10px; border-radius: 6px;
+  border: 1px solid var(--edge-0); transition: all .15s;
+}
+.an-link:hover { background: var(--brand-soft, rgba(232,116,12,.1)); border-color: var(--brand); }
+
+/* ── Activity feed ── */
+.an-feed { list-style: none; margin: 0; padding: 0; }
+.an-feed li {
+  display: flex; gap: .5rem; align-items: flex-start;
+  padding: .4rem 0; border-bottom: 1px solid var(--edge-0);
+}
+.an-feed li:last-child { border-bottom: none; }
+.an-feed-ic {
+  width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .6rem; font-weight: 700; color: #fff; margin-top: .1rem;
+}
+.an-feed-body { flex: 1; min-width: 0; }
+.an-feed-name {
+  font-weight: 600; font-size: .78rem; color: var(--ink-0);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.an-feed-meta { font-size: .68rem; color: var(--ink-3); }
+.an-feed-empty { color: var(--ink-4, var(--ink-3)); text-align: center; padding: 1rem 0; font-size: .78rem; }
+
+/* ── Entrance animation ── */
+@keyframes anUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Responsive ── */
+@media (max-width: 700px) {
+  .an-orbit { display: none; }
+  .an-hero-inner { flex-direction: column; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="an-wrap">
+
+  {# ── Hero Banner ── #}
+  <div class="an-hero">
+    <div class="an-hero-inner">
+      <div class="an-hero-text">
+        <h1>System <span>Analytics</span></h1>
+        <div class="an-hero-sub">
+          Real-time metrics across <strong>{{ total_clients }}</strong> client{{ total_clients|pluralize }}
+          and <strong>{{ total_sources }}</strong> data source{{ total_sources|pluralize }}.
+        </div>
+      </div>
+      <div class="an-orbit">
+        <div class="an-orbit-ring">
+          <div class="an-orbit-node" style="color:#10b981;background:#10b981;"></div>
+        </div>
+        <div class="an-orbit-ring">
+          <div class="an-orbit-node" style="color:var(--brand);background:var(--brand);"></div>
+          <div class="an-orbit-node" style="color:#f97316;background:#f97316;position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);top:auto;"></div>
+        </div>
+        <div class="an-orbit-ring">
+          <div class="an-orbit-node" style="color:#3b82f6;background:#3b82f6;"></div>
+          <div class="an-orbit-node" style="color:#06b6d4;background:#06b6d4;position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);top:auto;"></div>
+          <div class="an-orbit-node" style="color:#f43f5e;background:#f43f5e;position:absolute;top:50%;left:-5px;transform:translateY(-50%);"></div>
+        </div>
+        <div class="an-orbit-center">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--brand, #e8740c)" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# ── KPI Cards ── #}
+  <div class="an-kpis">
+    <div class="an-kpi">
+      <div class="an-kpi-v" data-count="{{ active_clients }}">0</div>
+      <div class="an-kpi-l">Active Clients</div>
+      <div class="an-kpi-s">of {{ total_clients }} total</div>
+    </div>
+    <div class="an-kpi">
+      <div class="an-kpi-v" data-count="{{ total_rows }}">0</div>
+      <div class="an-kpi-l">Total Rows</div>
+      <div class="an-kpi-s">{{ rows_7d|floatformat:0 }} this week</div>
+    </div>
+    <div class="an-kpi">
+      <div class="an-kpi-v" data-count="{{ imports_7d }}">0</div>
+      <div class="an-kpi-l">Imports This Week</div>
+      <div class="an-kpi-s">{{ total_imports|floatformat:0 }} all time</div>
+    </div>
+    <div class="an-kpi">
+      <div class="an-kpi-v" data-count="{{ mapping_coverage }}" data-suffix="%">0</div>
+      <div class="an-kpi-l">Mapping Coverage</div>
+      <div class="an-kpi-s">{{ mapped_count }} of {{ total_rules }} rules</div>
+    </div>
+    <div class="an-kpi">
+      <div class="an-kpi-v" data-count="{{ avg_quality }}" data-suffix="%">0</div>
+      <div class="an-kpi-l">Avg Quality</div>
+      <div class="an-kpi-s">across all imports</div>
+    </div>
+  </div>
+
+  {# ── Charts ── #}
+  <div class="an-charts">
+    <div class="an-card">
+      <div class="an-card-h">
+        <div class="an-card-t">Import Volume</div>
+        <span class="an-card-tag">12 months</span>
+      </div>
+      <div class="an-card-b">
+        <canvas id="trendRowsChart" height="240"></canvas>
+      </div>
+    </div>
+    <div class="an-card">
+      <div class="an-card-h">
+        <div class="an-card-t">Daily Imports</div>
+        <span class="an-card-tag">30 days</span>
+      </div>
+      <div class="an-card-b">
+        <canvas id="dailyChart" height="240"></canvas>
+      </div>
+    </div>
+  </div>
+
+  {# ── Client Table + Recent Imports ── #}
+  <div class="an-bottom">
+    <div class="an-card">
+      <div class="an-card-h">
+        <div class="an-card-t">Client Breakdown</div>
+        <span class="an-card-tag">{{ total_clients }} client{{ total_clients|pluralize }}</span>
+      </div>
+      <div class="an-card-b" style="padding:0;overflow-x:auto;">
+        <table class="an-tbl">
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>Sources</th>
+              <th>Imports</th>
+              <th>Rows</th>
+              <th>Last Import</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in client_rows %}
+            <tr>
+              <td><strong style="color:var(--ink-0);">{{ c.tenant.name }}</strong></td>
+              <td class="mono">{{ c.source_count }}</td>
+              <td class="mono">{{ c.import_count }}</td>
+              <td class="mono">{{ c.row_count|floatformat:0 }}</td>
+              <td>
+                {% if c.last_import %}
+                <span style="font-size:.72rem;">{{ c.last_import|timesince }} ago</span>
+                {% else %}
+                <span style="font-size:.72rem;color:var(--ink-4,var(--ink-3));">Never</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if c.status == 'active' %}
+                <span class="an-st an-st-g"><span class="an-dot"></span>Active</span>
+                {% elif c.status == 'stale' %}
+                <span class="an-st an-st-y"><span class="an-dot"></span>Stale</span>
+                {% else %}
+                <span class="an-st an-st-x"><span class="an-dot"></span>No data</span>
+                {% endif %}
+              </td>
+              <td>
+                <a href="{% url 'delivery:client_detail' c.tenant.slug %}" class="an-link">View</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="an-card">
+      <div class="an-card-h">
+        <div class="an-card-t">Recent Imports</div>
+        <span class="an-card-tag">last 10</span>
+      </div>
+      <div class="an-card-b" style="padding:.5rem .85rem;">
+        <ul class="an-feed">
+          {% for job in recent_imports %}
+          <li>
+            <div class="an-feed-ic" style="background:{% if job.status == 'published' or job.status == 'committed' %}var(--accent, #10b981){% elif job.status == 'failed' %}var(--danger, #e5534b){% elif job.status == 'processing' or job.status == 'pending' %}var(--brand, #e8740c){% else %}var(--ink-4, #666){% endif %};">
+              {% if job.status == 'published' or job.status == 'committed' %}&#10003;{% elif job.status == 'failed' %}!{% else %}&#8631;{% endif %}
+            </div>
+            <div class="an-feed-body">
+              <div class="an-feed-name">{{ job.tenant.name }} &mdash; {{ job.data_source.name|truncatechars:28 }}</div>
+              <div class="an-feed-meta">{{ job.total_rows|floatformat:0 }} rows &middot; {{ job.get_status_display }} &middot; {{ job.created_at|timesince }} ago</div>
+            </div>
+          </li>
+          {% empty %}
+          <li class="an-feed-empty">No recent imports.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7" integrity="sha384-JpSFDs6kSMNPBKAwNhJHCLNJFmfFziKCAeVXjF3YSyPGEGTO3P2Dfr0TaIpBLI0" crossorigin="anonymous"></script>
+<script>
+(function() {
+  /* ── Animated number counters ── */
+  document.querySelectorAll('.an-kpi-v[data-count]').forEach(function(el) {
+    var target = parseInt(el.dataset.count, 10);
+    if (isNaN(target) || target === 0) { el.textContent = '0'; return; }
+    var suffix = el.dataset.suffix || '';
+    var duration = Math.min(1200, Math.max(400, Math.log10(Math.max(target, 1)) * 300));
+    var start = performance.now();
+    function tick(now) {
+      var progress = Math.min((now - start) / duration, 1);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.round(eased * target).toLocaleString() + suffix;
+      if (progress < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
+
+  /* ── Chart.js setup ── */
+  var cs = getComputedStyle(document.documentElement);
+  var brand = cs.getPropertyValue('--brand').trim() || '#e8740c';
+  var danger = '#e5534b';
+  var ink2 = cs.getPropertyValue('--ink-2').trim() || cs.getPropertyValue('--i2').trim() || '#999';
+  var ink4 = cs.getPropertyValue('--ink-4').trim() || cs.getPropertyValue('--i3').trim() || '#666';
+
+  Chart.defaults.color = ink2;
+  Chart.defaults.borderColor = ink4 + '33';
+  Chart.defaults.font.family = cs.getPropertyValue('--font-sans').trim() || 'Instrument Sans';
+  Chart.defaults.font.size = 11;
+
+  var lineOpts = {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, grid: { color: ink4 + '22' }, ticks: { maxTicksLimit: 5 } },
+      x: { grid: { display: false }, ticks: { maxRotation: 0, maxTicksLimit: 6 } },
+    },
+    elements: { point: { radius: 2, hoverRadius: 5 } },
+  };
+
+  /* ── Import Volume 12mo ── */
+  new Chart(document.getElementById('trendRowsChart'), {
+    type: 'line',
+    data: {
+      labels: {{ trend_labels_json|safe }},
+      datasets: [{
+        label: 'Rows',
+        data: {{ trend_rows_json|safe }},
+        borderColor: brand,
+        backgroundColor: brand + '1a',
+        fill: true, tension: .3, borderWidth: 2,
+      }, {
+        label: 'Failed',
+        data: {{ trend_failed_json|safe }},
+        borderColor: danger,
+        backgroundColor: danger + '33',
+        fill: true, tension: .3, borderWidth: 1.5,
+      }]
+    },
+    options: Object.assign({}, lineOpts, {
+      plugins: { legend: { display: true, position: 'top', labels: { usePointStyle: true, padding: 12, boxWidth: 8 } } }
+    }),
+  });
+
+  /* ── Daily Imports 30d ── */
+  new Chart(document.getElementById('dailyChart'), {
+    type: 'bar',
+    data: {
+      labels: {{ daily_labels_json|safe }},
+      datasets: [{
+        label: 'Rows',
+        data: {{ daily_data_json|safe }},
+        backgroundColor: brand + '55',
+        borderColor: brand,
+        borderWidth: 1, borderRadius: 3,
+      }]
+    },
+    options: Object.assign({}, lineOpts, {
+      scales: {
+        y: { beginAtZero: true, grid: { color: ink4 + '22' }, ticks: { maxTicksLimit: 4 } },
+        x: { grid: { display: false }, ticks: { maxRotation: 0, maxTicksLimit: 8, font: { size: 9 } } },
+      }
+    }),
+  });
+})();
+</script>
+{% endblock %}

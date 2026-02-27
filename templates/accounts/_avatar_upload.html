@@ -1,0 +1,56 @@
+{# Avatar upload with crop modal — used on profile page and settings #}
+<div class="avatar-upload" id="avatar-section">
+  <div class="avatar-preview">
+    {% if user.avatar_url %}
+      <img src="{{ user.avatar_url }}" alt="Profile" class="avatar-large">
+    {% else %}
+      <div class="avatar-large avatar-initials" style="background:{{ user.profile_color }}">
+        {{ user.get_initials }}
+      </div>
+    {% endif %}
+  </div>
+  <div class="avatar-actions">
+    <label class="btn btn-sm" style="cursor:pointer;">
+      {% if user.avatar_url %}Change{% else %}Upload{% endif %} Photo
+      <input type="file" accept="image/jpeg,image/png,image/webp"
+             style="display:none;"
+             onchange="handleAvatarCrop(this)">
+    </label>
+    {% if user.avatar_url %}
+      <button class="btn btn-ghost btn-sm"
+              hx-delete="{% url 'accounts:upload_avatar' %}"
+              hx-target="#avatar-section"
+              hx-swap="outerHTML"
+              hx-confirm="Remove your profile picture?">
+        Remove
+      </button>
+    {% endif %}
+  </div>
+  <p style="font-size:.68rem;color:var(--ink-4);margin-top:.3rem;">
+    JPEG, PNG, or WebP · Max 5MB · Cropped to square
+  </p>
+</div>
+<script>
+function handleAvatarCrop(input) {
+  if (!input.files[0]) return;
+  openCropModal(input.files[0], {
+    aspectRatio: 1,
+    maxWidth: 400,
+    maxHeight: 400,
+    onSave: function(blob) {
+      var fd = new FormData();
+      fd.append('avatar', blob, 'avatar.jpg');
+      fetch('{% url "accounts:upload_avatar" %}', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value },
+        body: fd,
+      })
+      .then(function(r) { return r.text(); })
+      .then(function(html) {
+        document.getElementById('avatar-section').outerHTML = html;
+      });
+    }
+  });
+  input.value = '';
+}
+</script>

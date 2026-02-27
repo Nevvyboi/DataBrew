@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if mode == 'create' %}New User{% else %}Edit {{ target_user.get_full_name|default:target_user.email }}{% endif %} — DataBrew{% endblock %}
+{% block toolbar_title %}Users{% endblock %}
+{% block toolbar_crumb %}/ {% if mode == 'create' %}New{% else %}Edit{% endif %}{% endblock %}
+
+{% block content %}
+<div class="ph">
+    <div>
+        <h1>{% if mode == 'create' %}New User{% else %}Edit User{% endif %}</h1>
+        <p>{% if mode == 'create' %}Create a new platform user.{% else %}Update {{ target_user.get_full_name|default:target_user.email }}.{% endif %}</p>
+    </div>
+    <div class="ph-a">
+        <a href="{% url 'accounts:user_list' %}" class="btn-v2 btn-sm" style="text-decoration:none;">Back to Users</a>
+    </div>
+</div>
+
+{% if form.errors %}
+<div class="cd" style="margin-bottom:.85rem;border-left:3px solid var(--danger);">
+    <div style="padding:.75rem 1rem;">
+        <div style="font-weight:700;font-size:.82rem;color:var(--danger);margin-bottom:.35rem;">Please fix the errors below:</div>
+        {% for field, errors in form.errors.items %}
+        {% for error in errors %}
+        <div style="font-size:.76rem;color:var(--danger);margin-top:.15rem;">{{ field|title }}: {{ error }}</div>
+        {% endfor %}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<form method="post" autocomplete="off">
+    {% csrf_token %}
+    <div class="split2">
+        {# ── Personal Info ── #}
+        <div class="cd">
+            <div class="cd-h">
+                <div class="cd-t">Personal Information</div>
+            </div>
+            <div style="padding:1rem 1.15rem;">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+                    <div class="sf-fld">
+                        <label for="id_first_name">First Name</label>
+                        <input type="text" name="first_name" id="id_first_name" value="{{ form.first_name.value|default:'' }}" required>
+                    </div>
+                    <div class="sf-fld">
+                        <label for="id_last_name">Last Name</label>
+                        <input type="text" name="last_name" id="id_last_name" value="{{ form.last_name.value|default:'' }}" required>
+                    </div>
+                </div>
+                <div class="sf-fld">
+                    <label for="id_email">Email</label>
+                    <input type="email" name="email" id="id_email" value="{{ form.email.value|default:'' }}" required>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+                    <div class="sf-fld">
+                        <label for="id_phone">Phone</label>
+                        <input type="text" name="phone_number" id="id_phone" value="{{ form.phone_number.value|default:'' }}">
+                    </div>
+                    <div class="sf-fld">
+                        <label for="id_job_title">Job Title</label>
+                        <input type="text" name="job_title" id="id_job_title" value="{{ form.job_title.value|default:'' }}">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# ── Role & Access ── #}
+        <div class="cd">
+            <div class="cd-h">
+                <div class="cd-t">Role &amp; Access</div>
+            </div>
+            <div style="padding:1rem 1.15rem;">
+                <div class="sf-fld">
+                    <label for="id_role">Role</label>
+                    <select name="role" id="id_role" onchange="toggleTenant(this.value)">
+                        {% for value, label in role_choices %}
+                        <option value="{{ value }}"{% if form.role.value == value %} selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="sf-fld" id="tenantField">
+                    <label for="id_tenant">Client / Tenant</label>
+                    <select name="tenant" id="id_tenant">
+                        <option value="">— None (Internal) —</option>
+                        {% for t in tenants %}
+                        <option value="{{ t.pk }}"{% if form.tenant.value|stringformat:"s" == t.pk|stringformat:"s" %} selected{% endif %}>{{ t.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="sf-hint">Required for client roles. Leave empty for internal staff.</div>
+                </div>
+                {% if mode == 'edit' and managers %}
+                <div class="sf-fld">
+                    <label for="id_line_manager">Line Manager</label>
+                    <select name="line_manager" id="id_line_manager">
+                        <option value="">— None —</option>
+                        {% for m in managers %}
+                        <option value="{{ m.pk }}"{% if form.line_manager.value|stringformat:"s" == m.pk|stringformat:"s" %} selected{% endif %}>{{ m.get_full_name }} ({{ m.get_role_display }})</option>
+                        {% endfor %}
+                    </select>
+                    <div class="sf-hint">Only superadmins and delivery managers can be assigned as line managers.</div>
+                </div>
+                {% endif %}
+                <div class="sf-fld">
+                    <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;">
+                        <input type="checkbox" name="is_active" {% if form.is_active.value != False %}checked{% endif %} style="width:auto;">
+                        Active
+                    </label>
+                    <div class="sf-hint">Inactive users cannot log in.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# ── Password ── #}
+    <div class="cd" style="margin-top:.85rem;max-width:50%;">
+        <div class="cd-h">
+            <div class="cd-t">{% if mode == 'create' %}Password{% else %}Change Password{% endif %}</div>
+        </div>
+        <div style="padding:1rem 1.15rem;">
+            {% if mode == 'create' %}
+            <div class="sf-fld">
+                <label for="id_password">Password</label>
+                <input type="password" name="password" id="id_password" required autocomplete="new-password">
+            </div>
+            <div class="sf-fld">
+                <label for="id_confirm_password">Confirm Password</label>
+                <input type="password" name="confirm_password" id="id_confirm_password" required autocomplete="new-password">
+            </div>
+            {% else %}
+            <div class="sf-fld">
+                <label for="id_new_password">New Password</label>
+                <input type="password" name="new_password" id="id_new_password" autocomplete="new-password">
+                <div class="sf-hint">Leave blank to keep the current password.</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div style="margin-top:1.25rem;display:flex;gap:.5rem;align-items:center;">
+        <button type="submit" class="btn-v2 btn-p">
+            {% if mode == 'create' %}Create User{% else %}Save Changes{% endif %}
+        </button>
+        <a href="{% url 'accounts:user_list' %}" class="btn-v2 btn-sm" style="text-decoration:none;">Cancel</a>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleTenant(role) {
+    var clientRoles = ['client_admin', 'client_viewer'];
+    var field = document.getElementById('tenantField');
+    if (clientRoles.indexOf(role) >= 0) {
+        field.style.display = '';
+    } else {
+        field.style.display = 'none';
+        document.getElementById('id_tenant').value = '';
+    }
+}
+toggleTenant(document.getElementById('id_role').value);
+</script>
+{% endblock %}

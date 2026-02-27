@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Delivery Dashboard — DataBrew{% endblock %}
+
+{% block toolbar_title %}Dashboard{% endblock %}
+{% block toolbar_crumb %}/ Delivery{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ── Monthly Grid ── */
+    .mgrid { width: 100%; border-collapse: collapse; font-size: .82rem; }
+    .mgrid th {
+        padding: .55rem .75rem; font-size: .66rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: .06em; color: var(--i3);
+        border-bottom: 2px solid var(--e0); background: var(--bg-2);
+        white-space: nowrap; text-align: center;
+    }
+    .mgrid th:first-child { text-align: left; }
+    .mgrid td {
+        padding: .6rem .75rem; border-bottom: 1px solid var(--e0);
+        text-align: center; vertical-align: middle;
+    }
+    .mgrid td:first-child { text-align: left; }
+    .mgrid tbody tr:hover td { background: var(--brand-soft); }
+
+    .mgrid .mo-cell {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-width: 32px; padding: .2rem .5rem; border-radius: 6px;
+        font-size: .78rem; font-weight: 600;
+    }
+    .mgrid .mo-cell.has-data { background: var(--accent-soft); color: var(--accent); }
+    .mgrid .mo-cell.has-failed { background: var(--danger-soft); color: var(--danger); }
+    .mgrid .mo-cell.no-data { color: var(--i3); font-weight: 400; font-size: .74rem; }
+
+    .mgrid .client-name {
+        font-weight: 600; font-size: .84rem; color: var(--i0);
+        text-decoration: none; display: block;
+    }
+    .mgrid .client-name:hover { color: var(--brand); }
+    .mgrid .client-sub { font-size: .68rem; color: var(--i3); margin-top: .15rem; }
+
+    .mgrid .last-col { font-size: .76rem; color: var(--i1); white-space: nowrap; }
+    .mgrid .last-col .ago { color: var(--i3); font-size: .68rem; }
+
+    /* ── Refreshed badge ── */
+    .refreshed {
+        display: inline-flex; align-items: center; gap: .3rem;
+        font-size: .7rem; color: var(--i3); font-weight: 500;
+    }
+    .refreshed .dot {
+        width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+        animation: pulse-dot 2s infinite;
+    }
+    @keyframes pulse-dot { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+
+    /* ── Bottom row ── */
+    .dash-bottom {
+        display: grid; grid-template-columns: 1fr 1fr; gap: .75rem;
+        margin-top: .75rem;
+    }
+    @media (max-width: 800px) { .dash-bottom { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+{# ── Page Header ── #}
+<div class="ph">
+    <div>
+        <h1>Delivery Dashboard</h1>
+        <p>Data received per client &mdash; {{ months|length }}-month overview</p>
+    </div>
+    <div class="refreshed">
+        <span class="dot"></span>
+        Last refreshed {{ refreshed_at|date:"H:i" }}
+    </div>
+</div>
+
+{# ── Summary Cards ── #}
+{% if not request.user.preferences.hide_dashboard_stats %}
+<div class="sg">
+    <div class="sc">
+        <div class="sc-l">Active Clients</div>
+        <div class="sc-v">{{ dash_total_clients }}</div>
+    </div>
+    <div class="sc">
+        <div class="sc-l">Data Sources</div>
+        <div class="sc-v">{{ total_sources }}</div>
+    </div>
+    <div class="sc">
+        <div class="sc-l">{{ working_month|date:"M" }} Data Received</div>
+        <div class="sc-v" style="color:{% if clients_with_data > 0 %}var(--accent){% else %}var(--i2){% endif %};">{{ clients_with_data }}/{{ dash_total_clients }}</div>
+        {% if clients_no_data > 0 %}
+        <div class="sc-c dn">{{ clients_no_data }} awaiting</div>
+        {% endif %}
+    </div>
+    <div class="sc">
+        <div class="sc-l">Total Imports</div>
+        <div class="sc-v">{{ total_imports }}</div>
+        <div class="sc-c">{{ total_rows|floatformat:0 }} rows</div>
+    </div>
+</div>
+{% endif %}
+
+{# ── Data Received Grid (full width) ── #}
+<div class="cd">
+    <div class="cd-h">
+        <div>
+            <div class="cd-t">Data Received</div>
+            <div class="cd-s">Last {{ months|length }} months ending {{ months.0.label }}</div>
+        </div>
+        <div style="display:flex; gap:.75rem; font-size:.66rem; color:var(--i2); align-items:center;">
+            <span><span style="display:inline-block;width:8px;height:8px;border-radius:3px;background:var(--accent-soft);border:1px solid var(--accent);margin-right:.2rem;vertical-align:middle;"></span> Received</span>
+            <span><span style="display:inline-block;width:8px;height:8px;border-radius:3px;background:var(--danger-soft);border:1px solid var(--danger);margin-right:.2rem;vertical-align:middle;"></span> Failed</span>
+            <span style="color:var(--i3);">&mdash; None</span>
+        </div>
+    </div>
+    {% if client_rows %}
+    <table class="mgrid">
+        <thead>
+            <tr>
+                <th style="width:18%;">Client</th>
+                {% for mo in months reversed %}
+                <th>{{ mo.short }}</th>
+                {% endfor %}
+                <th style="text-align:right;">Last Import</th>
+                <th style="text-align:right;">Last Refreshed</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in client_rows %}
+            <tr>
+                <td>
+                    <a href="{% url 'delivery:client_detail' row.tenant.slug %}" class="client-name">{{ row.tenant.name }}</a>
+                    <div class="client-sub">{{ row.sources }} source{{ row.sources|pluralize }} &middot; {{ row.total_imports }} import{{ row.total_imports|pluralize }}</div>
+                </td>
+                {% for cell in row.months reversed %}
+                <td>
+                    {% if cell.has_data %}
+                        {% if cell.failed > 0 %}
+                        <span class="mo-cell has-failed" title="{{ cell.imports }} imports ({{ cell.failed }} failed) &middot; {{ cell.rows }} rows">{{ cell.imports }}</span>
+                        {% else %}
+                        <span class="mo-cell has-data" title="{{ cell.imports }} imports &middot; {{ cell.rows }} rows">{{ cell.imports }}</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="mo-cell no-data">&mdash;</span>
+                    {% endif %}
+                </td>
+                {% endfor %}
+                <td class="last-col" style="text-align:right;">
+                    {% if row.last_import %}
+                    <strong>{{ row.last_import|date:"M j" }}</strong>
+                    <br><span class="ago">{{ row.last_import|timesince }} ago</span>
+                    {% else %}
+                    <span style="color:var(--i3);">Never</span>
+                    {% endif %}
+                </td>
+                <td class="last-col" style="text-align:right;">
+                    {% if row.tenant.analytics_refreshed_at %}
+                    <strong>{{ row.tenant.analytics_refreshed_at|date:"M j" }}</strong>
+                    <br><span class="ago">{{ row.tenant.analytics_refreshed_by.first_name|default:row.tenant.analytics_refreshed_by.email|default:"" }}</span>
+                    {% else %}
+                    <span style="color:var(--warning); font-size:.72rem; font-weight:600;">Not refreshed</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="padding:2.5rem; text-align:center; color:var(--i3);">
+        <div style="font-size:.88rem; font-weight:600;">No active clients with data sources</div>
+        <p style="font-size:.76rem; margin-top:.25rem;">Onboard a client to start receiving data.</p>
+    </div>
+    {% endif %}
+</div>
+
+{# ── Bottom Row: Activity Feed + Quality ── #}
+{% if not request.user.preferences.hide_activity_feed or not request.user.preferences.hide_quality_card %}
+<div class="dash-bottom">
+    {% if not request.user.preferences.hide_activity_feed %}
+    {# ── Activity Feed ── #}
+    <div class="cd">
+        <div class="cd-h">
+            <div class="cd-t">Recent Activity</div>
+            <a href="{% url 'delivery:audit' %}" class="btn-v2 btn-xs" style="text-decoration:none;">View all</a>
+        </div>
+        {% if recent_imports %}
+        {% for job in recent_imports|slice:":6" %}
+        <div class="fi">
+            <div class="fi-ic {% if job.status == 'committed' or job.status == 'published' %}g{% elif job.status == 'failed' %}r{% elif job.status == 'review' %}o{% else %}b{% endif %}">
+                {% if job.status == 'committed' or job.status == 'published' %}&#10003;{% elif job.status == 'failed' %}!{% elif job.status == 'review' %}&#9889;{% else %}&#8599;{% endif %}
+            </div>
+            <div>
+                <div class="fi-tx"><strong>{{ job.data_source.name }}</strong> &mdash; {{ job.total_rows|default:"0" }} rows {{ job.get_status_display|lower }}</div>
+                <div class="fi-tm">{{ job.created_at|date:"M j, H:i" }} &middot; {{ job.tenant.name }}</div>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div style="padding:1.5rem; text-align:center; color:var(--i3); font-size:.82rem;">
+            No recent activity
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if not request.user.preferences.hide_quality_card %}
+    {# ── Quality Overview ── #}
+    <div class="cd">
+        <div class="cd-h">
+            <div class="cd-t">Quality Overview</div>
+        </div>
+        <div style="padding:.85rem 1.15rem;">
+            <div style="display:flex; align-items:center; gap:.85rem; margin-bottom:.75rem;">
+                <div class="cd-score-ring" style="background:{% if avg_quality >= 90 %}var(--accent-soft){% elif avg_quality >= 70 %}var(--warning-soft){% else %}var(--danger-soft){% endif %}; color:{% if avg_quality >= 90 %}var(--accent){% elif avg_quality >= 70 %}var(--warning){% else %}var(--danger){% endif %}; width:56px; height:56px; font-size:1rem;">
+                    {{ avg_quality|floatformat:0 }}%
+                </div>
+                <div>
+                    <div style="font-weight:700; font-size:.85rem;">Average Quality</div>
+                    <div style="font-size:.72rem; color:var(--i3);">Across all imports</div>
+                </div>
+            </div>
+            {% if clients_no_data > 0 %}
+            <div style="display:flex; align-items:center; gap:.4rem; padding:.45rem .7rem; border-radius:var(--r1); background:var(--warning-soft); font-size:.76rem; color:var(--warning); font-weight:600;">
+                <span class="sd" style="background:var(--warning);"></span>
+                {{ clients_no_data }} client{{ clients_no_data|pluralize }} awaiting data this month
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

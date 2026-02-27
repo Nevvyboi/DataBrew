@@ -1,0 +1,520 @@
+{% extends "base.html" %}
+
+{% block title %}Models — DataBrew{% endblock %}
+{% block toolbar_title %}Models{% endblock %}
+{% block toolbar_crumb %}/ System{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ══════════════════════════════════════════════════════════════
+   ML MODELS — immersive design
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── Animated dot-grid background ── */
+.ml-wrap { position: relative; min-height: 100vh; padding-bottom: 2rem; }
+.ml-wrap::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image: radial-gradient(circle, var(--edge-1) 1px, transparent 1px);
+  background-size: 28px 28px; opacity: .35;
+  animation: mlGrid 20s linear infinite;
+}
+@keyframes mlGrid { from { background-position: 0 0; } to { background-position: 28px 28px; } }
+.ml-wrap > * { position: relative; z-index: 1; }
+
+/* ── Hero banner ── */
+.ml-hero {
+  position: relative; overflow: hidden;
+  background: linear-gradient(135deg, var(--brand-soft) 0%, rgba(128,128,128,.04) 50%, var(--brand-soft) 100%);
+  border: 1px solid var(--edge-0); border-radius: 16px;
+  padding: 1.8rem 2rem 1.4rem; margin-bottom: 1.2rem;
+}
+.ml-hero::before {
+  content: ''; position: absolute; top: -80px; right: -80px;
+  width: 300px; height: 300px; border-radius: 50%;
+  background: radial-gradient(circle, var(--brand-glow), transparent 70%);
+  animation: mlOrb 8s ease-in-out infinite alternate;
+}
+.ml-hero::after {
+  content: ''; position: absolute; bottom: -60px; left: -40px;
+  width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, var(--brand-glow), transparent 70%);
+  animation: mlOrb 10s ease-in-out infinite alternate-reverse;
+}
+@keyframes mlOrb { from { transform: scale(1) translate(0,0); } to { transform: scale(1.3) translate(20px,-15px); } }
+
+.ml-hero-inner {
+  position: relative; z-index: 1;
+  display: flex; align-items: flex-start; gap: 2rem; flex-wrap: wrap;
+}
+.ml-hero-text { flex: 1; min-width: 250px; }
+.ml-hero h1 {
+  font-size: 1.5rem; font-weight: 800; color: var(--ink-0);
+  margin: 0 0 .3rem; letter-spacing: -.02em;
+}
+.ml-hero h1 span {
+  color: var(--brand); -webkit-text-fill-color: var(--brand);
+}
+.ml-hero-sub { font-size: .82rem; color: var(--ink-3); line-height: 1.5; }
+
+/* ── Orbital visualization ── */
+.ml-orbit { width: 200px; height: 200px; position: relative; flex-shrink: 0; }
+.ml-orbit-ring {
+  position: absolute; border: 1px dashed var(--edge-1); border-radius: 50%;
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+  animation: mlSpin linear infinite;
+}
+.ml-orbit-ring:nth-child(1) { width: 80px; height: 80px; animation-duration: 12s; }
+.ml-orbit-ring:nth-child(2) { width: 130px; height: 130px; animation-duration: 18s; animation-direction: reverse; }
+.ml-orbit-ring:nth-child(3) { width: 180px; height: 180px; animation-duration: 25s; }
+@keyframes mlSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+.ml-orbit-node {
+  position: absolute; width: 10px; height: 10px; border-radius: 50%;
+  top: -5px; left: 50%; transform: translateX(-50%);
+  box-shadow: 0 0 8px currentColor;
+}
+.ml-orbit-center {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 32px; height: 32px; background: var(--bg-2);
+  border: 2px solid var(--edge-1); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ── KPI row ── */
+.ml-kpis {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  gap: .6rem; margin-bottom: 1.2rem;
+}
+@media (max-width: 1100px) { .ml-kpis { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 600px)  { .ml-kpis { grid-template-columns: repeat(2, 1fr); } }
+
+.ml-kpi {
+  background: var(--bg-2); border: 1px solid var(--edge-0);
+  border-radius: 12px; padding: .85rem 1rem;
+  position: relative; overflow: hidden;
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+  animation: mlUp .4s ease both;
+}
+.ml-kpi:nth-child(1) { animation-delay: .06s; }
+.ml-kpi:nth-child(2) { animation-delay: .10s; }
+.ml-kpi:nth-child(3) { animation-delay: .14s; }
+.ml-kpi:nth-child(4) { animation-delay: .18s; }
+.ml-kpi:nth-child(5) { animation-delay: .22s; }
+
+.ml-kpi:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,.06);
+  border-color: var(--edge-2, var(--edge-1));
+}
+.ml-kpi-val {
+  font-size: 1.35rem; font-weight: 800; color: var(--ink-0);
+  letter-spacing: -.02em;
+}
+.ml-kpi-lbl {
+  font-size: .68rem; color: var(--ink-3); text-transform: uppercase;
+  letter-spacing: .04em; margin-top: .1rem;
+}
+.ml-kpi-glow {
+  position: absolute; top: 0; right: 0;
+  width: 48px; height: 48px; border-radius: 0 12px 0 24px;
+  opacity: .07;
+}
+
+/* ── Cards layout ── */
+.ml-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 1rem; margin-bottom: 1rem;
+}
+@media (max-width: 800px) { .ml-grid { grid-template-columns: 1fr; } }
+
+.ml-card {
+  background: var(--bg-2); border: 1px solid var(--edge-0);
+  border-radius: 14px; overflow: hidden;
+  transition: border-color .2s, box-shadow .2s;
+  animation: mlUp .4s ease both;
+}
+.ml-card:hover {
+  border-color: var(--edge-2, var(--edge-1));
+  box-shadow: 0 4px 16px rgba(0,0,0,.04);
+}
+
+.ml-card-hd {
+  display: flex; align-items: center; gap: .5rem;
+  padding: .75rem 1rem; border-bottom: 1px solid var(--edge-0);
+}
+.ml-card-dot {
+  width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0;
+  box-shadow: 0 0 6px currentColor;
+}
+.ml-card-title {
+  font-size: .82rem; font-weight: 700; color: var(--ink-0);
+}
+
+/* ── Weight bars ── */
+.ml-weights { padding: .75rem 1rem; }
+.ml-weight-row {
+  display: flex; align-items: center; gap: .6rem; margin-bottom: .55rem;
+}
+.ml-weight-row:last-child { margin-bottom: 0; }
+.ml-weight-label {
+  font-size: .76rem; font-weight: 600; color: var(--ink-1);
+  width: 110px; flex-shrink: 0;
+}
+.ml-weight-bar-wrap {
+  flex: 1; height: 10px; background: var(--edge-0);
+  border-radius: 5px; overflow: hidden;
+}
+.ml-weight-bar {
+  height: 100%; border-radius: 5px;
+  transition: width .8s cubic-bezier(.4,0,.2,1);
+}
+.ml-weight-pct {
+  font-size: .72rem; font-weight: 700; color: var(--ink-2);
+  width: 40px; text-align: right; flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Data rows ── */
+.ml-rows { padding: .5rem 1rem; }
+.ml-row {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .4rem 0; border-bottom: 1px solid var(--edge-0);
+  font-size: .78rem;
+}
+.ml-row:last-child { border-bottom: none; }
+.ml-row-label { color: var(--ink-2); flex: 1; }
+.ml-row-val { font-weight: 700; color: var(--ink-0); font-variant-numeric: tabular-nums; }
+.ml-badge {
+  font-size: .6rem; font-weight: 700; padding: .15rem .45rem;
+  border-radius: 5px; text-transform: uppercase; letter-spacing: .03em;
+}
+
+/* ── Full-width card ── */
+.ml-full {
+  background: var(--bg-2); border: 1px solid var(--edge-0);
+  border-radius: 14px; overflow: hidden; margin-bottom: 1rem;
+  animation: mlUp .4s ease both .3s;
+}
+.ml-full:hover {
+  border-color: var(--edge-2, var(--edge-1));
+  box-shadow: 0 4px 16px rgba(0,0,0,.04);
+}
+
+/* ── Pipeline diagram ── */
+.ml-pipeline {
+  display: flex; align-items: center; gap: 0;
+  padding: 1rem 1.2rem; overflow-x: auto;
+}
+.ml-pipe-step {
+  display: flex; flex-direction: column; align-items: center;
+  min-width: 110px; text-align: center;
+}
+.ml-pipe-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: .35rem;
+}
+.ml-pipe-icon svg { width: 18px; height: 18px; }
+.ml-pipe-name { font-size: .72rem; font-weight: 700; color: var(--ink-0); }
+.ml-pipe-desc { font-size: .62rem; color: var(--ink-3); margin-top: .1rem; }
+.ml-pipe-arrow {
+  font-size: 1rem; color: var(--ink-3); margin: 0 .3rem;
+  flex-shrink: 0; padding-bottom: 1.2rem;
+}
+
+/* ── Entrance animation ── */
+@keyframes mlUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Responsive ── */
+@media (max-width: 700px) {
+  .ml-orbit { display: none; }
+  .ml-hero-inner { flex-direction: column; }
+  .ml-pipeline { flex-wrap: wrap; justify-content: center; }
+  .ml-pipe-arrow { display: none; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ml-wrap">
+
+  {# ── Hero Banner ── #}
+  <div class="ml-hero">
+    <div class="ml-hero-inner">
+      <div class="ml-hero-text">
+        <h1>ML <span>Models</span></h1>
+        <div class="ml-hero-sub">
+          Multi-signal fuzzy matching engine for product mapping.<br>
+          Combines name similarity, size parsing, brand detection, and cross-tenant learning.
+        </div>
+      </div>
+      <div class="ml-orbit">
+        <div class="ml-orbit-ring">
+          <div class="ml-orbit-node" style="color:#06b6d4;background:#06b6d4;"></div>
+        </div>
+        <div class="ml-orbit-ring">
+          <div class="ml-orbit-node" style="color:var(--brand);background:var(--brand);"></div>
+          <div class="ml-orbit-node" style="color:#3b82f6;background:#3b82f6;position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);top:auto;"></div>
+        </div>
+        <div class="ml-orbit-ring">
+          <div class="ml-orbit-node" style="color:#10b981;background:#10b981;"></div>
+          <div class="ml-orbit-node" style="color:#f97316;background:#f97316;position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);top:auto;"></div>
+          <div class="ml-orbit-node" style="color:#f43f5e;background:#f43f5e;position:absolute;top:50%;left:-5px;transform:translateY(-50%);"></div>
+        </div>
+        <div class="ml-orbit-center">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--brand, #06b6d4)" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# ── KPI Cards ── #}
+  <div class="ml-kpis">
+    <div class="ml-kpi">
+      <div class="ml-kpi-val">{{ ml.total_products }}</div>
+      <div class="ml-kpi-lbl">Master Products</div>
+      <div class="ml-kpi-glow" style="background:#06b6d4;"></div>
+    </div>
+    <div class="ml-kpi">
+      <div class="ml-kpi-val">{{ ml.total_brands }}</div>
+      <div class="ml-kpi-lbl">Known Brands</div>
+      <div class="ml-kpi-glow" style="background:var(--brand);"></div>
+    </div>
+    <div class="ml-kpi">
+      <div class="ml-kpi-val">{{ ml.rules_approved }}</div>
+      <div class="ml-kpi-lbl">Approved Rules</div>
+      <div class="ml-kpi-glow" style="background:var(--accent);"></div>
+    </div>
+    <div class="ml-kpi">
+      <div class="ml-kpi-val">{{ ml.sug_total }}</div>
+      <div class="ml-kpi-lbl">Suggestions Generated</div>
+      <div class="ml-kpi-glow" style="background:var(--info);"></div>
+    </div>
+    <div class="ml-kpi">
+      <div class="ml-kpi-val">{% if ml.avg_confidence %}{{ ml.avg_confidence }}{% else %}&mdash;{% endif %}</div>
+      <div class="ml-kpi-lbl">Avg Confidence</div>
+      <div class="ml-kpi-glow" style="background:#f97316;"></div>
+    </div>
+  </div>
+
+  {# ── Pipeline Diagram ── #}
+  <div class="ml-full" style="animation-delay:.12s;">
+    <div class="ml-card-hd">
+      <div class="ml-card-dot" style="color:#06b6d4;background:#06b6d4;"></div>
+      <div class="ml-card-title">Matching Pipeline</div>
+    </div>
+    <div class="ml-pipeline">
+      <div class="ml-pipe-step">
+        <div class="ml-pipe-icon" style="background:rgba(244,63,94,.1);color:#f43f5e;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <div class="ml-pipe-name">Barcode</div>
+        <div class="ml-pipe-desc">Exact match = 1.0</div>
+      </div>
+      <div class="ml-pipe-arrow">&rarr;</div>
+      <div class="ml-pipe-step">
+        <div class="ml-pipe-icon" style="background:rgba(249,115,22,.1);color:#f97316;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8"/></svg>
+        </div>
+        <div class="ml-pipe-name">Cross-Tenant</div>
+        <div class="ml-pipe-desc">Same name = 0.98</div>
+      </div>
+      <div class="ml-pipe-arrow">&rarr;</div>
+      <div class="ml-pipe-step">
+        <div class="ml-pipe-icon" style="background:rgba(59,130,246,.1);color:#3b82f6;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <div class="ml-pipe-name">Fuzzy Name</div>
+        <div class="ml-pipe-desc">token_set_ratio</div>
+      </div>
+      <div class="ml-pipe-arrow">+</div>
+      <div class="ml-pipe-step">
+        <div class="ml-pipe-icon" style="background:rgba(16,185,129,.1);color:#10b981;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        </div>
+        <div class="ml-pipe-name">Size / Unit</div>
+        <div class="ml-pipe-desc">normalize_unit()</div>
+      </div>
+      <div class="ml-pipe-arrow">+</div>
+      <div class="ml-pipe-step">
+        <div class="ml-pipe-icon" style="background:var(--brand-soft);color:var(--brand);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        </div>
+        <div class="ml-pipe-name">Brand</div>
+        <div class="ml-pipe-desc">word-boundary</div>
+      </div>
+      <div class="ml-pipe-arrow">&rarr;</div>
+      <div class="ml-pipe-step">
+        <div class="ml-pipe-icon" style="background:rgba(6,182,212,.1);color:#06b6d4;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <div class="ml-pipe-name">Score</div>
+        <div class="ml-pipe-desc">weighted sum</div>
+      </div>
+    </div>
+  </div>
+
+  {# ── Two-column cards ── #}
+  <div class="ml-grid">
+
+    {# ── Signal Weights ── #}
+    <div class="ml-card" style="animation-delay:.16s;">
+      <div class="ml-card-hd">
+        <div class="ml-card-dot" style="color:#3b82f6;background:#3b82f6;"></div>
+        <div class="ml-card-title">Signal Weights</div>
+      </div>
+      <div class="ml-weights">
+        <div class="ml-weight-row">
+          <span class="ml-weight-label">Fuzzy Name</span>
+          <div class="ml-weight-bar-wrap">
+            <div class="ml-weight-bar" style="width:{% widthratio ml.w_name 1 100 %}%;background:#3b82f6;"></div>
+          </div>
+          <span class="ml-weight-pct">{{ ml.w_name }}</span>
+        </div>
+        <div class="ml-weight-row">
+          <span class="ml-weight-label">Size / Unit</span>
+          <div class="ml-weight-bar-wrap">
+            <div class="ml-weight-bar" style="width:{% widthratio ml.w_size 1 100 %}%;background:#10b981;"></div>
+          </div>
+          <span class="ml-weight-pct">{{ ml.w_size }}</span>
+        </div>
+        <div class="ml-weight-row">
+          <span class="ml-weight-label">Brand Match</span>
+          <div class="ml-weight-bar-wrap">
+            <div class="ml-weight-bar" style="width:{% widthratio ml.w_brand 1 100 %}%;background:var(--brand);"></div>
+          </div>
+          <span class="ml-weight-pct">{{ ml.w_brand }}</span>
+        </div>
+        <div class="ml-weight-row">
+          <span class="ml-weight-label">Cross-Tenant</span>
+          <div class="ml-weight-bar-wrap">
+            <div class="ml-weight-bar" style="width:{% widthratio ml.w_cross 1 100 %}%;background:#f97316;"></div>
+          </div>
+          <span class="ml-weight-pct">{{ ml.w_cross }}</span>
+        </div>
+      </div>
+    </div>
+
+    {# ── Engine Configuration ── #}
+    <div class="ml-card" style="animation-delay:.20s;">
+      <div class="ml-card-hd">
+        <div class="ml-card-dot" style="color:#f97316;background:#f97316;"></div>
+        <div class="ml-card-title">Engine Configuration</div>
+      </div>
+      <div class="ml-rows">
+        <div class="ml-row">
+          <span class="ml-row-label">Algorithm</span>
+          <span class="ml-row-val" style="font-size:.74rem;font-family:var(--font-mono, 'IBM Plex Mono', monospace);">rapidfuzz token_set_ratio</span>
+        </div>
+        <div class="ml-row">
+          <span class="ml-row-label">Auto-approve threshold</span>
+          <span class="ml-row-val">&ge; {{ ml.auto_threshold }}</span>
+        </div>
+        <div class="ml-row">
+          <span class="ml-row-label">Min suggestion score</span>
+          <span class="ml-row-val">&ge; {{ ml.min_score }}</span>
+        </div>
+        <div class="ml-row">
+          <span class="ml-row-label">Auto-approve requires</span>
+          <span class="ml-row-val" style="font-size:.72rem;">confidence + size + brand</span>
+        </div>
+        <div class="ml-row">
+          <span class="ml-row-label">Suggestions per item</span>
+          <span class="ml-row-val">Top 3</span>
+        </div>
+        <div class="ml-row">
+          <span class="ml-row-label">Early skip threshold</span>
+          <span class="ml-row-val">&lt; 0.30 name score</span>
+        </div>
+      </div>
+    </div>
+
+    {# ── Suggestions Breakdown ── #}
+    <div class="ml-card" style="animation-delay:.24s;">
+      <div class="ml-card-hd">
+        <div class="ml-card-dot" style="color:#10b981;background:#10b981;"></div>
+        <div class="ml-card-title">Suggestions</div>
+      </div>
+      <div class="ml-rows">
+        <div class="ml-row">
+          <span class="ml-row-label">Total generated</span>
+          <span class="ml-row-val">{{ ml.sug_total }}</span>
+        </div>
+        <div class="ml-row">
+          <span class="ml-row-label">Auto-approved</span>
+          <span class="ml-row-val">{{ ml.sug_auto }}</span>
+          <span class="ml-badge" style="background:rgba(16,185,129,.12);color:#10b981;">auto</span>
+        </div>
+        <div class="ml-row">
+          <span class="ml-row-label">Human accepted</span>
+          <span class="ml-row-val">{{ ml.sug_accepted }}</span>
+          <span class="ml-badge" style="background:rgba(59,130,246,.12);color:#3b82f6;">manual</span>
+        </div>
+        <div class="ml-row">
+          <span class="ml-row-label">Rejected</span>
+          <span class="ml-row-val">{{ ml.sug_rejected }}</span>
+          <span class="ml-badge" style="background:rgba(244,63,94,.12);color:#f43f5e;">rejected</span>
+        </div>
+        <div class="ml-row">
+          <span class="ml-row-label">Pending review</span>
+          <span class="ml-row-val">{{ ml.sug_pending }}</span>
+          <span class="ml-badge" style="background:rgba(245,158,11,.12);color:#f59e0b;">queue</span>
+        </div>
+        <div class="ml-row">
+          <span class="ml-row-label">Acceptance rate</span>
+          <span class="ml-row-val">{{ ml.accuracy_pct }}%</span>
+        </div>
+      </div>
+    </div>
+
+    {# ── Catalog & Learning ── #}
+    <div class="ml-card" style="animation-delay:.28s;">
+      <div class="ml-card-hd">
+        <div class="ml-card-dot" style="color:var(--brand);background:var(--brand);"></div>
+        <div class="ml-card-title">Catalog & Learning</div>
+      </div>
+      <div class="ml-rows">
+        <div class="ml-row">
+          <span class="ml-row-label">Master products</span>
+          <span class="ml-row-val">{{ ml.total_products }}</span>
+        </div>
+        <div class="ml-row">
+          <span class="ml-row-label">Categories</span>
+          <span class="ml-row-val">{{ ml.total_categories }}</span>
+        </div>
+        <div class="ml-row">
+          <span class="ml-row-label">Companies</span>
+          <span class="ml-row-val">{{ ml.total_companies }}</span>
+        </div>
+        <div class="ml-row">
+          <span class="ml-row-label">Cross-tenant shared names</span>
+          <span class="ml-row-val">{{ ml.cross_tenant_names }}</span>
+        </div>
+        <div class="ml-row">
+          <span class="ml-row-label">Seed token ledger</span>
+          <span class="ml-row-val">{{ ml.ledger_count }}</span>
+        </div>
+        <div class="ml-row">
+          <span class="ml-row-label">Total mapping rules</span>
+          <span class="ml-row-val">{{ ml.rules_total }}</span>
+        </div>
+        <div class="ml-row">
+          <span class="ml-row-label">Pending rules</span>
+          <span class="ml-row-val">{{ ml.rules_pending }}</span>
+        </div>
+        <div class="ml-row">
+          <span class="ml-row-label">Mapping sessions</span>
+          <span class="ml-row-val">{{ ml.sessions_total }}</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

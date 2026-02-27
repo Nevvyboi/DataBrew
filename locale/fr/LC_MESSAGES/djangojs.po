@@ -1,0 +1,324 @@
+# French translations for DataBrew JavaScript strings.
+# Copyright (C) 2026 DataBrew
+# This file is distributed under the same license as the DataBrew package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: DataBrew 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-02-25 00:00+0200\n"
+"PO-Revision-Date: 2026-02-25 00:00+0200\n"
+"Last-Translator: DataBrew <dev@databrew.co.za>\n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"Domain: djangojs\n"
+
+msgid "0 views"
+msgstr "0 vue"
+
+msgid "Active"
+msgstr "Actif"
+
+msgid "Active Links"
+msgstr "Liens actifs"
+
+msgid "All Categories"
+msgstr "Toutes les catégories"
+
+msgid "All Companies"
+msgstr "Toutes les entreprises"
+
+msgid "All Data"
+msgstr "Toutes les données"
+
+msgid "All Locations"
+msgstr "Tous les emplacements"
+
+msgid "All data sources are quantity-only — no revenue data available."
+msgstr ""
+"Toutes les sources de données sont en quantité uniquement — aucune donnée de"
+" chiffre d'affaires disponible."
+
+msgid "Biggest Gainers"
+msgstr "Plus fortes progressions"
+
+msgid "Biggest Losers"
+msgstr "Plus fortes baisses"
+
+msgid "Budget"
+msgstr "Budget"
+
+msgid "By Location"
+msgstr "Par emplacement"
+
+msgid "CI Lower"
+msgstr "IC inférieur"
+
+msgid "CI Upper"
+msgstr "IC supérieur"
+
+msgid "Categories"
+msgstr "Catégories"
+
+msgid "Click to drill into"
+msgstr "Cliquer pour explorer"
+
+msgid "Copied!"
+msgstr "Copié !"
+
+msgid "Copy"
+msgstr "Copier"
+
+msgid "Cost"
+msgstr "Coût"
+
+msgid "Could not load details"
+msgstr "Impossible de charger les détails"
+
+msgid "Creating..."
+msgstr "Création en cours…"
+
+msgid "Cumulative"
+msgstr "Cumulatif"
+
+msgid "Cumulative %"
+msgstr "% cumulatif"
+
+msgid "Daily Revenue"
+msgstr "Chiffre d'affaires journalier"
+
+msgid "Dark"
+msgstr "Sombre"
+
+msgid "Dates will snap to full months"
+msgstr "Les dates seront ajustées aux mois complets"
+
+msgid "Dates will snap to week boundaries (Mon–Sun)"
+msgstr "Les dates seront ajustées aux limites de semaine (lun.–dim.)"
+
+msgid "Day"
+msgstr "Jour"
+
+msgid "Delete"
+msgstr "Supprimer"
+
+msgid "Disappeared"
+msgstr "Disparu"
+
+msgid "Exp."
+msgstr "Exp."
+
+msgid "Failed to create share link."
+msgstr "Échec de la création du lien de partage."
+
+msgid "Failed to load breakdown data."
+msgstr "Échec du chargement des données de ventilation."
+
+msgid "Failed to load category data."
+msgstr "Échec du chargement des données de catégorie."
+
+msgid "Failed to load details."
+msgstr "Échec du chargement des détails."
+
+msgid "Failed to load saved views."
+msgstr "Échec du chargement des vues enregistrées."
+
+msgid "Failed to save."
+msgstr "Échec de l'enregistrement."
+
+msgid "Forecast"
+msgstr "Prévision"
+
+msgid "GONE"
+msgstr "DISPARU"
+
+msgid "Generate Link"
+msgstr "Générer le lien"
+
+msgid "Just now"
+msgstr "À l'instant"
+
+msgid "Light"
+msgstr "Clair"
+
+msgid "Loading details..."
+msgstr "Chargement des détails…"
+
+msgid "Loading..."
+msgstr "Chargement…"
+
+msgid "Locations"
+msgstr "Emplacements"
+
+msgid "Month"
+msgstr "Mois"
+
+msgid "Monthly Revenue"
+msgstr "Chiffre d'affaires mensuel"
+
+msgid "NEW"
+msgstr "NOUVEAU"
+
+msgid "New This Period"
+msgstr "Nouveau cette période"
+
+msgid "No branch data available for this period."
+msgstr "Aucune donnée de succursale disponible pour cette période."
+
+msgid "No branch data yet"
+msgstr "Pas encore de données de succursale"
+
+msgid "No branches match"
+msgstr "Aucune succursale correspondante"
+
+msgid "No category data available."
+msgstr "Aucune donnée de catégorie disponible."
+
+msgid "No data found for this location."
+msgstr "Aucune donnée trouvée pour cet emplacement."
+
+msgid "No data found."
+msgstr "Aucune donnée trouvée."
+
+msgid "No declining products"
+msgstr "Aucun produit en baisse"
+
+msgid "No expiry"
+msgstr "Sans expiration"
+
+msgid "No gaining products"
+msgstr "Aucun produit en hausse"
+
+msgid "No location data"
+msgstr "Aucune donnée de localisation"
+
+msgid "No matching products."
+msgstr "Aucun produit correspondant."
+
+msgid "No monthly data"
+msgstr "Aucune donnée mensuelle"
+
+msgid "No product data yet"
+msgstr "Pas encore de données produit"
+
+msgid "No saved views yet."
+msgstr "Aucune vue enregistrée pour le moment."
+
+msgid "None"
+msgstr "Aucun"
+
+msgid "Other"
+msgstr "Autre"
+
+msgid "Previous Year"
+msgstr "Année précédente"
+
+msgid "Products"
+msgstr "Produits"
+
+msgid "Quality"
+msgstr "Qualité"
+
+msgid "Revenue"
+msgstr "Chiffre d'affaires"
+
+msgid "Revenue Growth %"
+msgstr "Croissance du CA %"
+
+msgid "Revenue History"
+msgstr "Historique du chiffre d'affaires"
+
+msgid "Revoke"
+msgstr "Révoquer"
+
+msgid "Revoke this share link? Anyone with the link will lose access."
+msgstr ""
+"Révoquer ce lien de partage ? Toute personne disposant du lien perdra "
+"l'accès."
+
+msgid "Revoked"
+msgstr "Révoqué"
+
+msgid "Rows"
+msgstr "Lignes"
+
+msgid "Saving..."
+msgstr "Enregistrement…"
+
+msgid "Share link created!"
+msgstr "Lien de partage créé !"
+
+msgid "Share link revoked."
+msgstr "Lien de partage révoqué."
+
+msgid "This data source has quantity only — no revenue data available."
+msgstr ""
+"Cette source de données ne contient que des quantités — aucune donnée de "
+"chiffre d'affaires disponible."
+
+msgid "Top Locations"
+msgstr "Principaux emplacements"
+
+msgid "Top Products"
+msgstr "Principaux produits"
+
+msgid "Total:"
+msgstr "Total :"
+
+msgid "Trend"
+msgstr "Tendance"
+
+msgid "Units"
+msgstr "Unités"
+
+msgid "Units Growth %"
+msgstr "Croissance des unités %"
+
+msgid "Units Sold"
+msgstr "Unités vendues"
+
+msgid "Unknown"
+msgstr "Inconnu"
+
+msgid "Use the form below to save your current filters."
+msgstr ""
+"Utilisez le formulaire ci-dessous pour enregistrer vos filtres actuels."
+
+msgid "View"
+msgstr "Vue"
+
+msgid "View saved!"
+msgstr "Vue enregistrée !"
+
+msgid "Week"
+msgstr "Semaine"
+
+msgid "Weekly Revenue"
+msgstr "Chiffre d'affaires hebdomadaire"
+
+msgid "has revenue"
+msgstr "avec chiffre d'affaires"
+
+msgid "products"
+msgstr "produits"
+
+msgid "qty only"
+msgstr "qté uniquement"
+
+msgid "units"
+msgstr "unités"
+
+msgid "unmapped"
+msgstr "non mappé"
+
+msgid "Something went wrong. Please try again or email us directly."
+msgstr ""
+"Une erreur s’est produite. Veuillez réessayer ou nous contacter directement "
+"par e-mail."
+
+msgid "You’ve already submitted a request. We’ll be in touch soon!"
+msgstr "Vous avez déjà soumis une demande. Nous vous contacterons bientôt !"

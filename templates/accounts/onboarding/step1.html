@@ -1,0 +1,309 @@
+{% extends 'base.html' %}
+{% block title %}Onboard New Client — Step 1{% endblock %}
+{% block toolbar_title %}Onboarding{% endblock %}
+{% block toolbar_crumb %}/ Client Details{% endblock %}
+
+{% block extra_css %}
+<style>
+    .wz { max-width: 780px; }
+    .wz-steps {
+        display: flex; gap: 0; margin-bottom: 1.5rem;
+        border-bottom: 2px solid var(--e0);
+    }
+    .wz-step {
+        flex: 1; padding: .65rem 1rem; font-size: .78rem; font-weight: 600;
+        color: var(--i3); text-align: center; position: relative;
+        transition: color .2s;
+    }
+    .wz-step.on { color: var(--brand); border-bottom: 2px solid var(--brand); margin-bottom: -2px; }
+    .wz-step.ok { color: var(--accent); }
+    .wz-step.ok::before {
+        content: '\2713'; margin-right: .35rem; font-size: .7rem;
+    }
+
+    .wz-card {
+        background: var(--bg-2); border: 1px solid var(--e0);
+        border-radius: var(--r3); padding: 1.5rem;
+    }
+    .wz-hd { margin-bottom: 1.25rem; }
+    .wz-hd h2 { font-family: var(--serif); font-size: 1.05rem; font-weight: 600; margin: 0 0 .25rem; }
+    .wz-hd p { font-size: .78rem; color: var(--i3); margin: 0; }
+
+    .wz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.15rem; }
+    .wz-field { display: flex; flex-direction: column; gap: .3rem; }
+    .wz-field label {
+        font-size: .72rem; font-weight: 700; text-transform: uppercase;
+        letter-spacing: .05em; color: var(--i2);
+    }
+    .wz-field input, .wz-field select {
+        padding: .5rem .7rem; border: 1px solid var(--e0); border-radius: var(--r1);
+        background: var(--bg-3); color: var(--i0); font-size: .84rem;
+        font-family: var(--sans); transition: border-color .2s;
+    }
+    .wz-field input:focus, .wz-field select:focus {
+        border-color: var(--brand); outline: none;
+        box-shadow: 0 0 0 3px var(--brand-soft);
+    }
+    .wz-field small { font-size: .68rem; color: var(--i3); }
+    .wz-field .field-error {
+        font-size: .72rem; color: var(--danger); font-weight: 500;
+        display: none;
+    }
+    .wz-field .field-error.show { display: block; }
+
+    .wz-radio-group {
+        display: flex; gap: .5rem; margin-top: .15rem;
+    }
+    .wz-radio {
+        display: flex; align-items: center; gap: .35rem;
+        padding: .4rem .7rem; border: 1px solid var(--e0);
+        border-radius: var(--r1); cursor: pointer;
+        font-size: .8rem; color: var(--i1); transition: all .2s;
+        background: var(--bg-3);
+    }
+    .wz-radio:hover { border-color: var(--brand); }
+    .wz-radio input { display: none; }
+    .wz-radio.selected {
+        border-color: var(--brand); background: var(--brand-soft);
+        color: var(--brand); font-weight: 600;
+    }
+
+    .wz-sep { grid-column: 1 / -1; height: 1px; background: var(--e0); margin: .25rem 0; }
+
+    .wz-actions {
+        display: flex; justify-content: space-between; align-items: center;
+        margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--e0);
+    }
+
+    .vat-row { transition: opacity .3s, max-height .3s; overflow: hidden; }
+    .vat-row.hidden { opacity: 0; max-height: 0; pointer-events: none; margin: 0; padding: 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wz">
+    {# ── Wizard Steps ── #}
+    <div class="wz-steps">
+        <div class="wz-step on">1. Details</div>
+        <div class="wz-step">2. Sample File</div>
+        <div class="wz-step">3. Map Columns</div>
+        <div class="wz-step">4. Confirm</div>
+    </div>
+
+    {# ── Form Card ── #}
+    <div class="wz-card">
+        <div class="wz-hd">
+            <h2>Client Details</h2>
+            <p>Basic information about the new client.</p>
+        </div>
+
+        {% if error %}
+        <div style="background:var(--danger-soft);border:1px solid rgba(229,83,75,.3);border-radius:var(--r1);padding:.6rem .85rem;margin-bottom:1rem;">
+            <span style="font-size:.8rem;color:var(--danger);font-weight:500;">{{ error }}</span>
+        </div>
+        {% endif %}
+
+        <form method="post" id="step1Form">
+            {% csrf_token %}
+            <div class="wz-grid">
+                {# ── Company Name ── #}
+                <div class="wz-field">
+                    <label for="company_name">Company Name *</label>
+                    <input type="text" id="company_name" name="company_name"
+                           value="{{ session.company_name|default:'' }}" required
+                           placeholder="e.g. Flamebird Grill Co"
+                           oninput="autoSlug(this.value)">
+                </div>
+
+                {# ── URL Slug ── #}
+                <div class="wz-field">
+                    <label for="slug">URL Slug</label>
+                    <input type="text" id="slug" name="slug"
+                           value="{{ session.slug|default:'' }}"
+                           placeholder="auto-generated">
+                    <small>Used in URLs: /c/<strong id="slugPreview">{{ session.slug|default:'slug' }}</strong>/</small>
+                </div>
+
+                {# ── Business Type ── #}
+                <div class="wz-field">
+                    <label for="business_type">Business Type *</label>
+                    <select id="business_type" name="business_type">
+                        <option value="restaurant" {% if session.business_type == 'restaurant' %}selected{% endif %}>Restaurant / Eatery</option>
+                        <option value="bar_lounge" {% if session.business_type == 'bar_lounge' %}selected{% endif %}>Bar / Lounge</option>
+                        <option value="hotel" {% if session.business_type == 'hotel' %}selected{% endif %}>Hotel / Hospitality</option>
+                        <option value="liquor_retail" {% if session.business_type == 'liquor_retail' %}selected{% endif %}>Liquor Retail</option>
+                        <option value="retail" {% if session.business_type == 'retail' %}selected{% endif %}>General Retail</option>
+                        <option value="wholesale" {% if session.business_type == 'wholesale' %}selected{% endif %}>Wholesale</option>
+                    </select>
+                </div>
+
+                {# ── Industry ── #}
+                <div class="wz-field">
+                    <label for="industry">Industry</label>
+                    <input type="text" id="industry" name="industry"
+                           value="{{ session.industry|default:'' }}"
+                           placeholder="e.g. Restaurant, Hotel, E-commerce">
+                    <small>Leave blank to auto-fill from business type.</small>
+                </div>
+
+                {# ── Tier ── #}
+                <div class="wz-field">
+                    <label for="tier">Subscription Tier</label>
+                    <select id="tier" name="tier">
+                        <option value="starter" {% if session.tier == 'starter' or not session.tier %}selected{% endif %}>Starter</option>
+                        <option value="professional" {% if session.tier == 'professional' %}selected{% endif %}>Professional</option>
+                        <option value="enterprise" {% if session.tier == 'enterprise' %}selected{% endif %}>Enterprise</option>
+                    </select>
+                </div>
+
+                {# ── Currency ── #}
+                <div class="wz-field">
+                    <label for="currency_code">Currency</label>
+                    <select id="currency_code" name="currency_code">
+                        <option value="ZAR" {% if session.currency_code == 'ZAR' or not session.currency_code %}selected{% endif %}>R (ZAR)</option>
+                        <option value="USD" {% if session.currency_code == 'USD' %}selected{% endif %}>$ (USD)</option>
+                        <option value="GBP" {% if session.currency_code == 'GBP' %}selected{% endif %}>£ (GBP)</option>
+                        <option value="EUR" {% if session.currency_code == 'EUR' %}selected{% endif %}>€ (EUR)</option>
+                        <option value="KES" {% if session.currency_code == 'KES' %}selected{% endif %}>KSh (KES)</option>
+                        <option value="NGN" {% if session.currency_code == 'NGN' %}selected{% endif %}>₦ (NGN)</option>
+                        <option value="MZN" {% if session.currency_code == 'MZN' %}selected{% endif %}>MT (MZN)</option>
+                        <option value="BWP" {% if session.currency_code == 'BWP' %}selected{% endif %}>P (BWP)</option>
+                    </select>
+                </div>
+
+                {# ── Timezone ── #}
+                <div class="wz-field">
+                    <label for="timezone">Timezone</label>
+                    <select id="timezone" name="timezone">
+                        <option value="Africa/Johannesburg" {% if session.timezone == 'Africa/Johannesburg' or not session.timezone %}selected{% endif %}>Africa/Johannesburg (SAST)</option>
+                        <option value="Africa/Lagos" {% if session.timezone == 'Africa/Lagos' %}selected{% endif %}>Africa/Lagos (WAT)</option>
+                        <option value="Africa/Nairobi" {% if session.timezone == 'Africa/Nairobi' %}selected{% endif %}>Africa/Nairobi (EAT)</option>
+                        <option value="Africa/Maputo" {% if session.timezone == 'Africa/Maputo' %}selected{% endif %}>Africa/Maputo (CAT)</option>
+                        <option value="Europe/London" {% if session.timezone == 'Europe/London' %}selected{% endif %}>Europe/London (GMT/BST)</option>
+                        <option value="America/New_York" {% if session.timezone == 'America/New_York' %}selected{% endif %}>America/New York (EST)</option>
+                        <option value="Asia/Dubai" {% if session.timezone == 'Asia/Dubai' %}selected{% endif %}>Asia/Dubai (GST)</option>
+                        <option value="Australia/Sydney" {% if session.timezone == 'Australia/Sydney' %}selected{% endif %}>Australia/Sydney (AEST)</option>
+                    </select>
+                </div>
+
+                <div class="wz-sep"></div>
+
+                {# ── Section: Data Settings ── #}
+                <div class="wz-field" style="grid-column:1/-1;">
+                    <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--i3);">Data Settings</div>
+                </div>
+
+                {# ── Data Frequency ── #}
+                <div class="wz-field" style="grid-column:1/-1;">
+                    <label>How often will data be received?</label>
+                    <div class="wz-radio-group">
+                        <label class="wz-radio{% if session.data_frequency == 'daily' %} selected{% endif %}">
+                            <input type="radio" name="data_frequency" value="daily"
+                                   {% if session.data_frequency == 'daily' %}checked{% endif %}>
+                            Daily
+                        </label>
+                        <label class="wz-radio{% if session.data_frequency == 'weekly' %} selected{% endif %}">
+                            <input type="radio" name="data_frequency" value="weekly"
+                                   {% if session.data_frequency == 'weekly' %}checked{% endif %}>
+                            Weekly
+                        </label>
+                        <label class="wz-radio{% if session.data_frequency == 'monthly' or not session.data_frequency %} selected{% endif %}">
+                            <input type="radio" name="data_frequency" value="monthly"
+                                   {% if session.data_frequency == 'monthly' or not session.data_frequency %}checked{% endif %}>
+                            Monthly
+                        </label>
+                    </div>
+                    <small>This sets how often new files are expected. Cannot be changed later.</small>
+                </div>
+
+                {# ── Sales Data Available ── #}
+                <div class="wz-field">
+                    <label>Does the data include revenue / sales values?</label>
+                    <div class="wz-radio-group">
+                        <label class="wz-radio{% if session.sales_mode != 'excl' %} selected{% endif %}" data-for="sales_incl">
+                            <input type="radio" name="sales_mode" value="incl"
+                                   {% if session.sales_mode != 'excl' %}checked{% endif %}
+                                   onchange="toggleSalesMode()">
+                            Yes — has revenue/price columns
+                        </label>
+                        <label class="wz-radio{% if session.sales_mode == 'excl' %} selected{% endif %}" data-for="sales_excl">
+                            <input type="radio" name="sales_mode" value="excl"
+                                   {% if session.sales_mode == 'excl' %}checked{% endif %}
+                                   onchange="toggleSalesMode()">
+                            No — quantity only (no R values)
+                        </label>
+                    </div>
+                    <small>If "No", we'll only track quantities sold — no financial data.</small>
+                </div>
+
+                {# ── Spacer ── #}
+                <div></div>
+
+                {# ── VAT Rate ── #}
+                <div class="wz-field vat-row{% if session.sales_mode == 'excl' %} hidden{% endif %}" id="vatRateRow">
+                    <label for="vat_rate">VAT Rate (%)</label>
+                    <input type="number" id="vat_rate" name="vat_rate"
+                           value="{{ session.vat_rate|default:'15' }}" step="0.01">
+                </div>
+
+                {# ── VAT Inclusive/Exclusive ── #}
+                <div class="wz-field vat-row{% if session.sales_mode == 'excl' %} hidden{% endif %}" id="vatModeRow">
+                    <label>Revenue in source files is:</label>
+                    <div class="wz-radio-group">
+                        <label class="wz-radio{% if session.vat_inclusive != False %} selected{% endif %}">
+                            <input type="radio" name="vat_inclusive" value="true"
+                                   {% if session.vat_inclusive != False %}checked{% endif %}>
+                            VAT Inclusive
+                        </label>
+                        <label class="wz-radio{% if session.vat_inclusive == False %} selected{% endif %}">
+                            <input type="radio" name="vat_inclusive" value="false"
+                                   {% if session.vat_inclusive == False %}checked{% endif %}>
+                            VAT Exclusive
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="wz-actions">
+                <a href="{% url 'accounts:onboarding_start' %}" class="btn-v2" style="text-decoration:none;">Cancel</a>
+                <button type="submit" class="btn-v2 btn-p" id="submitBtn">Next: Sample File &rarr;</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+/* Auto-generate slug from company name */
+function autoSlug(val) {
+    var slugEl = document.getElementById('slug');
+    if (!slugEl.dataset.manual) {
+        var s = val.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        slugEl.value = s;
+        document.getElementById('slugPreview').textContent = s || 'slug';
+    }
+}
+document.getElementById('slug').addEventListener('input', function() {
+    this.dataset.manual = '1';
+    document.getElementById('slugPreview').textContent = this.value || 'slug';
+});
+
+/* Radio button styling */
+document.querySelectorAll('.wz-radio input').forEach(function(input) {
+    input.addEventListener('change', function() {
+        var group = this.closest('.wz-radio-group');
+        group.querySelectorAll('.wz-radio').forEach(function(r) { r.classList.remove('selected'); });
+        this.closest('.wz-radio').classList.add('selected');
+    });
+});
+
+/* Toggle VAT fields based on sales mode */
+function toggleSalesMode() {
+    var hasSales = document.querySelector('input[name="sales_mode"]:checked').value === 'incl';
+    document.getElementById('vatRateRow').classList.toggle('hidden', !hasSales);
+    document.getElementById('vatModeRow').classList.toggle('hidden', !hasSales);
+}
+
+</script>
+{% endblock %}

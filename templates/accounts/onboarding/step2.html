@@ -1,0 +1,297 @@
+{% extends 'base.html' %}
+{% block title %}Onboard — Step 2: Sample File{% endblock %}
+{% block toolbar_title %}Onboarding{% endblock %}
+{% block toolbar_crumb %}/ Sample File{% endblock %}
+
+{% block extra_css %}
+<style>
+    .wz { max-width: 780px; }
+    .wz-steps { display: flex; gap: 0; margin-bottom: 1.5rem; border-bottom: 2px solid var(--e0); }
+    .wz-step {
+        flex: 1; padding: .65rem 1rem; font-size: .78rem; font-weight: 600;
+        color: var(--i3); text-align: center;
+    }
+    .wz-step.on { color: var(--brand); border-bottom: 2px solid var(--brand); margin-bottom: -2px; }
+    .wz-step.ok { color: var(--accent); }
+    .wz-step.ok::before { content: '\2713'; margin-right: .35rem; font-size: .7rem; }
+
+    .wz-card {
+        background: var(--bg-2); border: 1px solid var(--e0);
+        border-radius: var(--r3); padding: 1.5rem;
+    }
+    .wz-hd { margin-bottom: 1.25rem; }
+    .wz-hd h2 { font-family: var(--serif); font-size: 1.05rem; font-weight: 600; margin: 0 0 .25rem; }
+    .wz-hd p { font-size: .78rem; color: var(--i3); margin: 0; }
+
+    .wz-actions {
+        display: flex; justify-content: space-between; align-items: center;
+        margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--e0);
+    }
+
+    /* ── Drop Zone ── */
+    .wz-drop {
+        border: 2px dashed var(--e0); border-radius: var(--r2);
+        padding: 2.5rem 1.5rem; text-align: center; cursor: pointer;
+        transition: all .3s; position: relative;
+    }
+    .wz-drop:hover, .wz-drop.over {
+        border-color: var(--brand); background: var(--brand-soft);
+    }
+    .wz-drop.has-file {
+        border-color: var(--accent); border-style: solid;
+        background: rgba(var(--accent-rgb, 76,175,80), .06);
+    }
+    .wz-drop-icon {
+        width: 56px; height: 56px; margin: 0 auto .75rem;
+        background: var(--brand-soft); border-radius: 14px;
+        display: flex; align-items: center; justify-content: center;
+        transition: all .3s;
+    }
+    .wz-drop.has-file .wz-drop-icon {
+        background: rgba(var(--accent-rgb, 76,175,80), .15);
+    }
+    .wz-drop-icon svg { width: 24px; height: 24px; stroke: var(--brand); fill: none; stroke-width: 2; }
+    .wz-drop.has-file .wz-drop-icon svg { stroke: var(--accent); }
+
+    /* ── Format Badges ── */
+    .wz-formats {
+        display: flex; gap: .5rem; justify-content: center;
+        margin-top: .75rem;
+    }
+    .wz-fmt {
+        font-size: .66rem; font-weight: 700; text-transform: uppercase;
+        letter-spacing: .04em; padding: .2rem .55rem; border-radius: 6px;
+        background: var(--bg-3); color: var(--i3); border: 1px solid var(--e0);
+    }
+
+    /* ── File Preview Panel ── */
+    .wz-file-preview {
+        display: none; margin-top: 1rem;
+        border: 1px solid var(--e0); border-radius: var(--r2);
+        overflow: hidden;
+    }
+    .wz-file-preview.show { display: block; }
+    .wz-fp-header {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: .65rem 1rem; background: var(--bg-3);
+        border-bottom: 1px solid var(--e0);
+    }
+    .wz-fp-file {
+        display: flex; align-items: center; gap: .6rem;
+    }
+    .wz-fp-file-icon {
+        width: 36px; height: 36px; border-radius: 8px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: .66rem; font-weight: 800; text-transform: uppercase;
+        color: #fff;
+    }
+    .wz-fp-file-icon.csv { background: linear-gradient(135deg, #4caf50, #2e7d32); }
+    .wz-fp-file-icon.xlsx { background: linear-gradient(135deg, #1976d2, #0d47a1); }
+    .wz-fp-file-icon.tsv { background: linear-gradient(135deg, #ff9800, #e65100); }
+    .wz-fp-file-icon.txt { background: linear-gradient(135deg, #9e9e9e, #616161); }
+    .wz-fp-file-icon.xls { background: linear-gradient(135deg, #1976d2, #0d47a1); }
+    .wz-fp-name { font-weight: 600; font-size: .84rem; color: var(--i0); }
+    .wz-fp-size { font-size: .72rem; color: var(--i3); }
+    .wz-fp-change {
+        font-size: .76rem; color: var(--brand); cursor: pointer;
+        font-weight: 600; background: none; border: none; font-family: var(--sans);
+    }
+    .wz-fp-change:hover { text-decoration: underline; }
+
+    /* ── What We Need Section ── */
+    .wz-need {
+        margin-top: 1.25rem; padding: 1rem;
+        background: var(--bg-3); border-radius: var(--r2);
+        border: 1px solid var(--e0);
+    }
+    .wz-need-title {
+        font-size: .72rem; font-weight: 700; text-transform: uppercase;
+        letter-spacing: .05em; color: var(--i3); margin-bottom: .65rem;
+    }
+    .wz-need-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+    @media (max-width: 600px) { .wz-need-grid { grid-template-columns: 1fr; } }
+    .wz-need-item {
+        display: flex; align-items: center; gap: .4rem;
+        font-size: .78rem; color: var(--i2);
+    }
+    .wz-need-dot {
+        width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+    }
+    .wz-need-dot.req { background: var(--brand); }
+    .wz-need-dot.opt { background: var(--e0); }
+    .wz-need-label { font-weight: 600; color: var(--i1); }
+    .wz-need-desc { color: var(--i3); margin-left: .2rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wz">
+    <div class="wz-steps">
+        <div class="wz-step ok">1. Details</div>
+        <div class="wz-step on">2. Sample File</div>
+        <div class="wz-step">3. Map Columns</div>
+        <div class="wz-step">4. Confirm</div>
+    </div>
+
+    <div class="wz-card">
+        <div class="wz-hd">
+            <h2>Upload a Sample File</h2>
+            <p>Upload one of <strong>{{ session.company_name }}</strong>'s data files so we can auto-detect the columns and set up the import pipeline.</p>
+        </div>
+
+        {% if error %}
+        <div style="background:var(--danger-soft);border:1px solid rgba(229,83,75,.3);border-radius:var(--r1);padding:.6rem .85rem;margin-bottom:1rem;">
+            <span style="font-size:.8rem;color:var(--danger);font-weight:500;">{{ error }}</span>
+        </div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data" id="uploadForm">
+            {% csrf_token %}
+
+            {# ── Drop Zone ── #}
+            <div class="wz-drop" id="dropzone" onclick="document.getElementById('sampleFile').click()">
+                <div class="wz-drop-icon" id="dropIcon">
+                    <svg viewBox="0 0 24 24" id="uploadSvg"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <div style="font-weight:600;font-size:.88rem;color:var(--i1);" id="dropTitle">Drop a sample file here</div>
+                <div style="font-size:.76rem;color:var(--i3);margin-top:.25rem;" id="dropSub">or click to browse</div>
+                <div class="wz-formats">
+                    <span class="wz-fmt">.csv</span>
+                    <span class="wz-fmt">.xlsx</span>
+                    <span class="wz-fmt">.xls</span>
+                    <span class="wz-fmt">.tsv</span>
+                </div>
+            </div>
+            <input type="file" id="sampleFile" name="sample_file" accept=".csv,.xlsx,.xls,.tsv,.txt" hidden
+                   onchange="showFilePreview(this)">
+
+            {# ── File Preview (shown after selection) ── #}
+            <div class="wz-file-preview" id="filePreview">
+                <div class="wz-fp-header">
+                    <div class="wz-fp-file">
+                        <div class="wz-fp-file-icon" id="fpIcon">CSV</div>
+                        <div>
+                            <div class="wz-fp-name" id="fpName">—</div>
+                            <div class="wz-fp-size" id="fpSize">—</div>
+                        </div>
+                    </div>
+                    <button type="button" class="wz-fp-change" onclick="changeFile()">Change file</button>
+                </div>
+            </div>
+
+            {# ── What We Need ── #}
+            <div class="wz-need">
+                <div class="wz-need-title">What columns does DataBrew look for?</div>
+                <div class="wz-need-grid">
+                    <div class="wz-need-item">
+                        <span class="wz-need-dot req"></span>
+                        <span class="wz-need-label">Date</span>
+                        <span class="wz-need-desc">— transaction date</span>
+                    </div>
+                    <div class="wz-need-item">
+                        <span class="wz-need-dot req"></span>
+                        <span class="wz-need-label">Location</span>
+                        <span class="wz-need-desc">— store or branch</span>
+                    </div>
+                    <div class="wz-need-item">
+                        <span class="wz-need-dot req"></span>
+                        <span class="wz-need-label">Product</span>
+                        <span class="wz-need-desc">— item name or SKU</span>
+                    </div>
+                    <div class="wz-need-item">
+                        <span class="wz-need-dot req"></span>
+                        <span class="wz-need-label">Quantity</span>
+                        <span class="wz-need-desc">— units sold</span>
+                    </div>
+                    <div class="wz-need-item">
+                        <span class="wz-need-dot req"></span>
+                        <span class="wz-need-label">Revenue</span>
+                        <span class="wz-need-desc">— sale amount</span>
+                    </div>
+                    <div class="wz-need-item">
+                        <span class="wz-need-dot opt"></span>
+                        <span class="wz-need-label">Cost Price</span>
+                        <span class="wz-need-desc">— optional</span>
+                    </div>
+                    <div class="wz-need-item">
+                        <span class="wz-need-dot opt"></span>
+                        <span class="wz-need-label">Category</span>
+                        <span class="wz-need-desc">— optional</span>
+                    </div>
+                    <div class="wz-need-item">
+                        <span class="wz-need-dot opt"></span>
+                        <span class="wz-need-label">Reference #</span>
+                        <span class="wz-need-desc">— optional</span>
+                    </div>
+                </div>
+                <div style="margin-top:.6rem;font-size:.72rem;color:var(--i3);">
+                    <span class="wz-need-dot req" style="display:inline-block;vertical-align:middle;margin-right:.2rem;"></span> Required columns
+                    <span style="margin-left:.75rem;"><span class="wz-need-dot opt" style="display:inline-block;vertical-align:middle;margin-right:.2rem;"></span> Optional — we'll auto-match what we can</span>
+                </div>
+            </div>
+
+            <div class="wz-actions">
+                <a href="{% url 'accounts:onboarding_step1' session.id %}" class="btn-v2" style="text-decoration:none;">&larr; Back</a>
+                <button type="submit" class="btn-v2 btn-p" id="submitBtn" disabled>
+                    <span id="submitText">Detect Columns &rarr;</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function showFilePreview(input) {
+    if (!input.files.length) return;
+    var f = input.files[0];
+    var ext = f.name.split('.').pop().toLowerCase();
+
+    /* Update drop zone */
+    var dz = document.getElementById('dropzone');
+    dz.classList.add('has-file');
+    document.getElementById('dropTitle').textContent = 'File selected';
+    document.getElementById('dropSub').textContent = 'Click to change';
+    document.getElementById('uploadSvg').innerHTML = '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>';
+
+    /* File preview panel */
+    var fp = document.getElementById('filePreview');
+    fp.classList.add('show');
+    document.getElementById('fpName').textContent = f.name;
+    var sizeKb = f.size / 1024;
+    document.getElementById('fpSize').textContent = sizeKb < 1024
+        ? sizeKb.toFixed(1) + ' KB'
+        : (sizeKb / 1024).toFixed(2) + ' MB';
+
+    var icon = document.getElementById('fpIcon');
+    icon.className = 'wz-fp-file-icon ' + ext;
+    icon.textContent = ext.toUpperCase();
+
+    /* Enable submit */
+    document.getElementById('submitBtn').disabled = false;
+}
+
+function changeFile() {
+    document.getElementById('sampleFile').value = '';
+    document.getElementById('sampleFile').click();
+}
+
+/* Drag & drop */
+var dz = document.getElementById('dropzone');
+dz.addEventListener('dragover', function(e) { e.preventDefault(); dz.classList.add('over'); });
+dz.addEventListener('dragleave', function() { dz.classList.remove('over'); });
+dz.addEventListener('drop', function(e) {
+    e.preventDefault(); dz.classList.remove('over');
+    document.getElementById('sampleFile').files = e.dataTransfer.files;
+    showFilePreview(document.getElementById('sampleFile'));
+});
+
+/* Loading state on submit */
+document.getElementById('uploadForm').addEventListener('submit', function() {
+    var btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    document.getElementById('submitText').textContent = 'Analyzing file...';
+});
+</script>
+{% endblock %}

@@ -1,0 +1,656 @@
+{% extends 'base_client.html' %}
+{% load static humanize currency_tags i18n %}
+{% block title %}{{ tenant.name }} — {% if shared_mode %}{% trans "Shared" %}: {{ shared_source.name }}{% else %}{% trans "Dashboard" %}{% endif %}{% endblock %}
+
+{% block toolbar_actions %}
+<button class="btn-v2 btn-sm" onclick="toggleFullscreen()" title="{% trans "Fullscreen (F)" %}" style="display:flex;align-items:center;gap:.3rem;">
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+</button>
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=6">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% if is_aggregate %}
+<style>
+.agg-hero{display:flex;gap:.6rem;margin-bottom:.6rem}
+.agg-banner{flex:3;min-height:180px;border-radius:var(--r3);background:var(--bg-1);border:1px solid var(--edge-0);position:relative;overflow:hidden}
+.agg-banner-bg{position:absolute;inset:0;pointer-events:none}
+[data-theme="light"] .agg-banner-bg{background:radial-gradient(ellipse 80% 60% at 75% 40%,rgba(var(--brand-rgb,232,116,12),.1) 0%,transparent 70%),linear-gradient(135deg,rgba(255,240,220,.3) 0%,rgba(240,230,220,.2) 100%)}
+.agg-banner-img{position:absolute;inset:0;background-size:cover;background-position:center;pointer-events:none}
+.agg-banner-c{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:flex-end;padding:1.2rem 1.4rem;min-height:inherit}
+.agg-logo{width:44px;height:44px;border-radius:10px;object-fit:contain;margin-bottom:.4rem}
+.agg-title{font-size:1.4rem;font-weight:700;color:var(--ink-0);margin:0;line-height:1.2}
+.agg-tag{font-size:.7rem;color:var(--ink-2);margin:.15rem 0 0}
+.agg-stats{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.agg-stat{background:var(--bg-1);border:1px solid var(--edge-0);border-radius:var(--r2);padding:.6rem .7rem;display:flex;flex-direction:column;justify-content:center}
+.agg-stat-v{font-size:1.15rem;font-weight:700;color:var(--ink-0)}
+.agg-stat-l{font-size:.55rem;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3);margin-top:.15rem}
+.agg-stat-ic{color:var(--ink-3);margin-bottom:.15rem}
+.agg-stat-click{cursor:pointer;transition:border-color .15s,background .15s}
+.agg-stat-click:hover{border-color:var(--brand);background:rgba(var(--brand-rgb,232,116,12),.06)}
+.agg-stat-split{display:flex;flex-direction:row;align-items:stretch;padding:0}
+.agg-stat-half{flex:1;display:flex;flex-direction:column;justify-content:center;padding:.5rem .6rem;cursor:pointer;transition:background .15s;border-radius:inherit}
+.agg-stat-half:first-child{border-radius:var(--r2) 0 0 var(--r2)}
+.agg-stat-half:last-child{border-radius:0 var(--r2) var(--r2) 0}
+.agg-stat-half:hover{background:rgba(var(--brand-rgb,232,116,12),.06)}
+.agg-stat-div{width:1px;background:var(--edge-0);flex-shrink:0}
+@media(max-width:768px){
+  .agg-hero{flex-direction:column}
+  .agg-banner{min-height:140px}
+}
+</style>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+{# ── Fullscreen Top Bar (only visible in fullscreen) ── #}
+<div class="fs-bar" id="fsBar">
+  <div class="fs-bar-brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+      <line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/>
+    </svg>
+    {% trans "DataBrew" %}
+  </div>
+  <span class="fs-bar-tenant">{{ tenant.name }} &mdash; <span id="fsPeriod">{{ period_label }}</span></span>
+  <button class="fs-bar-exit" onclick="toggleFullscreen()">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+    {% trans "Exit Fullscreen" %} <kbd>Esc</kbd>
+  </button>
+</div>
+
+{# ── Hero Header ── #}
+{% if is_aggregate %}
+{# ── Aggregate Banner Hero ── #}
+<div class="agg-hero">
+  <div class="agg-banner">
+    <div class="agg-banner-bg"></div>
+    {% if has_banner %}
+    <div class="agg-banner-img" style="background-image:url('{{ tenant.background_url }}');opacity:{{ tenant.background_opacity|default:8 }}%;"></div>
+    {% endif %}
+    <div class="agg-banner-c">
+      {% if tenant.logo_url %}<img src="{{ tenant.logo_url }}" alt="{{ tenant.name }}" class="agg-logo">{% endif %}
+      <h1 class="agg-title">{{ tenant.name }}</h1>
+      {% if tenant.tagline %}<p class="agg-tag">{{ tenant.tagline }}</p>{% endif %}
+    </div>
+  </div>
+  <div class="agg-stats">
+    <div class="agg-stat">
+      <div class="agg-stat-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
+      <div class="agg-stat-v">{{ total_sources }}</div>
+      <div class="agg-stat-l">{% trans "Data Sources" %}</div>
+    </div>
+    <div class="agg-stat">
+      <div class="agg-stat-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
+      <div class="agg-stat-v">{{ product_count|intcomma }}</div>
+      <div class="agg-stat-l">{% trans "Products" %}</div>
+    </div>
+    <div class="agg-stat">
+      <div class="agg-stat-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+      <div class="agg-stat-v">{{ total_revenue_all|currency_short:currency_symbol }}{% if rev_growth is not None %}<small style="font-size:.5em;margin-left:.3em;{% if rev_growth > 0 %}color:var(--accent,#22c55e){% elif rev_growth < 0 %}color:var(--danger,#ef4444){% else %}color:var(--ink-3){% endif %}">{% if rev_growth > 0 %}&#9650;{% elif rev_growth < 0 %}&#9660;{% endif %} {{ rev_growth }}%</small>{% endif %}</div>
+      <div class="agg-stat-l">{% trans "Total Revenue" %}</div>
+    </div>
+    {% if agg_volume_kpis|length == 1 %}
+    <div class="agg-stat agg-stat-click" onclick="openVolumeModal('{{ agg_volume_kpis.0.type|escapejs }}','{{ agg_volume_kpis.0.label|escapejs }} ({{ agg_volume_kpis.0.unit|escapejs }})')">
+      <div class="agg-stat-v">{{ agg_volume_kpis.0.value }}<small style="font-size:.6em;color:var(--ink-2);margin-left:.1em;">{{ agg_volume_kpis.0.unit }}</small></div>
+      <div class="agg-stat-l">{{ agg_volume_kpis.0.label }}</div>
+    </div>
+    {% elif agg_volume_kpis|length >= 2 %}
+    <div class="agg-stat agg-stat-split">
+      <div class="agg-stat-half agg-stat-click" onclick="openVolumeModal('{{ agg_volume_kpis.0.type|escapejs }}','{{ agg_volume_kpis.0.label|escapejs }} ({{ agg_volume_kpis.0.unit|escapejs }})')">
+        <div class="agg-stat-v">{{ agg_volume_kpis.0.value }}<small style="font-size:.6em;color:var(--ink-2);margin-left:.1em;">{{ agg_volume_kpis.0.unit }}</small></div>
+        <div class="agg-stat-l">{{ agg_volume_kpis.0.label }}</div>
+      </div>
+      <div class="agg-stat-div"></div>
+      <div class="agg-stat-half agg-stat-click" onclick="openVolumeModal('{{ agg_volume_kpis.1.type|escapejs }}','{{ agg_volume_kpis.1.label|escapejs }} ({{ agg_volume_kpis.1.unit|escapejs }})')">
+        <div class="agg-stat-v">{{ agg_volume_kpis.1.value }}<small style="font-size:.6em;color:var(--ink-2);margin-left:.1em;">{{ agg_volume_kpis.1.unit }}</small></div>
+        <div class="agg-stat-l">{{ agg_volume_kpis.1.label }}</div>
+      </div>
+    </div>
+    {% else %}
+    <div class="agg-stat">
+      <div class="agg-stat-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+      <div class="agg-stat-v">{{ location_names|length }}</div>
+      <div class="agg-stat-l">{% trans "Locations" %}</div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% elif shared_mode %}
+{# ── Shared Mode Header (no hero — show enhanced shared banner) ── #}
+<div style="display:flex;align-items:center;gap:.85rem;padding:.85rem 1.1rem;margin-bottom:.6rem;background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.15);border-radius:12px;">
+  {% if shared_source.tenant.logo_url %}
+  <img src="{{ shared_source.tenant.logo_url }}" alt="{{ shared_owner }}"
+       style="width:42px;height:42px;border-radius:10px;object-fit:contain;flex-shrink:0;background:var(--bg-2);padding:3px;">
+  {% else %}
+  <div style="width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:rgba(59,130,246,.1);color:#3b82f6;font-weight:700;font-size:1rem;">
+    {{ shared_owner|make_list|first }}
+  </div>
+  {% endif %}
+  <div style="flex:1;min-width:0;">
+    <div style="font-size:1.05rem;font-weight:700;color:var(--ink-0);">{{ shared_owner }}</div>
+    <div style="font-size:.72rem;color:var(--ink-3);display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:.1rem;">
+      <span style="display:flex;align-items:center;gap:.25rem;">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        {{ shared_source.name }}
+      </span>
+      <span>&middot;</span>
+      <span>{% trans "Read-only access" %}</span>
+      <span id="heroPeriod" style="display:none;">{{ period_label }}</span>
+    </div>
+  </div>
+  <a href="/c/{{ tenant.slug }}/shared/" class="btn-v2 btn-sm" style="font-size:.68rem;padding:.3rem .7rem;text-decoration:none;gap:.3rem;">
+    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+    {% trans "Back to Shared" %}
+  </a>
+</div>
+{% else %}
+{# ── Source-Specific Hero ── #}
+<div class="cd-hero">
+  <div class="cd-hero-logo">
+    {% if tenant.logo_url %}
+      <img src="{{ tenant.logo_url }}" alt="{{ tenant.name }}" style="width:100%;height:100%;object-fit:contain;border-radius:inherit;">
+    {% else %}
+      {{ tenant.name|make_list|first }}
+    {% endif %}
+  </div>
+  <div class="cd-hero-info">
+    <h1>{{ tenant.name }}</h1>
+    <div class="cd-hero-meta">
+      <span id="heroPeriod">{{ period_label }}</span>
+      {% if tenant.industry %}<span>{{ tenant.industry }}</span>{% endif %}
+    </div>
+  </div>
+  <a href="/c/{{ tenant.slug }}/settings/" class="btn-v2 btn-sm" style="margin-left:auto;gap:.3rem;text-decoration:none;">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+    {% trans "Share" %}
+  </a>
+</div>
+{% endif %}
+
+{# ── Filter Bar (hidden on Pipeline & Exports tabs) ── #}
+<div class="cd-filter-bar" id="filterBar"{% if active_tab == 'pipeline' or active_tab == 'exports' %} style="display:none"{% endif %}>
+  {# Custom period dropdown #}
+  <div class="md-wrap" id="monthDropdown" data-value="{% if request.GET.period == 'custom' %}custom{% elif all_selected %}all{% else %}{{ selected_months_csv }}{% endif %}">
+    <button class="md-btn" type="button">
+      <svg class="md-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span class="md-label">{% if all_selected %}{% trans "All Data" %}{% else %}{{ period_label }}{% endif %}</span>
+      <svg class="md-chev" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="md-list" style="display:none;">
+      <div class="md-presets">
+        <button class="md-preset" type="button" onclick="monthPreset(3)">{% trans "Last 3" %}</button>
+        <button class="md-preset" type="button" onclick="monthPreset(6)">{% trans "Last 6" %}</button>
+        <button class="md-preset" type="button" onclick="monthPreset('ytd')">{% trans "YTD" %}</button>
+        <span class="md-shift-hint">{% trans "Shift+click for range" %}</span>
+      </div>
+      <div class="md-item{% if all_selected %} on{% endif %}" data-value="all">{% trans "All Data" %}</div>
+      {% for m in months_data reversed %}
+      <div class="md-item{% if m.selected %} on{% endif %}" data-value="{{ m.value }}">{{ m.label }}</div>
+      {% endfor %}
+      <div class="md-sep"></div>
+      <div class="md-item md-custom-range" data-value="custom" onclick="showCustomRange(event)">{% trans "Custom Range..." %}</div>
+      <div class="md-custom-panel" id="customRangePanel" style="display:none;">
+        <div class="md-custom-row">
+          <label class="md-custom-label">{% trans "From" %}<input type="date" id="dpFrom" class="md-custom-input"></label>
+          <label class="md-custom-label">{% trans "To" %}<input type="date" id="dpTo" class="md-custom-input"></label>
+        </div>
+        <div id="customRangeHint" style="font-size:.5rem;color:var(--muted);padding:0 .3rem;"></div>
+        <div class="md-custom-row" style="justify-content:flex-end;gap:.3rem;margin-top:.3rem;">
+          <button class="btn-v2 btn-sm" style="font-size:.55rem;padding:.2rem .5rem;" onclick="cancelCustomRange()">{% trans "Cancel" %}</button>
+          <button class="btn-v2 btn-sm" style="font-size:.55rem;padding:.2rem .5rem;background:var(--brand);color:#fff;" onclick="applyCustomRange()">{% trans "Apply" %}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="cd-filter-sep"></div>
+  {# ── Location dropdown (custom) ── #}
+  <div class="md-wrap" id="locationDropdown" data-value="{{ active_location|default:'' }}">
+    <button class="md-btn" type="button">
+      <svg class="md-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span class="md-label">{% if active_location %}{{ active_location|truncatechars:18 }}{% else %}{% trans "All Locations" %}{% endif %}</span>
+      <svg class="md-chev" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="md-list" style="display:none;">
+      <div class="md-item{% if not active_location %} on{% endif %}" data-value="">{% trans "All Locations" %}</div>
+      {% for loc in location_names %}
+      <div class="md-item{% if active_location == loc %} on{% endif %}" data-value="{{ loc }}">{{ loc|truncatechars:22 }}</div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="cd-filter-sep"></div>
+  {# ── Category dropdown (custom) ── #}
+  <div class="md-wrap" id="categoryDropdown" data-value="{{ active_category|default:'' }}">
+    <button class="md-btn" type="button">
+      <svg class="md-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <span class="md-label">{% if active_category %}{{ active_category|truncatechars:22 }}{% else %}{% trans "All Categories" %}{% endif %}</span>
+      <svg class="md-chev" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="md-list" style="display:none;">
+      <div class="md-item{% if not active_category %} on{% endif %}" data-value="">{% trans "All Categories" %}</div>
+      {% for cat in category_names %}
+      <div class="md-item{% if active_category == cat %} on{% endif %}" data-value="{{ cat }}">{{ cat|truncatechars:28 }}</div>
+      {% endfor %}
+    </div>
+  </div>
+  {% if show_revenue %}
+  <div class="cd-filter-sep"></div>
+  <div class="sub-tabs" style="margin-bottom:0;">
+    <button class="sub-tab{% if vat == 'incl' %} on{% endif %}" onclick="setVat('incl',this)">{% trans "Incl" %}</button>
+    <button class="sub-tab{% if vat == 'excl' %} on{% endif %}" onclick="setVat('excl',this)">{% trans "Excl" %}</button>
+  </div>
+  {% endif %}
+  {% if not shared_mode %}
+  {# ── Saved Views toggle ── #}
+  <div class="cd-filter-sep"></div>
+  <button class="sv-btn cd-fs" type="button" onclick="openSavedViewsSidebar()">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+    {% trans "Views" %}
+  </button>
+  {% endif %}
+</div>
+
+{# ── Tab Navigation ── #}
+{% if is_aggregate %}
+{# Aggregate mode: Overview + Catalog + Locations only #}
+<div class="tabs" role="tablist">
+  <button class="tab{% if active_tab == 'overview' %} on{% endif %}"
+          role="tab" data-tab="overview"
+          hx-get="{% url 'portal:tab_overview' tenant.slug %}?{{ tab_qs }}"
+          hx-target="#tabContent" hx-swap="innerHTML"
+          hx-indicator="#tabLoading"
+          onclick="activateTab(this)"
+          style="display:flex;align-items:center;gap:.35rem;border:none;background:none;cursor:pointer;">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    {% trans "Overview" %}
+  </button>
+  <button class="tab{% if active_tab == 'catalog' %} on{% endif %}"
+          role="tab" data-tab="catalog"
+          hx-get="{% url 'portal:tab_catalog' tenant.slug %}?{{ tab_qs }}"
+          hx-target="#tabContent" hx-swap="innerHTML"
+          hx-indicator="#tabLoading"
+          onclick="activateTab(this)"
+          style="display:flex;align-items:center;gap:.35rem;border:none;background:none;cursor:pointer;">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    {% trans "Catalog" %}
+  </button>
+  <button class="tab{% if active_tab == 'locations' %} on{% endif %}"
+          role="tab" data-tab="locations"
+          hx-get="{% url 'portal:tab_locations' tenant.slug %}?{{ tab_qs }}"
+          hx-target="#tabContent" hx-swap="innerHTML"
+          hx-indicator="#tabLoading"
+          onclick="activateTab(this)"
+          style="display:flex;align-items:center;gap:.35rem;border:none;background:none;cursor:pointer;">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    {% trans "Locations" %}
+  </button>
+</div>
+{% else %}
+{# Source-specific / shared mode: full tab set #}
+<div class="tabs" role="tablist">
+  <button class="tab{% if active_tab == 'overview' %} on{% endif %}"
+          role="tab" data-tab="overview"
+          hx-get="{% url 'portal:tab_overview' tenant.slug %}?{{ tab_qs }}"
+          hx-target="#tabContent" hx-swap="innerHTML"
+          hx-indicator="#tabLoading"
+          onclick="activateTab(this)"
+          style="display:flex;align-items:center;gap:.35rem;border:none;background:none;cursor:pointer;">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    {% trans "Overview" %}
+  </button>
+  {% if not shared_mode or shared_access.show_products %}
+  <button class="tab{% if active_tab == 'products' %} on{% endif %}"
+          role="tab" data-tab="products"
+          hx-get="{% url 'portal:tab_products' tenant.slug %}?{{ tab_qs }}"
+          hx-target="#tabContent" hx-swap="innerHTML"
+          hx-indicator="#tabLoading"
+          onclick="activateTab(this)"
+          style="display:flex;align-items:center;gap:.35rem;border:none;background:none;cursor:pointer;">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+    {% trans "Products" %}
+  </button>
+  {% endif %}
+  {% if not shared_mode or shared_access.show_products %}
+  <button class="tab{% if active_tab == 'catalog' %} on{% endif %}"
+          role="tab" data-tab="catalog"
+          hx-get="{% url 'portal:tab_catalog' tenant.slug %}?{{ tab_qs }}"
+          hx-target="#tabContent" hx-swap="innerHTML"
+          hx-indicator="#tabLoading"
+          onclick="activateTab(this)"
+          style="display:flex;align-items:center;gap:.35rem;border:none;background:none;cursor:pointer;">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    {% trans "Catalog" %}
+  </button>
+  {% endif %}
+  {% if not shared_mode or shared_access.show_locations %}
+  <button class="tab{% if active_tab == 'locations' %} on{% endif %}"
+          role="tab" data-tab="locations"
+          hx-get="{% url 'portal:tab_locations' tenant.slug %}?{{ tab_qs }}"
+          hx-target="#tabContent" hx-swap="innerHTML"
+          hx-indicator="#tabLoading"
+          onclick="activateTab(this)"
+          style="display:flex;align-items:center;gap:.35rem;border:none;background:none;cursor:pointer;">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    {% trans "Locations" %}
+  </button>
+  {% endif %}
+  {% if not shared_mode %}
+  <button class="tab{% if active_tab == 'pipeline' %} on{% endif %}"
+          role="tab" data-tab="pipeline"
+          hx-get="{% url 'portal:tab_pipeline' tenant.slug %}?{{ tab_qs }}"
+          hx-target="#tabContent" hx-swap="innerHTML"
+          hx-indicator="#tabLoading"
+          onclick="activateTab(this)"
+          style="display:flex;align-items:center;gap:.35rem;border:none;background:none;cursor:pointer;">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+    {% trans "Pipeline" %}
+  </button>
+  {% endif %}
+  <button class="tab{% if active_tab == 'intelligence' %} on{% endif %}"
+          role="tab" data-tab="intelligence"
+          hx-get="{% url 'portal:tab_intelligence' tenant.slug %}?{{ tab_qs }}"
+          hx-target="#tabContent" hx-swap="innerHTML"
+          hx-indicator="#tabLoading"
+          onclick="activateTab(this)"
+          style="display:flex;align-items:center;gap:.35rem;border:none;background:none;cursor:pointer;">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+    {% trans "Intelligence" %}
+  </button>
+  <button class="tab{% if active_tab == 'exports' %} on{% endif %}"
+          role="tab" data-tab="exports"
+          hx-get="{% url 'portal:tab_exports' tenant.slug %}?{{ tab_qs }}"
+          hx-target="#tabContent" hx-swap="innerHTML"
+          hx-indicator="#tabLoading"
+          onclick="activateTab(this)"
+          style="display:flex;align-items:center;gap:.35rem;border:none;background:none;cursor:pointer;">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    {% trans "Exports" %}
+  </button>
+</div>
+{% endif %}
+
+{# ── Tab Loading Indicator ── #}
+<style>#tabLoading{display:none}#tabLoading.htmx-request{display:block}</style>
+<div id="tabLoading" class="htmx-indicator">
+  <div class="cd-loader">
+    <div class="cd-spinner"></div>
+    <div class="cd-loader-txt">{% trans "Loading..." %}</div>
+  </div>
+</div>
+
+{# ── Tab Content ── #}
+<div id="tabContent">
+  <div class="cd-loader">
+    <div class="cd-spinner"></div>
+    <div class="cd-loader-txt">{% trans "Loading dashboard..." %}</div>
+    <div class="cd-loader-sub">{% trans "Crunching your data" %}</div>
+  </div>
+</div>
+
+{# ── Location Detail Modal (v2) ── #}
+<div class="modal-bg" id="locationModal">
+  <div class="modal-box-v2">
+    <div class="modal-hd">
+      <h2 id="locModalTitle"></h2>
+      <button class="modal-close-v2" onclick="closeLocationModal()">&#10005;</button>
+    </div>
+    <div class="modal-body-v2" id="locModalContent">
+      <div class="cd-loader">
+        <div class="cd-spinner"></div>
+        <div class="cd-loader-txt">{% trans "Loading location data..." %}</div>
+      </div>
+    </div>
+  </div>
+</div>
+{# ── Volume / Weight Drill-Down Modal ── #}
+<div class="modal-bg" id="volumeModal">
+  <div class="modal-box-v2" style="max-width:720px;">
+    <div class="modal-hd">
+      <h2 id="volModalTitle"></h2>
+      <button class="modal-close-v2" onclick="closeVolumeModal()">&#10005;</button>
+    </div>
+    <div class="vol-filters">
+      <div class="vol-search-wrap">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6.5" cy="6.5" r="5"/><path d="M10.5 10.5L15 15"/></svg>
+        <input type="text" id="volSearch" class="vol-search" placeholder="{% trans "Search products..." %}" oninput="filterVolumeModal()">
+      </div>
+      <select id="volCompanyFilter" class="vol-company-sel" onchange="filterVolumeModal()">
+        <option value="">{% trans "All Companies" %}</option>
+      </select>
+    </div>
+    <div class="modal-body-v2" id="volModalContent" style="max-height:60vh;overflow-y:auto;">
+      <div class="cd-loader">
+        <div class="cd-spinner"></div>
+        <div class="cd-loader-txt">{% trans "Loading breakdown..." %}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ── Saved Views Sidebar ── #}
+<div class="sv-overlay" id="svOverlay" onclick="closeSavedViewsSidebar()"></div>
+<div class="sv-sidebar" id="svSidebar">
+  <div class="sv-sidebar-hd">
+    <h3>{% trans "Saved Views" %}</h3>
+    <button class="sv-sidebar-close" onclick="closeSavedViewsSidebar()">&times;</button>
+  </div>
+  <div class="sv-sidebar-body" id="svList">
+    <div class="sv-empty">{% trans "Loading..." %}</div>
+  </div>
+  <div class="sv-sidebar-ft">
+    <div class="sv-save-label">{% trans "Save Current View" %}</div>
+    <div class="sv-save-row">
+      <input type="text" id="svNameInput" class="sv-save-input" placeholder="{% trans "View name..." %}" maxlength="100" onkeydown="if(event.key==='Enter')saveCurrentView()">
+      <button class="sv-save-btn" onclick="saveCurrentView()">{% trans "Save" %}</button>
+    </div>
+    <div id="svSaveMsg" class="sv-save-msg"></div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv7JXGnFR1XFkA3cVSyUQ5sFxWsn1ItyKRKkdN" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7" integrity="sha384-JpSFDs6kSMNPBKAwNhJHCLNJFmfFziKCAeVXjF3YSyPGEGTO3P2Dfr0TaIpBLI0" crossorigin="anonymous"></script>
+<script src="{% static 'js/dashboard.js' %}?v=12"></script>
+<script>
+var _isAggregate = {% if is_aggregate %}true{% else %}false{% endif %};
+var _currencySymbol = '{{ currency_symbol|default:"R" }}';
+
+{% if is_aggregate %}
+// In aggregate mode, VAT and category changes need full page reload
+// so the stat cards in the shell get updated.
+setVat = function(val, el) {
+  document.querySelectorAll('.sub-tab').forEach(function(p) { p.classList.remove('on'); });
+  el.classList.add('on');
+  var params = _collectParams({vat: val});
+  window.location.search = params.toString();
+};
+{% endif %}
+
+//Initialize: custom dropdown + load first tab via HTMX
+document.addEventListener('DOMContentLoaded', function() {
+  {% if is_aggregate %}
+  var _catSelect = document.getElementById('categorySelect');
+  if (_catSelect) {
+    _catSelect.onchange = function() {
+      var params = _collectParams();
+      window.location.search = params.toString();
+    };
+  }
+  {% endif %}
+  initMonthDropdown();
+  initFilterDropdown('locationDropdown', function() { updateDashboard('location'); });
+  initFilterDropdown('categoryDropdown', function() { updateDashboard(_isAggregate ? 'category' : undefined); });
+  var activeTab = document.querySelector('.tab.on[role="tab"]');
+  if (activeTab) {
+    var tabUrl = activeTab.getAttribute('hx-get');
+    if (tabUrl) htmx.ajax('GET', tabUrl, {target: '#tabContent', swap: 'innerHTML'});
+  }
+
+  //Restore fullscreen if it was active before reload
+  if (sessionStorage.getItem('dashFs') === '1') {
+    document.body.classList.add('dash-fs');
+    document.documentElement.requestFullscreen().catch(function() {});
+    window.scrollTo(0, 0);
+  }
+});
+
+//Tab activation — delegates to dashboard.js activateTab which also updates URL
+
+//Location modal — delegates to dashboard.js openLocationModal for data fetching
+//closeLocationModal is also in dashboard.js
+document.getElementById('locationModal').addEventListener('click', function(e) {
+  if (e.target === this) closeLocationModal();
+});
+
+//Volume modal — click outside to close
+document.getElementById('volumeModal').addEventListener('click', function(e) {
+  if (e.target === this) closeVolumeModal();
+});
+
+//Saved Views sidebar
+function _getSlug() {
+  var parts = window.location.pathname.split('/');
+  return parts[parts.indexOf('c') + 1];
+}
+function _csrf() {
+  var el = document.querySelector('[name=csrfmiddlewaretoken]');
+  if (el) return el.value;
+  var m = document.cookie.match(/csrftoken=([^;]+)/);
+  return m ? m[1] : '';
+}
+
+function openSavedViewsSidebar() {
+  document.getElementById('svSidebar').classList.add('open');
+  document.getElementById('svOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  loadSavedViews();
+}
+function closeSavedViewsSidebar() {
+  document.getElementById('svSidebar').classList.remove('open');
+  document.getElementById('svOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function loadSavedViews() {
+  var slug = _getSlug();
+  var el = document.getElementById('svList');
+  el.innerHTML = '<div class="sv-empty">' + gettext('Loading...') + '</div>';
+  fetch('/c/' + slug + '/dashboard/api/saved-views/')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (!data.views || !data.views.length) {
+        el.innerHTML = '<div class="sv-empty">' + gettext('No saved views yet.') + '<br>' + gettext('Use the form below to save your current filters.') + '</div>';
+        return;
+      }
+      var h = '';
+      data.views.forEach(function(v) {
+        h += '<div class="sv-card">';
+        h += '<div class="sv-card-main" onclick="applySavedView(\'' + esc(v.query_string) + '\')">';
+        h += '<div class="sv-card-name">' + esc(v.name) + '</div>';
+        h += '<div class="sv-card-meta">' + esc(v.filter_summary || '') + '</div>';
+        h += '</div>';
+        h += '<button class="sv-card-del" onclick="event.stopPropagation();deleteSavedView(\'' + v.id + '\')" title="' + gettext('Delete') + '">';
+        h += '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>';
+        h += '</button>';
+        h += '</div>';
+      });
+      el.innerHTML = h;
+    })
+    .catch(function() {
+      el.innerHTML = '<div class="sv-empty" style="color:var(--danger);">' + gettext('Failed to load saved views.') + '</div>';
+    });
+}
+
+function saveCurrentView() {
+  var input = document.getElementById('svNameInput');
+  var name = (input.value || '').trim();
+  if (!name) { input.focus(); return; }
+  var msg = document.getElementById('svSaveMsg');
+  msg.textContent = gettext('Saving...');
+  msg.className = 'sv-save-msg';
+
+  var params = new URLSearchParams(window.location.search);
+  var filters = {};
+  params.forEach(function(v, k) { filters[k] = v; });
+  var slug = _getSlug();
+  fetch('/c/' + slug + '/dashboard/api/saved-views/', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'X-CSRFToken': _csrf()},
+    body: JSON.stringify({name: name, filters: filters}),
+  })
+    .then(function(r) {
+      if (!r.ok) throw new Error('Save failed');
+      return r.json();
+    })
+    .then(function() {
+      input.value = '';
+      msg.textContent = gettext('View saved!');
+      msg.className = 'sv-save-msg sv-save-ok';
+      setTimeout(function() { msg.textContent = ''; }, 2000);
+      loadSavedViews();
+    })
+    .catch(function() {
+      msg.textContent = gettext('Failed to save.');
+      msg.className = 'sv-save-msg sv-save-err';
+    });
+}
+
+function applySavedView(qs) {
+  window.location.search = '?' + qs;
+}
+
+function deleteSavedView(id) {
+  var slug = _getSlug();
+  fetch('/c/' + slug + '/dashboard/api/saved-views/' + id + '/', {
+    method: 'DELETE',
+    headers: {'X-CSRFToken': _csrf()},
+  })
+    .then(function() { loadSavedViews(); })
+    .catch(function() {});
+}
+
+//Fullscreen mode — native browser fullscreen + CSS focus mode
+function toggleFullscreen() {
+  if (document.fullscreenElement) {
+    document.exitFullscreen();
+  } else {
+    document.documentElement.requestFullscreen().catch(function() {});
+    document.body.classList.add('dash-fs');
+    sessionStorage.setItem('dashFs', '1');
+    window.scrollTo(0, 0);
+  }
+}
+
+//Sync CSS class when entering/exiting native fullscreen
+document.addEventListener('fullscreenchange', function() {
+  if (document.fullscreenElement) {
+    document.body.classList.add('dash-fs');
+    sessionStorage.setItem('dashFs', '1');
+  } else {
+    document.body.classList.remove('dash-fs');
+    sessionStorage.removeItem('dashFs');
+  }
+});
+
+//Keyboard shortcuts
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    // Native fullscreen exit is handled by the browser + fullscreenchange event
+    closeLocationModal();
+    closeVolumeModal();
+    closeSavedViewsSidebar();
+  }
+  //F key — toggle fullscreen (only when not typing in an input)
+  if (e.key === 'f' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    var tag = document.activeElement.tagName;
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+      e.preventDefault();
+      toggleFullscreen();
+    }
+  }
+});
+</script>
+{% endblock %}

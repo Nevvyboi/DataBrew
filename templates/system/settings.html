@@ -1,0 +1,802 @@
+{% extends "base.html" %}
+
+{% block title %}Settings — DataBrew{% endblock %}
+{% block toolbar_title %}Settings{% endblock %}
+{% block toolbar_crumb %}/ System{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ══════════════════════════════════════════════════════════════
+   SYSTEM SETTINGS — immersive design
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── Animated dot-grid background ── */
+.st-wrap { position: relative; min-height: 100vh; padding-bottom: 2rem; }
+.st-wrap::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image: radial-gradient(circle, var(--edge-1) 1px, transparent 1px);
+  background-size: 28px 28px; opacity: .35;
+  animation: stGrid 20s linear infinite;
+}
+@keyframes stGrid { from { background-position: 0 0; } to { background-position: 28px 28px; } }
+.st-wrap > * { position: relative; z-index: 1; }
+
+/* ── Hero banner ── */
+.st-hero {
+  position: relative; overflow: hidden;
+  background: linear-gradient(135deg, var(--brand-soft) 0%, rgba(128,128,128,.04) 50%, var(--brand-soft) 100%);
+  border: 1px solid var(--edge-0); border-radius: 16px;
+  padding: 1.8rem 2rem 1.4rem; margin-bottom: 1.2rem;
+}
+.st-hero::before {
+  content: ''; position: absolute; top: -80px; right: -80px;
+  width: 300px; height: 300px; border-radius: 50%;
+  background: radial-gradient(circle, var(--brand-glow), transparent 70%);
+  animation: stOrb 8s ease-in-out infinite alternate;
+}
+.st-hero::after {
+  content: ''; position: absolute; bottom: -60px; left: -40px;
+  width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, var(--brand-glow), transparent 70%);
+  animation: stOrb 10s ease-in-out infinite alternate-reverse;
+}
+@keyframes stOrb { from { transform: scale(1) translate(0,0); } to { transform: scale(1.3) translate(20px,-15px); } }
+
+.st-hero-inner {
+  position: relative; z-index: 1;
+  display: flex; align-items: flex-start; gap: 2rem; flex-wrap: wrap;
+}
+.st-hero-text { flex: 1; min-width: 250px; }
+.st-hero h1 {
+  font-size: 1.5rem; font-weight: 800; color: var(--ink-0);
+  margin: 0 0 .3rem; letter-spacing: -.02em;
+}
+.st-hero h1 span {
+  color: var(--brand); -webkit-text-fill-color: var(--brand);
+}
+.st-hero-sub { font-size: .82rem; color: var(--ink-3); line-height: 1.5; }
+
+/* ── Orbital visualization ── */
+.st-orbit { width: 200px; height: 200px; position: relative; flex-shrink: 0; }
+.st-orbit-ring {
+  position: absolute; border: 1px dashed var(--edge-1); border-radius: 50%;
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+  animation: stSpin linear infinite;
+}
+.st-orbit-ring:nth-child(1) { width: 80px; height: 80px; animation-duration: 12s; }
+.st-orbit-ring:nth-child(2) { width: 130px; height: 130px; animation-duration: 18s; animation-direction: reverse; }
+.st-orbit-ring:nth-child(3) { width: 180px; height: 180px; animation-duration: 25s; }
+@keyframes stSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+.st-orbit-node {
+  position: absolute; width: 10px; height: 10px; border-radius: 50%;
+  top: -5px; left: 50%; transform: translateX(-50%);
+  box-shadow: 0 0 8px currentColor;
+}
+.st-orbit-center {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 32px; height: 32px; background: var(--bg-2);
+  border: 2px solid var(--edge-1); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ── Settings sections ── */
+.st-sections { display: flex; flex-direction: column; gap: .85rem; }
+
+.st-section {
+  background: var(--bg-2); border: 1px solid var(--edge-0);
+  border-radius: 12px; overflow: hidden;
+  transition: all .25s cubic-bezier(.4,0,.2,1);
+  animation: stUp .4s ease both;
+}
+.st-section:nth-child(1) { animation-delay: .05s; }
+.st-section:nth-child(2) { animation-delay: .10s; }
+.st-section:nth-child(3) { animation-delay: .15s; }
+.st-section:nth-child(4) { animation-delay: .20s; }
+.st-section:nth-child(5) { animation-delay: .25s; }
+.st-section:nth-child(6) { animation-delay: .30s; }
+
+.st-section:hover {
+  border-color: var(--edge-2, var(--edge-1));
+  box-shadow: 0 4px 16px rgba(0,0,0,.04);
+}
+
+.st-section-hd {
+  display: flex; align-items: center; gap: .65rem;
+  padding: .85rem 1.1rem; cursor: pointer;
+  user-select: none; transition: background .15s;
+}
+.st-section-hd:hover { background: var(--bg-3, rgba(128,128,128,.04)); }
+
+.st-section-dot {
+  width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+  box-shadow: 0 0 6px currentColor;
+}
+.st-section-name {
+  font-size: .88rem; font-weight: 700; color: var(--ink-0);
+}
+.st-section-desc {
+  font-size: .72rem; color: var(--ink-3); margin-left: auto; padding-right: .5rem;
+}
+.st-section-chev {
+  width: 16px; height: 16px; color: var(--ink-3); flex-shrink: 0;
+  transition: transform .2s;
+}
+.st-section.collapsed .st-section-chev { transform: rotate(-90deg); }
+.st-section.collapsed .st-section-body { display: none; }
+
+.st-section-body {
+  border-top: 1px solid var(--edge-0);
+}
+
+/* ── Setting rows ── */
+.st-row {
+  display: flex; align-items: center; gap: 1rem;
+  padding: .75rem 1.1rem;
+  border-bottom: 1px solid var(--edge-0);
+  transition: background .15s;
+}
+.st-row:last-child { border-bottom: none; }
+.st-row:hover { background: var(--bg-3, rgba(128,128,128,.03)); }
+
+.st-row-info { flex: 1; min-width: 0; }
+.st-row-label {
+  font-size: .82rem; font-weight: 600; color: var(--ink-0);
+}
+.st-row-desc {
+  font-size: .7rem; color: var(--ink-3); margin-top: .1rem; line-height: 1.4;
+}
+
+/* ── Toggle switch ── */
+.st-switch {
+  position: relative; width: 40px; height: 22px;
+  background: var(--edge-1); border-radius: 11px;
+  cursor: pointer; transition: background .2s;
+  flex-shrink: 0;
+}
+.st-switch::after {
+  content: ''; position: absolute;
+  width: 16px; height: 16px; border-radius: 50%;
+  top: 3px; left: 3px;
+  background: #fff; transition: transform .2s;
+  box-shadow: 0 1px 3px rgba(0,0,0,.2);
+}
+.st-switch.on { background: var(--brand, #e8740c); }
+.st-switch.on::after { transform: translateX(18px); }
+
+/* ── Select dropdown ── */
+.st-select {
+  background: var(--bg-2); color: var(--ink-1);
+  border: 1px solid var(--edge-0); border-radius: 8px;
+  padding: .4rem .7rem; font-size: .78rem;
+  font-family: var(--font-sans); cursor: pointer;
+  transition: border-color .15s;
+  flex-shrink: 0; min-width: 140px;
+}
+.st-select:focus { border-color: var(--brand, #e8740c); outline: none; }
+.st-select:hover { border-color: var(--edge-2, var(--edge-1)); }
+
+/* ── Saved toast ── */
+.st-toast {
+  position: fixed; bottom: 1.5rem; right: 1.5rem;
+  background: var(--bg-2); border: 1px solid var(--accent, #10b981);
+  color: var(--accent, #10b981); font-size: .78rem; font-weight: 600;
+  padding: .5rem 1rem; border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.12);
+  opacity: 0; transform: translateY(8px);
+  transition: all .25s; pointer-events: none; z-index: 1000;
+}
+.st-toast.show { opacity: 1; transform: translateY(0); }
+
+/* ── Entrance animation ── */
+@keyframes stUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Health section ── */
+.st-health-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: .6rem; padding: .85rem 1.1rem;
+}
+.st-health-card {
+  background: var(--bg-1, var(--bg-2));
+  border: 1px solid var(--edge-0); border-radius: 10px;
+  padding: .75rem .9rem; display: flex; flex-direction: column; gap: .4rem;
+}
+.st-health-card-hd {
+  display: flex; align-items: center; gap: .45rem;
+  font-size: .76rem; font-weight: 700; color: var(--ink-1);
+  text-transform: uppercase; letter-spacing: .04em;
+}
+.st-health-status {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+}
+.st-health-status.ok { background: #10b981; box-shadow: 0 0 6px #10b981; }
+.st-health-status.error { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
+.st-health-status.loading { background: var(--ink-3); animation: stPulse 1s infinite; }
+@keyframes stPulse { 0%,100% { opacity: .4; } 50% { opacity: 1; } }
+
+.st-health-metric {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: .75rem; color: var(--ink-3); line-height: 1.6;
+}
+.st-health-metric span:last-child {
+  font-weight: 600; color: var(--ink-1); font-variant-numeric: tabular-nums;
+}
+
+.st-health-bar-wrap {
+  height: 4px; background: var(--edge-0); border-radius: 2px;
+  overflow: hidden; margin-top: .15rem;
+}
+.st-health-bar {
+  height: 100%; border-radius: 2px; transition: width .6s ease;
+}
+
+.st-health-loading {
+  text-align: center; padding: 1.5rem; font-size: .78rem; color: var(--ink-3);
+}
+
+/* ── Contact email setting ── */
+.st-email-wrap {
+  display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;
+}
+.st-email-input {
+  background: var(--bg-1, var(--bg-2)); color: var(--ink-1);
+  border: 1px solid var(--edge-0); border-radius: 8px;
+  padding: .45rem .7rem; font-size: .8rem;
+  font-family: var(--font-sans); min-width: 220px; flex: 1; max-width: 320px;
+  transition: border-color .15s;
+}
+.st-email-input:focus { border-color: var(--brand, #e8740c); outline: none; }
+.st-email-btn {
+  background: var(--brand, #e8740c); color: #fff; border: none;
+  border-radius: 8px; padding: .45rem .9rem; font-size: .78rem;
+  font-weight: 600; cursor: pointer; transition: opacity .15s;
+  white-space: nowrap;
+}
+.st-email-btn:hover { opacity: .85; }
+.st-email-btn:disabled { opacity: .5; cursor: not-allowed; }
+.st-email-badge {
+  display: inline-flex; align-items: center; gap: .3rem;
+  font-size: .72rem; font-weight: 600; padding: .2rem .5rem;
+  border-radius: 6px;
+}
+.st-email-badge.verified { color: #10b981; background: rgba(16,185,129,.1); }
+.st-email-badge.unverified { color: #f59e0b; background: rgba(245,158,11,.1); }
+.st-email-msg {
+  font-size: .72rem; margin-top: .3rem; line-height: 1.4;
+}
+.st-email-msg.ok { color: #10b981; }
+.st-email-msg.err { color: #ef4444; }
+.st-code-input {
+  background: var(--bg-1, var(--bg-2)); color: var(--ink-1);
+  border: 1px solid var(--edge-0); border-radius: 8px;
+  padding: .45rem .7rem; font-size: .9rem;
+  font-family: var(--font-mono, monospace); width: 100px;
+  text-align: center; letter-spacing: .2em;
+  transition: border-color .15s;
+}
+.st-code-input:focus { border-color: var(--brand, #e8740c); outline: none; }
+
+/* ── Responsive ── */
+@media (max-width: 700px) {
+  .st-orbit { display: none; }
+  .st-hero-inner { flex-direction: column; }
+  .st-section-desc { display: none; }
+  .st-health-grid { grid-template-columns: 1fr; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="st-wrap">
+
+  {# ── Hero Banner ── #}
+  <div class="st-hero">
+    <div class="st-hero-inner">
+      <div class="st-hero-text">
+        <h1>System <span>Settings</span></h1>
+        <div class="st-hero-sub">
+          Personalize your DataBrew experience. Changes save automatically.
+        </div>
+      </div>
+      <div class="st-orbit">
+        <div class="st-orbit-ring">
+          <div class="st-orbit-node" style="color:#f97316;background:#f97316;"></div>
+        </div>
+        <div class="st-orbit-ring">
+          <div class="st-orbit-node" style="color:var(--brand);background:var(--brand);"></div>
+          <div class="st-orbit-node" style="color:#3b82f6;background:#3b82f6;position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);top:auto;"></div>
+        </div>
+        <div class="st-orbit-ring">
+          <div class="st-orbit-node" style="color:#10b981;background:#10b981;"></div>
+          <div class="st-orbit-node" style="color:#06b6d4;background:#06b6d4;position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);top:auto;"></div>
+          <div class="st-orbit-node" style="color:#f43f5e;background:#f43f5e;position:absolute;top:50%;left:-5px;transform:translateY(-50%);"></div>
+        </div>
+        <div class="st-orbit-center">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--brand, #e8740c)" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# ── Settings Sections ── #}
+  <div class="st-sections">
+
+    {# ── Section 1: Dashboard Display ── #}
+    <div class="st-section">
+      <div class="st-section-hd" onclick="stToggleSection(this)">
+        <span class="st-section-dot" style="color:#f97316;background:#f97316;"></span>
+        <span class="st-section-name">Dashboard Display</span>
+        <span class="st-section-desc">Control what appears on the delivery dashboard</span>
+        <svg class="st-section-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="st-section-body">
+        <div class="st-row">
+          <div class="st-row-info">
+            <div class="st-row-label">Homepage stats</div>
+            <div class="st-row-desc">Show the Active Venues, Records Processed, and Data Accuracy counters on the public landing page</div>
+          </div>
+          <div class="st-switch{% if not request.user.preferences.hide_homepage_stats %} on{% endif %}"
+               data-key="hide_homepage_stats" data-invert="true"
+               onclick="stToggle(this)"></div>
+        </div>
+        <div class="st-row">
+          <div class="st-row-info">
+            <div class="st-row-label">Summary stat cards</div>
+            <div class="st-row-desc">Show Active Clients, Data Sources, Total Imports, and Row counts at the top of the delivery dashboard</div>
+          </div>
+          <div class="st-switch{% if not request.user.preferences.hide_dashboard_stats %} on{% endif %}"
+               data-key="hide_dashboard_stats" data-invert="true"
+               onclick="stToggle(this)"></div>
+        </div>
+        <div class="st-row">
+          <div class="st-row-info">
+            <div class="st-row-label">Quality overview</div>
+            <div class="st-row-desc">Show the quality score and awaiting-data alert on the dashboard</div>
+          </div>
+          <div class="st-switch{% if not request.user.preferences.hide_quality_card %} on{% endif %}"
+               data-key="hide_quality_card" data-invert="true"
+               onclick="stToggle(this)"></div>
+        </div>
+        <div class="st-row">
+          <div class="st-row-info">
+            <div class="st-row-label">Activity feed</div>
+            <div class="st-row-desc">Show the recent imports activity feed on the dashboard</div>
+          </div>
+          <div class="st-switch{% if not request.user.preferences.hide_activity_feed %} on{% endif %}"
+               data-key="hide_activity_feed" data-invert="true"
+               onclick="stToggle(this)"></div>
+        </div>
+      </div>
+    </div>
+
+    {# ── Section 2: Display Preferences ── #}
+    <div class="st-section">
+      <div class="st-section-hd" onclick="stToggleSection(this)">
+        <span class="st-section-dot" style="color:var(--brand);background:var(--brand);"></span>
+        <span class="st-section-name">Display Preferences</span>
+        <span class="st-section-desc">Visual density and motion settings</span>
+        <svg class="st-section-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="st-section-body">
+        <div class="st-row">
+          <div class="st-row-info">
+            <div class="st-row-label">Compact tables</div>
+            <div class="st-row-desc">Reduce row height and padding in data tables across the platform</div>
+          </div>
+          <div class="st-switch{% if request.user.preferences.compact_tables %} on{% endif %}"
+               data-key="compact_tables"
+               onclick="stToggle(this)"></div>
+        </div>
+        <div class="st-row">
+          <div class="st-row-info">
+            <div class="st-row-label">Reduce animations</div>
+            <div class="st-row-desc">Disable dot-grid, orbital, and entrance animations on system pages</div>
+          </div>
+          <div class="st-switch{% if request.user.preferences.reduce_animations %} on{% endif %}"
+               data-key="reduce_animations"
+               onclick="stToggle(this)"></div>
+        </div>
+        <div class="st-row">
+          <div class="st-row-info">
+            <div class="st-row-label">Sidebar auto-collapse</div>
+            <div class="st-row-desc">Automatically collapse the sidebar on narrow viewports</div>
+          </div>
+          <div class="st-switch{% if request.user.preferences.sidebar_auto_collapse %} on{% endif %}"
+               data-key="sidebar_auto_collapse"
+               onclick="stToggle(this)"></div>
+        </div>
+      </div>
+    </div>
+
+    {# ── Section 3: Data & Formatting ── #}
+    <div class="st-section">
+      <div class="st-section-hd" onclick="stToggleSection(this)">
+        <span class="st-section-dot" style="color:#3b82f6;background:#3b82f6;"></span>
+        <span class="st-section-name">Data & Formatting</span>
+        <span class="st-section-desc">Number, date, and time range defaults</span>
+        <svg class="st-section-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="st-section-body">
+        <div class="st-row">
+          <div class="st-row-info">
+            <div class="st-row-label">Date format</div>
+            <div class="st-row-desc">How dates are displayed across the platform</div>
+          </div>
+          <select class="st-select" onchange="stSave('date_format', this.value)">
+            <option value="short"{% if request.user.preferences.date_format == 'short' or not request.user.preferences.date_format %} selected{% endif %}>Jan 15</option>
+            <option value="long"{% if request.user.preferences.date_format == 'long' %} selected{% endif %}>15 Jan 2025</option>
+            <option value="iso"{% if request.user.preferences.date_format == 'iso' %} selected{% endif %}>2025-01-15</option>
+          </select>
+        </div>
+        <div class="st-row">
+          <div class="st-row-info">
+            <div class="st-row-label">Number format</div>
+            <div class="st-row-desc">How numbers are formatted in tables and cards</div>
+          </div>
+          <select class="st-select" onchange="stSave('number_format', this.value)">
+            <option value="comma"{% if request.user.preferences.number_format == 'comma' or not request.user.preferences.number_format %} selected{% endif %}>1,234.56</option>
+            <option value="space"{% if request.user.preferences.number_format == 'space' %} selected{% endif %}>1 234,56</option>
+          </select>
+        </div>
+        <div class="st-row">
+          <div class="st-row-info">
+            <div class="st-row-label">Default time range</div>
+            <div class="st-row-desc">Default number of months shown in trend charts</div>
+          </div>
+          <select class="st-select" onchange="stSave('default_time_range', this.value)">
+            <option value="3"{% if request.user.preferences.default_time_range == '3' %} selected{% endif %}>3 months</option>
+            <option value="6"{% if request.user.preferences.default_time_range == '6' or not request.user.preferences.default_time_range %} selected{% endif %}>6 months</option>
+            <option value="12"{% if request.user.preferences.default_time_range == '12' %} selected{% endif %}>12 months</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    {# ── Section 4: Notifications ── #}
+    <div class="st-section">
+      <div class="st-section-hd" onclick="stToggleSection(this)">
+        <span class="st-section-dot" style="color:#10b981;background:#10b981;"></span>
+        <span class="st-section-name">Notifications</span>
+        <span class="st-section-desc">Email alerts and browser notifications</span>
+        <svg class="st-section-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="st-section-body">
+        <div class="st-row">
+          <div class="st-row-info">
+            <div class="st-row-label">Email on import failure</div>
+            <div class="st-row-desc">Receive an email notification when a data import fails</div>
+          </div>
+          <div class="st-switch{% if request.user.preferences.notify_import_fail != False %} on{% endif %}"
+               data-key="notify_import_fail"
+               onclick="stToggle(this)"></div>
+        </div>
+        <div class="st-row">
+          <div class="st-row-info">
+            <div class="st-row-label">Email on mapping completion</div>
+            <div class="st-row-desc">Receive an email when a mapping batch is approved</div>
+          </div>
+          <div class="st-switch{% if request.user.preferences.notify_mapping_done != False %} on{% endif %}"
+               data-key="notify_mapping_done"
+               onclick="stToggle(this)"></div>
+        </div>
+        <div class="st-row">
+          <div class="st-row-info">
+            <div class="st-row-label">Desktop notifications</div>
+            <div class="st-row-desc">Show browser push notifications for important events</div>
+          </div>
+          <div class="st-switch{% if request.user.preferences.desktop_notifications %} on{% endif %}"
+               data-key="desktop_notifications"
+               onclick="stToggle(this)"></div>
+        </div>
+      </div>
+    </div>
+
+    {# ── Section 5: Contact & Email ── #}
+    <div class="st-section">
+      <div class="st-section-hd" onclick="stToggleSection(this)">
+        <span class="st-section-dot" style="color:#f43f5e;background:#f43f5e;"></span>
+        <span class="st-section-name">Contact & Email</span>
+        <span class="st-section-desc">Where website form submissions are sent</span>
+        <svg class="st-section-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="st-section-body">
+        <div class="st-row" style="flex-direction:column;align-items:stretch;gap:.6rem;">
+          <div class="st-row-info">
+            <div class="st-row-label">Contact form recipient</div>
+            <div class="st-row-desc">When someone submits the contact or support form on the website, responses are sent to this email address</div>
+          </div>
+          <div class="st-email-wrap">
+            <input type="email" class="st-email-input" id="contactEmailInput"
+                   value="{{ contact_email }}" placeholder="e.g. info@databrew.works">
+            <button class="st-email-btn" id="contactEmailBtn" onclick="stSendVerification()">
+              {% if contact_email and not contact_email_verified %}Resend code{% else %}Set email{% endif %}
+            </button>
+            {% if contact_email_verified %}
+              <span class="st-email-badge verified">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                Verified
+              </span>
+            {% elif contact_email %}
+              <span class="st-email-badge unverified">Pending verification</span>
+            {% endif %}
+          </div>
+          <div id="contactEmailMsg"></div>
+
+          {# Verification code input — shown after sending #}
+          <div id="contactVerifyWrap" style="display:{% if contact_email and not contact_email_verified %}flex{% else %}none{% endif %};align-items:center;gap:.5rem;margin-top:.2rem;">
+            <input type="text" class="st-code-input" id="contactCodeInput"
+                   maxlength="6" placeholder="000000" autocomplete="off">
+            <button class="st-email-btn" onclick="stVerifyCode()">Verify</button>
+          </div>
+          <div id="contactVerifyMsg"></div>
+        </div>
+      </div>
+    </div>
+
+    {# ── Section 6: System Health ── #}
+    <div class="st-section" id="healthSection">
+      <div class="st-section-hd" onclick="stToggleSection(this)">
+        <span class="st-section-dot" style="color:#06b6d4;background:#06b6d4;"></span>
+        <span class="st-section-name">System Health</span>
+        <span class="st-section-desc" id="healthOverall">Checking...</span>
+        <svg class="st-section-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="st-section-body">
+        <div class="st-health-grid" id="healthGrid">
+          <div class="st-health-loading" id="healthLoading">Loading system health...</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  {# ── Saved toast ── #}
+  <div class="st-toast" id="stToast">Saved</div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+  var PREFS = {{ user_prefs_json|safe }};
+
+  /* ── Toggle a boolean setting ── */
+  window.stToggle = function(el) {
+    var key = el.dataset.key;
+    var invert = el.dataset.invert === 'true';
+    el.classList.toggle('on');
+    var isOn = el.classList.contains('on');
+    var value = invert ? !isOn : isOn;
+    PREFS[key] = value;
+    savePreference(key, value);
+    stFlash();
+  };
+
+  /* ── Save a select value ── */
+  window.stSave = function(key, value) {
+    PREFS[key] = value;
+    savePreference(key, value);
+    stFlash();
+  };
+
+  /* ── Collapse / expand section ── */
+  window.stToggleSection = function(hd) {
+    hd.closest('.st-section').classList.toggle('collapsed');
+  };
+
+  /* ── Saved flash ── */
+  var toastTimer;
+  function stFlash() {
+    var t = document.getElementById('stToast');
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() { t.classList.remove('show'); }, 1500);
+  }
+})();
+
+/* ── Contact Email ── */
+window.stSendVerification = function() {
+  var email = document.getElementById('contactEmailInput').value.trim();
+  if (!email) { stEmailMsg('Please enter an email address', true); return; }
+  var btn = document.getElementById('contactEmailBtn');
+  btn.disabled = true;
+  btn.textContent = 'Sending...';
+  stEmailMsg('');
+  fetch('{% url "operations:contact_email_save" %}', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+    body: JSON.stringify({ email: email }),
+  })
+  .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, data: d }; }); })
+  .then(function(res) {
+    btn.disabled = false;
+    if (res.ok) {
+      btn.textContent = 'Resend code';
+      stEmailMsg('Verification code sent to ' + email, false);
+      document.getElementById('contactVerifyWrap').style.display = 'flex';
+      document.getElementById('contactCodeInput').value = '';
+      document.getElementById('contactCodeInput').focus();
+    } else {
+      btn.textContent = 'Set email';
+      stEmailMsg(res.data.error || 'Something went wrong', true);
+    }
+  })
+  .catch(function() {
+    btn.disabled = false;
+    btn.textContent = 'Set email';
+    stEmailMsg('Network error — please try again', true);
+  });
+};
+
+window.stVerifyCode = function() {
+  var code = document.getElementById('contactCodeInput').value.trim();
+  if (!code || code.length < 6) { stVerifyMsg('Enter the 6-digit code', true); return; }
+  stVerifyMsg('');
+  fetch('{% url "operations:contact_email_verify" %}', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+    body: JSON.stringify({ code: code }),
+  })
+  .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, data: d }; }); })
+  .then(function(res) {
+    if (res.ok) {
+      stVerifyMsg('Email verified!', false);
+      document.getElementById('contactVerifyWrap').style.display = 'none';
+      // Update badge
+      var wrap = document.getElementById('contactEmailBtn').parentElement;
+      var badge = wrap.querySelector('.st-email-badge');
+      if (badge) { badge.className = 'st-email-badge verified'; badge.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> Verified'; }
+      else { var s = document.createElement('span'); s.className = 'st-email-badge verified'; s.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> Verified'; wrap.appendChild(s); }
+      document.getElementById('contactEmailBtn').textContent = 'Set email';
+      stFlash();
+    } else {
+      stVerifyMsg(res.data.error || 'Verification failed', true);
+    }
+  })
+  .catch(function() {
+    stVerifyMsg('Network error — please try again', true);
+  });
+};
+
+function stEmailMsg(msg, isErr) {
+  var el = document.getElementById('contactEmailMsg');
+  el.className = 'st-email-msg ' + (isErr ? 'err' : 'ok');
+  el.textContent = msg;
+}
+function stVerifyMsg(msg, isErr) {
+  var el = document.getElementById('contactVerifyMsg');
+  el.className = 'st-email-msg ' + (isErr ? 'err' : 'ok');
+  el.textContent = msg;
+}
+
+/* ── System Health ── */
+(function() {
+  function barColor(pct) {
+    if (pct < 60) return '#10b981';
+    if (pct < 80) return '#f59e0b';
+    return '#ef4444';
+  }
+
+  function metric(label, value) {
+    return '<div class="st-health-metric"><span>' + label + '</span><span>' + value + '</span></div>';
+  }
+
+  function statusDot(st) {
+    return '<span class="st-health-status ' + (st === 'ok' ? 'ok' : 'error') + '"></span>';
+  }
+
+  function bar(pct) {
+    return '<div class="st-health-bar-wrap"><div class="st-health-bar" style="width:' +
+           pct + '%;background:' + barColor(pct) + '"></div></div>';
+  }
+
+  function renderHealth(data) {
+    var grid = document.getElementById('healthGrid');
+    var html = '';
+
+    // Database card
+    var db = data.database || {};
+    html += '<div class="st-health-card">';
+    html += '<div class="st-health-card-hd">' + statusDot(db.status) + 'PostgreSQL</div>';
+    if (db.status === 'ok') {
+      html += metric('Response', db.response_ms + ' ms');
+      html += metric('Size', db.size_mb + ' MB');
+      html += metric('Active conns', db.active_connections);
+      html += metric('Version', db.version);
+    } else {
+      html += metric('Error', db.error || 'Connection failed');
+    }
+    html += '</div>';
+
+    // Redis card
+    var r = data.redis || {};
+    html += '<div class="st-health-card">';
+    html += '<div class="st-health-card-hd">' + statusDot(r.status) + 'Redis</div>';
+    if (r.status === 'ok') {
+      html += metric('Response', r.response_ms + ' ms');
+      var memPct = r.max_memory_mb > 0 ? Math.round(r.used_memory_mb * 100 / r.max_memory_mb) : 0;
+      html += metric('Memory', r.used_memory_mb + ' / ' + r.max_memory_mb + ' MB');
+      html += bar(memPct);
+      html += metric('Clients', r.connected_clients);
+      html += metric('Version', r.version);
+      html += metric('Eviction', r.eviction_policy);
+    } else {
+      html += metric('Error', r.error || 'Connection failed');
+    }
+    html += '</div>';
+
+    // Disk card
+    var d = data.disk || {};
+    html += '<div class="st-health-card">';
+    html += '<div class="st-health-card-hd">' + statusDot(d.status) + 'Disk</div>';
+    if (d.status === 'ok') {
+      html += metric('Total', d.total_gb + ' GB');
+      html += metric('Used', d.used_gb + ' GB (' + d.used_pct + '%)');
+      html += bar(d.used_pct);
+      if (d.media_mb != null) html += metric('Media', d.media_mb + ' MB');
+      if (d.static_mb != null) html += metric('Static', d.static_mb + ' MB');
+      if (d.logs_mb != null) html += metric('Logs', d.logs_mb + ' MB');
+      if (d.backup) {
+        html += metric('Backups', d.backup.count + ' files');
+        html += metric('Latest', d.backup.file);
+      }
+    } else {
+      html += metric('Error', d.error || 'Check failed');
+    }
+    html += '</div>';
+
+    // App card
+    var a = data.app || {};
+    html += '<div class="st-health-card">';
+    html += '<div class="st-health-card-hd">' + statusDot('ok') + 'Application</div>';
+    html += metric('Django', a.django_version);
+    html += metric('Python', a.python_version);
+    html += metric('OS', a.os);
+    html += metric('Settings', a.settings_module);
+    html += metric('Timezone', a.timezone);
+    html += metric('Debug', a.debug ? '<span style="color:#ef4444">ON</span>' : 'Off');
+    html += '</div>';
+
+    grid.innerHTML = html;
+
+    // Update overall badge
+    var badge = document.getElementById('healthOverall');
+    if (data.overall === 'healthy') {
+      badge.textContent = 'All systems operational';
+      badge.style.color = '#10b981';
+    } else {
+      badge.textContent = 'Degraded — check details';
+      badge.style.color = '#ef4444';
+    }
+  }
+
+  function loadHealth() {
+    fetch('{% url "operations:system_health" %}', {
+      credentials: 'same-origin',
+      headers: {'X-Requested-With': 'XMLHttpRequest'},
+    })
+    .then(function(r) { return r.json(); })
+    .then(renderHealth)
+    .catch(function() {
+      document.getElementById('healthGrid').innerHTML =
+        '<div class="st-health-loading" style="color:#ef4444">Failed to load health data</div>';
+      var badge = document.getElementById('healthOverall');
+      badge.textContent = 'Error';
+      badge.style.color = '#ef4444';
+    });
+  }
+
+  // Load on page open, refresh every 30s
+  loadHealth();
+  setInterval(loadHealth, 30000);
+})();
+</script>
+{% endblock %}

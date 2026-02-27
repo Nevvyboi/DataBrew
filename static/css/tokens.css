@@ -1,0 +1,137 @@
+/*
+ * DataBrew Design Tokens
+ * ─────────────────────
+ * Single source of truth for colors, typography, spacing, and themes.
+ * Every page imports this file. Change a variable here → changes everywhere.
+ *
+ * Usage in templates:
+ *   <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+ *   <link rel="stylesheet" href="{% static 'css/components.css' %}">
+ */
+
+/* ── Shared tokens (theme-independent) ── */
+:root {
+  /* Logo — ALWAYS orange/gold, never changes with accent presets */
+  --logo-from: #e8740c;
+  --logo-to: #f58a22;
+  --logo-glow: rgba(232,116,12,.25);
+
+  /* Brand — UI accent color (changes with accent presets) */
+  --brand: #e8740c;
+  --brand-hover: #f58a22;
+  --brand-soft: rgba(232,116,12,.12);
+  --brand-glow: rgba(232,116,12,.25);
+
+  /* Semantic colors */
+  --accent: #2cb67d;
+  --accent-soft: rgba(44,182,125,.1);
+  --danger: #e5534b;
+  --danger-soft: rgba(229,83,75,.1);
+  --warning: #f59e0b;
+  --warning-soft: rgba(245,158,11,.1);
+  --info: #3b82f6;
+  --info-soft: rgba(59,130,246,.1);
+
+  /* Border radius scale */
+  --r1: 8px;
+  --r2: 12px;
+  --r3: 16px;
+  --r4: 24px;
+
+  /* Spacing scale */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-8: 3rem;
+
+  /* Typography */
+  --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Newsreader', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', 'Fira Code', monospace;
+
+  /* Motion */
+  --transition: .35s cubic-bezier(.4,0,.2,1);
+  --transition-fast: .15s ease;
+
+  /* Sidebar */
+  --sidebar-width: 260px;
+  --sidebar-collapsed: 64px;
+}
+
+/* ── Light theme ── */
+[data-theme = "light"] {
+  --bg-0: #f8f7f4;
+  --bg-1: #ffffff;
+  --bg-2: #f2f1ee;
+  --bg-3: #e8e7e2;
+  --bg-4: #dcdbd6;
+  --bg-input: #ffffff;
+  --edge-0: #e2e1dc;
+  --edge-1: #d4d3cc;
+  --edge-2: #c0bfb8;
+  --edge-focus: var(--brand);
+  --ink-0: #1a1a1a;
+  --ink-1: #3a3a3a;
+  --ink-2: #6a6a6a;
+  --ink-3: #9a9a9a;
+  --ink-4: #c0c0c0;
+  --glass: rgba(255,255,255,.85);
+  --glass-border: rgba(0,0,0,.06);
+  --card-shadow: 0 1px 3px rgba(0,0,0,.08);
+  --input-shadow: 0 1px 2px rgba(0,0,0,.06);
+}
+
+/* ── Accent presets ── */
+[data-accent = "blue"] {
+  --brand: #3b82f6;
+  --brand-hover: #60a5fa;
+  --brand-soft: rgba(59,130,246,.12);
+  --brand-glow: rgba(59,130,246,.25);
+}
+[data-accent = "emerald"] {
+  --brand: #10b981;
+  --brand-hover: #34d399;
+  --brand-soft: rgba(16,185,129,.12);
+  --brand-glow: rgba(16,185,129,.25);
+}
+[data-accent = "violet"] {
+  --brand: #8b5cf6;
+  --brand-hover: #a78bfa;
+  --brand-soft: rgba(139,92,246,.12);
+  --brand-glow: rgba(139,92,246,.25);
+}
+[data-accent = "rose"] {
+  --brand: #f43f5e;
+  --brand-hover: #fb7185;
+  --brand-soft: rgba(244,63,94,.12);
+  --brand-glow: rgba(244,63,94,.25);
+}
+
+/* ── Base reset ── */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-0);
+  color: var(--ink-0);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  transition: background var(--transition), color var(--transition);
+}
+code {
+  font-family: var(--font-mono);
+}
+::selection {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}

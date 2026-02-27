@@ -1,0 +1,61 @@
+Date,Branch,Item Description,Category,Qty,Sales Incl VAT,Cost Price,Invoice No
+2025-03-01,Flamebird Fourways,Peri-Peri Chicken Full,Mains,52,18200.00,7800.00,INV-3001
+2025-03-01,Flamebird Fourways,Espetada Beef,Mains,38,16720.00,6840.00,INV-3002
+2025-03-01,Flamebird Fourways,Mozambican Prawns 500g,Seafood,22,13200.00,6600.00,INV-3003
+2025-03-01,Flamebird Fourways,Castle Lager 500ml,Beer,135,8100.00,4050.00,INV-3004
+2025-03-01,Flamebird V&A Waterfront,Fish & Chips,Mains,65,16250.00,5850.00,INV-3005
+2025-03-01,Flamebird V&A Waterfront,Calamari Starter,Seafood,48,8640.00,3360.00,INV-3006
+2025-03-01,Flamebird V&A Waterfront,Sauvignon Blanc Glass,Wine,90,6750.00,2700.00,INV-3007
+2025-03-01,Flamebird V&A Waterfront,2M Lager 330ml,Beer,110,5500.00,2750.00,INV-3008
+2025-03-01,Flamebird Ballito,Chicken Trinchado,Mains,40,12000.00,4800.00,INV-3009
+2025-03-01,Flamebird Ballito,Prego Roll,Mains,55,9350.00,3300.00,INV-3010
+2025-03-01,Flamebird Ballito,Tipo Tinto 750ml,Wine,28,5600.00,2240.00,INV-3011
+2025-03-01,Flamebird Ballito,Mateus Rose 750ml,Wine,25,4750.00,1875.00,INV-3012
+2025-03-02,Flamebird Fourways,Peri-Peri Chicken Full,Mains,48,16800.00,7200.00,INV-3013
+2025-03-02,Flamebird Fourways,Fish & Chips,Mains,42,10500.00,3780.00,INV-3014
+2025-03-02,Flamebird Fourways,Pinotage Glass,Wine,60,5400.00,2100.00,INV-3015
+2025-03-02,Flamebird Fourways,2M Lager 330ml,Beer,95,4750.00,2375.00,INV-3016
+2025-03-02,Flamebird V&A Waterfront,Mozambican Prawns 500g,Seafood,30,18000.00,9000.00,INV-3017
+2025-03-02,Flamebird V&A Waterfront,Espetada Beef,Mains,35,15400.00,6300.00,INV-3018
+2025-03-02,Flamebird V&A Waterfront,Castle Lager 500ml,Beer,140,8400.00,4200.00,INV-3019
+2025-03-02,Flamebird V&A Waterfront,Pinotage Glass,Wine,55,4950.00,1925.00,INV-3020
+2025-03-02,Flamebird Ballito,Peri-Peri Chicken Full,Mains,38,13300.00,5700.00,INV-3021
+2025-03-02,Flamebird Ballito,Calamari Starter,Seafood,35,6300.00,2450.00,INV-3022
+2025-03-02,Flamebird Ballito,Sauvignon Blanc Glass,Wine,70,5250.00,2100.00,INV-3023
+2025-03-02,Flamebird Ballito,Tipo Tinto 750ml,Wine,22,4400.00,1760.00,INV-3024
+2025-03-03,Flamebird Fourways,Chicken Trinchado,Mains,44,13200.00,5280.00,INV-3025
+2025-03-03,Flamebird Fourways,Mozambican Prawns 500g,Seafood,20,12000.00,6000.00,INV-3026
+2025-03-03,Flamebird Fourways,Mateus Rose 750ml,Wine,30,5700.00,2250.00,INV-3027
+2025-03-03,Flamebird Fourways,Castle Lager 500ml,Beer,125,7500.00,3750.00,INV-3028
+2025-03-03,Flamebird V&A Waterfront,Peri-Peri Chicken Full,Mains,50,17500.00,7500.00,INV-3029
+2025-03-03,Flamebird V&A Waterfront,Prego Roll,Mains,60,10200.00,3600.00,INV-3030
+2025-03-03,Flamebird V&A Waterfront,Tipo Tinto 750ml,Wine,32,6400.00,2560.00,INV-3031
+2025-03-03,Flamebird V&A Waterfront,2M Lager 330ml,Beer,100,5000.00,2500.00,INV-3032
+2025-03-03,Flamebird Ballito,Espetada Beef,Mains,28,12320.00,5040.00,INV-3033
+2025-03-03,Flamebird Ballito,Fish & Chips,Mains,50,12500.00,4500.00,INV-3034
+2025-03-03,Flamebird Ballito,Sauvignon Blanc Glass,Wine,75,5625.00,2250.00,INV-3035
+2025-03-03,Flamebird Ballito,Pinotage Glass,Wine,45,4050.00,1575.00,INV-3036
+2025-03-04,Flamebird Fourways,Peri-Peri Chicken Full,Mains,55,19250.00,8250.00,INV-3037
+2025-03-04,Flamebird Fourways,Calamari Starter,Seafood,40,7200.00,2800.00,INV-3038
+2025-03-04,Flamebird Fourways,Sauvignon Blanc Glass,Wine,80,6000.00,2400.00,INV-3039
+2025-03-04,Flamebird Fourways,Tipo Tinto 750ml,Wine,26,5200.00,2080.00,INV-3040
+2025-03-04,Flamebird V&A Waterfront,Chicken Trinchado,Mains,42,12600.00,5040.00,INV-3041
+2025-03-04,Flamebird V&A Waterfront,Fish & Chips,Mains,58,14500.00,5220.00,INV-3042
+2025-03-04,Flamebird V&A Waterfront,Mateus Rose 750ml,Wine,28,5320.00,2100.00,INV-3043
+2025-03-04,Flamebird V&A Waterfront,Castle Lager 500ml,Beer,130,7800.00,3900.00,INV-3044
+2025-03-04,Flamebird Ballito,Mozambican Prawns 500g,Seafood,15,9000.00,4500.00,INV-3045
+2025-03-04,Flamebird Ballito,Prego Roll,Mains,48,8160.00,2880.00,INV-3046
+2025-03-04,Flamebird Ballito,2M Lager 330ml,Beer,88,4400.00,2200.00,INV-3047
+2025-03-04,Flamebird Ballito,Pinotage Glass,Wine,50,4500.00,1750.00,INV-3048
+2025-03-05,Flamebird Fourways,Espetada Beef,Mains,40,17600.00,7200.00,INV-3049
+2025-03-05,Flamebird Fourways,Prego Roll,Mains,50,8500.00,3000.00,INV-3050
+2025-03-05,Flamebird Fourways,Pinotage Glass,Wine,65,5850.00,2275.00,INV-3051
+2025-03-05,Flamebird Fourways,2M Lager 330ml,Beer,105,5250.00,2625.00,INV-3052
+2025-03-05,Flamebird V&A Waterfront,Peri-Peri Chicken Full,Mains,46,16100.00,6900.00,INV-3053
+2025-03-05,Flamebird V&A Waterfront,Mozambican Prawns 500g,Seafood,25,15000.00,7500.00,INV-3054
+2025-03-05,Flamebird V&A Waterfront,Calamari Starter,Seafood,42,7560.00,2940.00,INV-3055
+2025-03-05,Flamebird V&A Waterfront,Sauvignon Blanc Glass,Wine,85,6375.00,2550.00,INV-3056
+2025-03-05,Flamebird Ballito,Chicken Trinchado,Mains,36,10800.00,4320.00,INV-3057
+2025-03-05,Flamebird Ballito,Fish & Chips,Mains,55,13750.00,4950.00,INV-3058
+2025-03-05,Flamebird Ballito,Mateus Rose 750ml,Wine,32,6080.00,2400.00,INV-3059
+2025-03-05,Flamebird Ballito,Castle Lager 500ml,Beer,115,6900.00,3450.00,INV-3060

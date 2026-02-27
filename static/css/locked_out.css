@@ -1,0 +1,434 @@
+/* ==========================================================
+   LOCKED OUT PAGE — Account lockout after failed login attempts
+   ========================================================== */
+
+/* ==========================================================
+   LAYOUT — Full viewport centered
+   ========================================================== */
+.lockout-shell {
+  min-height: 100vh;
+  width: 100vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-0);
+  padding: 2rem;
+  transition: background var(--transition);
+}
+
+/* Grain texture */
+.lockout-shell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: .03;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ==========================================================
+   FLOATING ORBS — Same as login page
+   ========================================================== */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: .35;
+  animation: orbFloat 12s ease-in-out infinite;
+  pointer-events: none;
+  transition: opacity var(--transition);
+}
+[data-theme = "light"] .orb { opacity: .2; }
+.orb-1 {
+  width: 300px;
+  height: 300px;
+  background: var(--brand);
+  top: -80px;
+  right: -60px;
+  animation-delay: 0s;
+}
+.orb-2 {
+  width: 200px;
+  height: 200px;
+  background: #2cb67d;
+  bottom: 10%;
+  left: -40px;
+  animation-delay: -4s;
+}
+.orb-3 {
+  width: 250px;
+  height: 250px;
+  background: #7c5bf5;
+  bottom: -60px;
+  right: 20%;
+  animation-delay: -8s;
+}
+@keyframes orbFloat {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(20px, -30px) scale(1.05); }
+  66% { transform: translate(-15px, 20px) scale(.95); }
+}
+
+/* ==========================================================
+   SETTINGS PANEL — Gear icon + dropdown (same as login)
+   ========================================================== */
+.settings-trigger {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--edge-1);
+  background: var(--bg-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 20;
+  transition: all .25s;
+  -webkit-tap-highlight-color: transparent;
+}
+.settings-trigger:hover { border-color: var(--brand); background: var(--bg-1); }
+.settings-trigger.open { border-color: var(--brand); background: var(--bg-1); }
+.settings-trigger svg {
+  width: 18px;
+  height: 18px;
+  stroke: var(--ink-2);
+  transition: stroke .25s, transform .4s;
+}
+.settings-trigger:hover svg { stroke: var(--ink-0); }
+.settings-trigger.open svg { stroke: var(--brand); transform: rotate(60deg); }
+
+.settings-panel {
+  position: absolute;
+  top: 4.5rem;
+  right: 1.5rem;
+  background: var(--bg-2);
+  border: 1px solid var(--edge-0);
+  border-radius: var(--r3);
+  padding: 1rem 1.25rem;
+  z-index: 19;
+  min-width: 200px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .25);
+  opacity: 0;
+  transform: translateY(-8px) scale(.96);
+  pointer-events: none;
+  transition: all .25s ease;
+}
+.settings-panel.open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.settings-label {
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: .6rem;
+  transition: color var(--transition);
+}
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.settings-row:last-child { margin-bottom: 0; }
+
+/* Theme switch */
+.theme-switch {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.theme-switch-label {
+  font-size: .82rem;
+  font-weight: 500;
+  color: var(--ink-1);
+  transition: color var(--transition);
+}
+.theme-switch-track {
+  width: 46px;
+  height: 24px;
+  border-radius: 12px;
+  border: 1px solid var(--edge-1);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 0 2px;
+  transition: all var(--transition);
+}
+[data-theme = "light"] .theme-switch-track { background: #d4d3cc; border-color: #c0bfb8; }
+.theme-switch-track:hover { border-color: var(--brand); }
+.theme-switch-knob {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .6rem;
+  transition: transform var(--transition), background var(--transition);
+  pointer-events: none;
+}
+[data-theme = "light"] .theme-switch-knob {
+  transform: translateX(22px);
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .15);
+}
+
+/* Accent dots */
+.accent-row {
+  display: flex;
+  gap: .5rem;
+}
+.accent-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2.5px solid transparent;
+  cursor: pointer;
+  transition: all .25s;
+  position: relative;
+}
+.accent-dot:hover { transform: scale(1.15); }
+.accent-dot.active { border-color: var(--ink-0); transform: scale(1.1); }
+.accent-dot.active::after {
+  content: '✓';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .6rem;
+  font-weight: 700;
+  color: #fff;
+}
+.accent-dot[data-accent = "orange"] { background: #e8740c; }
+.accent-dot[data-accent = "blue"] { background: #3b82f6; }
+.accent-dot[data-accent = "emerald"] { background: #10b981; }
+.accent-dot[data-accent = "violet"] { background: #8b5cf6; }
+.accent-dot[data-accent = "rose"] { background: #f43f5e; }
+
+/* Accent overrides */
+[data-accent = "blue"] {
+  --brand: #3b82f6; --brand-hover: #60a5fa;
+  --brand-soft: rgba(59, 130, 246, .12); --brand-glow: rgba(59, 130, 246, .25);
+}
+[data-accent = "emerald"] {
+  --brand: #10b981; --brand-hover: #34d399;
+  --brand-soft: rgba(16, 185, 129, .12); --brand-glow: rgba(16, 185, 129, .25);
+}
+[data-accent = "violet"] {
+  --brand: #8b5cf6; --brand-hover: #a78bfa;
+  --brand-soft: rgba(139, 92, 246, .12); --brand-glow: rgba(139, 92, 246, .25);
+}
+[data-accent = "rose"] {
+  --brand: #f43f5e; --brand-hover: #fb7185;
+  --brand-soft: rgba(244, 63, 94, .12); --brand-glow: rgba(244, 63, 94, .25);
+}
+
+/* ==========================================================
+   LOCKOUT CARD — Centered content
+   ========================================================== */
+.lockout-card {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  max-width: 420px;
+  width: 100%;
+  padding: 3rem 2.5rem;
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r4);
+  box-shadow: var(--card-shadow);
+  animation: cardIn .5s ease both;
+  transition: background var(--transition), border var(--transition);
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(16px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Brand / logo */
+.lockout-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  text-decoration: none;
+  margin-bottom: 2rem;
+  transition: opacity .2s;
+}
+.lockout-brand:hover { opacity: .8; }
+.lockout-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--brand), var(--brand-hover));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px var(--brand-glow);
+  transition: box-shadow var(--transition);
+}
+.lockout-logo svg { width: 20px; height: 20px; }
+.lockout-wordmark {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -.03em;
+  color: var(--ink-0);
+  transition: color var(--transition);
+}
+.lockout-wordmark span { color: var(--brand); }
+
+/* Lock icon */
+.lock-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: rgba(229, 83, 75, .1);
+  border: 1px solid rgba(229, 83, 75, .15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.5rem;
+  color: #e5534b;
+  animation: lockPulse 3s ease-in-out infinite;
+}
+.lock-icon svg { width: 30px; height: 30px; }
+@keyframes lockPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(229, 83, 75, .15); }
+  50% { box-shadow: 0 0 0 12px rgba(229, 83, 75, 0); }
+}
+
+/* Heading */
+.lockout-card h1 {
+  font-family: 'Newsreader', serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+  margin-bottom: .75rem;
+  color: var(--ink-0);
+  transition: color var(--transition);
+}
+
+/* Message */
+.lockout-message {
+  font-size: .9rem;
+  color: var(--ink-2);
+  line-height: 1.65;
+  margin-bottom: 2rem;
+  transition: color var(--transition);
+}
+.lockout-message strong {
+  color: var(--ink-1);
+  font-weight: 600;
+}
+
+/* ==========================================================
+   COUNTDOWN TIMER
+   ========================================================== */
+.countdown {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .4rem;
+  margin-bottom: 2rem;
+}
+.countdown-ring {
+  position: relative;
+  width: 80px;
+  height: 80px;
+}
+.countdown-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.countdown-value {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink-0);
+  transition: color var(--transition);
+}
+.countdown-label {
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  transition: color var(--transition);
+}
+
+/* ==========================================================
+   ACTIONS — Button + help link
+   ========================================================== */
+.lockout-btn {
+  display: block;
+  width: 100%;
+  padding: .8rem 1.5rem;
+  border-radius: var(--r2);
+  background: var(--brand);
+  color: #fff;
+  font-size: .92rem;
+  font-weight: 600;
+  font-family: inherit;
+  text-decoration: none;
+  text-align: center;
+  border: none;
+  cursor: pointer;
+  transition: all .25s;
+  box-shadow: 0 4px 16px var(--brand-glow);
+}
+.lockout-btn:hover {
+  background: var(--brand-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px var(--brand-glow);
+}
+.lockout-btn:active { transform: translateY(0); }
+
+.lockout-help {
+  display: inline-block;
+  margin-top: 1.25rem;
+  font-size: .78rem;
+  color: var(--ink-3);
+  text-decoration: none;
+  transition: color .2s;
+}
+.lockout-help:hover { color: var(--brand); }
+
+/* ==========================================================
+   RESPONSIVE
+   ========================================================== */
+@media (max-width: 600px) {
+  .lockout-shell { padding: 1.5rem; }
+  .lockout-card { padding: 2rem 1.5rem; }
+  .lockout-card h1 { font-size: 1.3rem; }
+  .settings-trigger {
+    top: 1rem;
+    right: 1rem;
+    width: 34px;
+    height: 34px;
+  }
+  .settings-panel {
+    top: 3.8rem;
+    right: 1rem;
+    min-width: 180px;
+    padding: .85rem 1rem;
+  }
+  .accent-dot { width: 20px; height: 20px; }
+}

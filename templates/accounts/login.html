@@ -1,0 +1,296 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang = "en" data-theme = "light">
+<head>
+<meta charset = "UTF-8">
+<meta name = "viewport" content = "width=device-width, initial-scale=1.0">
+<meta name = "robots" content = "noindex, nofollow">
+<title>{% trans "DataBrew — Log In" %}</title>
+<link rel="icon" id="dynFavicon" type="image/png" href="{% static 'img/brand-icon.png' %}">
+<link rel = "preconnect" href = "https://fonts.googleapis.com">
+<link rel = "preconnect" href = "https://fonts.gstatic.com" crossorigin>
+<link href = "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel = "stylesheet">
+<link rel = "stylesheet" href = "{% static 'css/tokens.css' %}?v=2">
+<link rel = "stylesheet" href = "{% static 'css/login.css' %}?v=2">
+</head>
+<body>
+
+<div class = "login-shell">
+  <!-- ========== LEFT — SHOWCASE ========== -->
+  <div class = "showcase">
+    <div class = "orb orb-1"></div>
+    <div class = "orb orb-2"></div>
+    <div class = "orb orb-3"></div>
+
+    <a href = "{% url 'home' %}" class = "showcase-brand" style = "position: relative; z-index: 2; text-decoration: none; ">
+      <div class = "showcase-logo">
+        <svg viewBox = "0 0 24 24" fill = "none" stroke = "#fff" stroke-width = "2" stroke-linecap = "round" stroke-linejoin = "round">
+          <path d = "M18 8h1a4 4 0 0 1 0 8h-1"/>
+          <path d = "M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>
+          <line x1 = "6" y1 = "1" x2 = "6" y2 = "4"/>
+          <line x1 = "10" y1 = "1" x2 = "10" y2 = "4"/>
+          <line x1 = "14" y1 = "1" x2 = "14" y2 = "4"/>
+        </svg>
+      </div>
+      <div class = "showcase-wordmark">Data<span>Brew</span></div>
+    </a>
+
+    <div class = "showcase-carousel" id = "carousel">
+      <div class = "carousel-track" id = "carouselTrack">
+
+        <!-- SLIDE 1: Hero -->
+        <div class = "carousel-slide">
+          <h1>{% trans "Raw data in." %}<br><em>{% trans "Clear insights" %}</em> {% trans "out." %}</h1>
+          <p>{% trans "We turn messy POS exports, spreadsheets, and PDFs into fast, trusted dashboards your whole team can use." %}</p>
+          <div class = "slide-visual">
+            <div class = "slide-visual-head"><span>{% trans "Formats & Industries" %}</span></div>
+            <div style = "display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .25rem; justify-content: center; ">
+              <span style = "padding: .3rem .65rem; border-radius: 20px; font-size: .7rem; font-weight: 600; background: var(--brand-soft); color: var(--brand); ">📊 {% trans "Excel (.xlsx)" %}</span>
+              <span style = "padding: .3rem .65rem; border-radius: 20px; font-size: .7rem; font-weight: 600; background: var(--brand-soft); color: var(--brand); ">📄 {% trans "PDF Reports" %}</span>
+              <span style = "padding: .3rem .65rem; border-radius: 20px; font-size: .7rem; font-weight: 600; background: var(--brand-soft); color: var(--brand); ">📥 {% trans "CSV Exports" %}</span>
+              <span style = "padding: .3rem .65rem; border-radius: 20px; font-size: .7rem; font-weight: 600; background: var(--brand-soft); color: var(--brand); ">🧾 {% trans "POS Data" %}</span>
+              <span style = "padding: .3rem .65rem; border-radius: 20px; font-size: .7rem; font-weight: 600; background: var(--brand-soft); color: var(--brand); ">📧 {% trans "Email Imports" %}</span>
+            </div>
+            <div style = "display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4rem; justify-content: center; ">
+              <span style = "padding: .3rem .65rem; border-radius: 20px; font-size: .7rem; font-weight: 600; background: var(--accent-soft); color: var(--accent); ">🍽 {% trans "Restaurants" %}</span>
+              <span style = "padding: .3rem .65rem; border-radius: 20px; font-size: .7rem; font-weight: 600; background: var(--accent-soft); color: var(--accent); ">🏨 {% trans "Hotels" %}</span>
+              <span style = "padding: .3rem .65rem; border-radius: 20px; font-size: .7rem; font-weight: 600; background: var(--accent-soft); color: var(--accent); ">🛒 {% trans "Retail Chains" %}</span>
+              <span style = "padding: .3rem .65rem; border-radius: 20px; font-size: .7rem; font-weight: 600; background: var(--accent-soft); color: var(--accent); ">☕ {% trans "Coffee Shops" %}</span>
+              <span style = "padding: .3rem .65rem; border-radius: 20px; font-size: .7rem; font-weight: 600; background: var(--accent-soft); color: var(--accent); ">🍕 {% trans "QSR & Fast Food" %}</span>
+              <span style = "padding: .3rem .65rem; border-radius: 20px; font-size: .7rem; font-weight: 600; background: var(--accent-soft); color: var(--accent); ">🏪 {% trans "Convenience" %}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 2: Client Dashboard -->
+        <div class = "carousel-slide">
+          <h1>{% trans "Per-client" %}<br><em>{% trans "analytics" %}</em> {% trans "dashboards." %}</h1>
+          <p>{% trans "Every client gets KPIs, trends, product rankings, and location performance - all in real time." %}</p>
+          <div class = "slide-visual">
+            <div class = "slide-visual-head"><span>{% trans "Demo Client - DataBrew" %}</span><div class = "slide-visual-dot"></div></div>
+            <div class = "slide-kpis">
+              <div class = "slide-kpi"><div class = "slide-kpi-val">R328k</div><div class = "slide-kpi-lbl">{% trans "Revenue" %}</div></div>
+              <div class = "slide-kpi"><div class = "slide-kpi-val">91%</div><div class = "slide-kpi-lbl">{% trans "Target" %}</div></div>
+              <div class = "slide-kpi"><div class = "slide-kpi-val">6</div><div class = "slide-kpi-lbl">{% trans "Locations" %}</div></div>
+              <div class = "slide-kpi"><div class = "slide-kpi-val">94%</div><div class = "slide-kpi-lbl">{% trans "Quality" %}</div></div>
+            </div>
+            <div class = "slide-products">
+              <div class = "slide-product"><span class = "slide-product-rank">1.</span>{% trans "Grilled Chicken Burger" %}<div class = "slide-product-bar"><div class = "slide-product-fill" style = "width: 100%"></div></div><span class = "slide-product-val">R42k</span></div>
+              <div class = "slide-product"><span class = "slide-product-rank">2.</span>{% trans "Peri-Peri Prawns" %}<div class = "slide-product-bar"><div class = "slide-product-fill" style = "width: 86%"></div></div><span class = "slide-product-val">R36k</span></div>
+              <div class = "slide-product"><span class = "slide-product-rank">3.</span>{% trans "Classic Caesar Salad" %}<div class = "slide-product-bar"><div class = "slide-product-fill" style = "width: 74%"></div></div><span class = "slide-product-val">R31k</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 3: Multi-Location -->
+        <div class = "carousel-slide">
+          <h1>{% trans "Compare" %} <em>{% trans "every" %}</em><br>{% trans "location at a glance." %}</h1>
+          <p>{% trans "Track performance across branches, regions, and stores - with YoY comparison and target tracking." %}</p>
+          <div class = "slide-visual">
+            <div class = "slide-visual-head"><span>{% trans "Location Performance" %}</span><div class = "slide-visual-dot"></div></div>
+            <div class = "slide-products" style = "margin-top: .35rem; ">
+              <div class = "slide-product">📍 Fourways<div class = "slide-product-bar"><div class = "slide-product-fill" style = "width: 100%"></div></div><span class = "slide-product-val" style = "color: var(--accent); ">+11%</span></div>
+              <div class = "slide-product">📍 Rosebank<div class = "slide-product-bar"><div class = "slide-product-fill" style = "width: 76%"></div></div><span class = "slide-product-val" style = "color: var(--accent); ">+8%</span></div>
+              <div class = "slide-product">📍 Umhlanga<div class = "slide-product-bar"><div class = "slide-product-fill" style = "width: 71%"></div></div><span class = "slide-product-val" style = "color: var(--accent); ">+9%</span></div>
+              <div class = "slide-product">📍 Ballito<div class = "slide-product-bar"><div class = "slide-product-fill" style = "width: 60%"></div></div><span class = "slide-product-val" style = "color: var(--accent); ">+8%</span></div>
+              <div class = "slide-product">📍 Hatfield<div class = "slide-product-bar"><div class = "slide-product-fill" style = "width: 41%"></div></div><span class = "slide-product-val" style = "color: var(--ink-3); ">{% trans "New" %}</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 4: Data Quality -->
+        <div class = "carousel-slide">
+          <h1>{% trans "Know your data" %}<br>{% trans "is" %} <em>{% trans "trustworthy" %}</em>.</h1>
+          <p>{% trans "Every import scored on mapping, freshness, completeness, and consistency — anomalies flagged automatically." %}</p>
+          <div class = "slide-visual">
+            <div class = "slide-visual-head"><span>{% trans "Data Quality Score" %}</span><div class = "slide-visual-dot"></div></div>
+            <div class = "dq-row">
+              <div class = "dq-ring">
+                <svg viewBox = "0 0 36 36" class = "dq-svg">
+                  <path d = "M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                    fill = "none" stroke = "var(--edge-0)" stroke-width = "3"/>
+                  <path d = "M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                    fill = "none" stroke = "var(--accent)" stroke-width = "3"
+                    stroke-dasharray = "94, 100" stroke-linecap = "round"/>
+                </svg>
+                <div class = "dq-ring-val">94</div>
+              </div>
+              <div class = "dq-bars">
+                <div class = "dq-bar-row"><span class = "dq-bar-label">{% trans "Mapping" %}</span><div class = "dq-bar-track"><div class = "dq-bar-fill" style = "width: 96%"></div></div><span class = "dq-bar-val">96%</span></div>
+                <div class = "dq-bar-row"><span class = "dq-bar-label">{% trans "Freshness" %}</span><div class = "dq-bar-track"><div class = "dq-bar-fill" style = "width: 98%"></div></div><span class = "dq-bar-val">98%</span></div>
+                <div class = "dq-bar-row"><span class = "dq-bar-label">{% trans "Completeness" %}</span><div class = "dq-bar-track"><div class = "dq-bar-fill" style = "width: 92%"></div></div><span class = "dq-bar-val">92%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class = "carousel-dots" id = "carouselDots">
+        <div class = "carousel-dot on" onclick = "goSlide(0)"></div>
+        <div class = "carousel-dot" onclick = "goSlide(1)"></div>
+        <div class = "carousel-dot" onclick = "goSlide(2)"></div>
+        <div class = "carousel-dot" onclick = "goSlide(3)"></div>
+      </div>
+    </div>
+
+    <div class = "showcase-stats" style = "position: relative; z-index: 2; width: 100%; ">
+      <div class = "sstat">
+        <div class = "sstat-val">40+</div>
+        <div class = "sstat-label">{% trans "Active clients" %}</div>
+      </div>
+      <div class = "sstat">
+        <div class = "sstat-val">5M+</div>
+        <div class = "sstat-label">{% trans "Rows daily" %}</div>
+      </div>
+      <div class = "sstat">
+        <div class = "sstat-val">0.3s</div>
+        <div class = "sstat-label">{% trans "Avg load time" %}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== RIGHT — LOGIN FORM ========== -->
+  <div class = "form-panel">
+    <!-- Settings: gear icon → dropdown panel -->
+    <div class = "settings-trigger" id = "settingsTrigger" role = "button" aria-label = "Appearance settings" onclick = "toggleSettings()" title = "Appearance settings">
+      <svg viewBox = "0 0 24 24" fill = "none" stroke = "currentColor" stroke-width = "2" stroke-linecap = "round" stroke-linejoin = "round"><circle cx = "12" cy = "12" r = "3"/><path d = "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </div>
+    <div class = "settings-panel" id = "settingsPanel">
+      <div>
+        <div class = "settings-label">{% trans "Accent" %}</div>
+        <div class = "accent-row">
+          <div class = "accent-dot active" data-accent = "orange" title = "Orange" onclick = "setAccent('orange')"></div>
+          <div class = "accent-dot" data-accent = "blue" title = "Blue" onclick = "setAccent('blue')"></div>
+          <div class = "accent-dot" data-accent = "emerald" title = "Emerald" onclick = "setAccent('emerald')"></div>
+          <div class = "accent-dot" data-accent = "violet" title = "Violet" onclick = "setAccent('violet')"></div>
+          <div class = "accent-dot" data-accent = "rose" title = "Rose" onclick = "setAccent('rose')"></div>
+        </div>
+      </div>
+      <div style = "margin-top: .75rem;">
+        <div class = "settings-label">{% trans "Language" %}</div>
+        <div class = "lang-picker" id = "langPicker">
+          <div class = "lang-btn" onclick = "toggleLangPicker()">
+            <svg class = "lang-flag" viewBox = "0 0 60 40">{% if LANGUAGE_CODE == 'fr' %}<rect width="20" height="40" fill="#002395"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ED2939"/>{% elif LANGUAGE_CODE == 'it' %}<rect width="20" height="40" fill="#009246"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#CE2B37"/>{% else %}<rect width="60" height="40" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="7"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"/><rect x="25" width="10" height="40" fill="#fff"/><rect y="15" width="60" height="10" fill="#fff"/><rect x="27" width="6" height="40" fill="#C8102E"/><rect y="17" width="60" height="6" fill="#C8102E"/>{% endif %}</svg>
+            <span>{% if LANGUAGE_CODE == 'fr' %}Fran&ccedil;ais{% elif LANGUAGE_CODE == 'it' %}Italiano{% else %}English{% endif %}</span>
+            <span class = "lang-chev">&#9660;</span>
+          </div>
+          <div class = "lang-drop">
+            <div class = "lang-opt{% if LANGUAGE_CODE == 'en' %} on{% endif %}" onclick = "setLanguage('en')"><svg class = "lang-flag" viewBox = "0 0 60 40"><rect width="60" height="40" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="7"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"/><rect x="25" width="10" height="40" fill="#fff"/><rect y="15" width="60" height="10" fill="#fff"/><rect x="27" width="6" height="40" fill="#C8102E"/><rect y="17" width="60" height="6" fill="#C8102E"/></svg> English<span class = "lang-check">&#10003;</span></div>
+            <div class = "lang-opt{% if LANGUAGE_CODE == 'fr' %} on{% endif %}" onclick = "setLanguage('fr')"><svg class = "lang-flag" viewBox = "0 0 60 40"><rect width="20" height="40" fill="#002395"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ED2939"/></svg> Fran&ccedil;ais<span class = "lang-check">&#10003;</span></div>
+            <div class = "lang-opt{% if LANGUAGE_CODE == 'it' %} on{% endif %}" onclick = "setLanguage('it')"><svg class = "lang-flag" viewBox = "0 0 60 40"><rect width="20" height="40" fill="#009246"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#CE2B37"/></svg> Italiano<span class = "lang-check">&#10003;</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class = "form-box">
+      <!-- Login form -->
+      <form id = "loginForm" method = "post" action = "{% url 'accounts:login' %}">
+        {% csrf_token %}
+        <!-- Honeypot — hidden from real users, bots auto-fill it -->
+        <div style="position:absolute;left:-9999px;" aria-hidden="true">
+          <input type="text" name="website" tabindex="-1" autocomplete="off">
+        </div>
+        <div class = "form-header">
+          <a href = "{% url 'home' %}" class = "mobile-brand" style = "text-decoration: none; ">
+            <div class = "mobile-logo">
+              <svg viewBox = "0 0 24 24" fill = "none" stroke = "#fff" stroke-width = "2" stroke-linecap = "round" stroke-linejoin = "round"><path d = "M18 8h1a4 4 0 0 1 0 8h-1"/><path d = "M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1 = "6" y1 = "1" x2 = "6" y2 = "4"/><line x1 = "10" y1 = "1" x2 = "10" y2 = "4"/><line x1 = "14" y1 = "1" x2 = "14" y2 = "4"/></svg>
+            </div>
+            <div class = "mobile-name">Data<span>Brew</span></div>
+          </a>
+          <h2>{% trans "Welcome back" %}</h2>
+          <p>{% trans "Sign in with credentials provided by your administrator." %}</p>
+        </div>
+
+        {% if form.errors %}
+        <div style = "padding: .75rem 1rem; border-radius: var(--r2); background: var(--danger-soft); color: var(--danger); font-size: .84rem; font-weight: 500; margin-bottom: 1.25rem; ">
+          {% trans "Invalid email or password. Please try again." %}
+        </div>
+        {% endif %}
+
+        <!-- Email field -->
+        <div class = "field" id = "emailField">
+          <label for = "email">{% trans "Email address" %}</label>
+          <div class = "field-input-wrap">
+            <input type = "email" id = "email" name = "username" placeholder = "{% trans "you@company.com" %}" autocomplete = "email" value = "{{ form.username.value|default:'' }}">
+          </div>
+          <div class = "field-error">{% trans "Please enter a valid email address" %}</div>
+        </div>
+
+        <!-- Password field -->
+        <div class = "field" id = "passwordField">
+          <label for = "password">{% trans "Password" %}</label>
+          <div class = "field-input-wrap">
+            <input type = "password" id = "password" name = "password" placeholder = "••••••••" autocomplete = "current-password">
+            <button class = "pw-toggle" type = "button" onclick = "togglePassword()" id = "pwToggle" title = "Show password">
+              <svg id = "eyeShow" viewBox = "0 0 24 24"><path d = "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx = "12" cy = "12" r = "3"/></svg>
+              <svg id = "eyeHide" viewBox = "0 0 24 24" style = "display: none; "><path d = "M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d = "M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1 = "1" y1 = "1" x2 = "23" y2 = "23"/></svg>
+            </button>
+          </div>
+          <div class = "field-error">{% trans "Password must be at least 8 characters" %}</div>
+        </div>
+
+        <!-- Remember + Forgot -->
+        <div class = "form-meta">
+          <label class = "checkbox-wrap">
+            <input type = "checkbox" name = "remember" checked>
+            <div class = "checkmark">
+              <svg viewBox = "0 0 12 12" fill = "none" stroke = "#fff" stroke-width = "2" stroke-linecap = "round" stroke-linejoin = "round"><polyline points = "2.5 6 5 8.5 9.5 3.5"/></svg>
+            </div>
+            <span>{% trans "Remember me" %}</span>
+          </label>
+          <a href = "{% url 'accounts:password_reset' %}" class = "forgot">{% trans "Forgot password?" %}</a>
+        </div>
+
+        <!-- Submit -->
+        <button class = "submit-btn" id = "submitBtn" type = "submit">
+          <span class = "btn-text">{% trans "Sign in to DataBrew" %}</span>
+          <div class = "spinner"></div>
+        </button>
+      </form>
+
+
+      <!-- Forgot password form -->
+      <form id = "forgotForm" method = "post" action = "#" style = "display: none; ">
+        {% csrf_token %}
+        <div class = "form-header">
+          <h2>{% trans "Reset password" %}</h2>
+          <p>{% trans "We'll send you a reset link." %} <a href = "#" onclick = "showLogin(); return false;">{% trans "Back to sign in" %}</a></p>
+        </div>
+        <div class = "field">
+          <label>{% trans "Email address" %}</label>
+          <input type = "email" name = "email" placeholder = "{% trans "you@company.com" %}" autocomplete = "email">
+        </div>
+        <button class = "submit-btn" type = "submit">
+          <span class = "btn-text">{% trans "Send Reset Link" %}</span>
+          <div class = "spinner"></div>
+        </button>
+      </form>
+
+      <!-- Success state -->
+      <div class = "success-card" id = "successCard">
+        <div class = "success-icon"><svg viewBox = "0 0 24 24" fill = "none" stroke = "#fff" stroke-width = "2" stroke-linecap = "round" stroke-linejoin = "round" width = "32" height = "32"><path d = "M18 8h1a4 4 0 0 1 0 8h-1"/><path d = "M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1 = "6" y1 = "1" x2 = "6" y2 = "4"/><line x1 = "10" y1 = "1" x2 = "10" y2 = "4"/><line x1 = "14" y1 = "1" x2 = "14" y2 = "4"/></svg></div>
+        <h3>{% trans "Welcome to DataBrew!" %}</h3>
+        <p>{% trans "Redirecting you to your dashboard..." %}</p>
+      </div>
+
+      <div class = "form-footer">
+        <a href = "{% url 'home' %}">{% trans "Home" %}</a> · <a href = "{% url 'legal' %}#privacy">{% trans "Privacy" %}</a> · <a href = "{% url 'legal' %}#terms">{% trans "Terms" %}</a> · <a href = "{% url 'legal' %}#support">{% trans "Support" %}</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Error Toast -->
+<div class = "error-toast" id = "errorToast">{% trans "Invalid email or password. Contact your administrator if you need access." %}</div>
+
+<!-- ========== JAVASCRIPT ========== -->
+<script src = "{% static 'js/theme.js' %}?v=3"></script>
+<script src = "{% static 'js/login.js' %}"></script>
+<script>
+function toggleLangPicker(){document.getElementById('langPicker').classList.toggle('open');}
+function setLanguage(l){document.cookie='databrew_language='+l+';path=/;max-age=31536000;SameSite=Lax';location.reload();}
+document.addEventListener('click',function(e){var lp=document.getElementById('langPicker');if(lp&&!lp.contains(e.target))lp.classList.remove('open');});
+</script>
+</body>
+</html>

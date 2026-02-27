@@ -1,0 +1,117 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang = "en" data-theme = "light">
+<head>
+<meta charset = "UTF-8">
+<meta name = "viewport" content = "width=device-width, initial-scale=1.0">
+<title>DataBrew — Account Locked</title>
+<link href = "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel = "stylesheet">
+<link rel = "stylesheet" href = "{% static 'css/tokens.css' %}?v=2">
+<link rel = "stylesheet" href = "{% static 'css/locked_out.css' %}?v=2">
+</head>
+<body>
+
+<div class = "lockout-shell">
+  <!-- Background orbs -->
+  <div class = "orb orb-1"></div>
+  <div class = "orb orb-2"></div>
+  <div class = "orb orb-3"></div>
+
+  <!-- Settings gear -->
+  <div class = "settings-trigger" id = "settingsTrigger" onclick = "toggleSettings()" title = "Appearance settings">
+    <svg viewBox = "0 0 24 24" fill = "none" stroke = "currentColor" stroke-width = "2" stroke-linecap = "round" stroke-linejoin = "round"><circle cx = "12" cy = "12" r = "3"/><path d = "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  </div>
+  <div class = "settings-panel" id = "settingsPanel">
+    <div>
+      <div class = "settings-label">Accent</div>
+      <div class = "accent-row">
+        <div class = "accent-dot active" data-accent = "orange" title = "Orange" onclick = "setAccent('orange')"></div>
+        <div class = "accent-dot" data-accent = "blue" title = "Blue" onclick = "setAccent('blue')"></div>
+        <div class = "accent-dot" data-accent = "emerald" title = "Emerald" onclick = "setAccent('emerald')"></div>
+        <div class = "accent-dot" data-accent = "violet" title = "Violet" onclick = "setAccent('violet')"></div>
+        <div class = "accent-dot" data-accent = "rose" title = "Rose" onclick = "setAccent('rose')"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lockout card -->
+  <div class = "lockout-card">
+    <!-- Logo -->
+    <a href = "{% url 'home' %}" class = "lockout-brand">
+      <div class = "lockout-logo">
+        <svg viewBox = "0 0 24 24" fill = "none" stroke = "#fff" stroke-width = "2" stroke-linecap = "round" stroke-linejoin = "round">
+          <path d = "M18 8h1a4 4 0 0 1 0 8h-1"/>
+          <path d = "M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>
+          <line x1 = "6" y1 = "1" x2 = "6" y2 = "4"/>
+          <line x1 = "10" y1 = "1" x2 = "10" y2 = "4"/>
+          <line x1 = "14" y1 = "1" x2 = "14" y2 = "4"/>
+        </svg>
+      </div>
+      <div class = "lockout-wordmark">Data<span>Brew</span></div>
+    </a>
+
+    <!-- Lock icon -->
+    <div class = "lock-icon">
+      <svg viewBox = "0 0 24 24" fill = "none" stroke = "currentColor" stroke-width = "1.5" stroke-linecap = "round" stroke-linejoin = "round">
+        <rect x = "3" y = "11" width = "18" height = "11" rx = "2" ry = "2"/>
+        <path d = "M7 11V7a5 5 0 0 1 10 0v4"/>
+        <circle cx = "12" cy = "16" r = "1"/>
+      </svg>
+    </div>
+
+    <!-- Content -->
+    <h1>Account Temporarily Locked</h1>
+    <p class = "lockout-message">Too many failed login attempts. Please try again in <strong>1 hour</strong>, or contact your administrator.</p>
+
+    <!-- Countdown timer -->
+    <div class = "countdown" id = "countdown" data-cooloff = "{{ cooloff_time|default:60 }}">
+      <div class = "countdown-ring">
+        <svg viewBox = "0 0 36 36">
+          <path d = "M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+            fill = "none" stroke = "var(--edge-0)" stroke-width = "2.5"/>
+          <path id = "countdownArc" d = "M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+            fill = "none" stroke = "var(--brand)" stroke-width = "2.5"
+            stroke-dasharray = "100, 100" stroke-linecap = "round"/>
+        </svg>
+        <div class = "countdown-value" id = "countdownValue">60:00</div>
+      </div>
+      <div class = "countdown-label">until unlock</div>
+    </div>
+
+    <!-- Actions -->
+    <a href = "{% url 'accounts:login' %}" class = "lockout-btn">Back to Login</a>
+    <a href = "mailto:support@databrew.works" class = "lockout-help">Need help? Contact support</a>
+  </div>
+</div>
+
+<script src = "{% static 'js/theme.js' %}?v=3"></script>
+<script>
+// Countdown timer
+(function() {
+  var el = document.getElementById('countdown');
+  var cooloffMinutes = parseInt(el.getAttribute('data-cooloff')) || 60;
+  var totalSeconds = cooloffMinutes * 60;
+  var remaining = totalSeconds;
+  var valueEl = document.getElementById('countdownValue');
+  var arcEl = document.getElementById('countdownArc');
+
+  function update() {
+    var mins = Math.floor(remaining / 60);
+    var secs = remaining % 60;
+    valueEl.textContent = mins + ':' + (secs < 10 ? '0' : '') + secs;
+    var pct = (remaining / totalSeconds) * 100;
+    arcEl.setAttribute('stroke-dasharray', pct + ', 100');
+
+    if (remaining > 0) {
+      remaining--;
+      setTimeout(update, 1000);
+    } else {
+      valueEl.textContent = '0:00';
+      valueEl.style.color = 'var(--accent)';
+    }
+  }
+  update();
+})();
+</script>
+</body>
+</html>

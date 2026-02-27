@@ -1,0 +1,47 @@
+{
+    "_comment": "Copy this file to config.json and fill in your values. Never commit config.json to git.",
+
+    "django": {
+        "secret_key": "change-me-to-a-long-random-string",
+        "debug": true,
+        "allowed_hosts": ["localhost", "127.0.0.1"]
+    },
+
+    "database": {
+        "engine": "django.db.backends.postgresql",
+        "name": "databrew",
+        "user": "databrew_user",
+        "password": "your-database-password",
+        "host": "localhost",
+        "port": "5432",
+        "options": {}
+    },
+
+    "storage": {
+        "media_root": "",
+        "raw_data_root": ""
+    },
+
+    "redis": {
+        "url": "redis://127.0.0.1:6379/0"
+    },
+
+    "email": {
+        "backend": "django.core.mail.backends.console.EmailBackend",
+        "host": "smtp.example.com",
+        "port": 587,
+        "use_tls": true,
+        "host_user": "",
+        "host_password": "",
+        "default_from": "DataBrew <noreply@databrew.co.za>",
+        "notify_emails": ["admin@databrew.co.za"]
+    },
+
+    "notifications": {
+        "teams_webhook_url": ""
+    },
+
+    "security": {
+        "csrf_trusted_origins": ["https://localhost"]
+    }
+}

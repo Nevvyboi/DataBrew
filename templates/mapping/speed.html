@@ -1,0 +1,1128 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Speed Mapper — DataBrew{% endblock %}
+{% block toolbar_title %}Speed Mapper{% endblock %}
+{% block toolbar_crumb %}/ Mapping{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ══════════════════════════════════════════════════════════════
+   SPEED MAPPER — immersive keyboard-first triage
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── Animated dot-grid background ── */
+.sm-wrap { position: relative; min-height: 100vh; padding-bottom: 2rem; }
+.sm-wrap::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image: radial-gradient(circle, var(--edge-1) 1px, transparent 1px);
+  background-size: 28px 28px; opacity: .35;
+  animation: smGrid 20s linear infinite;
+}
+@keyframes smGrid { from { background-position: 0 0; } to { background-position: 28px 28px; } }
+.sm-wrap > * { position: relative; z-index: 1; }
+
+/* ── Header bar (progress + stats) ── */
+.sm-header {
+  display: flex; align-items: center; gap: 1rem;
+  background: var(--bg-2); border: 1px solid var(--edge-0);
+  border-radius: 14px; padding: .7rem 1.2rem; margin-bottom: 1rem;
+  flex-wrap: wrap; animation: smUp .3s ease both;
+}
+.sm-progress-wrap { flex: 1; min-width: 200px; }
+.sm-progress-top {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: .3rem;
+}
+.sm-progress-label {
+  font-size: .78rem; font-weight: 700; color: var(--ink-0);
+}
+.sm-progress-pct {
+  font-size: .72rem; font-weight: 600; color: var(--ink-3);
+}
+.sm-progress-bar {
+  width: 100%; height: 6px; background: var(--edge-0);
+  border-radius: 3px; overflow: hidden;
+}
+.sm-progress-fill {
+  height: 100%; border-radius: 3px;
+  background: var(--brand);
+  transition: width .5s cubic-bezier(.4,0,.2,1);
+}
+
+/* ── Stats pills ── */
+.sm-stats { display: flex; gap: .5rem; flex-wrap: wrap; }
+.sm-stat {
+  display: flex; align-items: center; gap: .35rem;
+  background: var(--bg-1); border: 1px solid var(--edge-0);
+  border-radius: 8px; padding: .3rem .6rem;
+  font-size: .72rem; font-weight: 600; white-space: nowrap;
+}
+.sm-stat-dot {
+  width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+}
+.sm-stat-val { color: var(--ink-0); }
+.sm-stat-lbl { color: var(--ink-3); font-weight: 500; }
+
+/* ── Streak + timer ── */
+.sm-streak {
+  display: flex; align-items: center; gap: .4rem;
+  font-size: .75rem; font-weight: 700; color: #f97316;
+  white-space: nowrap;
+}
+.sm-streak svg { width: 14px; height: 14px; }
+.sm-timer {
+  font-size: .72rem; color: var(--ink-3); font-weight: 500;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+
+/* ── Main card ── */
+.sm-card {
+  background: var(--bg-2); border: 1px solid var(--edge-0);
+  border-radius: 16px; padding: 2rem 2.4rem;
+  margin-bottom: 1rem; position: relative; overflow: hidden;
+  animation: smSlideIn .35s cubic-bezier(.4,0,.2,1) both;
+  min-height: 280px;
+}
+.sm-card::before {
+  content: ''; position: absolute; top: -100px; right: -100px;
+  width: 300px; height: 300px; border-radius: 50%;
+  background: radial-gradient(circle, var(--brand-soft), transparent 70%);
+  pointer-events: none;
+}
+@keyframes smSlideIn {
+  from { opacity: 0; transform: translateX(30px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes smSlideOut {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(-40px); }
+}
+.sm-card.slide-out { animation: smSlideOut .25s ease both; }
+
+/* ── Empty / done state ── */
+.sm-empty {
+  text-align: center; padding: 4rem 2rem;
+}
+.sm-empty-icon {
+  width: 64px; height: 64px; margin: 0 auto 1rem;
+  background: linear-gradient(135deg, rgba(16,185,129,.12), rgba(6,182,212,.12));
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+}
+.sm-empty-icon svg { width: 28px; height: 28px; color: #10b981; }
+.sm-empty h2 {
+  font-size: 1.15rem; font-weight: 800; color: var(--ink-0); margin: 0 0 .3rem;
+}
+.sm-empty p { font-size: .82rem; color: var(--ink-3); }
+
+/* ── Raw name display ── */
+.sm-raw-label { font-size: .68rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: .35rem; }
+.sm-raw-name {
+  font-size: 1.5rem; font-weight: 800; color: var(--ink-0);
+  letter-spacing: -.02em; margin-bottom: .15rem;
+  word-break: break-word;
+}
+.sm-tenant-badge {
+  display: inline-flex; align-items: center; gap: .3rem;
+  background: var(--brand-soft); color: var(--brand);
+  font-size: .68rem; font-weight: 600; padding: .2rem .6rem;
+  border-radius: 6px; margin-bottom: 1.2rem;
+}
+
+/* ── Top suggestion (highlighted) ── */
+.sm-suggestion-top {
+  display: flex; align-items: center; gap: 1.2rem;
+  background: var(--bg-1); border: 1px solid var(--edge-0);
+  border-radius: 12px; padding: 1rem 1.2rem;
+  margin-bottom: .65rem; cursor: pointer;
+  transition: border-color .2s, box-shadow .2s;
+}
+.sm-suggestion-top:hover, .sm-suggestion-top.active {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 2px var(--brand-glow);
+}
+
+/* ── Confidence ring ── */
+.sm-conf-ring {
+  width: 56px; height: 56px; flex-shrink: 0; position: relative;
+}
+.sm-conf-ring svg { width: 56px; height: 56px; transform: rotate(-90deg); }
+.sm-conf-ring circle {
+  fill: none; stroke-width: 4; stroke-linecap: round;
+}
+.sm-conf-track { stroke: var(--edge-0); }
+.sm-conf-fill {
+  stroke: #10b981;
+  transition: stroke-dashoffset .6s cubic-bezier(.4,0,.2,1);
+}
+.sm-conf-pct {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: .72rem; font-weight: 800; color: var(--ink-0);
+}
+
+/* Confidence color coding */
+.sm-conf-high .sm-conf-fill { stroke: #10b981; }
+.sm-conf-mid .sm-conf-fill { stroke: #f59e0b; }
+.sm-conf-low .sm-conf-fill { stroke: #f43f5e; }
+.sm-conf-high .sm-conf-pct { color: #10b981; }
+.sm-conf-mid .sm-conf-pct { color: #f59e0b; }
+.sm-conf-low .sm-conf-pct { color: #f43f5e; }
+
+/* ── Suggestion details ── */
+.sm-sug-info { flex: 1; min-width: 0; }
+.sm-sug-name {
+  font-size: .92rem; font-weight: 700; color: var(--ink-0);
+  margin-bottom: .15rem;
+}
+.sm-sug-meta {
+  font-size: .72rem; color: var(--ink-3);
+  display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: .25rem;
+}
+.sm-sug-meta span { display: flex; align-items: center; gap: .2rem; }
+.sm-sug-explain {
+  font-size: .68rem; color: var(--ink-3);
+  background: var(--bg-2); padding: .2rem .5rem;
+  border-radius: 5px; display: inline-block;
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
+}
+
+/* ── Alt suggestions (smaller pills) ── */
+.sm-alts { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: .8rem; }
+.sm-alt {
+  display: flex; align-items: center; gap: .4rem;
+  background: var(--bg-1); border: 1px solid var(--edge-0);
+  border-radius: 8px; padding: .35rem .65rem;
+  font-size: .72rem; cursor: pointer;
+  transition: border-color .15s, box-shadow .15s;
+}
+.sm-alt:hover, .sm-alt.active {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 2px var(--brand-glow);
+}
+.sm-alt-conf {
+  font-weight: 700; padding: .1rem .35rem;
+  border-radius: 4px; font-size: .65rem;
+}
+.sm-alt-name { font-weight: 600; color: var(--ink-0); }
+.sm-alt-brand { color: var(--ink-3); }
+
+/* ── Action bar ── */
+.sm-actions {
+  display: flex; gap: .5rem; flex-wrap: wrap;
+  background: var(--bg-2); border: 1px solid var(--edge-0);
+  border-radius: 14px; padding: .7rem 1rem;
+  margin-bottom: 1rem; animation: smUp .4s ease both .1s;
+}
+.sm-action {
+  display: flex; align-items: center; gap: .4rem;
+  padding: .45rem .8rem; border-radius: 8px;
+  font-size: .76rem; font-weight: 600;
+  cursor: pointer; transition: all .15s;
+  border: 1px solid var(--edge-0);
+  background: var(--bg-1); color: var(--ink-1);
+  white-space: nowrap;
+}
+.sm-action:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.sm-action kbd {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 22px; height: 20px; padding: 0 .35rem;
+  background: var(--bg-2); border: 1px solid var(--edge-1);
+  border-radius: 4px; font-size: .65rem; font-weight: 700;
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
+  color: var(--ink-2);
+}
+/* Action colors */
+.sm-action-approve { border-color: rgba(16,185,129,.3); }
+.sm-action-approve:hover { background: rgba(16,185,129,.1); border-color: #10b981; color: #10b981; }
+.sm-action-skip { border-color: rgba(245,158,11,.2); }
+.sm-action-skip:hover { background: rgba(245,158,11,.1); border-color: #f59e0b; color: #f59e0b; }
+.sm-action-reject { border-color: rgba(244,63,94,.2); }
+.sm-action-reject:hover { background: rgba(244,63,94,.1); border-color: #f43f5e; color: #f43f5e; }
+.sm-action-search { border-color: rgba(59,130,246,.2); }
+.sm-action-search:hover { background: rgba(59,130,246,.1); border-color: #3b82f6; color: #3b82f6; }
+.sm-action-create { border-color: color-mix(in srgb, var(--brand) 20%, transparent); }
+.sm-action-create:hover { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+.sm-action-nav { border-color: var(--edge-0); }
+.sm-action-nav:hover { background: var(--bg-3, rgba(128,128,128,.05)); }
+
+/* ── Recent actions sidebar (bottom feed) ── */
+.sm-feed {
+  background: var(--bg-2); border: 1px solid var(--edge-0);
+  border-radius: 14px; padding: .7rem 1rem;
+  animation: smUp .4s ease both .2s;
+}
+.sm-feed-title {
+  font-size: .72rem; font-weight: 700; color: var(--ink-3);
+  text-transform: uppercase; letter-spacing: .06em;
+  margin-bottom: .5rem;
+}
+.sm-feed-list { display: flex; flex-direction: column; gap: .3rem; }
+.sm-feed-item {
+  display: flex; align-items: center; gap: .5rem;
+  font-size: .72rem; color: var(--ink-2);
+  padding: .25rem .4rem; border-radius: 6px;
+  animation: smFadeIn .3s ease both;
+}
+.sm-feed-badge {
+  font-size: .6rem; font-weight: 700; padding: .15rem .4rem;
+  border-radius: 4px; text-transform: uppercase; letter-spacing: .03em;
+  flex-shrink: 0;
+}
+.sm-feed-badge.approved { background: rgba(16,185,129,.12); color: #10b981; }
+.sm-feed-badge.rejected { background: rgba(244,63,94,.12); color: #f43f5e; }
+.sm-feed-badge.skipped  { background: rgba(245,158,11,.12); color: #f59e0b; }
+.sm-feed-badge.mapped   { background: rgba(59,130,246,.12); color: #3b82f6; }
+.sm-feed-badge.created  { background: var(--brand-soft); color: var(--brand); }
+.sm-feed-raw { font-weight: 600; color: var(--ink-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sm-feed-arrow { color: var(--ink-3); }
+.sm-feed-prod { color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes smFadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Search overlay ── */
+.sm-search-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.5); backdrop-filter: blur(4px);
+  z-index: 100; animation: smFadeIn .2s ease;
+}
+.sm-search-overlay.open { display: flex; align-items: flex-start; justify-content: center; padding-top: 12vh; }
+.sm-search-box {
+  background: var(--bg-2); border: 1px solid var(--edge-1);
+  border-radius: 14px; width: 90%; max-width: 520px;
+  box-shadow: 0 16px 48px rgba(0,0,0,.2);
+  overflow: hidden;
+}
+.sm-search-input-wrap {
+  display: flex; align-items: center; gap: .5rem;
+  padding: .8rem 1rem; border-bottom: 1px solid var(--edge-0);
+}
+.sm-search-input-wrap svg { width: 18px; height: 18px; color: var(--ink-3); flex-shrink: 0; }
+.sm-search-input {
+  flex: 1; background: none; border: none; outline: none;
+  color: var(--ink-0); font-size: .88rem; font-family: var(--font-sans);
+}
+.sm-search-input::placeholder { color: var(--ink-3); }
+.sm-search-results {
+  max-height: 320px; overflow-y: auto; padding: .3rem;
+}
+.sm-search-result {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .55rem .7rem; border-radius: 8px;
+  cursor: pointer; transition: background .12s;
+}
+.sm-search-result:hover, .sm-search-result.focused {
+  background: var(--bg-3, rgba(128,128,128,.06));
+}
+.sm-search-result-name { font-size: .82rem; font-weight: 600; color: var(--ink-0); }
+.sm-search-result-meta { font-size: .68rem; color: var(--ink-3); }
+.sm-search-hint {
+  padding: .6rem 1rem; font-size: .72rem; color: var(--ink-3);
+  text-align: center;
+}
+
+/* ── Create overlay ── */
+.sm-create-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.5); backdrop-filter: blur(4px);
+  z-index: 100;
+}
+.sm-create-overlay.open { display: flex; align-items: flex-start; justify-content: center; padding-top: 8vh; }
+.sm-create-box {
+  background: var(--bg-2); border: 1px solid var(--edge-1);
+  border-radius: 14px; width: 90%; max-width: 480px;
+  box-shadow: 0 16px 48px rgba(0,0,0,.2);
+  overflow: hidden;
+}
+.sm-create-header {
+  padding: .8rem 1.1rem; border-bottom: 1px solid var(--edge-0);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.sm-create-title { font-size: .88rem; font-weight: 700; color: var(--ink-0); }
+.sm-create-close {
+  width: 28px; height: 28px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--ink-3);
+  transition: background .12s;
+}
+.sm-create-close:hover { background: var(--bg-3, rgba(128,128,128,.06)); }
+.sm-create-body { padding: 1rem 1.1rem; }
+.sm-create-row { margin-bottom: .7rem; }
+.sm-create-label {
+  font-size: .7rem; font-weight: 600; color: var(--ink-3);
+  text-transform: uppercase; letter-spacing: .04em; margin-bottom: .2rem;
+}
+.sm-create-input {
+  width: 100%; background: var(--bg-1); border: 1px solid var(--edge-0);
+  border-radius: 8px; padding: .45rem .7rem;
+  color: var(--ink-0); font-size: .82rem; font-family: var(--font-sans);
+  transition: border-color .15s;
+}
+.sm-create-input:focus { border-color: var(--brand); outline: none; }
+.sm-create-select {
+  width: 100%; background: var(--bg-1); border: 1px solid var(--edge-0);
+  border-radius: 8px; padding: .45rem .7rem;
+  color: var(--ink-1); font-size: .82rem; font-family: var(--font-sans);
+  cursor: pointer;
+}
+.sm-create-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.sm-create-footer {
+  padding: .7rem 1.1rem; border-top: 1px solid var(--edge-0);
+  display: flex; justify-content: flex-end; gap: .5rem;
+}
+.sm-create-btn {
+  padding: .4rem .9rem; border-radius: 8px;
+  font-size: .78rem; font-weight: 600; cursor: pointer;
+  transition: all .15s; border: 1px solid var(--edge-0);
+}
+.sm-create-btn-primary {
+  background: var(--brand);
+  color: #fff; border-color: transparent;
+}
+.sm-create-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 2px 8px var(--brand-glow); }
+.sm-create-btn-cancel { background: var(--bg-1); color: var(--ink-2); }
+.sm-create-btn-cancel:hover { background: var(--bg-3, rgba(128,128,128,.06)); }
+
+/* ── Toast ── */
+.sm-toast {
+  position: fixed; bottom: 1.5rem; right: 1.5rem;
+  background: var(--bg-2); border: 1px solid #10b981;
+  color: #10b981; font-size: .78rem; font-weight: 600;
+  padding: .5rem 1rem; border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.12);
+  opacity: 0; transform: translateY(8px);
+  transition: all .25s; pointer-events: none; z-index: 1000;
+}
+.sm-toast.show { opacity: 1; transform: translateY(0); }
+
+/* ── Entrance animation ── */
+@keyframes smUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Layout grid ── */
+.sm-layout {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 1rem;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .sm-layout { grid-template-columns: 1fr; }
+  .sm-sidebar { order: -1; }
+}
+
+/* ── No-suggestion hint ── */
+.sm-no-sug {
+  text-align: center; padding: 1.5rem;
+  font-size: .82rem; color: var(--ink-3);
+}
+.sm-no-sug strong { color: var(--ink-1); }
+
+/* ── Loading spinner ── */
+.sm-loading {
+  display: flex; align-items: center; justify-content: center;
+  padding: 3rem; gap: .6rem;
+}
+.sm-spinner {
+  width: 20px; height: 20px; border: 2px solid var(--edge-0);
+  border-top-color: var(--brand); border-radius: 50%;
+  animation: smSpin .6s linear infinite;
+}
+@keyframes smSpin { to { transform: rotate(360deg); } }
+
+/* ── Back link ── */
+.sm-back {
+  display: inline-flex; align-items: center; gap: .35rem;
+  font-size: .76rem; color: var(--ink-3); text-decoration: none;
+  margin-bottom: .8rem; transition: color .15s;
+}
+.sm-back:hover { color: var(--ink-1); }
+.sm-back svg { width: 14px; height: 14px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="sm-wrap">
+
+  <a href="{% url 'mapping:products' %}" class="sm-back">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+    Back to Mapping
+  </a>
+
+  {# ── Header: progress + stats ── #}
+  <div class="sm-header">
+    <div class="sm-progress-wrap">
+      <div class="sm-progress-top">
+        <span class="sm-progress-label" id="smProgressLabel">
+          {{ total_mapped }} / {{ total_all }} mapped
+        </span>
+        <span class="sm-progress-pct" id="smProgressPct">
+          {% widthratio total_mapped total_all 100 as pct %}
+          {% if total_all > 0 %}{% widthratio total_mapped total_all 100 %}%{% else %}0%{% endif %}
+        </span>
+      </div>
+      <div class="sm-progress-bar">
+        <div class="sm-progress-fill" id="smProgressFill"
+             style="width:{% if total_all > 0 %}{% widthratio total_mapped total_all 100 %}{% else %}0{% endif %}%"></div>
+      </div>
+    </div>
+    <div class="sm-stats">
+      <div class="sm-stat">
+        <span class="sm-stat-dot" style="background:#10b981;"></span>
+        <span class="sm-stat-val" id="smApproved">0</span>
+        <span class="sm-stat-lbl">approved</span>
+      </div>
+      <div class="sm-stat">
+        <span class="sm-stat-dot" style="background:#f43f5e;"></span>
+        <span class="sm-stat-val" id="smRejected">0</span>
+        <span class="sm-stat-lbl">rejected</span>
+      </div>
+      <div class="sm-stat">
+        <span class="sm-stat-dot" style="background:#f59e0b;"></span>
+        <span class="sm-stat-val" id="smSkipped">0</span>
+        <span class="sm-stat-lbl">skipped</span>
+      </div>
+      <div class="sm-stat">
+        <span class="sm-stat-dot" style="background:var(--brand);"></span>
+        <span class="sm-stat-val" id="smCreated">0</span>
+        <span class="sm-stat-lbl">created</span>
+      </div>
+    </div>
+    <div class="sm-streak" id="smStreak" style="display:none;">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 10 10-12h-9l1-10z"/></svg>
+      <span id="smStreakVal">0</span>
+    </div>
+    <div class="sm-timer" id="smTimer">00:00</div>
+  </div>
+
+  {# ── Layout: card + sidebar ── #}
+  <div class="sm-layout">
+    <div class="sm-main">
+      {# ── Main card (populated via JS) ── #}
+      <div class="sm-card" id="smCard">
+        <div class="sm-loading" id="smLoading">
+          <div class="sm-spinner"></div>
+          <span style="font-size:.82rem;color:var(--ink-3);">Loading first item...</span>
+        </div>
+      </div>
+
+      {# ── Action bar ── #}
+      <div class="sm-actions" id="smActions" style="display:none;">
+        <div class="sm-action sm-action-approve" onclick="smApprove()" title="Approve top suggestion">
+          <kbd>Enter</kbd> Accept
+        </div>
+        <div class="sm-action sm-action-skip" onclick="smSkip()" title="Skip this item">
+          <kbd>S</kbd> Skip
+        </div>
+        <div class="sm-action sm-action-reject" onclick="smReject()" title="Reject suggestion">
+          <kbd>R</kbd> Reject
+        </div>
+        <div class="sm-action sm-action-search" onclick="smOpenSearch()" title="Search & map manually">
+          <kbd>M</kbd> Manual
+        </div>
+        <div class="sm-action sm-action-create" onclick="smOpenCreate()" title="Create new product & map">
+          <kbd>N</kbd> New Product
+        </div>
+        <div class="sm-action sm-action-nav" onclick="smSelectPrev()" title="Previous suggestion">
+          <kbd>&larr;</kbd>
+        </div>
+        <div class="sm-action sm-action-nav" onclick="smSelectNext()" title="Next suggestion">
+          <kbd>&rarr;</kbd>
+        </div>
+      </div>
+    </div>
+
+    {# ── Sidebar: recent feed ── #}
+    <div class="sm-sidebar">
+      <div class="sm-feed">
+        <div class="sm-feed-title">Recent Actions</div>
+        <div class="sm-feed-list" id="smFeed">
+          <div style="font-size:.72rem;color:var(--ink-3);padding:.5rem 0;text-align:center;">
+            No actions yet — start mapping!
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ── Search overlay ── #}
+<div class="sm-search-overlay" id="smSearchOverlay" onclick="if(event.target===this)smCloseSearch()">
+  <div class="sm-search-box">
+    <div class="sm-search-input-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="sm-search-input" id="smSearchInput" placeholder="Search master products..." autocomplete="off" spellcheck="false">
+    </div>
+    <div class="sm-search-results" id="smSearchResults">
+      <div class="sm-search-hint">Type at least 2 characters to search</div>
+    </div>
+  </div>
+</div>
+
+{# ── Create overlay ── #}
+<div class="sm-create-overlay" id="smCreateOverlay" onclick="if(event.target===this)smCloseCreate()">
+  <div class="sm-create-box">
+    <div class="sm-create-header">
+      <span class="sm-create-title">Create & Map New Product</span>
+      <div class="sm-create-close" onclick="smCloseCreate()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </div>
+    </div>
+    <div class="sm-create-body">
+      <div class="sm-create-row">
+        <div class="sm-create-label">Product Name *</div>
+        <input class="sm-create-input" id="smCreateName" placeholder="e.g. Castle Lager 330ml">
+      </div>
+      <div class="sm-create-grid">
+        <div class="sm-create-row">
+          <div class="sm-create-label">Brand</div>
+          <input class="sm-create-input" id="smCreateBrand" placeholder="e.g. Castle">
+        </div>
+        <div class="sm-create-row">
+          <div class="sm-create-label">Barcode</div>
+          <input class="sm-create-input" id="smCreateBarcode" placeholder="EAN / UPC">
+        </div>
+      </div>
+      <div class="sm-create-row">
+        <div class="sm-create-label">Category *</div>
+        <select class="sm-create-select" id="smCreateCategory">
+          <option value="">Select category...</option>
+          {% for cat in all_categories %}
+            <option value="{{ cat.id }}">{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="sm-create-row">
+        <div class="sm-create-label">Company</div>
+        <select class="sm-create-select" id="smCreateCompany">
+          <option value="">Select company (optional)...</option>
+          {% for co in all_companies %}
+            <option value="{{ co.id }}">{{ co.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="sm-create-grid">
+        <div class="sm-create-row">
+          <div class="sm-create-label">Unit Size</div>
+          <input class="sm-create-input" id="smCreateUnitSize" placeholder="330" type="number" step="any">
+        </div>
+        <div class="sm-create-row">
+          <div class="sm-create-label">Unit</div>
+          <select class="sm-create-select" id="smCreateUnitMeasure">
+            {% for val, label in unit_choices %}
+              <option value="{{ val }}"{% if val == 'ml' %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="sm-create-row">
+        <div class="sm-create-label">Pack Size</div>
+        <input class="sm-create-input" id="smCreatePackSize" placeholder="1" type="number" value="1">
+      </div>
+    </div>
+    <div class="sm-create-footer">
+      <div class="sm-create-btn sm-create-btn-cancel" onclick="smCloseCreate()">Cancel</div>
+      <div class="sm-create-btn sm-create-btn-primary" onclick="smDoCreate()">Create & Map</div>
+    </div>
+  </div>
+</div>
+
+{# ── Toast ── #}
+<div class="sm-toast" id="smToast"></div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const CSRF = document.querySelector('[name=csrfmiddlewaretoken]').value;
+  const NEXT_URL = '{% url "mapping:speed_next" %}';
+  const ACTION_URL = '{% url "mapping:speed_action" %}';
+  const SEARCH_URL = '{% url "mapping:search_products" %}';
+
+  let current = null;       // Current item data
+  let selectedIdx = 0;      // Which suggestion is selected (0 = top)
+  let stats = { approved: 0, rejected: 0, skipped: 0, created: 0 };
+  let streak = 0;
+  let timerStart = Date.now();
+  let totalMapped = {{ total_mapped }};
+  let totalAll = {{ total_all }};
+  let feedItems = [];
+  let searchFocusIdx = -1;
+  let searchResults = [];
+  let loading = false;
+
+  // ── Timer ──
+  setInterval(function() {
+    let s = Math.floor((Date.now() - timerStart) / 1000);
+    let m = Math.floor(s / 60);
+    s = s % 60;
+    document.getElementById('smTimer').textContent =
+      String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }, 1000);
+
+  // ── Load first item ──
+  loadNext('');
+
+  function loadNext(afterId) {
+    if (loading) return;
+    loading = true;
+    let url = NEXT_URL;
+    if (afterId) url += '?after=' + afterId;
+
+    fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+      .then(r => r.json())
+      .then(data => {
+        loading = false;
+        if (data.done || !data.item) {
+          showDone();
+          return;
+        }
+        current = data.item;
+        selectedIdx = 0;
+        renderCard();
+      })
+      .catch(() => {
+        loading = false;
+        showError();
+      });
+  }
+
+  function renderCard() {
+    const card = document.getElementById('smCard');
+    const actions = document.getElementById('smActions');
+    const item = current;
+    if (!item) return;
+
+    const sugs = item.suggestions || [];
+    let html = '';
+
+    // Raw name
+    html += '<div class="sm-raw-label">Unmapped product name</div>';
+    html += '<div class="sm-raw-name">' + esc(item.raw_name) + '</div>';
+    html += '<div class="sm-tenant-badge">' + esc(item.tenant_name) + '</div>';
+
+    if (sugs.length > 0) {
+      // Top suggestion
+      const top = sugs[selectedIdx] || sugs[0];
+      html += buildSuggestionHTML(top, 0);
+
+      // Alt suggestions
+      if (sugs.length > 1) {
+        html += '<div class="sm-alts">';
+        for (let i = 0; i < sugs.length; i++) {
+          const s = sugs[i];
+          const confPct = Math.round(s.confidence * 100);
+          const cls = i === selectedIdx ? ' active' : '';
+          const confCls = confPct >= 80 ? 'background:rgba(16,185,129,.15);color:#10b981;' :
+                          confPct >= 55 ? 'background:rgba(245,158,11,.15);color:#f59e0b;' :
+                                          'background:rgba(244,63,94,.15);color:#f43f5e;';
+          html += '<div class="sm-alt' + cls + '" onclick="smSelectSuggestion(' + i + ')">';
+          html += '<span class="sm-alt-conf" style="' + confCls + '">' + confPct + '%</span>';
+          html += '<span class="sm-alt-name">' + esc(s.product_name) + '</span>';
+          if (s.product_brand) html += '<span class="sm-alt-brand">(' + esc(s.product_brand) + ')</span>';
+          html += '</div>';
+        }
+        html += '</div>';
+      }
+    } else {
+      html += '<div class="sm-no-sug">';
+      html += '<strong>No suggestions found</strong><br>';
+      html += 'Press <kbd style="background:var(--bg-1);border:1px solid var(--edge-1);border-radius:3px;padding:.1rem .3rem;font-size:.7rem;">M</kbd> to search manually or ';
+      html += '<kbd style="background:var(--bg-1);border:1px solid var(--edge-1);border-radius:3px;padding:.1rem .3rem;font-size:.7rem;">N</kbd> to create a new product';
+      html += '</div>';
+    }
+
+    card.classList.remove('slide-out');
+    card.style.animation = 'none';
+    card.offsetHeight; // trigger reflow
+    card.style.animation = '';
+    card.innerHTML = html;
+    actions.style.display = 'flex';
+  }
+
+  function buildSuggestionHTML(s, idx) {
+    const confPct = Math.round(s.confidence * 100);
+    const confClass = confPct >= 80 ? 'sm-conf-high' : confPct >= 55 ? 'sm-conf-mid' : 'sm-conf-low';
+    const circ = 2 * Math.PI * 22;
+    const offset = circ * (1 - s.confidence);
+
+    let h = '<div class="sm-suggestion-top active" onclick="smSelectSuggestion(' + idx + ')">';
+
+    // Confidence ring
+    h += '<div class="sm-conf-ring ' + confClass + '">';
+    h += '<svg viewBox="0 0 52 52"><circle class="sm-conf-track" cx="26" cy="26" r="22"/>';
+    h += '<circle class="sm-conf-fill" cx="26" cy="26" r="22" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '"/></svg>';
+    h += '<span class="sm-conf-pct">' + confPct + '%</span>';
+    h += '</div>';
+
+    // Info
+    h += '<div class="sm-sug-info">';
+    h += '<div class="sm-sug-name">' + esc(s.product_name) + '</div>';
+    h += '<div class="sm-sug-meta">';
+    if (s.product_brand) h += '<span>' + esc(s.product_brand) + '</span>';
+    if (s.product_category) h += '<span>' + esc(s.product_category) + '</span>';
+    if (s.product_unit) h += '<span>' + esc(s.product_unit) + '</span>';
+    h += '</div>';
+    if (s.explanation) h += '<div class="sm-sug-explain">' + esc(s.explanation) + '</div>';
+    h += '</div>';
+
+    h += '</div>';
+    return h;
+  }
+
+  function showDone() {
+    const card = document.getElementById('smCard');
+    document.getElementById('smActions').style.display = 'none';
+    card.innerHTML =
+      '<div class="sm-empty">' +
+      '<div class="sm-empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>' +
+      '<h2>All Done!</h2>' +
+      '<p>No more unmapped items to review. Great work!</p>' +
+      '</div>';
+  }
+
+  function showError() {
+    const card = document.getElementById('smCard');
+    card.innerHTML =
+      '<div class="sm-empty">' +
+      '<h2>Something went wrong</h2>' +
+      '<p>Could not load the next item. Please refresh the page.</p>' +
+      '</div>';
+  }
+
+  // ── Actions ──
+  function doAction(payload) {
+    if (!current || loading) return;
+    loading = true;
+    const card = document.getElementById('smCard');
+    card.classList.add('slide-out');
+
+    fetch(ACTION_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': CSRF,
+        'X-Requested-With': 'XMLHttpRequest',
+      },
+      body: JSON.stringify(payload),
+    })
+    .then(r => r.json())
+    .then(data => {
+      loading = false;
+      updateStats(payload.action);
+      addFeedItem(payload.action, current.raw_name, data.product_name || '');
+      updateProgress();
+
+      // Load next after slide-out animation
+      setTimeout(function() {
+        loadNext(current.rule_id);
+      }, 250);
+    })
+    .catch(() => {
+      loading = false;
+      card.classList.remove('slide-out');
+      smToast('Action failed — please try again', '#f43f5e');
+    });
+  }
+
+  window.smApprove = function() {
+    if (!current) return;
+    const sugs = current.suggestions || [];
+    const sel = sugs[selectedIdx];
+    if (!sel) {
+      smToast('No suggestion to approve — use Manual or New Product', '#f59e0b');
+      return;
+    }
+    doAction({
+      action: 'approve',
+      rule_id: current.rule_id,
+      suggestion_id: sel.id,
+    });
+  };
+
+  window.smReject = function() {
+    if (!current) return;
+    const sugs = current.suggestions || [];
+    const sel = sugs[selectedIdx];
+    if (!sel) {
+      smToast('No suggestion to reject', '#f59e0b');
+      return;
+    }
+    doAction({
+      action: 'reject',
+      rule_id: current.rule_id,
+      suggestion_id: sel.id,
+    });
+  };
+
+  window.smSkip = function() {
+    if (!current || loading) return;
+    loading = true;
+    const card = document.getElementById('smCard');
+    card.classList.add('slide-out');
+
+    fetch(ACTION_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': CSRF,
+        'X-Requested-With': 'XMLHttpRequest',
+      },
+      body: JSON.stringify({ action: 'skip', rule_id: current.rule_id }),
+    })
+    .then(r => r.json())
+    .then(() => {
+      loading = false;
+      updateStats('skip');
+      addFeedItem('skipped', current.raw_name, '');
+      setTimeout(function() { loadNext(current.rule_id); }, 250);
+    })
+    .catch(() => {
+      loading = false;
+      card.classList.remove('slide-out');
+    });
+  };
+
+  // ── Suggestion navigation ──
+  window.smSelectSuggestion = function(idx) {
+    if (!current) return;
+    selectedIdx = idx;
+    renderCard();
+  };
+
+  window.smSelectNext = function() {
+    if (!current) return;
+    const sugs = current.suggestions || [];
+    if (sugs.length > 1) {
+      selectedIdx = (selectedIdx + 1) % sugs.length;
+      renderCard();
+    }
+  };
+
+  window.smSelectPrev = function() {
+    if (!current) return;
+    const sugs = current.suggestions || [];
+    if (sugs.length > 1) {
+      selectedIdx = (selectedIdx - 1 + sugs.length) % sugs.length;
+      renderCard();
+    }
+  };
+
+  // ── Search ──
+  window.smOpenSearch = function() {
+    document.getElementById('smSearchOverlay').classList.add('open');
+    const inp = document.getElementById('smSearchInput');
+    inp.value = current ? current.raw_name : '';
+    inp.focus();
+    inp.select();
+    searchFocusIdx = -1;
+    searchResults = [];
+    doSearch(inp.value);
+  };
+
+  window.smCloseSearch = function() {
+    document.getElementById('smSearchOverlay').classList.remove('open');
+    searchFocusIdx = -1;
+    searchResults = [];
+  };
+
+  document.getElementById('smSearchInput').addEventListener('input', function() {
+    doSearch(this.value);
+  });
+
+  document.getElementById('smSearchInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') { smCloseSearch(); return; }
+    if (e.key === 'ArrowDown') { e.preventDefault(); searchFocusIdx = Math.min(searchFocusIdx + 1, searchResults.length - 1); renderSearchResults(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); searchFocusIdx = Math.max(searchFocusIdx - 1, 0); renderSearchResults(); }
+    if (e.key === 'Enter' && searchFocusIdx >= 0 && searchResults[searchFocusIdx]) {
+      e.preventDefault();
+      smMapToProduct(searchResults[searchFocusIdx].id);
+    }
+  });
+
+  let searchTimer = null;
+  function doSearch(q) {
+    clearTimeout(searchTimer);
+    if (q.trim().length < 2) {
+      document.getElementById('smSearchResults').innerHTML = '<div class="sm-search-hint">Type at least 2 characters to search</div>';
+      return;
+    }
+    searchTimer = setTimeout(function() {
+      fetch(SEARCH_URL + '?q=' + encodeURIComponent(q.trim()))
+        .then(r => r.json())
+        .then(data => {
+          searchResults = data.results || [];
+          searchFocusIdx = searchResults.length > 0 ? 0 : -1;
+          renderSearchResults();
+        });
+    }, 200);
+  }
+
+  function renderSearchResults() {
+    const el = document.getElementById('smSearchResults');
+    if (searchResults.length === 0) {
+      el.innerHTML = '<div class="sm-search-hint">No products found</div>';
+      return;
+    }
+    el.innerHTML = searchResults.map(function(p, i) {
+      const cls = i === searchFocusIdx ? ' focused' : '';
+      return '<div class="sm-search-result' + cls + '" onclick="smMapToProduct(\'' + p.id + '\')">' +
+        '<div><div class="sm-search-result-name">' + esc(p.name) + '</div>' +
+        '<div class="sm-search-result-meta">' + [p.brand, p.category, p.unit].filter(Boolean).join(' · ') + '</div></div>' +
+        '</div>';
+    }).join('');
+  }
+
+  window.smMapToProduct = function(productId) {
+    if (!current) return;
+    smCloseSearch();
+    doAction({
+      action: 'map',
+      rule_id: current.rule_id,
+      product_id: productId,
+    });
+  };
+
+  // ── Create ──
+  window.smOpenCreate = function() {
+    document.getElementById('smCreateOverlay').classList.add('open');
+    // Pre-populate name from raw name
+    if (current) {
+      document.getElementById('smCreateName').value = current.raw_name;
+    }
+    document.getElementById('smCreateName').focus();
+  };
+
+  window.smCloseCreate = function() {
+    document.getElementById('smCreateOverlay').classList.remove('open');
+  };
+
+  window.smDoCreate = function() {
+    if (!current) return;
+    const name = document.getElementById('smCreateName').value.trim();
+    const brand = document.getElementById('smCreateBrand').value.trim();
+    const category_id = document.getElementById('smCreateCategory').value;
+    const company_id = document.getElementById('smCreateCompany').value;
+    const unit_size = document.getElementById('smCreateUnitSize').value;
+    const unit_measure = document.getElementById('smCreateUnitMeasure').value;
+    const pack_size = document.getElementById('smCreatePackSize').value || '1';
+    const barcode = document.getElementById('smCreateBarcode').value.trim();
+
+    if (!name) { smToast('Product name is required', '#f43f5e'); return; }
+    if (!category_id) { smToast('Category is required', '#f43f5e'); return; }
+
+    smCloseCreate();
+    doAction({
+      action: 'create',
+      rule_id: current.rule_id,
+      name: name,
+      brand: brand,
+      category_id: category_id,
+      company_id: company_id,
+      unit_size: unit_size,
+      unit_measure: unit_measure,
+      pack_size: pack_size,
+      barcode: barcode,
+    });
+  };
+
+  // Listen for Enter in create form
+  document.getElementById('smCreateOverlay').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); smDoCreate(); }
+    if (e.key === 'Escape') smCloseCreate();
+  });
+
+  // ── Stats & UI helpers ──
+  function updateStats(action) {
+    if (action === 'approve' || action === 'map' || action === 'create') {
+      if (action === 'approve') stats.approved++;
+      if (action === 'create') stats.created++;
+      if (action === 'map') stats.approved++;
+      streak++;
+      totalMapped++;
+    } else if (action === 'reject') {
+      stats.rejected++;
+      streak = 0;
+    } else if (action === 'skip') {
+      stats.skipped++;
+      streak = 0;
+    }
+
+    document.getElementById('smApproved').textContent = stats.approved;
+    document.getElementById('smRejected').textContent = stats.rejected;
+    document.getElementById('smSkipped').textContent = stats.skipped;
+    document.getElementById('smCreated').textContent = stats.created;
+
+    const streakEl = document.getElementById('smStreak');
+    if (streak >= 3) {
+      streakEl.style.display = 'flex';
+      document.getElementById('smStreakVal').textContent = streak + ' streak';
+    } else {
+      streakEl.style.display = 'none';
+    }
+  }
+
+  function updateProgress() {
+    const pct = totalAll > 0 ? Math.round(totalMapped * 100 / totalAll) : 0;
+    document.getElementById('smProgressLabel').textContent = totalMapped + ' / ' + totalAll + ' mapped';
+    document.getElementById('smProgressPct').textContent = pct + '%';
+    document.getElementById('smProgressFill').style.width = pct + '%';
+  }
+
+  function addFeedItem(action, rawName, productName) {
+    feedItems.unshift({ action: action, raw: rawName, prod: productName });
+    if (feedItems.length > 10) feedItems.pop();
+
+    const el = document.getElementById('smFeed');
+    el.innerHTML = feedItems.map(function(f) {
+      return '<div class="sm-feed-item">' +
+        '<span class="sm-feed-badge ' + f.action + '">' + f.action + '</span>' +
+        '<span class="sm-feed-raw">' + esc(f.raw) + '</span>' +
+        (f.prod ? '<span class="sm-feed-arrow">&rarr;</span><span class="sm-feed-prod">' + esc(f.prod) + '</span>' : '') +
+        '</div>';
+    }).join('');
+  }
+
+  function smToast(msg, color) {
+    const t = document.getElementById('smToast');
+    t.textContent = msg;
+    t.style.borderColor = color || '#10b981';
+    t.style.color = color || '#10b981';
+    t.classList.add('show');
+    setTimeout(function() { t.classList.remove('show'); }, 2000);
+  }
+
+  function esc(s) {
+    if (!s) return '';
+    const d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  // ── Keyboard shortcuts ──
+  document.addEventListener('keydown', function(e) {
+    // Don't trigger if typing in an input/textarea/select
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+    // Don't trigger if overlay is open
+    if (document.getElementById('smSearchOverlay').classList.contains('open')) return;
+    if (document.getElementById('smCreateOverlay').classList.contains('open')) return;
+
+    if (e.key === 'Enter') { e.preventDefault(); smApprove(); }
+    else if (e.key === 's' || e.key === 'S') { e.preventDefault(); smSkip(); }
+    else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); smReject(); }
+    else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); smOpenSearch(); }
+    else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); smOpenCreate(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); smSelectNext(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); smSelectPrev(); }
+  });
+
+})();
+</script>
+{% endblock %}

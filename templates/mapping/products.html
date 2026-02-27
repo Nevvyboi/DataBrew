@@ -1,0 +1,2312 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Product Mapping — DataBrew{% endblock %}
+
+{% block toolbar_title %}Mapping{% endblock %}
+{% block toolbar_crumb %}/ Products{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ── Mapping tree ── */
+  .tree { padding: .75rem 1.15rem; font-size: .8rem; }
+  .tree-cat { margin-bottom: .65rem; }
+  .tree-cat-hd {
+    display: flex; align-items: center; gap: .45rem;
+    padding: .4rem .55rem; border-radius: var(--r1);
+    cursor: pointer; font-weight: 700; font-size: .85rem; transition: background .15s;
+  }
+  .tree-cat-hd:hover { background: var(--brand-soft); }
+  .tree-cat-hd svg {
+    width: 14px; height: 14px; stroke: currentColor; fill: none;
+    stroke-width: 2; transition: transform .2s; flex-shrink: 0;
+  }
+  .tree-cat.open > .tree-cat-hd svg { transform: rotate(90deg); }
+  .tree-cat-ct { color: var(--i3); font-weight: 400; font-size: .72rem; margin-left: .15rem; }
+  .tree-sub { display: none; padding-left: 1.5rem; }
+  .tree-cat.open > .tree-sub { display: block; }
+  .tree-sub-hd {
+    display: flex; align-items: center; gap: .4rem;
+    padding: .25rem .4rem; margin-top: .15rem; border-radius: var(--r1);
+    cursor: pointer; font-weight: 600; font-size: .78rem; transition: background .15s;
+  }
+  .tree-sub-hd:hover { background: var(--brand-soft); }
+  .tree-prod { padding-left: 1.4rem; }
+  .tree-prod-row {
+    display: flex; align-items: center; gap: .55rem;
+    padding: .3rem; font-size: .76rem;
+    border-bottom: 1px solid var(--e0);
+  }
+  .tree-prod-row:last-child { border-bottom: none; }
+  .tree-prod-img {
+    width: 28px; height: 28px; border-radius: 5px; object-fit: cover;
+    border: 1px solid var(--e0); flex-shrink: 0;
+  }
+  .tree-prod-img-empty {
+    width: 28px; height: 28px; border-radius: 5px; flex-shrink: 0;
+    border: 1px dashed var(--e0); background: var(--bg-2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .55rem; color: var(--i4);
+  }
+  .tree-prod-name { font-weight: 600; color: var(--i0); flex: 1; }
+  .tree-prod-brand { font-size: .66rem; color: var(--brand); font-weight: 600; }
+  .tree-prod-linked {
+    font-size: .66rem; color: var(--i3);
+    background: var(--bg-3); padding: .1rem .35rem; border-radius: 4px;
+  }
+  .tree-prod-unit { font-size: .62rem; color: var(--i4); min-width: 50px; text-align: right; }
+  .tree-prod-sku { font-size: .6rem; color: var(--i4); font-family: var(--mono); }
+
+  /* ── Image upload ── */
+  .img-upload-area {
+    display: flex; align-items: center; gap: .75rem;
+    padding: .55rem; border: 1px dashed var(--e0); border-radius: var(--r1);
+    cursor: pointer; transition: border-color .2s;
+  }
+  .img-upload-area:hover { border-color: var(--brand); }
+  .img-upload-preview {
+    width: 56px; height: 56px; border-radius: 8px; object-fit: cover;
+    border: 1px solid var(--e0); display: none;
+  }
+  .img-upload-placeholder {
+    width: 56px; height: 56px; border-radius: 8px;
+    border: 1px dashed var(--e1); background: var(--bg-2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; color: var(--i4); flex-shrink: 0;
+  }
+
+  /* ── Source list ── */
+  .src-row:hover { background: var(--brand-soft); }
+  .dot-mapped { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; }
+  .dot-unmapped { width: 6px; height: 6px; border-radius: 50%; background: var(--danger); display: inline-block; }
+
+  /* ── Confidence / actions ── */
+  .confidence-bar { display: inline-flex; align-items: center; gap: 6px; }
+  .confidence-track { width: 60px; height: 5px; border-radius: 3px; background: var(--bg-3); overflow: hidden; }
+  .confidence-fill { height: 100%; border-radius: 3px; }
+  .confidence-fill.high { background: var(--accent); }
+  .confidence-fill.mid { background: var(--warning); }
+  .confidence-fill.low { background: var(--danger); }
+  .confidence-label { font-size: .68rem; font-family: var(--mono); color: var(--i3); }
+  .mapping-actions { display: flex; gap: .25rem; }
+  .btn-approve {
+    background: var(--accent-soft); color: var(--accent);
+    border: none; padding: 3px 8px; border-radius: var(--r1);
+    font-size: .72rem; font-weight: 600; cursor: pointer; transition: all .15s;
+  }
+  .btn-approve:hover { background: var(--accent); color: #fff; }
+  .btn-reject {
+    background: var(--danger-soft); color: var(--danger);
+    border: none; padding: 3px 8px; border-radius: var(--r1);
+    font-size: .72rem; font-weight: 600; cursor: pointer; transition: all .15s;
+  }
+  .btn-reject:hover { background: var(--danger); color: #fff; }
+  .btn-map {
+    background: var(--bg-2); color: var(--i1); border: 1px solid var(--e1);
+    padding: 3px 8px; border-radius: var(--r1);
+    font-size: .72rem; font-weight: 600; cursor: pointer; transition: all .15s;
+  }
+  .btn-map:hover { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .row-approved { animation: flashGreen .6s ease; }
+  @keyframes flashGreen { 0% { background: var(--accent-soft); } 100% { background: transparent; } }
+  .row-rejected { animation: flashRed .6s ease forwards; opacity: 0.4; }
+  @keyframes flashRed { 0% { background: var(--danger-soft); } 100% { background: transparent; } }
+  .search-input {
+    width: 100%; padding: .4rem .65rem;
+    background: var(--bg-input); border: 1px solid var(--e0);
+    border-radius: var(--r1); color: var(--i0); font-size: .82rem; outline: none;
+    box-sizing: border-box;
+  }
+  .search-input:focus { border-color: var(--brand); }
+  .search-results { margin-top: .35rem; max-height: 300px; overflow-y: auto; }
+  .search-result-item {
+    padding: .4rem .6rem; border-radius: var(--r1);
+    cursor: pointer; transition: background .15s;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .search-result-item:hover { background: var(--bg-2); }
+  .search-result-name { font-weight: 500; font-size: .82rem; }
+  .search-result-meta { font-size: .68rem; color: var(--i3); }
+
+  /* ── Combo badges ── */
+  .combo-badge {
+    font-size: .58rem; font-weight: 700; padding: 1px 5px; border-radius: 3px;
+    background: var(--info-soft, rgba(59,130,246,.12)); color: var(--info, #3b82f6);
+    display: inline-flex; align-items: center; gap: 2px;
+  }
+  .combo-comp-count { font-size: .58rem; color: var(--i3); margin-left: .15rem; }
+  .combo-expand {
+    display: none; padding: .35rem .5rem .35rem 1.8rem;
+    background: var(--bg-2); border-radius: 0 0 var(--r1) var(--r1);
+    margin-top: -1px; border-top: 1px dashed var(--e0);
+  }
+  .combo-expand.open { display: block; }
+  .combo-comp-row {
+    display: flex; align-items: center; gap: .5rem;
+    padding: .2rem 0; font-size: .72rem; color: var(--i2);
+  }
+  .combo-comp-qty { font-weight: 700; color: var(--brand); min-width: 28px; }
+  .combo-comp-split {
+    font-size: .6rem; color: var(--i3);
+    background: var(--bg-3); padding: 1px 4px; border-radius: 3px;
+  }
+  .combo-total-split {
+    font-size: .66rem; font-weight: 600; margin-top: .25rem; padding-top: .25rem;
+    border-top: 1px solid var(--e0);
+  }
+  .combo-total-split.warn { color: var(--danger); }
+  .combo-total-split.ok { color: var(--accent); }
+  .tree-prod-edit {
+    font-size: .62rem; color: var(--i4); cursor: pointer;
+    padding: 2px 5px; border-radius: 3px; border: 1px solid var(--e0);
+    background: transparent; transition: all .15s;
+  }
+  .tree-prod-edit:hover { color: var(--brand); border-color: var(--brand); background: var(--brand-soft); }
+
+  /* ── Company card ── */
+  .company-card:hover { border-color: var(--brand); background: var(--brand-soft); }
+
+  /* ── Bulk mapping ── */
+  .bulk-check { width: 14px; height: 14px; accent-color: var(--brand); cursor: pointer; }
+  .bulk-bar {
+    position: fixed; bottom: 1.25rem; left: 50%; transform: translateX(-50%);
+    background: var(--bg-1); border: 1px solid var(--brand);
+    border-radius: var(--r2); padding: .55rem 1.1rem;
+    display: flex; align-items: center; gap: .85rem;
+    box-shadow: 0 8px 32px rgba(0,0,0,.35);
+    z-index: 100; font-size: .82rem; font-weight: 600;
+    animation: slideUp .25s ease;
+  }
+  @keyframes slideUp { from { transform: translateX(-50%) translateY(20px); opacity: 0; } to { transform: translateX(-50%) translateY(0); opacity: 1; } }
+  .bulk-bar-count { color: var(--brand); font-family: var(--mono); }
+
+  /* ── Combo editor modal ── */
+  .combo-editor-list { max-height: 280px; overflow-y: auto; }
+  .combo-editor-row {
+    display: flex; align-items: center; gap: .55rem;
+    padding: .4rem .5rem; border-bottom: 1px solid var(--e0); font-size: .78rem;
+  }
+  .combo-editor-row:last-child { border-bottom: none; }
+  .combo-editor-row input[type="number"] {
+    width: 65px; padding: .2rem .35rem; font-size: .74rem;
+    background: var(--bg-input); border: 1px solid var(--e0); border-radius: var(--r1);
+    color: var(--i0); text-align: center;
+  }
+  .combo-editor-row input[type="number"]:focus { border-color: var(--brand); }
+  .combo-editor-remove {
+    background: none; border: none; color: var(--danger); cursor: pointer;
+    font-size: .9rem; padding: 0 4px; opacity: .6; transition: opacity .15s;
+  }
+  .combo-editor-remove:hover { opacity: 1; }
+
+  /* ── Map panel hide/show ── */
+  .map-panel { display: none; }
+  .map-panel.active { display: block; }
+
+  /* ── Locations tab ── */
+  .loc-split { display: grid; grid-template-columns: 1fr 340px; gap: 0; height: 520px; }
+  @media (max-width: 900px) { .loc-split { grid-template-columns: 1fr; } }
+  #locMap { width: 100%; height: 100%; min-height: 520px; border-radius: var(--r2) 0 0 var(--r2); z-index: 1; }
+  @media (max-width: 900px) { #locMap { min-height: 360px; border-radius: var(--r2) var(--r2) 0 0; } }
+  .loc-sidebar {
+    background: var(--bg-1); border-left: 1px solid var(--e0);
+    border-radius: 0 var(--r2) var(--r2) 0; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  @media (max-width: 900px) { .loc-sidebar { border-left: none; border-top: 1px solid var(--e0); border-radius: 0 0 var(--r2) var(--r2); max-height: 320px; } }
+  .loc-sb-hd {
+    padding: .65rem .75rem; border-bottom: 1px solid var(--e0);
+    display: flex; align-items: center; gap: .5rem;
+  }
+  .loc-sb-search {
+    flex: 1; padding: .3rem .55rem; background: var(--bg-input); border: 1px solid var(--e0);
+    border-radius: var(--r1); color: var(--i0); font-size: .78rem; outline: none;
+  }
+  .loc-sb-search:focus { border-color: var(--brand); }
+  .loc-sb-list { flex: 1; overflow-y: auto; }
+  .loc-sb-item {
+    padding: .5rem .75rem; border-bottom: 1px solid var(--e0);
+    cursor: pointer; transition: background .15s; font-size: .78rem;
+  }
+  .loc-sb-item:hover, .loc-sb-item.active { background: var(--brand-soft); }
+  .loc-sb-name { font-weight: 700; color: var(--i0); }
+  .loc-sb-meta { font-size: .66rem; color: var(--i3); margin-top: 1px; }
+  .loc-sb-tenant { font-size: .6rem; color: var(--brand); font-weight: 600; }
+  .loc-map-toolbar {
+    display: flex; align-items: center; gap: .5rem; padding: .5rem .75rem;
+    background: var(--bg-1); border: 1px solid var(--e0);
+    border-radius: var(--r2); margin-bottom: .55rem;
+  }
+  .loc-map-toolbar .btn-v2 { font-size: .72rem; }
+
+  /* ── Fullscreen map ── */
+  .loc-fs {
+    position: fixed !important; top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 9999; background: var(--bg-0);
+    display: flex; flex-direction: column;
+  }
+  .loc-fs .loc-map-toolbar {
+    border-radius: 0; margin-bottom: 0; border-left: 0; border-right: 0; border-top: 0;
+  }
+  .loc-fs .cd { flex: 1; border-radius: 0; border: 0; }
+  .loc-fs .loc-split { min-height: 0; height: 100%; }
+  .loc-fs #locMap { border-radius: 0; }
+  .loc-fs .loc-sidebar { border-radius: 0; }
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+
+{% block content %}
+{# ── Page Header ── #}
+<div class="ph">
+    <div>
+        <h1>Mapping</h1>
+        <p>{{ total_products }} master products &middot; {{ total_unmapped }} unmapped &middot; {{ total_categories }} categories &middot; {{ total_companies }} companies</p>
+    </div>
+    <div class="ph-a">
+        <button class="btn-v2 btn-ok" onclick="openCreateProduct()">+ New Product</button>
+        <button class="btn-v2" onclick="openCreateCategory()">+ New Category</button>
+        <button class="btn-v2" onclick="openCreateCompany()">+ New Company</button>
+        <button class="btn-v2" onclick="runAutoMapper()" title="Run auto-mapper">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Auto-Map
+        </button>
+        <a href="{% url 'mapping:speed' %}" class="btn-v2 btn-ok" title="Speed Mapper — keyboard-first triage" style="text-decoration:none;display:inline-flex;align-items:center;gap:.35rem;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 10 10-12h-9l1-10z"/></svg>
+            Speed Map
+        </a>
+    </div>
+</div>
+
+{# ── Tabs ── #}
+<div class="tabs" id="mapTabs">
+    <div class="tab on" onclick="mapTab(0,this)">Master List</div>
+    <div class="tab" onclick="mapTab(1,this)">By Source ({{ source_groups|length }})</div>
+    <div class="tab" onclick="mapTab(2,this)">Unmapped ({{ total_unmapped }})</div>
+    <div class="tab" onclick="mapTab(3,this)">Locations ({{ total_locations }})</div>
+</div>
+
+{# ══════════════════════════════════════════════════════ #}
+{# TAB 0: Master List — Category Tree                    #}
+{# ══════════════════════════════════════════════════════ #}
+<div class="map-panel active" id="mapP0">
+    <div class="sg" style="margin-bottom:.85rem;">
+        <div class="sc">
+            <div class="sc-l">Master Products</div>
+            <div class="sc-v">{{ total_products }}</div>
+        </div>
+        <div class="sc">
+            <div class="sc-l">Categories</div>
+            <div class="sc-v">{{ total_categories }}</div>
+        </div>
+        <div class="sc">
+            <div class="sc-l">Mapped Rules</div>
+            <div class="sc-v" style="color:var(--accent);">{{ total_mapped }}</div>
+        </div>
+        <div class="sc">
+            <div class="sc-l">Unmapped Rules</div>
+            <div class="sc-v" style="color:var(--danger);">{{ total_unmapped }}</div>
+        </div>
+        <div class="sc">
+            <div class="sc-l">Combos</div>
+            <div class="sc-v" style="color:var(--info, #3b82f6);">{{ total_combos }}</div>
+        </div>
+        <div class="sc">
+            <div class="sc-l">Companies</div>
+            <div class="sc-v" style="color:var(--i3);">{{ total_companies }}</div>
+        </div>
+    </div>
+
+    {# ── Filter Bar ── #}
+    <div style="display:flex;gap:.5rem;margin-bottom:.75rem;align-items:center;flex-wrap:wrap;">
+        <input type="text" id="masterSearch" placeholder="Search products..." oninput="filterMasterTree()" style="flex:1;min-width:160px;padding:.4rem .6rem;border:1px solid var(--e0);border-radius:var(--r1);font-size:.76rem;background:var(--bg0);">
+        <select id="masterCompanyFilter" onchange="filterMasterTree()" style="padding:.4rem .6rem;border:1px solid var(--e0);border-radius:var(--r1);font-size:.76rem;background:var(--bg0);min-width:140px;">
+            <option value="">All Companies</option>
+            {% for co in all_companies %}
+            <option value="{{ co.id }}">{{ co.name }} ({{ co.product_count }})</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="cd" style="padding:0;">
+        <div class="cd-h">
+            <div>
+                <div class="cd-t">Category &rarr; Master Products</div>
+                <div class="cd-s">Click to expand. Linked = how many raw product names map to each master.</div>
+            </div>
+            <button class="btn-v2 btn-xs btn-ok" onclick="openCreateProduct()">+ Product</button>
+        </div>
+        <div class="tree">
+            {% for cat in cat_tree %}
+            <div class="tree-cat open">
+                <div class="tree-cat-hd" onclick="this.parentElement.classList.toggle('open')">
+                    <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+                    {{ cat.category.name }}
+                    <span class="tree-cat-ct">({{ cat.total_count }} product{{ cat.total_count|pluralize }})</span>
+                </div>
+                <div class="tree-sub">
+                    {# Direct products in this category #}
+                    {% if cat.direct_products %}
+                    <div class="tree-prod">
+                        {% for item in cat.direct_products %}
+                        <div class="tree-prod-row" data-company-id="{{ item.product.company_id|default:'' }}" data-product-name="{{ item.product.name|lower }}" data-brand="{{ item.product.brand|lower }}"{% if item.is_combo %} onclick="toggleComboExpand('{{ item.product.id }}')" style="cursor:pointer;"{% endif %}>
+                            {% if item.product.image_url %}
+                            <img src="{{ item.product.image_url }}" class="tree-prod-img" alt="">
+                            {% else %}
+                            <span class="tree-prod-img-empty">&#9724;</span>
+                            {% endif %}
+                            <span class="tree-prod-name">{{ item.product.name }}</span>
+                            <span class="tree-prod-brand">{{ item.product.brand }}</span>
+                            {% if item.product.company %}<span style="color:var(--i3);font-size:.6rem;margin-left:.15rem;">{{ item.product.company.name }}</span>{% endif %}
+                            {% if item.product.barcode %}<span class="tree-prod-sku">{{ item.product.barcode }}</span>{% endif %}
+                            <span class="tree-prod-unit">{{ item.product.display_unit }}</span>
+                            <span class="tree-prod-linked">{{ item.linked }} linked</span>
+                            {% if item.is_combo %}
+                            <span class="combo-badge" title="Combo product">&#9641; Combo</span>
+                            <span class="combo-comp-count">({{ item.component_count }})</span>
+                            {% endif %}
+                            <button class="tree-prod-edit" onclick="event.stopPropagation();openEditProduct('{{ item.product.id }}')" title="Edit product">
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                            </button>
+                        </div>
+                        {% if item.is_combo %}
+                        <div class="combo-expand" id="combo-expand-{{ item.product.id }}"></div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    {# Subcategories #}
+                    {% for sub in cat.subcategories %}
+                    <div class="tree-cat">
+                        <div class="tree-sub-hd" onclick="this.parentElement.classList.toggle('open')">
+                            <svg viewBox="0 0 24 24" style="width:12px;height:12px;"><polyline points="9 18 15 12 9 6"/></svg>
+                            {{ sub.category.name }}
+                            <span class="tree-cat-ct">({{ sub.count }})</span>
+                        </div>
+                        <div class="tree-sub">
+                            <div class="tree-prod">
+                                {% for item in sub.products %}
+                                <div class="tree-prod-row" data-company-id="{{ item.product.company_id|default:'' }}" data-product-name="{{ item.product.name|lower }}" data-brand="{{ item.product.brand|lower }}"{% if item.is_combo %} onclick="toggleComboExpand('{{ item.product.id }}')" style="cursor:pointer;"{% endif %}>
+                                    {% if item.product.image_url %}
+                                    <img src="{{ item.product.image_url }}" class="tree-prod-img" alt="">
+                                    {% else %}
+                                    <span class="tree-prod-img-empty">&#9724;</span>
+                                    {% endif %}
+                                    <span class="tree-prod-name">{{ item.product.name }}</span>
+                                    <span class="tree-prod-brand">{{ item.product.brand }}</span>
+                                    {% if item.product.company %}<span style="color:var(--i3);font-size:.6rem;margin-left:.15rem;">{{ item.product.company.name }}</span>{% endif %}
+                                    {% if item.product.barcode %}<span class="tree-prod-sku">{{ item.product.barcode }}</span>{% endif %}
+                                    <span class="tree-prod-unit">{{ item.product.display_unit }}</span>
+                                    <span class="tree-prod-linked">{{ item.linked }} linked</span>
+                                    {% if item.is_combo %}
+                                    <span class="combo-badge" title="Combo product">&#9641; Combo</span>
+                                    <span class="combo-comp-count">({{ item.component_count }})</span>
+                                    {% endif %}
+                                    <button class="tree-prod-edit" onclick="event.stopPropagation();openEditProduct('{{ item.product.id }}')" title="Edit product">
+                                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                                    </button>
+                                </div>
+                                {% if item.is_combo %}
+                                <div class="combo-expand" id="combo-expand-{{ item.product.id }}"></div>
+                                {% endif %}
+                                {% endfor %}
+                                {% if not sub.products %}
+                                <div style="padding:.35rem .3rem;font-size:.72rem;color:var(--i4);font-style:italic;">No products in this subcategory yet</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% empty %}
+            <div style="padding:2.5rem;text-align:center;color:var(--i3);">
+                <div style="font-size:.88rem;font-weight:600;margin-bottom:.35rem;">No categories defined yet</div>
+                <p style="font-size:.76rem;">Click <strong>+ New Category</strong> then <strong>+ New Product</strong> to build your master list.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {# ── Companies Grid ── #}
+    <div class="cd" style="padding:0;margin-top:.85rem;">
+        <div class="cd-h">
+            <div>
+                <div class="cd-t">Companies / Brand Owners</div>
+                <div class="cd-s">{{ total_companies }} compan{{ total_companies|pluralize:"y,ies" }} in the system</div>
+            </div>
+            <button class="btn-v2 btn-xs btn-ok" onclick="openCreateCompany()">+ Company</button>
+        </div>
+        <div style="padding:.65rem .85rem;">
+            {% if all_companies %}
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.55rem;">
+                {% for co in all_companies %}
+                <div class="company-card" onclick="openEditCompany('{{ co.id }}')" style="display:flex;align-items:center;gap:.55rem;padding:.55rem .65rem;border:1px solid var(--e0);border-radius:var(--r1);cursor:pointer;transition:border-color .15s;">
+                    {% if co.logo_url %}
+                    <img src="{{ co.logo_url }}" style="width:32px;height:32px;border-radius:var(--r1);object-fit:cover;" alt="">
+                    {% else %}
+                    <div style="width:32px;height:32px;border-radius:var(--r1);background:var(--e0);display:flex;align-items:center;justify-content:center;font-size:.72rem;color:var(--i4);flex-shrink:0;">{{ co.name|truncatechars:2 }}</div>
+                    {% endif %}
+                    <div style="min-width:0;">
+                        <div style="font-size:.76rem;font-weight:600;color:var(--i1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ co.name }}</div>
+                        <div style="font-size:.62rem;color:var(--i4);">{{ co.product_count }} product{{ co.product_count|pluralize }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="padding:1.5rem;text-align:center;color:var(--i4);font-size:.76rem;">
+                No companies yet. Click <strong>+ Company</strong> to add one.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{# ══════════════════════════════════════════════════════ #}
+{# TAB 1: By Source — List                               #}
+{# ══════════════════════════════════════════════════════ #}
+<div class="map-panel" id="mapP1">
+    <div class="cd" style="padding:0;">
+        {% if source_groups %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Data Source</th>
+                    <th>Client</th>
+                    <th>Mapped</th>
+                    <th>Unmapped</th>
+                    <th>Coverage</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for group in source_groups %}
+                <tr class="src-row" onclick="window.location='{% url 'mapping:source_detail' group.source.id %}'" style="cursor:pointer;">
+                    <td>
+                        <span style="font-weight:700;font-size:.82rem;color:var(--i0);">{{ group.source.name }}</span>
+                    </td>
+                    <td>
+                        <span class="st st-i" style="font-size:.66rem;">{{ group.source.tenant.name }}</span>
+                    </td>
+                    <td>
+                        <span style="display:inline-flex;align-items:center;gap:4px;font-size:.78rem;font-weight:600;color:var(--accent);">
+                            <span class="dot-mapped"></span> {{ group.mapped_count }}
+                        </span>
+                    </td>
+                    <td>
+                        <span style="display:inline-flex;align-items:center;gap:4px;font-size:.78rem;font-weight:600;color:{% if group.unmapped_count > 0 %}var(--danger){% else %}var(--i4){% endif %};">
+                            <span class="dot-unmapped"></span> {{ group.unmapped_count }}
+                        </span>
+                    </td>
+                    <td style="min-width:140px;">
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <div class="prog" style="flex:1;">
+                                <div class="prog-bar">
+                                    <div class="prog-fill" style="width:{{ group.coverage_pct }}%; background:{% if group.coverage_pct >= 80 %}var(--accent){% elif group.coverage_pct >= 50 %}var(--warning){% else %}var(--danger){% endif %};"></div>
+                                </div>
+                            </div>
+                            <span style="font-family:var(--mono);font-size:.78rem;font-weight:700;min-width:36px;text-align:right;color:{% if group.coverage_pct >= 80 %}var(--accent){% elif group.coverage_pct >= 50 %}var(--warning){% else %}var(--danger){% endif %};">{{ group.coverage_pct }}%</span>
+                        </div>
+                    </td>
+                    <td style="text-align:right;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--i4)" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div style="padding:2rem; text-align:center; color:var(--i3); font-size:.82rem;">
+            No active data sources found. Create data sources in the Imports section first.
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{# ══════════════════════════════════════════════════════ #}
+{# TAB 2: Unmapped Products Table                        #}
+{# ══════════════════════════════════════════════════════ #}
+<div class="map-panel" id="mapP2">
+    <div class="cd">
+        <div class="cd-h">
+            <div class="cd-t">Unmapped Products</div>
+            <div class="sub-tabs" style="margin-bottom:0;">
+                <button class="sub-tab on" data-filter="all">All ({{ rules_with_suggestions|length }})</button>
+                <button class="sub-tab" data-filter="suggested">With Suggestions</button>
+                <button class="sub-tab" data-filter="manual">Needs Manual</button>
+            </div>
+        </div>
+
+        {% if rules_with_suggestions %}
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:30px;"><input type="checkbox" class="bulk-check" id="bulkSelectAll" onchange="toggleSelectAll(this)"></th>
+                    <th>Client</th>
+                    <th>Raw Product Name</th>
+                    <th>Suggested Match</th>
+                    <th>Confidence</th>
+                    <th style="text-align:right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in rules_with_suggestions %}
+                <tr id="row-{{ item.rule.id }}"
+                    data-has-suggestion="{% if item.suggestion %}yes{% else %}no{% endif %}"
+                    class="mapping-row">
+                    <td>
+                        <input type="checkbox" class="bulk-check bulk-item"
+                               data-tenant-id="{{ item.rule.tenant.id }}"
+                               data-raw-name="{{ item.rule.raw_name|escapejs }}"
+                               data-rule-id="{{ item.rule.id }}"
+                               onchange="updateBulkSelection()">
+                    </td>
+                    <td>
+                        <span class="st st-i" style="font-size:.68rem;">
+                            {{ item.rule.tenant.name }}
+                        </span>
+                    </td>
+                    <td><span class="tm">{{ item.rule.raw_name }}</span></td>
+                    <td>
+                        {% if item.suggestion %}
+                        <span class="tn" style="color:var(--info);">{{ item.suggestion.suggested_product.name }}</span>
+                        <div class="ts">
+                            {{ item.suggestion.suggested_product.brand }} &middot;
+                            {{ item.suggestion.suggested_product.category.name }}
+                        </div>
+                        {% else %}
+                        <span class="ts" style="font-style:italic;">No auto-match found</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if item.suggestion %}
+                        <div class="confidence-bar">
+                            <div class="confidence-track">
+                                <div class="confidence-fill {% if item.suggestion.confidence >= 0.8 %}high{% elif item.suggestion.confidence >= 0.6 %}mid{% else %}low{% endif %}"
+                                     style="width: {{ item.suggestion.confidence|floatformat:0 }}%"></div>
+                            </div>
+                            <span class="confidence-label">{{ item.suggestion.confidence|floatformat:0 }}%</span>
+                        </div>
+                        {% else %}
+                        <span class="ts">&mdash;</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="mapping-actions" style="justify-content:flex-end;">
+                            {% if item.suggestion %}
+                            <form method="post" action="{% url 'mapping:approve' item.suggestion.id %}"
+                                  style="display:inline;" onsubmit="return handleApprove(event, '{{ item.rule.id }}')">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-approve" title="Approve this mapping">Accept</button>
+                            </form>
+                            <form method="post" action="{% url 'mapping:reject' item.suggestion.id %}"
+                                  style="display:inline;" onsubmit="return handleReject(event, '{{ item.rule.id }}')">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-reject" title="Reject this suggestion">Reject</button>
+                            </form>
+                            {% endif %}
+                            <button class="btn-map"
+                                    onclick="openManualMap('{{ item.rule.tenant.id }}', '{{ item.rule.raw_name|escapejs }}')"
+                                    title="Manually select a product">
+                                Map
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div style="padding:2rem; text-align:center; color:var(--accent); font-size:.82rem;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="margin-bottom:.35rem;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <div style="font-weight:600;">All products are mapped</div>
+        </div>
+        {% endif %}
+    </div>
+
+    {# Floating bulk action bar #}
+    <div class="bulk-bar" id="bulkBar" style="display:none;">
+        <span>Selected: <span class="bulk-bar-count" id="bulkCount">0</span></span>
+        <button class="btn-v2 btn-ok btn-sm" onclick="openBulkMapModal()">Map Selected</button>
+        <button class="btn-v2 btn-sm" onclick="clearBulkSelection()">Clear</button>
+    </div>
+
+    {% include "includes/pagination.html" %}
+</div>
+
+{# ══════════════════════════════════════════════════════ #}
+{# TAB 3: Locations — Map + List                         #}
+{# ══════════════════════════════════════════════════════ #}
+<div class="map-panel" id="mapP3">
+  <div id="locFsWrap">
+    <div class="loc-map-toolbar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--i3)" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span style="font-size:.78rem;font-weight:600;color:var(--i1);">{{ total_locations }} locations across {{ source_groups|length }} sources</span>
+        <span style="flex:1;"></span>
+        <button class="btn-v2 btn-xs" onclick="locFitAll()" title="Fit all locations">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            Fit All
+        </button>
+        <button class="btn-v2 btn-xs" onclick="toggleLocFullscreen()" id="locFsBtn" title="Toggle fullscreen">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            <span id="locFsLabel">Fullscreen</span>
+        </button>
+        <button class="btn-v2 btn-xs" onclick="exportLocMap()" title="Export map as image">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            Export Image
+        </button>
+    </div>
+    <div class="cd" style="padding:0;overflow:hidden;">
+        <div class="loc-split" id="locSplitContainer">
+            <div id="locMap"></div>
+            <div class="loc-sidebar">
+                <div class="loc-sb-hd">
+                    <input type="text" class="loc-sb-search" id="locSearch" placeholder="Search locations..." oninput="filterLocList(this.value)">
+                </div>
+                <div class="loc-sb-list" id="locList">
+                    {% for loc in all_locations %}
+                    <div class="loc-sb-item" data-id="{{ loc.id }}" data-lat="{{ loc.latitude|default:'' }}" data-lng="{{ loc.longitude|default:'' }}" onclick="focusLoc(this)">
+                        <div class="loc-sb-name">{{ loc.name }}</div>
+                        <div class="loc-sb-meta">{{ loc.get_location_type_display }} &middot; {{ loc.city }}{% if loc.province %}, {{ loc.province }}{% endif %}</div>
+                        <div class="loc-sb-tenant">{{ loc.tenant.name }}</div>
+                    </div>
+                    {% empty %}
+                    <div style="padding:1.5rem;text-align:center;color:var(--i4);font-size:.78rem;">No locations created yet</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+  </div>
+</div>
+
+{# ── Manual Map Modal ── #}
+<div class="modal-bg" id="manualMapModal" onclick="if(event.target===this)closeManualMap()">
+    <div class="modal-box-v2" style="width:min(500px,92vw);">
+        <div class="modal-hd">
+            <div>
+                <h2>Map Product Manually</h2>
+                <div class="modal-hd-sub" id="modalRawName"></div>
+            </div>
+            <button class="modal-close-v2" onclick="closeManualMap()">&#10005;</button>
+        </div>
+        <div class="modal-body-v2">
+            <input type="text" class="search-input" id="productSearch"
+                   placeholder="Search master products..." autocomplete="off"
+                   oninput="searchProducts(this.value)">
+            <div class="search-results" id="searchResults"></div>
+
+            <form method="post" action="{% url 'mapping:manual_map' %}" id="manualMapForm" style="display:none;">
+                {% csrf_token %}
+                <input type="hidden" name="tenant_id" id="manualTenantId">
+                <input type="hidden" name="raw_name" id="manualRawName">
+                <input type="hidden" name="product_id" id="manualProductId">
+            </form>
+        </div>
+    </div>
+</div>
+
+{# ── Create Product Modal ── #}
+<div class="modal-bg" id="createProductModal" onclick="if(event.target===this)closeCreateProduct()">
+    <div class="modal-box-v2" style="width:min(640px,95vw);">
+        <div class="modal-hd">
+            <div>
+                <h2>Create Master Product</h2>
+                <div class="modal-hd-sub">Add a product to the master catalog</div>
+            </div>
+            <button class="modal-close-v2" onclick="closeCreateProduct()">&#10005;</button>
+        </div>
+        <form method="post" action="{% url 'mapping:create_product' %}" id="createProductForm" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="modal-body-v2">
+                <div id="cpErrors" style="display:none;padding:.55rem .75rem;border-radius:var(--r1);background:var(--danger-soft);color:var(--danger);font-size:.76rem;font-weight:600;margin-bottom:.75rem;"></div>
+
+                {# ── Image + Details side by side ── #}
+                <div style="display:flex;gap:1rem;margin-bottom:.75rem;">
+                    <div>
+                        <label class="img-upload-area" for="cpImageInput" id="cpImageArea">
+                            <div class="img-upload-placeholder" id="cpImgPlaceholder">&#128247;</div>
+                            <img class="img-upload-preview" id="cpImgPreview" alt="">
+                            <div>
+                                <div style="font-size:.76rem;font-weight:600;color:var(--i1);">Product Image</div>
+                                <div style="font-size:.62rem;color:var(--i4);">Click to upload (optional)</div>
+                            </div>
+                        </label>
+                        <input type="file" name="image" id="cpImageInput" accept="image/*" style="display:none;" onchange="previewImage(this)">
+                    </div>
+                    <div style="flex:1;">
+                        <div class="sf-section">Product Details</div>
+                        <div class="sf-grid">
+                            <div class="sf-fld">
+                                <label>Product Name *</label>
+                                <input type="text" name="name" required placeholder="e.g. Castle Lager 330ml">
+                            </div>
+                            <div class="sf-fld">
+                                <label>Short Name</label>
+                                <input type="text" name="short_name" placeholder="e.g. Castle 330">
+                            </div>
+                            <div class="sf-fld">
+                                <label>Brand</label>
+                                <input type="text" name="brand" placeholder="e.g. Castle">
+                            </div>
+                            <div class="sf-fld">
+                                <label>Company</label>
+                                <select name="company_id" id="cpCompanySelect">
+                                    <option value="">-- Select company --</option>
+                                    {% for co in all_companies %}
+                                    <option value="{{ co.id }}">{{ co.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="sf-fld">
+                                <label>Category *</label>
+                                <select name="category_id" id="cpCategorySelect">
+                                    <option value="">-- Select category --</option>
+                                    {% for cat in all_categories %}
+                                    <option value="{{ cat.id }}">{{ cat.path|default:cat.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {# New company inline #}
+                <div style="margin-top:.35rem;margin-bottom:.55rem;">
+                    <button type="button" class="btn-v2 btn-xs" onclick="toggleNewCompany()" id="newCompanyToggle">or create new company</button>
+                    <div id="newCompanyFields" style="display:none;margin-top:.45rem;">
+                        <div class="sf-grid">
+                            <div class="sf-fld">
+                                <label>New Company Name</label>
+                                <input type="text" name="new_company_name" id="cpNewCompanyName" placeholder="e.g. Diageo">
+                            </div>
+                            <div class="sf-fld">
+                                <label>Description</label>
+                                <input type="text" name="new_company_desc" id="cpNewCompanyDesc" placeholder="e.g. Global spirits producer">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {# New category inline #}
+                <div style="margin-top:.35rem;margin-bottom:.75rem;">
+                    <button type="button" class="btn-v2 btn-xs" onclick="toggleNewCat()" id="newCatToggle">or create new category</button>
+                    <div id="newCatFields" style="display:none;margin-top:.45rem;">
+                        <div class="sf-grid">
+                            <div class="sf-fld">
+                                <label>New Category Name</label>
+                                <input type="text" name="new_category" id="cpNewCategory" placeholder="e.g. Craft Beer">
+                            </div>
+                            <div class="sf-fld">
+                                <label>Parent Category (optional)</label>
+                                <select name="parent_category_id">
+                                    <option value="">-- Root level --</option>
+                                    {% for cat in all_categories %}
+                                    <option value="{{ cat.id }}">{{ cat.path|default:cat.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="sf-divider">
+                <div class="sf-section">Unit &amp; Packaging</div>
+                <div class="sf-grid c3">
+                    <div class="sf-fld">
+                        <label>Unit Size</label>
+                        <input type="number" name="unit_size" step="0.01" placeholder="e.g. 330">
+                    </div>
+                    <div class="sf-fld">
+                        <label>Unit Measure</label>
+                        <select name="unit_measure">
+                            {% for val, label in unit_choices %}
+                            <option value="{{ val }}"{% if val == 'unit' %} selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="sf-fld">
+                        <label>Pack Size</label>
+                        <input type="number" name="pack_size" value="1" min="1" placeholder="1">
+                        <div class="sf-hint">1 = single, 6 = six-pack, 24 = case</div>
+                    </div>
+                </div>
+
+                <hr class="sf-divider">
+                <div class="sf-section">Identification (optional)</div>
+                <div class="sf-grid c3">
+                    <div class="sf-fld">
+                        <label>Barcode</label>
+                        <input type="text" name="barcode" placeholder="EAN / UPC">
+                    </div>
+                    <div class="sf-fld">
+                        <label>SKU</label>
+                        <input type="text" name="sku" placeholder="Internal SKU">
+                    </div>
+                    <div class="sf-fld">
+                        <label>&nbsp;</label>
+                        <div class="sf-hint" style="margin-top:.35rem;">Used for duplicate detection &amp; matching</div>
+                    </div>
+                </div>
+
+                <hr class="sf-divider">
+                <div class="sf-section">Combo / Bundle</div>
+                <div class="sf-fld">
+                    <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;">
+                        <input type="checkbox" name="is_combo" id="cpIsCombo" onchange="toggleComboSection(this.checked)" style="width:16px;height:16px;accent-color:var(--brand);">
+                        This is a combo/bundle product
+                    </label>
+                    <div class="sf-hint">Check this if the product is made up of other products (e.g. braai box, mixed case)</div>
+                </div>
+                <div id="cpComboSection" style="display:none;margin-top:.65rem;">
+                    <div class="sf-section">Combo Components</div>
+                    <input type="text" class="search-input" id="cpComboSearch"
+                           placeholder="Search and add component products..." autocomplete="off"
+                           oninput="searchCreateComboComponents(this.value)">
+                    <div class="search-results" id="cpComboSearchResults" style="margin-bottom:.5rem;"></div>
+                    <div class="combo-editor-list" id="cpComboList"></div>
+                    <div style="display:flex;align-items:center;gap:.65rem;">
+                        <div class="combo-total-split" id="cpComboTotal" style="flex:1;margin:0;border:none;padding:0;display:none;">Total Revenue Split: 0%</div>
+                        <button type="button" class="btn-v2 btn-xs" id="cpEvenSplitBtn" style="display:none;" onclick="evenSplitCreate()">Even Split</button>
+                    </div>
+                    <input type="hidden" name="components" id="cpComponentsJson" value="[]">
+                </div>
+            </div>
+            <div style="display:flex;gap:.5rem;justify-content:flex-end;padding:.85rem 1.5rem;border-top:1px solid var(--e0);">
+                <button type="button" class="btn-v2" onclick="closeCreateProduct()">Cancel</button>
+                <button type="submit" class="btn-v2 btn-p">Create Product</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{# ── Create Category Modal ── #}
+<div class="modal-bg" id="createCategoryModal" onclick="if(event.target===this)closeCreateCategory()">
+    <div class="modal-box-v2" style="width:min(440px,92vw);">
+        <div class="modal-hd">
+            <div>
+                <h2>Create Category</h2>
+                <div class="modal-hd-sub">Organize products into categories</div>
+            </div>
+            <button class="modal-close-v2" onclick="closeCreateCategory()">&#10005;</button>
+        </div>
+        <form method="post" action="{% url 'mapping:create_category' %}">
+            {% csrf_token %}
+            <div class="modal-body-v2">
+                <div class="sf-fld">
+                    <label>Category Name *</label>
+                    <input type="text" name="name" required placeholder="e.g. Beer, Wine, Spirits">
+                </div>
+                <div class="sf-fld">
+                    <label>Parent Category (optional)</label>
+                    <select name="parent_id">
+                        <option value="">-- Root level (top) --</option>
+                        {% for cat in all_categories %}
+                        <option value="{{ cat.id }}">{{ cat.path|default:cat.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="sf-hint">Leave empty for a top-level category, or pick a parent to nest under.</div>
+                </div>
+            </div>
+            <div style="display:flex;gap:.5rem;justify-content:flex-end;padding:.85rem 1.5rem;border-top:1px solid var(--e0);">
+                <button type="button" class="btn-v2" onclick="closeCreateCategory()">Cancel</button>
+                <button type="submit" class="btn-v2 btn-p">Create Category</button>
+            </div>
+        </form>
+    </div>
+</div>
+{# ── Create Company Modal ── #}
+<div class="modal-bg" id="createCompanyModal" onclick="if(event.target===this)closeCreateCompany()">
+    <div class="modal-box-v2" style="width:min(480px,92vw);">
+        <div class="modal-hd">
+            <div>
+                <h2>Create Company</h2>
+                <div class="modal-hd-sub">Add a brand owner / parent company</div>
+            </div>
+            <button class="modal-close-v2" onclick="closeCreateCompany()">&#10005;</button>
+        </div>
+        <form id="createCompanyForm" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="modal-body-v2">
+                <div id="ccErrors" style="display:none;padding:.55rem .75rem;border-radius:var(--r1);background:var(--danger-soft);color:var(--danger);font-size:.76rem;font-weight:600;margin-bottom:.75rem;"></div>
+                <div style="display:flex;gap:1rem;align-items:flex-start;margin-bottom:.75rem;">
+                    <div>
+                        <label class="img-upload-area" for="ccLogoInput" id="ccLogoArea" style="width:80px;height:80px;">
+                            <div class="img-upload-placeholder" id="ccLogoPlaceholder" style="font-size:1.5rem;">&#127970;</div>
+                            <img class="img-upload-preview" id="ccLogoPreview" alt="" style="border-radius:var(--r1);">
+                            <div>
+                                <div style="font-size:.68rem;font-weight:600;color:var(--i1);">Logo</div>
+                            </div>
+                        </label>
+                        <input type="file" name="logo" id="ccLogoInput" accept="image/*" style="display:none;" onchange="previewCompanyLogo(this,'cc')">
+                    </div>
+                    <div style="flex:1;">
+                        <div class="sf-fld">
+                            <label>Company Name *</label>
+                            <input type="text" name="name" required placeholder="e.g. Diageo, AB InBev">
+                        </div>
+                        <div class="sf-fld" style="margin-top:.5rem;">
+                            <label>Description</label>
+                            <textarea name="description" rows="3" placeholder="What the company sells, business type, brands..." style="width:100%;border:1px solid var(--e0);border-radius:var(--r1);padding:.4rem .6rem;font-size:.76rem;resize:vertical;"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="display:flex;gap:.5rem;justify-content:flex-end;padding:.85rem 1.5rem;border-top:1px solid var(--e0);">
+                <button type="button" class="btn-v2" onclick="closeCreateCompany()">Cancel</button>
+                <button type="submit" class="btn-v2 btn-p">Create Company</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{# ── Edit Company Modal ── #}
+<div class="modal-bg" id="editCompanyModal" onclick="if(event.target===this)closeEditCompany()">
+    <div class="modal-box-v2" style="width:min(480px,92vw);">
+        <div class="modal-hd">
+            <div>
+                <h2>Edit Company</h2>
+                <div class="modal-hd-sub" id="editCompanySub"></div>
+            </div>
+            <button class="modal-close-v2" onclick="closeEditCompany()">&#10005;</button>
+        </div>
+        <form id="editCompanyForm" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" id="ecCompanyId">
+            <div class="modal-body-v2">
+                <div id="ecErrors" style="display:none;padding:.55rem .75rem;border-radius:var(--r1);background:var(--danger-soft);color:var(--danger);font-size:.76rem;font-weight:600;margin-bottom:.75rem;"></div>
+                <div id="ecLoading" style="padding:2rem;text-align:center;color:var(--i4);font-size:.82rem;">Loading...</div>
+                <div id="ecFields" style="display:none;">
+                    <div style="display:flex;gap:1rem;align-items:flex-start;margin-bottom:.75rem;">
+                        <div>
+                            <label class="img-upload-area" for="ecLogoInput" id="ecLogoArea" style="width:80px;height:80px;">
+                                <div class="img-upload-placeholder" id="ecLogoPlaceholder" style="font-size:1.5rem;">&#127970;</div>
+                                <img class="img-upload-preview" id="ecLogoPreview" alt="" style="border-radius:var(--r1);">
+                                <div>
+                                    <div style="font-size:.68rem;font-weight:600;color:var(--i1);">Logo</div>
+                                </div>
+                            </label>
+                            <input type="file" name="logo" id="ecLogoInput" accept="image/*" style="display:none;" onchange="previewCompanyLogo(this,'ec')">
+                        </div>
+                        <div style="flex:1;">
+                            <div class="sf-fld">
+                                <label>Company Name *</label>
+                                <input type="text" name="name" id="ecName" required>
+                            </div>
+                            <div class="sf-fld" style="margin-top:.5rem;">
+                                <label>Description</label>
+                                <textarea name="description" id="ecDescription" rows="3" style="width:100%;border:1px solid var(--e0);border-radius:var(--r1);padding:.4rem .6rem;font-size:.76rem;resize:vertical;"></textarea>
+                            </div>
+                            <div class="sf-fld" style="margin-top:.5rem;">
+                                <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;">
+                                    <input type="checkbox" id="ecIsActive" checked style="width:16px;height:16px;accent-color:var(--brand);">
+                                    Active
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="display:flex;gap:.5rem;justify-content:flex-end;padding:.85rem 1.5rem;border-top:1px solid var(--e0);">
+                <button type="button" class="btn-v2" onclick="closeEditCompany()">Cancel</button>
+                <button type="submit" class="btn-v2 btn-p">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{# ── Edit Product Modal ── #}
+<div class="modal-bg" id="editProductModal" onclick="if(event.target===this)closeEditProduct()">
+    <div class="modal-box-v2" style="width:min(640px,95vw);">
+        <div class="modal-hd">
+            <div>
+                <h2>Edit Product</h2>
+                <div class="modal-hd-sub" id="editProductSub"></div>
+            </div>
+            <button class="modal-close-v2" onclick="closeEditProduct()">&#10005;</button>
+        </div>
+        <form id="editProductForm" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="product_id" id="epProductId">
+            <div class="modal-body-v2">
+                <div id="epErrors" style="display:none;padding:.55rem .75rem;border-radius:var(--r1);background:var(--danger-soft);color:var(--danger);font-size:.76rem;font-weight:600;margin-bottom:.75rem;"></div>
+                <div id="epLoading" style="padding:2rem;text-align:center;color:var(--i4);font-size:.82rem;">Loading...</div>
+                <div id="epFields" style="display:none;">
+
+                    {# Image + details #}
+                    <div style="display:flex;gap:1rem;margin-bottom:.75rem;">
+                        <div>
+                            <label class="img-upload-area" for="epImageInput" id="epImageArea">
+                                <div class="img-upload-placeholder" id="epImgPlaceholder">&#128247;</div>
+                                <img class="img-upload-preview" id="epImgPreview" alt="">
+                                <div>
+                                    <div style="font-size:.76rem;font-weight:600;color:var(--i1);">Product Image</div>
+                                    <div style="font-size:.62rem;color:var(--i4);">Click to change</div>
+                                </div>
+                            </label>
+                            <input type="file" name="image" id="epImageInput" accept="image/*" style="display:none;" onchange="previewEditImage(this)">
+                        </div>
+                        <div style="flex:1;">
+                            <div class="sf-section">Product Details</div>
+                            <div class="sf-grid">
+                                <div class="sf-fld">
+                                    <label>Product Name *</label>
+                                    <input type="text" name="name" id="epName" required>
+                                </div>
+                                <div class="sf-fld">
+                                    <label>Short Name</label>
+                                    <input type="text" name="short_name" id="epShortName">
+                                </div>
+                                <div class="sf-fld">
+                                    <label>Brand</label>
+                                    <input type="text" name="brand" id="epBrand">
+                                </div>
+                                <div class="sf-fld">
+                                    <label>Company</label>
+                                    <select name="company_id" id="epCompany">
+                                        <option value="">-- Select company --</option>
+                                        {% for co in all_companies %}
+                                        <option value="{{ co.id }}">{{ co.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="sf-fld">
+                                    <label>Category *</label>
+                                    <select name="category_id" id="epCategory">
+                                        <option value="">-- Select category --</option>
+                                        {% for cat in all_categories %}
+                                        <option value="{{ cat.id }}">{{ cat.path|default:cat.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="sf-divider">
+                    <div class="sf-section">Unit &amp; Packaging</div>
+                    <div class="sf-grid c3">
+                        <div class="sf-fld">
+                            <label>Unit Size</label>
+                            <input type="number" name="unit_size" id="epUnitSize" step="0.01">
+                        </div>
+                        <div class="sf-fld">
+                            <label>Unit Measure</label>
+                            <select name="unit_measure" id="epUnitMeasure">
+                                {% for val, label in unit_choices %}
+                                <option value="{{ val }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="sf-fld">
+                            <label>Pack Size</label>
+                            <input type="number" name="pack_size" id="epPackSize" min="1">
+                        </div>
+                    </div>
+
+                    <hr class="sf-divider">
+                    <div class="sf-section">Identification</div>
+                    <div class="sf-grid">
+                        <div class="sf-fld">
+                            <label>Barcode</label>
+                            <input type="text" name="barcode" id="epBarcode">
+                        </div>
+                        <div class="sf-fld">
+                            <label>SKU</label>
+                            <input type="text" name="sku" id="epSku">
+                        </div>
+                    </div>
+
+                    <hr class="sf-divider">
+                    <div class="sf-section">Combo / Bundle</div>
+                    <div class="sf-fld">
+                        <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;">
+                            <input type="checkbox" name="is_combo" id="epIsCombo" onchange="document.getElementById('epComboSection').style.display=this.checked?'block':'none'" style="width:16px;height:16px;accent-color:var(--brand);">
+                            This is a combo/bundle product
+                        </label>
+                        <div class="sf-hint">If split is left at 0%, the combo shows at its total price without per-item breakdown</div>
+                    </div>
+                    <div id="epComboSection" style="display:none;margin-top:.65rem;">
+                        <div class="combo-editor-list" id="epComboList"></div>
+                        <div style="display:flex;align-items:center;gap:.65rem;">
+                            <div class="combo-total-split" id="epComboTotal" style="flex:1;margin:0;border:none;padding:0;">Total Revenue Split: 0%</div>
+                            <button type="button" class="btn-v2 btn-xs" onclick="evenSplitEditor()" title="Distribute 100% equally">Even Split</button>
+                        </div>
+                        <hr class="sf-divider">
+                        <div class="sf-section">Add Component</div>
+                        <input type="text" class="search-input" id="epComboSearch"
+                               placeholder="Search master products..." autocomplete="off"
+                               oninput="searchComboComponents(this.value)">
+                        <div class="search-results" id="comboComponentResults"></div>
+                    </div>
+                </div>
+            </div>
+            <div style="display:flex;gap:.5rem;justify-content:flex-end;padding:.85rem 1.5rem;border-top:1px solid var(--e0);">
+                <button type="button" class="btn-v2" onclick="closeEditProduct()">Cancel</button>
+                <button type="submit" class="btn-v2 btn-p">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{# ── Combo Component Editor Modal ── #}
+<div class="modal-bg" id="comboEditorModal" onclick="if(event.target===this)closeComboEditor()">
+    <div class="modal-box-v2" style="width:min(600px,95vw);">
+        <div class="modal-hd">
+            <div>
+                <h2>Edit Combo Components</h2>
+                <div class="modal-hd-sub" id="comboEditorProductName"></div>
+            </div>
+            <button class="modal-close-v2" onclick="closeComboEditor()">&#10005;</button>
+        </div>
+        <div class="modal-body-v2">
+            <div id="comboEditorErrors" style="display:none;padding:.55rem .75rem;border-radius:var(--r1);background:var(--danger-soft);color:var(--danger);font-size:.76rem;font-weight:600;margin-bottom:.75rem;"></div>
+            <div class="sf-section">Components</div>
+            <div class="combo-editor-list" id="comboEditorList">
+                <div style="padding:1rem;text-align:center;color:var(--i4);font-size:.78rem;" id="comboEditorEmpty">Loading...</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:.65rem;">
+                <div class="combo-total-split" id="comboEditorTotal" style="flex:1;margin:0;border:none;padding:0;">Total Revenue Split: 0%</div>
+                <button type="button" class="btn-v2 btn-xs" onclick="evenSplitEditor()" title="Distribute 100% equally">Even Split</button>
+            </div>
+            <hr class="sf-divider">
+            <div class="sf-section">Add Component</div>
+            <input type="text" class="search-input" id="comboComponentSearch"
+                   placeholder="Search master products..." autocomplete="off"
+                   oninput="searchComboComponents(this.value)">
+            <div class="search-results" id="comboEditorSearchResults"></div>
+        </div>
+    </div>
+</div>
+
+{# ── Bulk Map Modal ── #}
+<div class="modal-bg" id="bulkMapModal" onclick="if(event.target===this)closeBulkMapModal()">
+    <div class="modal-box-v2" style="width:min(500px,92vw);">
+        <div class="modal-hd">
+            <div>
+                <h2>Bulk Map Products</h2>
+                <div class="modal-hd-sub">Map <span id="bulkMapCount">0</span> items to a master product</div>
+            </div>
+            <button class="modal-close-v2" onclick="closeBulkMapModal()">&#10005;</button>
+        </div>
+        <div class="modal-body-v2">
+            <div class="sf-fld" style="margin-bottom:.65rem;">
+                <label>Mapping Type</label>
+                <select id="bulkMapType">
+                    <option value="single">Single Product</option>
+                    <option value="combo">Combo/Bundle</option>
+                </select>
+            </div>
+            <input type="text" class="search-input" id="bulkMapSearch"
+                   placeholder="Search master products..." autocomplete="off"
+                   oninput="searchBulkProducts(this.value)">
+            <div class="search-results" id="bulkMapResults"></div>
+        </div>
+    </div>
+</div>
+
+{{ locations_json|json_script:"loc-data" }}
+{{ combo_data|json_script:"combo-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv7JXGnFR1XFkA3cVSyUQ5sFxWsn1ItyKRKkdN" crossorigin="anonymous"></script>
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+<script>
+var LOC_DATA = JSON.parse(document.getElementById('loc-data').textContent);
+var COMBO_DATA = JSON.parse(document.getElementById('combo-data').textContent);
+var locMap = null, locMarkers = [], locGroup = null;
+
+/* ── Tab switching ── */
+function mapTab(n, el) {
+    document.querySelectorAll('#mapTabs .tab').forEach(function(t) { t.classList.remove('on'); });
+    el.classList.add('on');
+    [0, 1, 2, 3].forEach(function(i) {
+        var p = document.getElementById('mapP' + i);
+        if (p) { p.classList[i === n ? 'add' : 'remove']('active'); }
+    });
+    if (n === 3) initLocMap();
+}
+
+/* ── Auto-open tab from ?tab= param ── */
+(function() {
+    var params = new URLSearchParams(window.location.search);
+    var t = parseInt(params.get('tab'));
+    if (!isNaN(t) && t >= 0 && t <= 3) {
+        var tabs = document.querySelectorAll('#mapTabs .tab');
+        if (tabs[t]) mapTab(t, tabs[t]);
+    }
+})();
+
+/* ── Filter tabs (sub-tabs) ── */
+document.querySelectorAll('.sub-tab').forEach(function(tab) {
+    tab.addEventListener('click', function() {
+        this.parentElement.querySelectorAll('.sub-tab').forEach(function(t) { t.classList.remove('on'); });
+        this.classList.add('on');
+        var filter = this.dataset.filter;
+        document.querySelectorAll('.mapping-row').forEach(function(row) {
+            if (filter === 'all') { row.style.display = ''; }
+            else if (filter === 'suggested') { row.style.display = row.dataset.hasSuggestion === 'yes' ? '' : 'none'; }
+            else if (filter === 'manual') { row.style.display = row.dataset.hasSuggestion === 'no' ? '' : 'none'; }
+        });
+    });
+});
+
+/* ── Approve / Reject via fetch ── */
+function handleApprove(event, ruleId) {
+    event.preventDefault();
+    var form = event.target;
+    fetch(form.action, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value, 'HX-Request': 'true' },
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        var row = document.getElementById('row-' + ruleId);
+        if (row) { row.classList.add('row-approved'); setTimeout(function() { row.style.display = 'none'; }, 800); }
+        showToast('Approved: ' + data.raw_name + ' \u2192 ' + data.product, 'success');
+    })
+    .catch(function() { showToast('Error approving mapping', 'error'); });
+    return false;
+}
+
+function handleReject(event, ruleId) {
+    event.preventDefault();
+    var form = event.target;
+    fetch(form.action, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value, 'HX-Request': 'true' },
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        var row = document.getElementById('row-' + ruleId);
+        if (row) { row.classList.add('row-rejected'); }
+        showToast('Rejected suggestion for: ' + data.raw_name, 'warning');
+    })
+    .catch(function() { showToast('Error rejecting suggestion', 'error'); });
+    return false;
+}
+
+/* ── Manual Map Modal ── */
+var currentTenantId = '';
+var currentRawName = '';
+
+function openManualMap(tenantId, rawName) {
+    currentTenantId = tenantId;
+    currentRawName = rawName;
+    document.getElementById('modalRawName').textContent = rawName;
+    document.getElementById('manualTenantId').value = tenantId;
+    document.getElementById('manualRawName').value = rawName;
+    document.getElementById('productSearch').value = '';
+    document.getElementById('searchResults').innerHTML = '';
+    document.getElementById('manualMapModal').classList.add('open');
+    document.getElementById('productSearch').focus();
+}
+
+function closeManualMap() {
+    document.getElementById('manualMapModal').classList.remove('open');
+}
+
+/* ── Product Search ── */
+var searchTimeout;
+function searchProducts(query) {
+    clearTimeout(searchTimeout);
+    if (query.length < 2) { document.getElementById('searchResults').innerHTML = ''; return; }
+    searchTimeout = setTimeout(function() {
+        fetch('{% url "mapping:search_products" %}?q=' + encodeURIComponent(query))
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                var html = '';
+                if (data.results.length === 0) {
+                    html = '<div style="padding:.6rem; color:var(--i4); font-size:.82rem;">No products found</div>';
+                }
+                data.results.forEach(function(p) {
+                    html += '<div class="search-result-item" onclick="selectProduct(\'' + p.id + '\', \'' + p.name.replace(/'/g, "\\'") + '\')">';
+                    html += '<div><div class="search-result-name">' + esc(p.name) + '</div>';
+                    html += '<div class="search-result-meta">' + esc(p.brand) + ' &middot; ' + esc(p.category) + ' &middot; ' + esc(p.unit) + '</div></div>';
+                    html += '<button class="btn-approve">Select</button>';
+                    html += '</div>';
+                });
+                document.getElementById('searchResults').innerHTML = html;
+            });
+    }, 300);
+}
+
+function esc(s) {
+    var d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+}
+
+function selectProduct(productId, productName) {
+    document.getElementById('manualProductId').value = productId;
+    var form = document.getElementById('manualMapForm');
+    var formData = new FormData(form);
+    fetch(form.action, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': formData.get('csrfmiddlewaretoken'), 'HX-Request': 'true' },
+        body: formData,
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        closeManualMap();
+        showToast('Mapped: ' + data.raw_name + ' \u2192 ' + data.product, 'success');
+        setTimeout(function() { window.location.reload(); }, 1000);
+    })
+    .catch(function() { showToast('Error mapping product', 'error'); });
+}
+
+function runAutoMapper() {
+    showToast('Auto-mapper queued \u2014 suggestions will appear shortly', 'info');
+}
+
+/* ═══════════════════════════════════════ */
+/* Combo — Inline Expand in Tree          */
+/* ═══════════════════════════════════════ */
+
+function toggleComboExpand(productId) {
+    var el = document.getElementById('combo-expand-' + productId);
+    if (!el) return;
+    if (el.classList.contains('open')) { el.classList.remove('open'); return; }
+    if (el.dataset.loaded) { el.classList.add('open'); return; }
+    var data = COMBO_DATA[productId];
+    if (data) {
+        renderComboExpand(el, data.components);
+        el.dataset.loaded = '1';
+        el.classList.add('open');
+    } else {
+        el.innerHTML = '<div style="padding:.35rem;font-size:.72rem;color:var(--i4);">Loading...</div>';
+        el.classList.add('open');
+        fetch('/mapping/product/' + productId + '/components/')
+            .then(function(r) { return r.json(); })
+            .then(function(d) { renderComboExpand(el, d.components); el.dataset.loaded = '1'; });
+    }
+}
+
+function renderComboExpand(el, components) {
+    if (!components.length) {
+        el.innerHTML = '<div style="padding:.35rem;font-size:.72rem;color:var(--i4);font-style:italic;">No components defined — click edit to add</div>';
+        return;
+    }
+    var html = '';
+    var totalSplit = 0;
+    components.forEach(function(c) {
+        totalSplit += c.revenue_split_pct;
+        html += '<div class="combo-comp-row">';
+        html += '<span class="combo-comp-qty">' + c.quantity + 'x</span>';
+        html += '<span style="flex:1;">' + esc(c.name) + '</span>';
+        html += '<span style="font-size:.66rem;color:var(--i3);">' + esc(c.brand) + '</span>';
+        html += '<span class="combo-comp-split">' + c.revenue_split_pct + '%</span>';
+        html += '</div>';
+    });
+    var splitClass = (totalSplit >= 99 && totalSplit <= 101) ? 'ok' : 'warn';
+    html += '<div class="combo-total-split ' + splitClass + '">Total: ' + totalSplit.toFixed(1) + '%</div>';
+    el.innerHTML = html;
+}
+
+/* ═══════════════════════════════════════ */
+/* Combo — Editor Modal                   */
+/* ═══════════════════════════════════════ */
+
+var currentComboProductId = '';
+var comboSearchTimeout;
+
+function openComboEditor(productId, productName) {
+    currentComboProductId = productId;
+    document.getElementById('comboEditorProductName').textContent = productName;
+    document.getElementById('comboEditorErrors').style.display = 'none';
+    document.getElementById('comboComponentSearch').value = '';
+    document.getElementById('comboEditorSearchResults').innerHTML = '';
+    document.getElementById('comboEditorModal').classList.add('open');
+    loadComboComponents(productId);
+}
+
+function closeComboEditor() {
+    document.getElementById('comboEditorModal').classList.remove('open');
+    currentComboProductId = '';
+}
+
+function loadComboComponents(productId) {
+    var listEl = getActiveComboList();
+    listEl.innerHTML = '<div style="padding:1rem;text-align:center;color:var(--i4);font-size:.78rem;">Loading...</div>';
+    fetch('/mapping/product/' + productId + '/components/')
+        .then(function(r) { return r.json(); })
+        .then(function(data) { renderComboEditorList(data); })
+        .catch(function() { listEl.innerHTML = '<div style="padding:1rem;color:var(--danger);font-size:.78rem;">Error loading components</div>'; });
+}
+
+/* Return whichever combo list is currently visible */
+function getActiveComboList() {
+    if (document.getElementById('editProductModal').classList.contains('open')) return document.getElementById('epComboList');
+    return document.getElementById('comboEditorList');
+}
+function getActiveTotalEl() {
+    if (document.getElementById('editProductModal').classList.contains('open')) return document.getElementById('epComboTotal');
+    return document.getElementById('comboEditorTotal');
+}
+function getActiveComboResults() {
+    if (document.getElementById('editProductModal').classList.contains('open')) return document.getElementById('comboComponentResults');
+    return document.getElementById('comboEditorSearchResults');
+}
+function getActiveComboErrors() {
+    if (document.getElementById('editProductModal').classList.contains('open')) return document.getElementById('epErrors');
+    return document.getElementById('comboEditorErrors');
+}
+
+function renderComboEditorList(data) {
+    var listEl = getActiveComboList();
+    if (!data.components.length) {
+        listEl.innerHTML = '<div style="padding:1rem;text-align:center;color:var(--i4);font-size:.78rem;font-style:italic;">No components yet. Search below to add.</div>';
+        updateComboEditorTotal(0);
+        return;
+    }
+    var html = '';
+    data.components.forEach(function(c) {
+        html += '<div class="combo-editor-row" data-comp-id="' + c.id + '">';
+        html += '<span style="flex:1;font-weight:600;">' + esc(c.component_name) + '</span>';
+        html += '<span style="font-size:.66rem;color:var(--i3);margin-right:.35rem;">' + esc(c.component_brand) + '</span>';
+        html += '<label style="font-size:.62rem;color:var(--i4);margin-right:2px;">Qty</label>';
+        html += '<input type="number" value="' + c.quantity + '" min="0.01" step="0.01" onchange="updateComponent(\'' + c.component_product_id + '\',this.parentElement)">';
+        html += '<label style="font-size:.62rem;color:var(--i4);margin-right:2px;">Split %</label>';
+        html += '<input type="number" value="' + c.revenue_split_pct + '" min="0" max="100" step="0.01" onchange="updateComponent(\'' + c.component_product_id + '\',this.parentElement)">';
+        html += '<button class="combo-editor-remove" onclick="removeComponent(\'' + c.id + '\')" title="Remove">&times;</button>';
+        html += '</div>';
+    });
+    listEl.innerHTML = html;
+    updateComboEditorTotal(data.total_split);
+}
+
+function updateComboEditorTotal(total) {
+    var el = getActiveTotalEl();
+    var cls = (total >= 99 && total <= 101) ? 'ok' : 'warn';
+    el.className = 'combo-total-split ' + cls;
+    el.textContent = 'Total Revenue Split: ' + total.toFixed(1) + '%';
+}
+
+function searchComboComponents(q) {
+    clearTimeout(comboSearchTimeout);
+    var resultsEl = getActiveComboResults();
+    if (q.length < 2) { resultsEl.innerHTML = ''; return; }
+    comboSearchTimeout = setTimeout(function() {
+        fetch('{% url "mapping:search_products" %}?q=' + encodeURIComponent(q))
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                var html = '';
+                data.results.forEach(function(p) {
+                    html += '<div class="search-result-item" onclick="addComboComponent(\'' + p.id + '\')">';
+                    html += '<div><div class="search-result-name">' + esc(p.name) + '</div>';
+                    html += '<div class="search-result-meta">' + esc(p.brand) + ' &middot; ' + esc(p.category) + '</div></div>';
+                    html += '<button class="btn-approve" style="font-size:.66rem;">+ Add</button>';
+                    html += '</div>';
+                });
+                if (!data.results.length) html = '<div style="padding:.6rem;color:var(--i4);font-size:.82rem;">No products found</div>';
+                getActiveComboResults().innerHTML = html;
+            });
+    }, 300);
+}
+
+function getCsrf() {
+    var el = document.querySelector('[name=csrfmiddlewaretoken]');
+    return el ? el.value : '';
+}
+
+function addComboComponent(componentProductId) {
+    var fd = new FormData();
+    fd.append('component_product_id', componentProductId);
+    fd.append('quantity', '1');
+    fd.append('revenue_split_pct', '0');
+    fetch('/mapping/product/' + currentComboProductId + '/components/add/', {
+        method: 'POST', headers: { 'X-CSRFToken': getCsrf() }, body: fd,
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        if (data.errors) {
+            var errEl = getActiveComboErrors();
+            errEl.textContent = data.errors.join(' ');
+            errEl.style.display = 'block';
+            return;
+        }
+        showToast('Added: ' + data.component_name, 'success');
+        loadComboComponents(currentComboProductId);
+        var expandEl = document.getElementById('combo-expand-' + currentComboProductId);
+        if (expandEl) expandEl.dataset.loaded = '';
+    })
+    .catch(function() { showToast('Error adding component', 'error'); });
+}
+
+var updateTimeout;
+function updateComponent(componentProductId, row) {
+    clearTimeout(updateTimeout);
+    updateTimeout = setTimeout(function() {
+        var inputs = row.querySelectorAll('input[type="number"]');
+        var qty = inputs[0] ? inputs[0].value : '1';
+        var split = inputs[1] ? inputs[1].value : '0';
+        var fd = new FormData();
+        fd.append('component_product_id', componentProductId);
+        fd.append('quantity', qty);
+        fd.append('revenue_split_pct', split);
+        fetch('/mapping/product/' + currentComboProductId + '/components/add/', {
+            method: 'POST', headers: { 'X-CSRFToken': getCsrf() }, body: fd,
+        })
+        .then(function(r) { return r.json(); })
+        .then(function() {
+            loadComboComponents(currentComboProductId);
+            var expandEl = document.getElementById('combo-expand-' + currentComboProductId);
+            if (expandEl) expandEl.dataset.loaded = '';
+        });
+    }, 500);
+}
+
+function evenSplitEditor() {
+    var listEl = getActiveComboList();
+    var rows = listEl.querySelectorAll('.combo-editor-row');
+    if (!rows.length) return;
+    var pct = Math.round(10000 / rows.length) / 100;
+    rows.forEach(function(row) {
+        var inputs = row.querySelectorAll('input[type="number"]');
+        if (inputs[1]) { inputs[1].value = pct; inputs[1].dispatchEvent(new Event('change')); }
+    });
+}
+
+function removeComponent(componentId) {
+    var fd = new FormData();
+    fd.append('component_id', componentId);
+    fetch('/mapping/product/' + currentComboProductId + '/components/remove/', {
+        method: 'POST', headers: { 'X-CSRFToken': getCsrf() }, body: fd,
+    })
+    .then(function(r) { return r.json(); })
+    .then(function() {
+        showToast('Component removed', 'success');
+        loadComboComponents(currentComboProductId);
+        var expandEl = document.getElementById('combo-expand-' + currentComboProductId);
+        if (expandEl) expandEl.dataset.loaded = '';
+    })
+    .catch(function() { showToast('Error removing component', 'error'); });
+}
+
+/* ═══════════════════════════════════════ */
+/* Edit Product Modal                     */
+/* ═══════════════════════════════════════ */
+
+function openEditProduct(productId) {
+    currentComboProductId = productId;
+    document.getElementById('epProductId').value = productId;
+    document.getElementById('epErrors').style.display = 'none';
+    document.getElementById('epLoading').style.display = '';
+    document.getElementById('epFields').style.display = 'none';
+    document.getElementById('editProductModal').classList.add('open');
+
+    fetch('/mapping/product/' + productId + '/')
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            document.getElementById('epLoading').style.display = 'none';
+            document.getElementById('epFields').style.display = '';
+            document.getElementById('epProductSub') && 0;
+            document.getElementById('editProductSub').textContent = d.name;
+
+            /* Fill fields */
+            document.getElementById('epName').value = d.name;
+            document.getElementById('epShortName').value = d.short_name;
+            document.getElementById('epBrand').value = d.brand;
+            document.getElementById('epCompany').value = d.company_id || '';
+            document.getElementById('epCategory').value = d.category_id;
+            document.getElementById('epUnitSize').value = d.unit_size;
+            document.getElementById('epUnitMeasure').value = d.unit_measure;
+            document.getElementById('epPackSize').value = d.pack_size;
+            document.getElementById('epBarcode').value = d.barcode;
+            document.getElementById('epSku').value = d.sku;
+            document.getElementById('epIsCombo').checked = d.is_combo;
+            document.getElementById('epComboSection').style.display = d.is_combo ? 'block' : 'none';
+
+            /* Image */
+            if (d.image_url) {
+                document.getElementById('epImgPreview').src = d.image_url;
+                document.getElementById('epImgPreview').style.display = 'block';
+                document.getElementById('epImgPlaceholder').style.display = 'none';
+            } else {
+                document.getElementById('epImgPreview').style.display = 'none';
+                document.getElementById('epImgPlaceholder').style.display = 'flex';
+            }
+
+            /* Combo components — reuse the editor list */
+            if (d.is_combo) {
+                renderComboEditorList(d);
+            }
+        })
+        .catch(function() {
+            document.getElementById('epLoading').innerHTML = '<div style="color:var(--danger);">Error loading product</div>';
+        });
+}
+
+function closeEditProduct() {
+    document.getElementById('editProductModal').classList.remove('open');
+    currentComboProductId = '';
+}
+
+function previewEditImage(input) {
+    var preview = document.getElementById('epImgPreview');
+    var placeholder = document.getElementById('epImgPlaceholder');
+    if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+            placeholder.style.display = 'none';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+/* Save edit product form */
+document.getElementById('editProductForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var form = this;
+    var errBox = document.getElementById('epErrors');
+    errBox.style.display = 'none';
+
+    var productId = document.getElementById('epProductId').value;
+    var formData = new FormData(form);
+
+    fetch('/mapping/product/' + productId + '/update/', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': getCsrf() },
+        body: formData,
+    })
+    .then(function(r) { return r.json().then(function(d) { return {ok: r.ok, data: d}; }); })
+    .then(function(res) {
+        if (!res.ok) {
+            errBox.textContent = res.data.errors ? res.data.errors.join(' ') : 'Error saving product';
+            errBox.style.display = 'block';
+            return;
+        }
+        closeEditProduct();
+        showToast('Updated: ' + res.data.name, 'success');
+        setTimeout(function() { window.location.reload(); }, 800);
+    })
+    .catch(function() {
+        errBox.textContent = 'Network error — please try again.';
+        errBox.style.display = 'block';
+    });
+});
+
+/* ═══════════════════════════════════════ */
+/* Create Product — Combo Toggle          */
+/* ═══════════════════════════════════════ */
+
+function toggleComboSection(checked) {
+    document.getElementById('cpComboSection').style.display = checked ? 'block' : 'none';
+}
+
+var cpComponents = [];
+var cpComboSearchTimeout;
+
+function searchCreateComboComponents(q) {
+    clearTimeout(cpComboSearchTimeout);
+    if (q.length < 2) { document.getElementById('cpComboSearchResults').innerHTML = ''; return; }
+    cpComboSearchTimeout = setTimeout(function() {
+        fetch('{% url "mapping:search_products" %}?q=' + encodeURIComponent(q))
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                var html = '';
+                data.results.forEach(function(p) {
+                    html += '<div class="search-result-item" onclick="addCreateComboComponent(\'' + p.id + '\',\'' + esc(p.name).replace(/'/g, "\\'") + '\')">';
+                    html += '<div><div class="search-result-name">' + esc(p.name) + '</div>';
+                    html += '<div class="search-result-meta">' + esc(p.brand) + ' &middot; ' + esc(p.category) + '</div></div>';
+                    html += '<button class="btn-approve" style="font-size:.66rem;">+ Add</button>';
+                    html += '</div>';
+                });
+                document.getElementById('cpComboSearchResults').innerHTML = html;
+            });
+    }, 300);
+}
+
+function addCreateComboComponent(productId, name) {
+    if (cpComponents.find(function(c) { return c.component_product_id === productId; })) {
+        showToast('Already added', 'warning'); return;
+    }
+    cpComponents.push({ component_product_id: productId, name: name, quantity: 1, revenue_split_pct: 0 });
+    renderCreateComboList();
+    document.getElementById('cpComboSearchResults').innerHTML = '';
+    document.getElementById('cpComboSearch').value = '';
+}
+
+function evenSplitCreate() {
+    if (!cpComponents.length) return;
+    var pct = Math.round(10000 / cpComponents.length) / 100;
+    cpComponents.forEach(function(c) { c.revenue_split_pct = pct; });
+    renderCreateComboList();
+}
+
+function renderCreateComboList() {
+    var listEl = document.getElementById('cpComboList');
+    if (!cpComponents.length) {
+        listEl.innerHTML = '';
+        document.getElementById('cpComboTotal').style.display = 'none';
+        document.getElementById('cpEvenSplitBtn').style.display = 'none';
+        document.getElementById('cpComponentsJson').value = '[]';
+        return;
+    }
+    var html = '', totalSplit = 0;
+    cpComponents.forEach(function(c, i) {
+        totalSplit += c.revenue_split_pct;
+        html += '<div class="combo-editor-row">';
+        html += '<span style="flex:1;font-weight:600;">' + esc(c.name) + '</span>';
+        html += '<label style="font-size:.62rem;color:var(--i4);">Qty</label>';
+        html += '<input type="number" value="' + c.quantity + '" min="0.01" step="0.01" onchange="cpComponents[' + i + '].quantity=parseFloat(this.value)||1;renderCreateComboList();">';
+        html += '<label style="font-size:.62rem;color:var(--i4);">Split %</label>';
+        html += '<input type="number" value="' + c.revenue_split_pct + '" min="0" max="100" step="0.01" onchange="cpComponents[' + i + '].revenue_split_pct=parseFloat(this.value)||0;renderCreateComboList();">';
+        html += '<button class="combo-editor-remove" onclick="cpComponents.splice(' + i + ',1);renderCreateComboList();" title="Remove">&times;</button>';
+        html += '</div>';
+    });
+    listEl.innerHTML = html;
+    var totalEl = document.getElementById('cpComboTotal');
+    totalEl.style.display = 'block';
+    document.getElementById('cpEvenSplitBtn').style.display = '';
+    var cls = (totalSplit >= 99 && totalSplit <= 101) ? 'ok' : 'warn';
+    totalEl.className = 'combo-total-split ' + cls;
+    totalEl.textContent = 'Total Revenue Split: ' + totalSplit.toFixed(1) + '%';
+    document.getElementById('cpComponentsJson').value = JSON.stringify(cpComponents);
+}
+
+/* ═══════════════════════════════════════ */
+/* Bulk Mapping                           */
+/* ═══════════════════════════════════════ */
+
+var bulkSelectedItems = [];
+
+function toggleSelectAll(masterCheckbox) {
+    var checked = masterCheckbox.checked;
+    document.querySelectorAll('.bulk-item').forEach(function(cb) {
+        if (cb.closest('tr').style.display !== 'none') cb.checked = checked;
+    });
+    updateBulkSelection();
+}
+
+function updateBulkSelection() {
+    bulkSelectedItems = [];
+    document.querySelectorAll('.bulk-item:checked').forEach(function(cb) {
+        bulkSelectedItems.push({ tenant_id: cb.dataset.tenantId, raw_name: cb.dataset.rawName, rule_id: cb.dataset.ruleId });
+    });
+    var bar = document.getElementById('bulkBar');
+    document.getElementById('bulkCount').textContent = bulkSelectedItems.length;
+    bar.style.display = bulkSelectedItems.length > 0 ? 'flex' : 'none';
+}
+
+function clearBulkSelection() {
+    document.querySelectorAll('.bulk-item').forEach(function(cb) { cb.checked = false; });
+    document.getElementById('bulkSelectAll').checked = false;
+    updateBulkSelection();
+}
+
+function openBulkMapModal() {
+    document.getElementById('bulkMapCount').textContent = bulkSelectedItems.length;
+    document.getElementById('bulkMapSearch').value = '';
+    document.getElementById('bulkMapResults').innerHTML = '';
+    document.getElementById('bulkMapModal').classList.add('open');
+    document.getElementById('bulkMapSearch').focus();
+}
+
+function closeBulkMapModal() {
+    document.getElementById('bulkMapModal').classList.remove('open');
+}
+
+var bulkSearchTimeout;
+function searchBulkProducts(q) {
+    clearTimeout(bulkSearchTimeout);
+    if (q.length < 2) { document.getElementById('bulkMapResults').innerHTML = ''; return; }
+    bulkSearchTimeout = setTimeout(function() {
+        fetch('{% url "mapping:search_products" %}?q=' + encodeURIComponent(q))
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                var html = '';
+                data.results.forEach(function(p) {
+                    html += '<div class="search-result-item" onclick="executeBulkMap(\'' + p.id + '\')">';
+                    html += '<div><div class="search-result-name">' + esc(p.name);
+                    if (p.is_combo) html += ' <span class="combo-badge">Combo</span>';
+                    html += '</div>';
+                    html += '<div class="search-result-meta">' + esc(p.brand) + ' &middot; ' + esc(p.category) + ' &middot; ' + esc(p.unit) + '</div></div>';
+                    html += '<button class="btn-approve" style="font-size:.66rem;">Map All</button>';
+                    html += '</div>';
+                });
+                if (!data.results.length) html = '<div style="padding:.6rem;color:var(--i4);font-size:.82rem;">No products found</div>';
+                document.getElementById('bulkMapResults').innerHTML = html;
+            });
+    }, 300);
+}
+
+function executeBulkMap(productId) {
+    var mappingType = document.getElementById('bulkMapType').value;
+    var fd = new FormData();
+    fd.append('product_id', productId);
+    fd.append('mapping_type', mappingType);
+    fd.append('items', JSON.stringify(bulkSelectedItems));
+    fetch('{% url "mapping:bulk_map" %}', {
+        method: 'POST', headers: { 'X-CSRFToken': getCsrf() }, body: fd,
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        closeBulkMapModal();
+        showToast('Bulk mapped ' + data.mapped_count + ' items to ' + data.product_name, 'success');
+        if (data.errors && data.errors.length) showToast(data.errors.length + ' errors during bulk map', 'warning');
+        setTimeout(function() { window.location.reload(); }, 1000);
+    })
+    .catch(function() { showToast('Error during bulk mapping', 'error'); });
+}
+
+/* ── Create Product Modal ── */
+function openCreateProduct() {
+    document.getElementById('createProductForm').reset();
+    document.getElementById('cpImgPreview').style.display = 'none';
+    document.getElementById('cpImgPreview').src = '';
+    document.getElementById('cpImgPlaceholder').style.display = 'flex';
+    document.getElementById('cpErrors').style.display = 'none';
+    document.getElementById('newCatFields').style.display = 'none';
+    document.getElementById('cpCategorySelect').disabled = false;
+    document.getElementById('newCatToggle').textContent = 'or create new category';
+    /* Reset company state */
+    document.getElementById('newCompanyFields').style.display = 'none';
+    document.getElementById('cpCompanySelect').disabled = false;
+    document.getElementById('newCompanyToggle').textContent = 'or create new company';
+    /* Reset combo state */
+    document.getElementById('cpComboSection').style.display = 'none';
+    document.getElementById('cpComboList').innerHTML = '';
+    document.getElementById('cpComboTotal').style.display = 'none';
+    document.getElementById('cpComponentsJson').value = '[]';
+    cpComponents = [];
+    document.getElementById('createProductModal').classList.add('open');
+    document.getElementById('createProductForm').querySelector('input[name="name"]').focus();
+}
+function closeCreateProduct() {
+    document.getElementById('createProductModal').classList.remove('open');
+}
+
+/* Submit product form via fetch for inline feedback */
+document.getElementById('createProductForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var form = this;
+    var errBox = document.getElementById('cpErrors');
+    errBox.style.display = 'none';
+
+    var formData = new FormData(form);
+    fetch(form.action, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': formData.get('csrfmiddlewaretoken'), 'Accept': 'application/json' },
+        body: formData,
+    })
+    .then(function(r) { return r.json().then(function(d) { return {ok: r.ok, data: d}; }); })
+    .then(function(res) {
+        if (!res.ok) {
+            errBox.textContent = res.data.errors ? res.data.errors.join(' ') : 'Error creating product';
+            errBox.style.display = 'block';
+            return;
+        }
+        closeCreateProduct();
+        showToast('Created: ' + res.data.name + ' (' + res.data.category + ')', 'success');
+        setTimeout(function() { window.location.reload(); }, 800);
+    })
+    .catch(function() {
+        errBox.textContent = 'Network error — please try again.';
+        errBox.style.display = 'block';
+    });
+});
+
+/* Toggle new category fields */
+function toggleNewCat() {
+    var fields = document.getElementById('newCatFields');
+    var sel = document.getElementById('cpCategorySelect');
+    if (fields.style.display === 'none') {
+        fields.style.display = 'block';
+        sel.disabled = true;
+        sel.value = '';
+        document.getElementById('newCatToggle').textContent = 'use existing category';
+    } else {
+        fields.style.display = 'none';
+        sel.disabled = false;
+        document.getElementById('cpNewCategory').value = '';
+        document.getElementById('newCatToggle').textContent = 'or create new category';
+    }
+}
+
+/* ── Toggle new company inline ── */
+function toggleNewCompany() {
+    var fields = document.getElementById('newCompanyFields');
+    var sel = document.getElementById('cpCompanySelect');
+    if (fields.style.display === 'none') {
+        fields.style.display = 'block';
+        sel.disabled = true;
+        sel.value = '';
+        document.getElementById('newCompanyToggle').textContent = 'use existing company';
+    } else {
+        fields.style.display = 'none';
+        sel.disabled = false;
+        document.getElementById('cpNewCompanyName').value = '';
+        document.getElementById('cpNewCompanyDesc').value = '';
+        document.getElementById('newCompanyToggle').textContent = 'or create new company';
+    }
+}
+
+/* ── Filter Master Tree ── */
+function filterMasterTree() {
+    var q = (document.getElementById('masterSearch').value || '').toLowerCase();
+    var companyId = document.getElementById('masterCompanyFilter').value;
+    var rows = document.querySelectorAll('.tree-prod-row');
+    rows.forEach(function(row) {
+        var nameMatch = !q || (row.getAttribute('data-product-name') || '').indexOf(q) !== -1
+                        || (row.getAttribute('data-brand') || '').indexOf(q) !== -1;
+        var compMatch = !companyId || row.getAttribute('data-company-id') === companyId;
+        row.style.display = (nameMatch && compMatch) ? '' : 'none';
+    });
+}
+
+/* ── Company Logo Preview ── */
+function previewCompanyLogo(input, prefix) {
+    var preview = document.getElementById(prefix + 'LogoPreview');
+    var placeholder = document.getElementById(prefix + 'LogoPlaceholder');
+    if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+            placeholder.style.display = 'none';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+/* ═══════════════════════════════════════ */
+/* Create Company Modal                   */
+/* ═══════════════════════════════════════ */
+
+function openCreateCompany() {
+    document.getElementById('createCompanyForm').reset();
+    document.getElementById('ccErrors').style.display = 'none';
+    document.getElementById('ccLogoPreview').style.display = 'none';
+    document.getElementById('ccLogoPreview').src = '';
+    document.getElementById('ccLogoPlaceholder').style.display = 'flex';
+    document.getElementById('createCompanyModal').classList.add('open');
+    document.getElementById('createCompanyForm').querySelector('input[name="name"]').focus();
+}
+function closeCreateCompany() {
+    document.getElementById('createCompanyModal').classList.remove('open');
+}
+
+document.getElementById('createCompanyForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var form = this;
+    var errBox = document.getElementById('ccErrors');
+    errBox.style.display = 'none';
+
+    var formData = new FormData(form);
+    fetch('/mapping/create-company/', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': getCsrf() },
+        body: formData,
+    })
+    .then(function(r) { return r.json().then(function(d) { return {ok: r.ok, data: d}; }); })
+    .then(function(res) {
+        if (!res.ok) {
+            errBox.textContent = res.data.errors ? res.data.errors.join(' ') : 'Error creating company';
+            errBox.style.display = 'block';
+            return;
+        }
+        closeCreateCompany();
+        showToast('Created: ' + res.data.name, 'success');
+        setTimeout(function() { window.location.reload(); }, 800);
+    })
+    .catch(function() {
+        errBox.textContent = 'Network error — please try again.';
+        errBox.style.display = 'block';
+    });
+});
+
+/* ═══════════════════════════════════════ */
+/* Edit Company Modal                     */
+/* ═══════════════════════════════════════ */
+
+function openEditCompany(companyId) {
+    document.getElementById('ecCompanyId').value = companyId;
+    document.getElementById('ecErrors').style.display = 'none';
+    document.getElementById('ecLoading').style.display = '';
+    document.getElementById('ecFields').style.display = 'none';
+    document.getElementById('editCompanyModal').classList.add('open');
+
+    fetch('/mapping/company/' + companyId + '/')
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            document.getElementById('ecLoading').style.display = 'none';
+            document.getElementById('ecFields').style.display = '';
+            document.getElementById('editCompanySub').textContent = d.name;
+            document.getElementById('ecName').value = d.name;
+            document.getElementById('ecDescription').value = d.description;
+            document.getElementById('ecIsActive').checked = d.is_active;
+            if (d.logo_url) {
+                document.getElementById('ecLogoPreview').src = d.logo_url;
+                document.getElementById('ecLogoPreview').style.display = 'block';
+                document.getElementById('ecLogoPlaceholder').style.display = 'none';
+            } else {
+                document.getElementById('ecLogoPreview').style.display = 'none';
+                document.getElementById('ecLogoPlaceholder').style.display = 'flex';
+            }
+        })
+        .catch(function() {
+            document.getElementById('ecLoading').innerHTML = '<div style="color:var(--danger);">Error loading company</div>';
+        });
+}
+function closeEditCompany() {
+    document.getElementById('editCompanyModal').classList.remove('open');
+}
+
+document.getElementById('editCompanyForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var form = this;
+    var errBox = document.getElementById('ecErrors');
+    errBox.style.display = 'none';
+
+    var companyId = document.getElementById('ecCompanyId').value;
+    var formData = new FormData(form);
+    formData.set('is_active', document.getElementById('ecIsActive').checked ? 'true' : 'false');
+
+    fetch('/mapping/company/' + companyId + '/update/', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': getCsrf() },
+        body: formData,
+    })
+    .then(function(r) { return r.json().then(function(d) { return {ok: r.ok, data: d}; }); })
+    .then(function(res) {
+        if (!res.ok) {
+            errBox.textContent = res.data.errors ? res.data.errors.join(' ') : 'Error updating company';
+            errBox.style.display = 'block';
+            return;
+        }
+        closeEditCompany();
+        showToast('Updated: ' + res.data.name, 'success');
+        setTimeout(function() { window.location.reload(); }, 800);
+    })
+    .catch(function() {
+        errBox.textContent = 'Network error — please try again.';
+        errBox.style.display = 'block';
+    });
+});
+
+/* ── Image Preview ── */
+function previewImage(input) {
+    var preview = document.getElementById('cpImgPreview');
+    var placeholder = document.getElementById('cpImgPlaceholder');
+    if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+            placeholder.style.display = 'none';
+        };
+        reader.readAsDataURL(input.files[0]);
+    } else {
+        preview.style.display = 'none';
+        preview.src = '';
+        placeholder.style.display = 'flex';
+    }
+}
+
+/* ── Create Category Modal ── */
+function openCreateCategory() {
+    document.getElementById('createCategoryModal').classList.add('open');
+}
+function closeCreateCategory() {
+    document.getElementById('createCategoryModal').classList.remove('open');
+}
+
+/* ═══════════════════════════════════════ */
+/* Locations Tab — Map                     */
+/* ═══════════════════════════════════════ */
+
+var TYPE_COLORS = {
+    restaurant: '#e74c3c', bar: '#e67e22', tavern: '#f39c12',
+    liquor_store: '#2ecc71', retail: '#3498db', hotel: '#9b59b6',
+    warehouse: '#7f8c8d', office: '#34495e', franchise: '#1abc9c',
+    popup: '#e91e63', other: '#95a5a6',
+};
+
+function initLocMap() {
+    if (locMap) {
+        /* Already initialised — just resize + re-fit */
+        locMap.invalidateSize();
+        if (locMarkers.length) {
+            setTimeout(function() {
+                locMap.invalidateSize();
+                locMap.fitBounds(locGroup.getBounds().pad(0.1));
+            }, 50);
+        }
+        return;
+    }
+
+    /* Create the map — don't set a view yet, we'll fitBounds after adding markers */
+    locMap = L.map('locMap', { zoomControl: true, attributionControl: false });
+    L.control.attribution({ prefix: false }).addTo(locMap);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap',
+        maxZoom: 18,
+    }).addTo(locMap);
+
+    locGroup = L.featureGroup();
+    LOC_DATA.forEach(function(loc) {
+        if (!loc.lat || !loc.lng) return;
+        var color = TYPE_COLORS[loc.type_raw] || '#95a5a6';
+        var icon = L.divIcon({
+            className: '',
+            html: '<div style="width:12px;height:12px;border-radius:50%;background:' + color + ';border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);"></div>',
+            iconSize: [12, 12],
+            iconAnchor: [6, 6],
+        });
+        var marker = L.marker([loc.lat, loc.lng], { icon: icon });
+        marker.bindPopup(
+            '<div style="font-size:.82rem;min-width:180px;">' +
+            '<div style="font-weight:700;margin-bottom:2px;">' + esc(loc.name) + '</div>' +
+            '<div style="font-size:.7rem;color:#888;">' + esc(loc.type) + ' &middot; ' + esc(loc.tenant) + '</div>' +
+            '<div style="font-size:.72rem;margin-top:4px;">' + esc(loc.address) + '</div>' +
+            (loc.linked ? '<div style="font-size:.66rem;color:#2ecc71;margin-top:3px;">' + loc.linked + ' mapped alias' + (loc.linked !== 1 ? 'es' : '') + '</div>' : '') +
+            '<div style="font-size:.6rem;color:#aaa;margin-top:3px;">' + loc.lat.toFixed(4) + ', ' + loc.lng.toFixed(4) + '</div>' +
+            '</div>'
+        );
+        marker._locId = loc.id;
+        marker.addTo(locGroup);
+        locMarkers.push(marker);
+    });
+    locGroup.addTo(locMap);
+
+    /* Delay fitBounds so the container has its final size */
+    setTimeout(function() {
+        locMap.invalidateSize();
+        if (locMarkers.length) {
+            locMap.fitBounds(locGroup.getBounds().pad(0.1));
+        } else {
+            locMap.setView([-28.5, 25.5], 5);
+        }
+    }, 150);
+}
+
+function locFitAll() {
+    if (!locMap || !locGroup || !locMarkers.length) return;
+    locMap.invalidateSize();
+    locMap.fitBounds(locGroup.getBounds().pad(0.1));
+}
+
+function focusLoc(el) {
+    document.querySelectorAll('.loc-sb-item').forEach(function(i) { i.classList.remove('active'); });
+    el.classList.add('active');
+    var lat = parseFloat(el.dataset.lat);
+    var lng = parseFloat(el.dataset.lng);
+    var locId = el.dataset.id;
+    if (!isNaN(lat) && !isNaN(lng) && locMap) {
+        locMap.setView([lat, lng], 14);
+        locMarkers.forEach(function(m) {
+            if (m._locId === locId) m.openPopup();
+        });
+    }
+}
+
+function filterLocList(q) {
+    q = q.toLowerCase();
+    document.querySelectorAll('.loc-sb-item').forEach(function(item) {
+        var text = item.textContent.toLowerCase();
+        item.style.display = text.indexOf(q) >= 0 ? '' : 'none';
+    });
+}
+
+/* ── Fullscreen toggle ── */
+var locIsFs = false;
+function toggleLocFullscreen() {
+    var wrap = document.getElementById('locFsWrap');
+    locIsFs = !locIsFs;
+    if (locIsFs) {
+        wrap.classList.add('loc-fs');
+        document.getElementById('locFsLabel').textContent = 'Exit';
+        document.body.style.overflow = 'hidden';
+    } else {
+        wrap.classList.remove('loc-fs');
+        document.getElementById('locFsLabel').textContent = 'Fullscreen';
+        document.body.style.overflow = '';
+    }
+    /* Let layout settle, then resize map + fit */
+    setTimeout(function() {
+        if (locMap) {
+            locMap.invalidateSize();
+            if (locMarkers.length) locMap.fitBounds(locGroup.getBounds().pad(0.1));
+        }
+    }, 100);
+}
+
+/* Close fullscreen on Escape */
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && locIsFs) toggleLocFullscreen();
+});
+
+function exportLocMap() {
+    var container = document.getElementById('locSplitContainer');
+    if (!container) return;
+    showToast('Generating image...', 'info');
+
+    /* Read computed theme colours so html2canvas uses them
+       (it cannot resolve CSS custom properties in the cloned DOM) */
+    var cs = getComputedStyle(document.documentElement);
+    var bgPage  = cs.getPropertyValue('--bg-0').trim()  || getComputedStyle(document.body).backgroundColor;
+    var bgCard  = cs.getPropertyValue('--bg-1').trim()  || bgPage;
+    var bgInput = cs.getPropertyValue('--bg-input').trim() || bgCard;
+    var ink0    = cs.getPropertyValue('--i0').trim()  || '#fff';
+    var ink3    = cs.getPropertyValue('--i3').trim()  || '#999';
+    var border  = cs.getPropertyValue('--e0').trim()  || '#333';
+    var brand   = cs.getPropertyValue('--brand').trim() || '#22c55e';
+
+    html2canvas(container, {
+        useCORS: true,
+        allowTaint: true,
+        scale: 2,
+        logging: false,
+        backgroundColor: bgPage,
+        onclone: function(clonedDoc) {
+            /* Apply explicit colours to every themed element in the clone */
+            var root = clonedDoc.getElementById('locSplitContainer');
+            if (!root) return;
+            root.style.backgroundColor = bgPage;
+
+            var sb = root.querySelector('.loc-sidebar');
+            if (sb) {
+                sb.style.backgroundColor = bgCard;
+                sb.style.borderColor = border;
+            }
+
+            var hd = root.querySelector('.loc-sb-hd');
+            if (hd) hd.style.borderColor = border;
+
+            var search = root.querySelector('.loc-sb-search');
+            if (search) {
+                search.style.backgroundColor = bgInput;
+                search.style.borderColor = border;
+                search.style.color = ink0;
+            }
+
+            root.querySelectorAll('.loc-sb-item').forEach(function(item) {
+                item.style.borderColor = border;
+            });
+            root.querySelectorAll('.loc-sb-name').forEach(function(el) {
+                el.style.color = ink0;
+            });
+            root.querySelectorAll('.loc-sb-meta').forEach(function(el) {
+                el.style.color = ink3;
+            });
+            root.querySelectorAll('.loc-sb-tenant').forEach(function(el) {
+                el.style.color = brand;
+            });
+        },
+    }).then(function(canvas) {
+        var link = document.createElement('a');
+        link.download = 'databrew-locations-map.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('Map exported as image', 'success');
+    }).catch(function() {
+        showToast('Could not export — try a screenshot instead', 'warning');
+    });
+}
+</script>
+{% endblock %}

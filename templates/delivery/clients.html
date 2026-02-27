@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}Clients — DataBrew{% endblock %}
+{% block toolbar_title %}Clients{% endblock %}
+{% block toolbar_crumb %}/ All{% endblock %}
+
+{% block content %}
+{# ── Page Header ── #}
+<div class="ph">
+    <div>
+        <h1>Clients</h1>
+        <p>{{ page_total_clients }} active client{{ page_total_clients|pluralize }}.</p>
+    </div>
+    <div class="ph-a">
+        <a href="{% url 'accounts:onboarding_start' %}" class="btn-v2 btn-p" style="text-decoration:none;">+ New Client</a>
+    </div>
+</div>
+
+{# ── Search & Filters ── #}
+<div style="display:flex;gap:.45rem;align-items:center;margin-bottom:.85rem;flex-wrap:wrap;">
+    <div class="sub-tabs" style="margin-bottom:0;">
+        <a href="{% url 'delivery:clients' %}" class="sub-tab{% if not tier_filter %} on{% endif %}" style="text-decoration:none;">All</a>
+        <a href="{% url 'delivery:clients' %}?tier=starter" class="sub-tab{% if tier_filter == 'starter' %} on{% endif %}" style="text-decoration:none;">Starter</a>
+        <a href="{% url 'delivery:clients' %}?tier=professional" class="sub-tab{% if tier_filter == 'professional' %} on{% endif %}" style="text-decoration:none;">Professional</a>
+        <a href="{% url 'delivery:clients' %}?tier=enterprise" class="sub-tab{% if tier_filter == 'enterprise' %} on{% endif %}" style="text-decoration:none;">Enterprise</a>
+    </div>
+    <div class="tb-s" style="margin-left:auto;">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Search clients..." value="{{ search }}"
+               onkeyup="if(event.key==='Enter')window.location='{% url 'delivery:clients' %}?q='+this.value+'{% if tier_filter %}&tier={{ tier_filter }}{% endif %}'">
+    </div>
+</div>
+
+{# ── Clients Table ── #}
+<div class="cd">
+    {% if clients %}
+    <table>
+        <thead>
+            <tr>
+                <th></th>
+                <th>Company</th>
+                <th>Industry</th>
+                <th>Sources</th>
+                <th>Imports</th>
+                <th>Last Data</th>
+                <th>Status</th>
+                <th>SLA</th>
+                <th>Frequency</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in clients %}
+            <tr class="clickable-row" onclick="window.open('{% url 'portal:home' c.tenant.slug %}','_blank')">
+                <td style="width:40px;">
+                    {% if c.tenant.logo_url %}
+                    <img src="{{ c.tenant.logo_url }}" style="width:28px;height:28px;border-radius:7px;object-fit:cover;">
+                    {% else %}
+                    <div class="tav" style="background:var(--brand)">
+                        {{ c.tenant.name|truncatechars:2|cut:"…" }}
+                    </div>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="tn">{{ c.tenant.name }}</div>
+                    <div class="ts">{{ c.tenant.get_tier_display }}</div>
+                </td>
+                <td>
+                    <span style="font-size:.76rem;">{{ c.tenant.industry|default:"—" }}</span>
+                </td>
+                <td class="tm">{{ c.source_count }}</td>
+                <td class="tm">{{ c.import_count }}</td>
+                <td>
+                    {% if c.last_import %}
+                    <span class="ts">{{ c.last_import|date:"Y-m-d" }}</span>
+                    {% else %}
+                    <span class="ts">—</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <span class="st st-{% if c.status == 'current' %}ok{% elif c.status == 'pending' %}w{% elif c.status == 'failed' %}d{% else %}off{% endif %}">
+                        <span class="sd"></span>
+                        {% if c.status == 'current' %}Current{% elif c.status == 'pending' %}Pending{% elif c.status == 'failed' %}Failed{% else %}No data{% endif %}
+                    </span>
+                </td>
+                <td>
+                    {% if c.sla_pct != None %}
+                    <span style="font-size:.76rem;font-weight:600;color:{% if c.sla_pct >= 90 %}var(--accent){% elif c.sla_pct >= 70 %}var(--warning){% else %}var(--danger){% endif %}">
+                        {{ c.sla_pct }}%
+                    </span>
+                    {% else %}
+                    <span class="ts">&mdash;</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <span class="st st-i" style="font-size:.68rem;">
+                        <span class="sd"></span>{{ c.tenant.get_expected_frequency_display }}
+                    </span>
+                </td>
+                <td style="white-space:nowrap;">
+                    <a href="{% url 'accounts:tenant_settings' c.tenant.slug %}" class="btn-v2 btn-xs" style="text-decoration:none;" onclick="event.stopPropagation()" title="Client settings">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;vertical-align:-1px;margin-right:2px;"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                        Manage
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="padding:3rem;text-align:center;color:var(--i3);">
+        <div style="font-size:.88rem;font-weight:600;">No clients found</div>
+        <p style="font-size:.76rem;margin-top:.25rem;">{% if search %}Try a different search term.{% else %}Add your first client to get started.{% endif %}</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

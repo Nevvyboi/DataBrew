@@ -1,0 +1,1707 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang = "{{ LANGUAGE_CODE|default:'en' }}" data-theme = "light">
+<head>
+<meta charset = "UTF-8">
+<meta name = "viewport" content = "width=device-width, initial-scale=1.0">
+<meta name = "description" content = "{% trans "DataBrew turns raw POS exports, spreadsheets, and PDFs into fast, trusted revenue intelligence dashboards for restaurants, hotels, and retail chains." %}">
+<meta property = "og:title" content = "{% trans "DataBrew — Turn Raw Data Into Revenue Intelligence" %}">
+<meta property = "og:description" content = "{% trans "Turn messy sales data into clear dashboards your whole team can use." %}">
+<meta property = "og:type" content = "website">
+<meta name = "robots" content = "index, follow">
+<title>{% trans "DataBrew — Turn Raw Data Into Revenue Intelligence" %}</title>
+<link rel="icon" id="dynFavicon" type="image/png" href="{% static 'img/brand-icon.png' %}">
+<link rel = "preconnect" href = "https://fonts.googleapis.com">
+<link rel = "preconnect" href = "https://fonts.gstatic.com" crossorigin>
+<link href = "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel = "stylesheet">
+<style>
+
+:root {
+  --brand: #e8740c;
+  --brand-hover: #f58a22;
+  --brand-soft: rgba(232,116,12,.12);
+  --brand-glow: rgba(232,116,12,.25);
+  --accent: #2cb67d;
+  --accent-soft: rgba(44,182,125,.1);
+  --r1: 8px;
+  --r2: 12px;
+  --r3: 16px;
+  --r4: 24px;
+  --transition: .35s cubic-bezier(.4,0,.2,1);
+}
+[data-theme = "light"] {
+  --bg-0: #f8f7f4;
+  --bg-1: #ffffff;
+  --bg-2: #f2f1ee;
+  --bg-3: #e8e7e2;
+  --bg-4: #dcdbd6;
+  --edge-0: #e2e1dc;
+  --edge-1: #d4d3cc;
+  --edge-2: #c0bfb8;
+  --ink-0: #1a1a1a;
+  --ink-1: #3a3a3a;
+  --ink-2: #6a6a6a;
+  --ink-3: #9a9a9a;
+  --ink-4: #c0c0c0;
+  --glass: rgba(255,255,255,.85);
+  --glass-border: rgba(0,0,0,.06);
+  --card-shadow: 0 8px 32px rgba(0,0,0,.08);
+}
+[data-accent = "blue"] {
+  --brand: #3b82f6;
+  --brand-hover: #60a5fa;
+  --brand-soft: rgba(59,130,246,.12);
+  --brand-glow: rgba(59,130,246,.25);
+}
+[data-accent = "emerald"] {
+  --brand: #10b981;
+  --brand-hover: #34d399;
+  --brand-soft: rgba(16,185,129,.12);
+  --brand-glow: rgba(16,185,129,.25);
+}
+[data-accent = "violet"] {
+  --brand: #8b5cf6;
+  --brand-hover: #a78bfa;
+  --brand-soft: rgba(139,92,246,.12);
+  --brand-glow: rgba(139,92,246,.25);
+}
+[data-accent = "rose"] {
+  --brand: #f43f5e;
+  --brand-hover: #fb7185;
+  --brand-soft: rgba(244,63,94,.12);
+  --brand-glow: rgba(244,63,94,.25);
+}
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body {
+  font-family: 'Instrument Sans',sans-serif;
+  background: var(--bg-0);
+  color: var(--ink-0);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  transition: background var(--transition),color var(--transition);
+}
+code { font-family: 'IBM Plex Mono',monospace; }
+::selection { background: var(--brand-soft); color: var(--brand); }
+a { color: inherit; text-decoration: none; }
+
+
+/* NAV */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding: 1rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--glass);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--glass-border);
+  transition: all var(--transition);
+}
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+.nav-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg,var(--brand),var(--brand-hover));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px var(--brand-glow);
+  transition: box-shadow var(--transition);
+}
+.nav-logo svg { width: 19px; height: 19px; }
+.nav-wordmark {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -.03em;
+}
+.nav-wordmark span { color: var(--brand); }
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+.nav-links a {
+  font-size: .85rem;
+  font-weight: 500;
+  color: var(--ink-2);
+  transition: color .2s;
+  position: relative;
+}
+.nav-links a:hover { color: var(--ink-0); }
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--brand);
+  border-radius: 1px;
+  transform: scaleX(0);
+  transition: transform .25s;
+}
+.nav-links a:hover::after { transform: scaleX(1); }
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+.settings-trigger {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--edge-1);
+  background: var(--bg-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 20;
+  transition: all .25s;
+}
+.settings-trigger:hover { border-color: var(--brand); background: var(--bg-1); }
+.settings-trigger.open { border-color: var(--brand); background: var(--bg-1); }
+.settings-trigger svg {
+  width: 18px;
+  height: 18px;
+  stroke: var(--ink-2);
+  transition: stroke .25s,transform .4s;
+}
+.settings-trigger:hover svg { stroke: var(--ink-0); }
+.settings-trigger.open svg { stroke: var(--brand); transform: rotate(60deg); }
+.settings-panel {
+  position: fixed;
+  top: 4.2rem;
+  right: 2rem;
+  background: var(--bg-2);
+  border: 1px solid var(--edge-0);
+  border-radius: var(--r3);
+  padding: 1rem 1.25rem;
+  z-index: 119;
+  min-width: 200px;
+  box-shadow: 0 12px 40px rgba(0,0,0,.25);
+  opacity: 0;
+  transform: translateY(-8px) scale(.96);
+  pointer-events: none;
+  transition: all .25s ease;
+}
+.settings-panel.open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.settings-label {
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: .6rem;
+}
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.settings-row:last-child { margin-bottom: 0; }
+.theme-switch {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.theme-switch-label {
+  font-size: .82rem;
+  font-weight: 500;
+  color: var(--ink-1);
+}
+.theme-switch-track {
+  width: 46px;
+  height: 24px;
+  border-radius: 12px;
+  border: 1px solid var(--edge-1);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 0 2px;
+  transition: all var(--transition);
+}
+[data-theme = "light"] .theme-switch-track { background: #d4d3cc; border-color: #c0bfb8; }
+.theme-switch-track:hover { border-color: var(--brand); }
+.theme-switch-knob {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .6rem;
+  transition: transform var(--transition),background var(--transition);
+  pointer-events: none;
+}
+[data-theme="light"] .theme-switch-knob {
+  transform: translateX(22px);
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,.15);
+}
+.accent-row { display: flex; gap: .5rem; }
+.accent-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2.5px solid transparent;
+  cursor: pointer;
+  transition: all .25s;
+  position: relative;
+}
+.accent-dot:hover { transform: scale(1.15); }
+.accent-dot.active { border-color: var(--ink-0); transform: scale(1.1); }
+.accent-dot.active::after {
+  content: '\2713';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .6rem;
+  font-weight: 700;
+  color: #fff;
+}
+.accent-dot[data-accent = "orange"] { background: #e8740c; }
+.accent-dot[data-accent = "blue"] { background: #3b82f6; }
+.accent-dot[data-accent = "emerald"] { background: #10b981; }
+.accent-dot[data-accent = "violet"] { background: #8b5cf6; }
+.accent-dot[data-accent = "rose"] { background: #f43f5e; }
+.lang-picker { position: relative; }
+.lang-btn {
+  display: flex; align-items: center; gap: .45rem;
+  padding: .35rem .6rem; border-radius: var(--r1);
+  border: 1px solid var(--edge-1); background: var(--bg-2);
+  color: var(--ink-0); font-size: .78rem; font-weight: 500;
+  cursor: pointer; transition: all .2s;
+}
+.lang-btn:hover { border-color: var(--brand); }
+.lang-btn .lang-flag { width: 20px; height: 14px; border-radius: 2px; flex-shrink: 0; overflow: hidden; box-shadow: 0 0 0 1px rgba(0,0,0,.1); }
+.lang-btn .lang-chev { font-size: .55rem; color: var(--ink-3); transition: transform .2s; margin-left: .1rem; }
+.lang-picker.open .lang-chev { transform: rotate(180deg); }
+.lang-drop {
+  position: absolute; top: calc(100% + 6px); right: 0;
+  min-width: 140px; background: var(--bg-2); border: 1px solid var(--edge-1);
+  border-radius: var(--r2); box-shadow: 0 8px 24px rgba(0,0,0,.18);
+  opacity: 0; transform: translateY(-6px); pointer-events: none;
+  transition: all .2s; z-index: 10; overflow: hidden;
+}
+.lang-picker.open .lang-drop { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.lang-opt {
+  display: flex; align-items: center; gap: .5rem;
+  padding: .5rem .75rem; font-size: .78rem; font-weight: 500;
+  color: var(--ink-1); cursor: pointer; transition: all .15s;
+}
+.lang-opt:hover { background: var(--bg-3); color: var(--ink-0); }
+.lang-opt.on { color: var(--brand); font-weight: 600; }
+.lang-opt .lang-flag { width: 20px; height: 14px; border-radius: 2px; flex-shrink: 0; overflow: hidden; box-shadow: 0 0 0 1px rgba(0,0,0,.1); }
+.lang-opt .lang-check { margin-left: auto; font-size: .65rem; opacity: 0; }
+.lang-opt.on .lang-check { opacity: 1; color: var(--brand); }
+.btn-login {
+  padding: .55rem 1.25rem;
+  border-radius: var(--r2);
+  border: 1px solid var(--edge-1);
+  background: transparent;
+  color: var(--ink-0);
+  font-size: .85rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all .25s;
+}
+.btn-login:hover { border-color: var(--brand); color: var(--brand); }
+
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8rem 2rem 4rem;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: .03;
+  pointer-events: none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: .3;
+  animation: orbFloat 14s ease-in-out infinite;
+  pointer-events: none;
+}
+[data-theme = "light"] .orb { opacity: .15; }
+.orb-1 {
+  width: 400px;
+  height: 400px;
+  background: var(--brand);
+  top: -100px;
+  right: 10%;
+}
+.orb-2 {
+  width: 300px;
+  height: 300px;
+  background: #2cb67d;
+  bottom: 10%;
+  left: -50px;
+  animation-delay: -5s;
+}
+.orb-3 {
+  width: 350px;
+  height: 350px;
+  background: #7c5bf5;
+  bottom: -80px;
+  right: -50px;
+  animation-delay: -9s;
+}
+@keyframes orbFloat { 0%,100%{transform: translate(0,0) scale(1); }
+33% { transform: translate(25px,-35px) scale(1.05); }
+66% { transform: translate(-20px,25px) scale(.95); }
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .4rem 1rem;
+  border-radius: 99px;
+  background: var(--brand-soft);
+  border: 1px solid rgba(232,116,12,.15);
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--brand);
+  margin-bottom: 2rem;
+  animation: fadeUp .6s ease both;
+}
+.hero-badge .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand);
+  animation: pulse 2s ease infinite;
+}
+@keyframes pulse { 0%,100%{opacity: 1; }
+50% { opacity: .4; }
+}
+@keyframes fadeUp { from{opacity: 0; transform: translateY(16px); }
+to { opacity: 1; transform: translateY(0); }
+}
+.hero h1 {
+  font-family: 'Newsreader',serif;
+  font-size: clamp(2.5rem,5.5vw,4.2rem);
+  font-weight: 600;
+  letter-spacing: -.04em;
+  line-height: 1.1;
+  max-width: 800px;
+  margin-bottom: 1.5rem;
+  animation: fadeUp .6s ease .1s both;
+}
+.hero h1 em { font-style: italic; color: var(--brand); }
+.hero-sub {
+  font-size: clamp(1rem,1.8vw,1.2rem);
+  color: var(--ink-2);
+  max-width: 560px;
+  line-height: 1.7;
+  margin-bottom: 3rem;
+  animation: fadeUp .6s ease .2s both;
+}
+
+
+/* HERO LIVE COUNTERS */
+.hero-counters {
+  display: flex;
+  gap: 3rem;
+  animation: fadeUp .6s ease .3s both;
+  margin-bottom: 2rem;
+}
+.hero-counter { text-align: center; }
+.hero-counter-val {
+  font-family: 'Newsreader',serif;
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--brand);
+  letter-spacing: -.02em;
+}
+.hero-counter-label {
+  font-size: .7rem;
+  color: var(--ink-3);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  margin-top: .1rem;
+}
+.scroll-hint {
+  position: absolute;
+  bottom: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .4rem;
+  color: var(--ink-3);
+  font-size: .7rem;
+  font-weight: 500;
+  letter-spacing: .05em;
+  animation: fadeUp .6s ease .5s both;
+}
+.scroll-arrow {
+  width: 20px;
+  height: 20px;
+  border-right: 2px solid var(--ink-3);
+  border-bottom: 2px solid var(--ink-3);
+  transform: rotate(45deg);
+  animation: scrollBounce 2s ease infinite;
+}
+@keyframes scrollBounce { 0%,100%{transform: rotate(45deg) translate(0); }
+50% { transform: rotate(45deg) translate(4px,4px); }
+}
+
+
+/* INDUSTRY MARQUEE */
+.marquee-section {
+  padding: 2.5rem 0;
+  border-top: 1px solid var(--edge-0);
+  border-bottom: 1px solid var(--edge-0);
+  overflow: hidden;
+  position: relative;
+}
+.marquee-section::before,.marquee-section::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 120px;
+  z-index: 2;
+  pointer-events: none;
+}
+.marquee-section::before { left: 0; background: linear-gradient(90deg,var(--bg-0),transparent); }
+.marquee-section::after { right: 0; background: linear-gradient(-90deg,var(--bg-0),transparent); }
+[data-theme="light"] .marquee-section::before { background: linear-gradient(90deg,var(--bg-0),transparent); }
+[data-theme="light"] .marquee-section::after { background: linear-gradient(-90deg,var(--bg-0),transparent); }
+.marquee-track {
+  display: flex;
+  gap: 1.25rem;
+  animation: marquee 40s linear infinite;
+  width: max-content;
+}
+.marquee-tag {
+  padding: .5rem 1.15rem;
+  border-radius: 99px;
+  font-size: .8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid var(--edge-1);
+  color: var(--ink-1);
+  background: var(--bg-1);
+  transition: all var(--transition);
+  flex-shrink: 0;
+}
+.marquee-tag.brand {
+  background: var(--brand-soft);
+  border-color: rgba(232,116,12,.15);
+  color: var(--brand);
+}
+.marquee-tag.accent {
+  background: var(--accent-soft);
+  border-color: rgba(44,182,125,.15);
+  color: var(--accent);
+}
+@keyframes marquee { 0%{transform: translateX(0); }
+100% { transform: translateX(-50%); }
+}
+
+
+/* BEFORE/AFTER */
+.ba-section {
+  padding: 6rem 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.ba-grid {
+  display: grid;
+  grid-template-columns: 1fr 60px 1fr;
+  align-items: center;
+  gap: 0;
+  margin-top: 3rem;
+}
+.ba-card {
+  border-radius: var(--r3);
+  overflow: hidden;
+  border: 1px solid var(--edge-0);
+  transition: all .3s;
+}
+.ba-card-header {
+  padding: .65rem 1rem;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--edge-0);
+}
+.ba-before .ba-card-header { background: rgba(229,83,75,.08); color: #e5534b; }
+.ba-after .ba-card-header { background: var(--accent-soft); color: var(--accent); }
+.ba-card-body {
+  padding: 1.25rem;
+  background: var(--bg-1);
+  min-height: 220px;
+  font-family: 'IBM Plex Mono',monospace;
+  font-size: .68rem;
+  line-height: 1.9;
+  color: var(--ink-2);
+}
+.ba-before .ba-card-body { position: relative; }
+.ba-line { display: flex; gap: .5rem; }
+.ba-line .col {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ba-line.bad {
+  color: #e5534b;
+  text-decoration: line-through;
+  opacity: .5;
+}
+.ba-line.dup { color: var(--ink-3); font-style: italic; }
+.ba-line.gap { color: var(--ink-4); }
+.ba-line.gap .col:nth-child(3) { color: #e5534b; font-weight: 600; }
+.ba-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  color: var(--brand);
+  font-weight: 700;
+}
+.ba-after .ba-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+}
+.ba-clean-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .5rem .75rem;
+  border-radius: var(--r1);
+  background: var(--bg-2);
+  border: 1px solid var(--edge-0);
+  font-family: 'Instrument Sans',sans-serif;
+  font-size: .78rem;
+  transition: all var(--transition);
+}
+.ba-clean-name { font-weight: 600; color: var(--ink-0); }
+.ba-clean-cat { font-size: .68rem; color: var(--ink-2); }
+.ba-clean-val {
+  font-weight: 700;
+  color: var(--accent);
+  font-family: 'IBM Plex Mono',monospace;
+  font-size: .75rem;
+}
+.ba-tag {
+  display: inline-block;
+  padding: .15rem .45rem;
+  border-radius: 4px;
+  font-size: .6rem;
+  font-weight: 600;
+  margin-left: .5rem;
+}
+.ba-tag.mapped { background: var(--accent-soft); color: var(--accent); }
+.ba-tag.validated { background: var(--brand-soft); color: var(--brand); }
+
+
+/* SECTION */
+.section {
+  padding: 6rem 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.section-label {
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--brand);
+  margin-bottom: .75rem;
+}
+.section-title {
+  font-family: 'Newsreader',serif;
+  font-size: clamp(1.8rem,3.5vw,2.6rem);
+  font-weight: 600;
+  letter-spacing: -.03em;
+  line-height: 1.15;
+  margin-bottom: 1rem;
+}
+.section-title em { font-style: italic; color: var(--brand); }
+.section-desc {
+  font-size: 1.05rem;
+  color: var(--ink-2);
+  max-width: 540px;
+  line-height: 1.7;
+  margin-bottom: 3.5rem;
+}
+
+
+/* FEATURES */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 1.25rem;
+}
+.feature-card {
+  padding: 1.75rem;
+  border-radius: var(--r3);
+  background: var(--bg-1);
+  border: 1px solid var(--edge-0);
+  transition: all .3s;
+  position: relative;
+  overflow: hidden;
+}
+.feature-card:hover {
+  border-color: var(--edge-2);
+  transform: translateY(-4px);
+  box-shadow: var(--card-shadow);
+}
+.feature-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg,var(--brand),var(--accent));
+  opacity: 0;
+  transition: opacity .3s;
+}
+.feature-card:hover::before { opacity: 1; }
+.feature-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r2);
+  background: var(--brand-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.25rem;
+  font-size: 1.2rem;
+}
+.feature-card h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: .5rem;
+}
+.feature-card p {
+  font-size: .85rem;
+  color: var(--ink-2);
+  line-height: 1.65;
+}
+
+
+/* PIPELINE */
+.pipeline {
+  padding: 6rem 2rem;
+  background: var(--bg-1);
+  border-top: 1px solid var(--edge-0);
+  border-bottom: 1px solid var(--edge-0);
+  transition: all var(--transition);
+}
+.pipeline-inner { max-width: 1100px; margin: 0 auto; }
+.pipeline-steps {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 1.5rem;
+  margin-top: 3.5rem;
+  position: relative;
+}
+.pipeline-steps::before {
+  content: '';
+  position: absolute;
+  top: 36px;
+  left: calc(12.5% + 12px);
+  right: calc(12.5% + 12px);
+  height: 2px;
+  background: var(--edge-1);
+}
+.step {
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+.step-num {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  margin: 0 auto 1.25rem;
+  background: var(--bg-2);
+  border: 2px solid var(--edge-1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'IBM Plex Mono',monospace;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--brand);
+  transition: all .3s;
+}
+.step:hover .step-num {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  box-shadow: 0 0 24px var(--brand-glow);
+}
+.step h4 {
+  font-size: .95rem;
+  font-weight: 700;
+  margin-bottom: .35rem;
+}
+.step p {
+  font-size: .82rem;
+  color: var(--ink-2);
+  line-height: 1.6;
+  max-width: 200px;
+  margin: 0 auto;
+}
+
+
+/* METRICS */
+.metrics {
+  padding: 6rem 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 1.25rem;
+  margin-top: 3rem;
+}
+.metric-card {
+  padding: 1.5rem;
+  border-radius: var(--r3);
+  background: var(--bg-1);
+  border: 1px solid var(--edge-0);
+  transition: all .3s;
+  text-align: center;
+}
+.metric-card:hover { border-color: var(--edge-2); box-shadow: var(--card-shadow); }
+.metric-val {
+  font-family: 'Newsreader',serif;
+  font-size: 2.2rem;
+  font-weight: 600;
+  color: var(--brand);
+  letter-spacing: -.02em;
+  margin-bottom: .25rem;
+}
+.metric-label {
+  font-size: .75rem;
+  color: var(--ink-2);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.metric-change {
+  display: inline-flex;
+  align-items: center;
+  gap: .2rem;
+  font-size: .72rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin-top: .5rem;
+}
+
+
+/* PREVIEW */
+.preview {
+  padding: 6rem 2rem;
+  background: var(--bg-1);
+  border-top: 1px solid var(--edge-0);
+  border-bottom: 1px solid var(--edge-0);
+  transition: all var(--transition);
+}
+.preview-inner { max-width: 1100px; margin: 0 auto; }
+.preview-window {
+  margin-top: 3rem;
+  border-radius: var(--r4);
+  overflow: hidden;
+  border: 1px solid var(--edge-0);
+  background: var(--bg-2);
+  box-shadow: 0 24px 80px rgba(0,0,0,.2);
+}
+.preview-toolbar {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .75rem 1.25rem;
+  background: var(--bg-3);
+  border-bottom: 1px solid var(--edge-0);
+}
+.preview-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.preview-dot:nth-child(1) { background: #e5534b; }
+.preview-dot:nth-child(2) { background: #e8a62e; }
+.preview-dot:nth-child(3) { background: #2cb67d; }
+.preview-url {
+  flex: 1;
+  text-align: center;
+  font-size: .72rem;
+  color: var(--ink-3);
+  font-family: 'IBM Plex Mono',monospace;
+}
+.preview-body {
+  padding: 2rem;
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 1.5rem;
+  min-height: 380px;
+}
+.preview-sidebar {
+  border-right: 1px solid var(--edge-0);
+  padding-right: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+}
+.preview-sidebar-item {
+  padding: .55rem .75rem;
+  border-radius: var(--r1);
+  font-size: .75rem;
+  font-weight: 500;
+  color: var(--ink-2);
+  cursor: default;
+}
+.preview-sidebar-item.active {
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-weight: 600;
+}
+.preview-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.preview-kpis {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 1rem;
+}
+.preview-kpi {
+  padding: 1rem;
+  border-radius: var(--r2);
+  background: var(--bg-1);
+  border: 1px solid var(--edge-0);
+}
+.preview-kpi-label {
+  font-size: .65rem;
+  color: var(--ink-3);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.preview-kpi-val {
+  font-family: 'Newsreader',serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-top: .25rem;
+}
+.preview-kpi-change {
+  font-size: .68rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin-top: .15rem;
+}
+.preview-chart {
+  flex: 1;
+  border-radius: var(--r2);
+  background: var(--bg-1);
+  border: 1px solid var(--edge-0);
+  padding: 1.25rem;
+  overflow: hidden;
+}
+.preview-chart-title {
+  font-size: .72rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  margin-bottom: 1rem;
+}
+.chart-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 120px;
+}
+.chart-bar {
+  flex: 1;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(to top,var(--brand),var(--brand-hover));
+  opacity: .7;
+  transition: opacity .3s;
+  animation: barGrow .8s ease both;
+}
+.chart-bar:hover { opacity: 1; }
+@keyframes barGrow { from{height: 0 !important; }
+}
+.chart-bar:nth-child(1) { height: 45%; }
+.chart-bar:nth-child(2) { height: 68%; }
+.chart-bar:nth-child(3) { height: 82%; }
+.chart-bar:nth-child(4) { height: 55%; }
+.chart-bar:nth-child(5) { height: 91%; }
+.chart-bar:nth-child(6) { height: 73%; }
+.chart-bar:nth-child(7) { height: 60%; }
+.chart-bar:nth-child(8) { height: 95%; }
+.chart-bar:nth-child(9) { height: 78%; }
+.chart-bar:nth-child(10) { height: 64%; }
+.chart-bar:nth-child(11) { height: 85%; }
+.chart-bar:nth-child(12) { height: 70%; }
+
+
+/* FAQ */
+.faq-section {
+  padding: 6rem 2rem;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.faq-item { border-bottom: 1px solid var(--edge-0); transition: border var(--transition); }
+.faq-q {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 0;
+  cursor: pointer;
+  gap: 1rem;
+  -webkit-tap-highlight-color: transparent;
+}
+.faq-q h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  transition: color .2s;
+}
+.faq-q:hover h4 { color: var(--brand); }
+.faq-chevron {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  stroke: var(--ink-3);
+  transition: transform .3s,stroke .3s;
+}
+.faq-item.open .faq-chevron { transform: rotate(180deg); stroke: var(--brand); }
+.faq-a {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .4s ease,padding .4s ease;
+  padding: 0 0;
+}
+.faq-item.open .faq-a { max-height: 300px; padding: 0 0 1.25rem; }
+.faq-a p {
+  font-size: .9rem;
+  color: var(--ink-2);
+  line-height: 1.7;
+}
+
+
+/* TESTIMONIALS CAROUSEL */
+.testimonial-section {
+  padding: 6rem 2rem;
+  max-width: 800px;
+  margin: 0 auto;
+  text-align: center;
+  position: relative;
+}
+.testimonial-track { overflow: hidden; }
+.testimonial-slides { display: flex; transition: transform .5s cubic-bezier(.4,0,.2,1); }
+.testimonial-slide { min-width: 100%; padding: 0 1rem; }
+.testimonial-quote {
+  font-family: 'Newsreader',serif;
+  font-size: clamp(1.2rem,2.3vw,1.65rem);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.55;
+  color: var(--ink-1);
+  margin-bottom: 1.5rem;
+}
+.testimonial-quote span {
+  color: var(--brand);
+  font-style: normal;
+  font-weight: 600;
+}
+.testimonial-author {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+.testimonial-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg,var(--brand-soft),var(--accent-soft));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--brand);
+}
+.testimonial-info { text-align: left; }
+.testimonial-name { font-weight: 700; font-size: .85rem; }
+.testimonial-role { font-size: .75rem; color: var(--ink-2); }
+.testi-dots {
+  display: flex;
+  gap: .4rem;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+.testi-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-4);
+  cursor: pointer;
+  transition: all .25s;
+}
+.testi-dot.on {
+  background: var(--brand);
+  width: 24px;
+  border-radius: 4px;
+}
+
+
+/* CTA */
+.cta {
+  padding: 6rem 2rem;
+  text-align: center;
+  background: var(--bg-1);
+  border-top: 1px solid var(--edge-0);
+  position: relative;
+  overflow: hidden;
+  transition: all var(--transition);
+}
+.cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center,var(--brand-soft) 0%,transparent 70%);
+  opacity: .5;
+  pointer-events: none;
+}
+.cta-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 600px;
+  margin: 0 auto;
+}
+.cta h2 {
+  font-family: 'Newsreader',serif;
+  font-size: clamp(1.8rem,3.5vw,2.5rem);
+  font-weight: 600;
+  letter-spacing: -.03em;
+  margin-bottom: 1rem;
+}
+.cta h2 em { font-style: italic; color: var(--brand); }
+.cta p {
+  font-size: 1.05rem;
+  color: var(--ink-2);
+  margin-bottom: 2.5rem;
+  line-height: 1.7;
+}
+.btn-cta-large {
+  display: inline-block;
+  padding: .85rem 2.5rem;
+  border-radius: var(--r2);
+  background: var(--brand);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: inherit;
+  border: none;
+  cursor: pointer;
+  transition: all .25s;
+  box-shadow: 0 6px 24px var(--brand-glow);
+}
+.btn-cta-large:hover {
+  background: var(--brand-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px var(--brand-glow);
+}
+
+
+/* FLOATING CTA PILL */
+.float-cta {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  z-index: 90;
+  padding: .65rem 1.75rem;
+  border-radius: 99px;
+  background: var(--brand);
+  color: #fff;
+  font-size: .85rem;
+  font-weight: 600;
+  font-family: inherit;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 8px 32px var(--brand-glow),0 0 0 1px rgba(255,255,255,.1);
+  transition: all .4s cubic-bezier(.4,0,.2,1);
+  opacity: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.float-cta.visible {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+.float-cta:hover {
+  background: var(--brand-hover);
+  transform: translateX(-50%) translateY(-2px);
+  box-shadow: 0 12px 40px var(--brand-glow);
+}
+.float-cta svg { width: 16px; height: 16px; }
+
+
+/* MODAL */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s ease;
+}
+.modal-overlay.open { opacity: 1; pointer-events: auto; }
+.modal {
+  background: var(--bg-1);
+  border: 1px solid var(--edge-0);
+  border-radius: var(--r4);
+  padding: 2rem 2.25rem;
+  width: 90%;
+  max-width: 480px;
+  position: relative;
+  transform: translateY(16px) scale(.97);
+  transition: all .3s ease;
+  box-shadow: 0 24px 80px rgba(0,0,0,.3);
+}
+.modal-overlay.open .modal { transform: translateY(0) scale(1); }
+.modal-close {
+  position: absolute;
+  top: .85rem;
+  right: .85rem;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid var(--edge-1);
+  background: var(--bg-2);
+  color: var(--ink-2);
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .2s;
+  line-height: 1;
+}
+.modal-close:hover { border-color: var(--brand); color: var(--brand); }
+.modal-header { text-align: center; margin-bottom: 1.5rem; }
+.modal-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: linear-gradient(135deg,var(--brand),var(--brand-hover));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto .6rem;
+  box-shadow: 0 4px 16px var(--brand-glow);
+}
+.modal-header h3 {
+  font-family: 'Newsreader',serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  margin-bottom: .2rem;
+}
+.modal-header p { font-size: .82rem; color: var(--ink-2); }
+.modal-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .75rem;
+}
+.modal-field { margin-bottom: .85rem; }
+.modal-field label {
+  display: block;
+  font-size: .72rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  margin-bottom: .3rem;
+  letter-spacing: .02em;
+}
+.modal-field input,.modal-field textarea {
+  width: 100%;
+  padding: .6rem .85rem;
+  border-radius: var(--r2);
+  border: 1px solid var(--edge-0);
+  background: var(--bg-2);
+  color: var(--ink-0);
+  font-family: inherit;
+  font-size: .85rem;
+  outline: none;
+  transition: all .2s;
+}
+.modal-field input:focus,.modal-field textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+.modal-field input::placeholder,.modal-field textarea::placeholder { color: var(--ink-3); }
+.modal-field textarea { resize: vertical; min-height: 52px; }
+.btn-modal-submit {
+  width: 100%;
+  padding: .8rem 1.5rem;
+  border-radius: var(--r2);
+  background: var(--brand);
+  color: #fff;
+  font-size: .92rem;
+  font-weight: 600;
+  font-family: inherit;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all .25s;
+  box-shadow: 0 4px 16px var(--brand-glow);
+  margin-top: .5rem;
+}
+.btn-modal-submit:hover { background: var(--brand-hover); transform: translateY(-1px); }
+.btn-modal-submit.loading { pointer-events: none; opacity: .85; }
+.btn-modal-submit.loading .btn-text { opacity: 0; }
+.modal-spinner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: auto;
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(255,255,255,.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  opacity: 0;
+}
+.btn-modal-submit.loading .modal-spinner { opacity: 1; animation: spin .6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.modal-note {
+  text-align: center;
+  font-size: .72rem;
+  color: var(--ink-3);
+  margin-top: .75rem;
+}
+.modal-success-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1rem;
+}
+
+
+/* FOOTER */
+.footer { padding: 3rem 2rem; border-top: 1px solid var(--edge-0); }
+.footer-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.footer-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: linear-gradient(135deg,var(--brand),var(--brand-hover));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.footer-logo svg { width: 14px; height: 14px; }
+.footer-name { font-weight: 700; font-size: .9rem; }
+.footer-name span { color: var(--brand); }
+.footer-copy { font-size: .75rem; color: var(--ink-3); }
+.footer-links { display: flex; gap: 1.5rem; }
+.footer-links a {
+  font-size: .8rem;
+  color: var(--ink-2);
+  transition: color .2s;
+}
+.footer-links a:hover { color: var(--brand); }
+
+
+/* REVEAL */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: all .6s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: .1s; }
+.reveal-delay-2 { transition-delay: .2s; }
+.reveal-delay-3 { transition-delay: .3s; }
+
+
+/* RESPONSIVE */
+@media(max-width:900px) { .nav-links{display: none; }
+.features-grid { grid-template-columns: 1fr; }
+.pipeline-steps { grid-template-columns: repeat(2,1fr); }
+.pipeline-steps::before { display: none; }
+.metrics-grid { grid-template-columns: repeat(2,1fr); }
+.preview-body { grid-template-columns: 1fr; }
+.preview-sidebar { display: none; }
+.preview-kpis { grid-template-columns: 1fr; }
+.footer-inner {
+  flex-direction: column;
+  gap: 1.5rem;
+  text-align: center;
+}
+.footer-links { justify-content: center; }
+.ba-grid { grid-template-columns: 1fr; gap: 1rem; }
+.ba-arrow { transform: rotate(90deg); }
+.hero-counters { gap: 2rem; }
+}
+@media(max-width:600px) { .pipeline-steps{grid-template-columns: 1fr; }
+.metrics-grid { grid-template-columns: 1fr; }
+.hero-counters { flex-direction: column; gap: 1rem; }
+.modal-row { grid-template-columns: 1fr; }
+}
+
+</style>
+</head>
+<body>
+<!-- NAV -->
+<nav class = "nav">
+  <div class = "nav-brand"><div class = "nav-logo"><svg viewBox = "0 0 24 24" fill = "none" stroke = "#fff" stroke-width = "2" stroke-linecap = "round" stroke-linejoin = "round"><path d = "M18 8h1a4 4 0 0 1 0 8h-1"/><path d = "M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1 = "6" y1 = "1" x2 = "6" y2 = "4"/><line x1 = "10" y1 = "1" x2 = "10" y2 = "4"/><line x1 = "14" y1 = "1" x2 = "14" y2 = "4"/></svg></div><div class = "nav-wordmark">Data<span>Brew</span></div></div>
+  <div class = "nav-links"><a href = "#features">{% trans "Features" %}</a><a href = "#how-it-works">{% trans "How It Works" %}</a><a href = "#preview">{% trans "Dashboard" %}</a><a href = "#faq">{% trans "FAQ" %}</a></div>
+  <div class = "nav-actions">
+    <div class = "settings-trigger" id = "settingsTrigger" onclick = "toggleSettings()"><svg viewBox = "0 0 24 24" fill = "none" stroke = "currentColor" stroke-width = "2" stroke-linecap = "round" stroke-linejoin = "round"><circle cx = "12" cy = "12" r = "3"/><path d = "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+    <div class = "settings-panel" id = "settingsPanel">
+      <div><div class = "settings-label">{% trans "Accent" %}</div><div class = "accent-row"><div class = "accent-dot active" data-accent = "orange" onclick = "setAccent('orange')"></div><div class = "accent-dot" data-accent = "blue" onclick = "setAccent('blue')"></div><div class = "accent-dot" data-accent = "emerald" onclick = "setAccent('emerald')"></div><div class = "accent-dot" data-accent = "violet" onclick = "setAccent('violet')"></div><div class = "accent-dot" data-accent = "rose" onclick = "setAccent('rose')"></div></div></div>
+      <div style = "margin-top: .75rem;">
+        <div class = "settings-label">{% trans "Language" %}</div>
+        <div class = "lang-picker" id = "langPicker">
+          <div class = "lang-btn" onclick = "toggleLangPicker()">
+            <svg class = "lang-flag" viewBox = "0 0 60 40">{% if LANGUAGE_CODE == 'fr' %}<rect width="20" height="40" fill="#002395"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ED2939"/>{% elif LANGUAGE_CODE == 'it' %}<rect width="20" height="40" fill="#009246"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#CE2B37"/>{% else %}<rect width="60" height="40" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="7"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"/><rect x="25" width="10" height="40" fill="#fff"/><rect y="15" width="60" height="10" fill="#fff"/><rect x="27" width="6" height="40" fill="#C8102E"/><rect y="17" width="60" height="6" fill="#C8102E"/>{% endif %}</svg>
+            <span>{% if LANGUAGE_CODE == 'fr' %}Fran&ccedil;ais{% elif LANGUAGE_CODE == 'it' %}Italiano{% else %}English{% endif %}</span>
+            <span class = "lang-chev">&#9660;</span>
+          </div>
+          <div class = "lang-drop">
+            <div class = "lang-opt{% if LANGUAGE_CODE == 'en' %} on{% endif %}" onclick = "setLanguage('en')"><svg class = "lang-flag" viewBox = "0 0 60 40"><rect width="60" height="40" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="7"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"/><rect x="25" width="10" height="40" fill="#fff"/><rect y="15" width="60" height="10" fill="#fff"/><rect x="27" width="6" height="40" fill="#C8102E"/><rect y="17" width="60" height="6" fill="#C8102E"/></svg> English<span class = "lang-check">&#10003;</span></div>
+            <div class = "lang-opt{% if LANGUAGE_CODE == 'fr' %} on{% endif %}" onclick = "setLanguage('fr')"><svg class = "lang-flag" viewBox = "0 0 60 40"><rect width="20" height="40" fill="#002395"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ED2939"/></svg> Fran&ccedil;ais<span class = "lang-check">&#10003;</span></div>
+            <div class = "lang-opt{% if LANGUAGE_CODE == 'it' %} on{% endif %}" onclick = "setLanguage('it')"><svg class = "lang-flag" viewBox = "0 0 60 40"><rect width="20" height="40" fill="#009246"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#CE2B37"/></svg> Italiano<span class = "lang-check">&#10003;</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class = "btn-login" onclick = "window.location.href = '/login/'">{% trans "Sign In" %}</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class = "hero" id = "heroSection">
+  <div class = "orb orb-1"></div><div class = "orb orb-2"></div><div class = "orb orb-3"></div>
+  <div class = "hero-badge"><div class = "dot"></div>{% trans "Trusted by 120+ South African venues" %}</div>
+  <h1>{% trans "Turn raw data into" %}<br><em>{% trans "strategic foresight" %}</em></h1>
+  <p class = "hero-sub">{% trans "DataBrew ingests messy PDFs, spreadsheets, and POS exports from your venues — and transforms them into clean, actionable dashboards. Automatically." %}</p>
+  {% if not hide_homepage_stats %}
+  <div class = "hero-counters">
+    <div class = "hero-counter"><div class = "hero-counter-val" data-target = "120" data-suffix = "+">0</div><div class = "hero-counter-label">{% trans "Active Venues" %}</div></div>
+    <div class = "hero-counter"><div class = "hero-counter-val" data-target = "2400000" data-suffix = "" data-format = "abbr">0</div><div class = "hero-counter-label">{% trans "Records Processed" %}</div></div>
+    <div class = "hero-counter"><div class = "hero-counter-val" data-target = "99.7" data-suffix = "%" data-decimal = "1">0</div><div class = "hero-counter-label">{% trans "Data Accuracy" %}</div></div>
+  </div>
+  {% endif %}
+  <div class = "scroll-hint">{% trans "SCROLL" %}<div class = "scroll-arrow"></div></div>
+</section>
+
+<!-- INDUSTRY MARQUEE -->
+<section class = "marquee-section">
+  <div class = "marquee-track" id = "marqueeTrack">
+    <span class = "marquee-tag brand">🍽 {% trans "Restaurants" %}</span><span class = "marquee-tag accent">🏨 {% trans "Hotels" %}</span><span class = "marquee-tag">🛒 {% trans "Retail Chains" %}</span><span class = "marquee-tag brand">☕ {% trans "Coffee Shops" %}</span><span class = "marquee-tag accent">🍕 {% trans "QSR & Fast Food" %}</span><span class = "marquee-tag">🏪 {% trans "Convenience Stores" %}</span><span class = "marquee-tag brand">🍺 {% trans "Bars & Taverns" %}</span><span class = "marquee-tag accent">🎰 {% trans "Gaming Venues" %}</span><span class = "marquee-tag">🛍 {% trans "Liquor Stores" %}</span><span class = "marquee-tag brand">🍔 {% trans "Franchises" %}</span><span class = "marquee-tag accent">🏢 {% trans "Corporate Catering" %}</span><span class = "marquee-tag">📦 {% trans "Distributors" %}</span>
+    <span class = "marquee-tag brand">🍽 {% trans "Restaurants" %}</span><span class = "marquee-tag accent">🏨 {% trans "Hotels" %}</span><span class = "marquee-tag">🛒 {% trans "Retail Chains" %}</span><span class = "marquee-tag brand">☕ {% trans "Coffee Shops" %}</span><span class = "marquee-tag accent">🍕 {% trans "QSR & Fast Food" %}</span><span class = "marquee-tag">🏪 {% trans "Convenience Stores" %}</span><span class = "marquee-tag brand">🍺 {% trans "Bars & Taverns" %}</span><span class = "marquee-tag accent">🎰 {% trans "Gaming Venues" %}</span><span class = "marquee-tag">🛍 {% trans "Liquor Stores" %}</span><span class = "marquee-tag brand">🍔 {% trans "Franchises" %}</span><span class = "marquee-tag accent">🏢 {% trans "Corporate Catering" %}</span><span class = "marquee-tag">📦 {% trans "Distributors" %}</span>
+  </div>
+</section>
+
+<!-- BEFORE / AFTER -->
+<section class = "ba-section">
+  <div class = "section-label reveal">{% trans "The Difference" %}</div>
+  <h2 class = "section-title reveal">{% trans "From" %} <em>{% trans "this mess" %}</em> {% trans "to" %} <em>{% trans "this clarity" %}</em></h2>
+  <p class = "section-desc reveal">{% trans "Here's what happens to your data before it reaches your dashboard." %}</p>
+  <div class = "ba-grid reveal">
+    <div class = "ba-card ba-before">
+      <div class = "ba-card-header">⚠️ {% trans "What the raw data looks like" %}</div>
+      <div class = "ba-card-body">
+        <div class = "ba-line"><span class = "col">Grilled Chicken Burger</span><span class = "col">34</span><span class = "col">R 5,270.00</span></div>
+        <div class = "ba-line bad"><span class = "col">Griled Chkn Brgr</span><span class = "col">8</span><span class = "col">R 1,240.00</span></div>
+        <div class = "ba-line"><span class = "col">Caesar Salad (L)</span><span class = "col">22</span><span class = "col">R 2,860.00</span></div>
+        <div class = "ba-line gap"><span class = "col">Margherita Pizza 12"</span><span class = "col"></span><span class = "col">{% trans "MISSING" %}</span></div>
+        <div class = "ba-line dup"><span class = "col">Grilled Chicken Burger</span><span class = "col">34</span><span class = "col">R 5,270.00</span></div>
+        <div class = "ba-line"><span class = "col">Flat White</span><span class = "col">61</span><span class = "col">R 2,135.00</span></div>
+        <div class = "ba-line"><span class = "col">FW REG</span><span class = "col">19</span><span class = "col">R 665.00</span></div>
+      </div>
+    </div>
+    <div class = "ba-arrow">→</div>
+    <div class = "ba-card ba-after">
+      <div class = "ba-card-header">✅ {% trans "Into the insights that drive decisions" %}</div>
+      <div class = "ba-card-body">
+        <div class = "ba-clean-row"><div><span class = "ba-clean-name">Grilled Chicken Burger</span><span class = "ba-tag mapped">{% trans "Mains" %}</span></div><div class = "ba-clean-val">R 6,510.00</div></div>
+        <div class = "ba-clean-row"><div><span class = "ba-clean-name">Caesar Salad (Large)</span><span class = "ba-tag mapped">{% trans "Starters" %}</span></div><div class = "ba-clean-val">R 2,860.00</div></div>
+        <div class = "ba-clean-row"><div><span class = "ba-clean-name">Margherita Pizza 12"</span><span class = "ba-tag validated">{% trans "Flagged" %}</span></div><div class = "ba-clean-val">—</div></div>
+        <div class = "ba-clean-row"><div><span class = "ba-clean-name">Flat White</span><span class = "ba-tag mapped">{% trans "Beverages" %}</span></div><div class = "ba-clean-val">R 2,800.00</div></div>
+        <div style = "margin-top: .5rem; padding: .5rem .75rem; border-radius: var(--r1); background: var(--accent-soft); font-size: .72rem; font-weight: 600; color: var(--accent); text-align: center; ">{% trans "1 duplicate removed · 1 typo corrected · 2 aliases merged · 1 gap flagged" %}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class = "section" id = "features">
+  <div class = "section-label reveal">{% trans "What You Get" %}</div>
+  <h2 class = "section-title reveal">{% trans "Everything you need to" %} <em>{% trans "understand your business" %}</em></h2>
+  <p class = "section-desc reveal">{% trans "No more spreadsheet wrangling. No more guessing. Just clear, reliable data you can act on." %}</p>
+  <div class = "features-grid">
+    <div class = "feature-card reveal"><div class = "feature-icon">📥</div><h3>{% trans "Effortless Data Collection" %}</h3><p>{% trans "We connect to your existing POS, suppliers, and reporting systems. Send us anything — we handle the rest." %}</p></div>
+    <div class = "feature-card reveal reveal-delay-1"><div class = "feature-icon">🧹</div><h3>{% trans "Spotless Data Quality" %}</h3><p>{% trans "Duplicates, missing records, and inconsistencies are caught automatically — so you only ever see clean numbers." %}</p></div>
+    <div class = "feature-card reveal reveal-delay-2"><div class = "feature-icon">📊</div><h3>{% trans "Live Dashboards" %}</h3><p>{% trans "Sales trends, product rankings, location comparisons — all in real time on your branded analytics portal." %}</p></div>
+    <div class = "feature-card reveal reveal-delay-3"><div class = "feature-icon">📍</div><h3>{% trans "Multi-Location Insights" %}</h3><p>{% trans "Compare performance across branches, regions, and stores. See who's hitting targets and who needs attention." %}</p></div>
+    <div class = "feature-card reveal reveal-delay-1"><div class = "feature-icon">📋</div><h3>{% trans "One-Click Reports" %}</h3><p>{% trans "Export ready-made reports for stakeholders, investors, or internal reviews. Formatted and branded to your specs." %}</p></div>
+    <div class = "feature-card reveal reveal-delay-2"><div class = "feature-icon">🔒</div><h3>{% trans "Your Data, Your Access" %}</h3><p>{% trans "Role-based access means your team sees exactly what they need — nothing more, nothing less. Fully secure." %}</p></div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class = "pipeline" id = "how-it-works">
+  <div class = "pipeline-inner">
+    <div class = "section-label reveal">{% trans "How It Works" %}</div>
+    <h2 class = "section-title reveal">{% trans "From chaos to" %} <em>{% trans "clarity" %}</em> {% trans "in four steps" %}</h2>
+    <p class = "section-desc reveal">{% trans "You focus on running your business. We handle the data." %}</p>
+    <div class = "pipeline-steps">
+      <div class = "step reveal"><div class = "step-num">1</div><h4>{% trans "Connect" %}</h4><p>{% trans "We plug into your existing systems — POS, suppliers, spreadsheets. No changes on your side." %}</p></div>
+      <div class = "step reveal reveal-delay-1"><div class = "step-num">2</div><h4>{% trans "Clean" %}</h4><p>{% trans "Messy data gets standardised automatically. Duplicates, gaps, and errors are caught before you see them." %}</p></div>
+      <div class = "step reveal reveal-delay-2"><div class = "step-num">3</div><h4>{% trans "Analyse" %}</h4><p>{% trans "Your sales, products, and locations are broken down into clear trends and comparisons you can act on." %}</p></div>
+      <div class = "step reveal reveal-delay-3"><div class = "step-num">4</div><h4>{% trans "Deliver" %}</h4><p>{% trans "Log in to your branded dashboard anytime. Export reports, track targets, and share with your team." %}</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD PREVIEW -->
+<section class = "preview" id = "preview">
+  <div class = "preview-inner">
+    <div class = "section-label reveal">{% trans "Dashboard Preview" %}</div>
+    <h2 class = "section-title reveal">{% trans "See your data" %} <em>{% trans "come alive" %}</em></h2>
+    <p class = "section-desc reveal">{% trans "Every client gets their own branded analytics portal." %}</p>
+    <div class = "preview-window reveal">
+      <div class = "preview-toolbar"><div class = "preview-dot"></div><div class = "preview-dot"></div><div class = "preview-dot"></div><div class = "preview-url">app.databrew.works/dashboard/overview</div></div>
+      <div class = "preview-body">
+        <div class = "preview-sidebar"><div class = "preview-sidebar-item active">☕ {% trans "Overview" %}</div><div class = "preview-sidebar-item">📈 {% trans "Sales Trends" %}</div><div class = "preview-sidebar-item">🏷️ {% trans "Product Mix" %}</div><div class = "preview-sidebar-item">📍 {% trans "Locations" %}</div><div class = "preview-sidebar-item">📋 {% trans "Reports" %}</div><div class = "preview-sidebar-item">⚙️ {% trans "Settings" %}</div></div>
+        <div class = "preview-content">
+          <div class = "preview-kpis">
+            <div class = "preview-kpi"><div class = "preview-kpi-label">{% trans "Total Revenue" %}</div><div class = "preview-kpi-val">R 2.4M</div><div class = "preview-kpi-change">{% trans "↑ 12.3% vs last month" %}</div></div>
+            <div class = "preview-kpi"><div class = "preview-kpi-label">{% trans "Transactions" %}</div><div class = "preview-kpi-val">14,832</div><div class = "preview-kpi-change">{% trans "↑ 8.1% vs last month" %}</div></div>
+            <div class = "preview-kpi"><div class = "preview-kpi-label">{% trans "Avg Basket" %}</div><div class = "preview-kpi-val">R 162</div><div class = "preview-kpi-change">{% trans "↑ 3.7% vs last month" %}</div></div>
+          </div>
+          <div class = "preview-chart"><div class = "preview-chart-title">{% trans "Monthly Revenue — Last 12 Months" %}</div><div class = "chart-bars"><div class = "chart-bar" style = "animation-delay: .05s"></div><div class = "chart-bar" style = "animation-delay: .1s"></div><div class = "chart-bar" style = "animation-delay: .15s"></div><div class = "chart-bar" style = "animation-delay: .2s"></div><div class = "chart-bar" style = "animation-delay: .25s"></div><div class = "chart-bar" style = "animation-delay: .3s"></div><div class = "chart-bar" style = "animation-delay: .35s"></div><div class = "chart-bar" style = "animation-delay: .4s"></div><div class = "chart-bar" style = "animation-delay: .45s"></div><div class = "chart-bar" style = "animation-delay: .5s"></div><div class = "chart-bar" style = "animation-delay: .55s"></div><div class = "chart-bar" style = "animation-delay: .6s"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class = "testimonial-section">
+  <div class = "section-label reveal">{% trans "What Our Clients Say" %}</div>
+  <div class = "testimonial-track reveal">
+    <div class = "testimonial-slides" id = "testiSlides">
+      <div class = "testimonial-slide">
+        <p class = "testimonial-quote">&ldquo;{% trans "We used to spend <span>two full days</span> every month wrangling spreadsheets. DataBrew cut that to <span>under four hours</span> — and the data is more accurate than ever." %}&rdquo;</p>
+        <div class = "testimonial-author"><div class = "testimonial-avatar">JM</div><div class = "testimonial-info"><div class = "testimonial-name">James Mitchell</div><div class = "testimonial-role">{% trans "Operations Director, Flamebird Grill Co" %}</div></div></div>
+      </div>
+      <div class = "testimonial-slide">
+        <p class = "testimonial-quote">&ldquo;{% trans "Finally I can compare all <span>12 locations</span> side by side without waiting for someone to build a report. The dashboard just <span>works</span>." %}&rdquo;</p>
+        <div class = "testimonial-author"><div class = "testimonial-avatar">TN</div><div class = "testimonial-info"><div class = "testimonial-name">Thandi Nkosi</div><div class = "testimonial-role">{% trans "Regional Manager, Dros Restaurants" %}</div></div></div>
+      </div>
+      <div class = "testimonial-slide">
+        <p class = "testimonial-quote">&ldquo;{% trans "Our supplier data was a nightmare — <span>different formats every month</span>. DataBrew handles it all, and we never think about it anymore." %}&rdquo;</p>
+        <div class = "testimonial-author"><div class = "testimonial-avatar">RP</div><div class = "testimonial-info"><div class = "testimonial-name">Ruan Pieterse</div><div class = "testimonial-role">{% trans "Owner, Big Save Liquors" %}</div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class = "testi-dots"><div class = "testi-dot on" onclick = "goTesti(0)"></div><div class = "testi-dot" onclick = "goTesti(1)"></div><div class = "testi-dot" onclick = "goTesti(2)"></div></div>
+</section>
+
+<!-- FAQ -->
+<section class = "faq-section" id = "faq">
+  <div class = "section-label reveal">{% trans "Frequently Asked" %}</div>
+  <h2 class = "section-title reveal" style = "margin-bottom: 2.5rem; ">{% trans "Got questions?" %} <em>{% trans "We've got answers." %}</em></h2>
+  <div class = "faq-item reveal"><div class = "faq-q" onclick = "toggleFaq(this)"><h4>{% trans "What data formats do you accept?" %}</h4><svg class = "faq-chevron" viewBox = "0 0 24 24" fill = "none" stroke = "currentColor" stroke-width = "2.5" stroke-linecap = "round"><polyline points = "6 9 12 15 18 9"/></svg></div><div class = "faq-a"><p>{% trans "Everything. PDFs, Excel spreadsheets, CSV exports, POS system dumps — if it has numbers in it, we can work with it. We build custom parsers for each client so you never have to change how you do things." %}</p></div></div>
+  <div class = "faq-item reveal"><div class = "faq-q" onclick = "toggleFaq(this)"><h4>{% trans "How long does it take to get set up?" %}</h4><svg class = "faq-chevron" viewBox = "0 0 24 24" fill = "none" stroke = "currentColor" stroke-width = "2.5" stroke-linecap = "round"><polyline points = "6 9 12 15 18 9"/></svg></div><div class = "faq-a"><p>{% trans "Most clients are live within a week. We handle all the technical setup on our side — connecting to your data sources, building your extraction logic, and configuring your dashboard. You just send us your files and we take it from there." %}</p></div></div>
+  <div class = "faq-item reveal"><div class = "faq-q" onclick = "toggleFaq(this)"><h4>{% trans "Can my team access the dashboards?" %}</h4><svg class = "faq-chevron" viewBox = "0 0 24 24" fill = "none" stroke = "currentColor" stroke-width = "2.5" stroke-linecap = "round"><polyline points = "6 9 12 15 18 9"/></svg></div><div class = "faq-a"><p>{% trans "Absolutely. You get admin access to invite anyone on your team. You control who sees what — give managers full access, or limit staff to specific locations or reports only." %}</p></div></div>
+  <div class = "faq-item reveal"><div class = "faq-q" onclick = "toggleFaq(this)"><h4>{% trans "Is my data secure?" %}</h4><svg class = "faq-chevron" viewBox = "0 0 24 24" fill = "none" stroke = "currentColor" stroke-width = "2.5" stroke-linecap = "round"><polyline points = "6 9 12 15 18 9"/></svg></div><div class = "faq-a"><p>{% trans "Yes. Each client's data is completely isolated — no other company can ever see your numbers. We use encrypted connections, role-based access controls, and full audit logging on every action." %}</p></div></div>
+  <div class = "faq-item reveal"><div class = "faq-q" onclick = "toggleFaq(this)"><h4>{% trans "What does it cost?" %}</h4><svg class = "faq-chevron" viewBox = "0 0 24 24" fill = "none" stroke = "currentColor" stroke-width = "2.5" stroke-linecap = "round"><polyline points = "6 9 12 15 18 9"/></svg></div><div class = "faq-a"><p>{% trans "Pricing depends on the number of locations and data sources. Get in touch and we'll put together a plan that fits your business. No hidden fees, no lock-in contracts." %}</p></div></div>
+</section>
+
+<!-- CTA -->
+<section class = "cta"><div class = "cta-inner reveal">
+  <h2>{% trans "Ready to" %} <em>{% trans "brew" %}</em> {% trans "your data?" %}</h2>
+  <p>{% trans "Join 120+ South African venues already turning raw reports into revenue intelligence." %}</p>
+  <button class = "btn-cta-large" onclick = "openModal()">{% trans "Get Started" %}</button>
+</div></section>
+
+<!-- FLOATING CTA -->
+<button class = "float-cta" id = "floatCta" onclick = "openModal()"><svg viewBox = "0 0 24 24" fill = "none" stroke = "#fff" stroke-width = "2" stroke-linecap = "round" stroke-linejoin = "round"><path d = "M18 8h1a4 4 0 0 1 0 8h-1"/><path d = "M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1 = "6" y1 = "1" x2 = "6" y2 = "4"/><line x1 = "10" y1 = "1" x2 = "10" y2 = "4"/><line x1 = "14" y1 = "1" x2 = "14" y2 = "4"/></svg>{% trans "Get Started" %}</button>
+
+<!-- MODAL -->
+<div class = "modal-overlay" id = "modalOverlay" onclick = "if(event.target===this)closeModal()">
+  <div class = "modal">
+    <button class = "modal-close" onclick = "closeModal()">&times;</button>
+    <div class = "modal-header">
+      <div class = "modal-icon"><svg viewBox = "0 0 24 24" fill = "none" stroke = "#fff" stroke-width = "2" stroke-linecap = "round" stroke-linejoin = "round" width = "24" height = "24"><path d = "M18 8h1a4 4 0 0 1 0 8h-1"/><path d = "M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1 = "6" y1 = "1" x2 = "6" y2 = "4"/><line x1 = "10" y1 = "1" x2 = "10" y2 = "4"/><line x1 = "14" y1 = "1" x2 = "14" y2 = "4"/></svg></div>
+      <h3>{% trans "Let's brew something great" %}</h3>
+      <p>{% trans "Tell us a bit about your business and we'll reach out to get you set up." %}</p>
+    </div>
+    <div id = "modalForm">
+      <div class = "modal-row">
+        <div class = "modal-field"><label for = "contactName">{% trans "Your name" %}</label><input type = "text" id = "contactName" placeholder = "Sarah van der Merwe"></div>
+        <div class = "modal-field"><label for = "contactEmail">{% trans "Work email" %}</label><input type = "email" id = "contactEmail" placeholder = "sarah@yourcompany.co.za"></div>
+      </div>
+      <div class = "modal-field"><label for = "contactCompany">{% trans "Company / venue name" %}</label><input type = "text" id = "contactCompany" placeholder = "Tashas Group"></div>
+      <div class = "modal-field"><label for = "contactMessage">{% trans "How can we help?" %} <span style = "color: var(--ink-3); font-weight: 400; ">{% trans "(optional)" %}</span></label><textarea id = "contactMessage" rows = "2" placeholder = "{% trans "e.g. 8 locations, currently using Excel..." %}"></textarea></div>
+      <p id = "modalError" style = "display: none; margin: 0 0 .75rem; padding: .625rem 1rem; background: #fef2f2; border: 1px solid #fecaca; border-radius: .5rem; font-size: .85rem; color: #dc2626; text-align: center; "></p>
+      <button class = "btn-modal-submit" id = "modalSubmitBtn" onclick = "handleSubmit()"><span class = "btn-text">{% trans "Send to the DataBrew team →" %}</span><div class = "modal-spinner"></div></button>
+      <p class = "modal-note">{% trans "We typically reply within a few hours." %}</p>
+    </div>
+    <div id = "modalSuccess" style = "display: none; text-align: center; padding: 2rem 0; ">
+      <div class = "modal-success-icon"><svg viewBox = "0 0 24 24" fill = "none" stroke = "var(--accent)" stroke-width = "2.5" stroke-linecap = "round" stroke-linejoin = "round" width = "32" height = "32"><path d = "M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points = "22 4 12 14.01 9 11.01"/></svg></div>
+      <h3 style = "font-family: 'Newsreader',serif; font-size: 1.4rem; margin-bottom: .5rem; ">{% trans "You're on the list!" %}</h3>
+      <p style = "font-size: .9rem; color: var(--ink-2); line-height: 1.6; ">{% trans "Someone from the DataBrew team will be in touch soon. Keep an eye on your inbox." %}</p>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class = "footer"><div class = "footer-inner">
+  <div class = "footer-brand"><div class = "footer-logo"><svg viewBox = "0 0 24 24" fill = "none" stroke = "#fff" stroke-width = "2" stroke-linecap = "round" stroke-linejoin = "round"><path d = "M18 8h1a4 4 0 0 1 0 8h-1"/><path d = "M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1 = "6" y1 = "1" x2 = "6" y2 = "4"/><line x1 = "10" y1 = "1" x2 = "10" y2 = "4"/><line x1 = "14" y1 = "1" x2 = "14" y2 = "4"/></svg></div><div class = "footer-name">Data<span>Brew</span></div><span class = "footer-copy"> · © {% now "Y" %} Databrew</span></div>
+  <div class = "footer-links"><a href = "/legal/#privacy">{% trans "Privacy" %}</a><a href = "/legal/#terms">{% trans "Terms" %}</a><a href = "/legal/#support">{% trans "Support" %}</a></div>
+</div></footer>
+
+<script src="{% url 'javascript-catalog' %}"></script>
+<script>
+// DYNAMIC FAVICON
+var _faviconColors = {blue:'#3b82f6',emerald:'#10b981',violet:'#8b5cf6',rose:'#f43f5e'};
+function updateFavicon(){
+  var accent = document.documentElement.getAttribute('data-accent');
+  var brand = _faviconColors[accent] || '#e8740c';
+  var s=32, c=document.createElement('canvas'); c.width=s; c.height=s;
+  var x=c.getContext('2d');
+  x.fillStyle=brand; x.beginPath();
+  x.moveTo(8,0);x.lineTo(24,0);x.quadraticCurveTo(32,0,32,8);
+  x.lineTo(32,24);x.quadraticCurveTo(32,32,24,32);
+  x.lineTo(8,32);x.quadraticCurveTo(0,32,0,24);
+  x.lineTo(0,8);x.quadraticCurveTo(0,0,8,0);x.fill();
+  x.strokeStyle='#fff';x.lineWidth=2;x.lineCap='round';x.lineJoin='round';
+  x.beginPath();x.arc(23,16,3.2,-1.2,1.2);x.stroke();
+  x.beginPath();x.moveTo(7,12);x.lineTo(21,12);x.lineTo(21,22);
+  x.quadraticCurveTo(21,26,17,26);x.lineTo(11,26);
+  x.quadraticCurveTo(7,26,7,22);x.closePath();x.stroke();
+  x.beginPath();x.moveTo(10,6);x.lineTo(10,9);x.moveTo(14,6);
+  x.lineTo(14,9);x.moveTo(18,6);x.lineTo(18,9);x.stroke();
+  var old=document.getElementById('dynFavicon');
+  if(old)old.parentNode.removeChild(old);
+  var link=document.createElement('link');
+  link.id='dynFavicon';link.rel='icon';link.type='image/png';
+  link.href=c.toDataURL('image/png');
+  document.head.appendChild(link);
+}
+updateFavicon();
+// SETTINGS
+function toggleSettings(){var t=document.getElementById('settingsTrigger'),p=document.getElementById('settingsPanel'),o=p.classList.contains('open');t.classList.toggle('open',!o);p.classList.toggle('open',!o);}
+document.addEventListener('click',function(e){var t=document.getElementById('settingsTrigger'),p=document.getElementById('settingsPanel');if(!t.contains(e.target)&&!p.contains(e.target)){t.classList.remove('open');p.classList.remove('open');}});
+// ACCENT
+function setAccent(a){document.documentElement.setAttribute('data-accent',a==='orange'?'':a);if(a==='orange')document.documentElement.removeAttribute('data-accent');document.querySelectorAll('.accent-dot').forEach(function(d){d.classList.remove('active');});document.querySelector('.accent-dot[data-accent="'+a+'"]').classList.add('active');updateFavicon();try{localStorage.setItem('databrew-accent',a);}catch(e){}}
+try{var sa=localStorage.getItem('databrew-accent');if(sa&&sa!=='orange')setAccent(sa);}catch(e){}
+// MODAL
+function openModal(){document.getElementById('modalOverlay').classList.add('open');document.body.style.overflow='hidden';}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('open');document.body.style.overflow='';}
+function handleSubmit(){var btn=document.getElementById('modalSubmitBtn');if(btn.disabled)return;var n=document.getElementById('contactName').value.trim(),e=document.getElementById('contactEmail').value.trim(),c=document.getElementById('contactCompany').value.trim(),m=document.getElementById('contactMessage').value.trim();if(!n||!e||!/\S+@\S+\.\S+/.test(e))return;btn.disabled=true;btn.classList.add('loading');var accent='orange';try{accent=localStorage.getItem('databrew-accent')||'orange';}catch(ex){}fetch('/api/contact/',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':(document.cookie.match(/csrftoken=([^;]+)/)||['',''])[1]},body:JSON.stringify({name:n,email:e,company:c,message:m,accent:accent})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||'fail');btn.classList.remove('loading');document.getElementById('modalForm').style.display='none';document.getElementById('modalSuccess').style.display='block';});}).catch(function(err){btn.classList.remove('loading');btn.disabled=false;var msg=err.message==='duplicate'?gettext("You've already submitted a request. We'll be in touch soon!"):gettext('Something went wrong. Please try again or email us directly.');var el=document.getElementById('modalError');if(el){el.textContent=msg;el.style.display='block';}});}
+// ESC
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeModal();document.getElementById('settingsTrigger').classList.remove('open');document.getElementById('settingsPanel').classList.remove('open');}});
+// REVEAL
+var revealEls=document.querySelectorAll('.reveal');var observer=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target);}});},{threshold:.15,rootMargin:'0px 0px -40px 0px'});revealEls.forEach(function(el){observer.observe(el);});
+// SMOOTH SCROLL
+document.querySelectorAll('.nav-links a').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'});});});
+// NAV BORDER
+window.addEventListener('scroll',function(){document.querySelector('.nav').style.borderBottomColor=window.scrollY>50?'var(--edge-1)':'var(--glass-border)';});
+
+// ANIMATED COUNTERS
+function animateCounters(){document.querySelectorAll('.hero-counter-val').forEach(function(el){var target=parseFloat(el.dataset.target),suffix=el.dataset.suffix||'',decimal=parseInt(el.dataset.decimal)||0,format=el.dataset.format,duration=2000,start=performance.now();function update(now){var progress=Math.min((now-start)/duration,1);var eased=1-Math.pow(1-progress,3);var current=eased*target;if(format==='abbr'){if(current>=1000000)el.textContent=(current/1000000).toFixed(1)+'M'+suffix;else if(current>=1000)el.textContent=Math.round(current/1000)+'K'+suffix;else el.textContent=Math.round(current)+suffix;}else if(decimal>0){el.textContent=current.toFixed(decimal)+suffix;}else{el.textContent=Math.round(current)+suffix;}if(progress<1)requestAnimationFrame(update);}requestAnimationFrame(update);});}
+var counterObserver=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){animateCounters();counterObserver.unobserve(e.target);}});},{threshold:.5});
+var heroCounters=document.querySelector('.hero-counters');if(heroCounters)counterObserver.observe(heroCounters);
+
+// FLOATING CTA on scroll - hide when hero visible OR when bottom CTA visible
+var heroEl=document.getElementById('heroSection');var ctaEl=document.querySelector('.cta');
+window.addEventListener('scroll',function(){var heroRect=heroEl.getBoundingClientRect();var ctaRect=ctaEl.getBoundingClientRect();var floatBtn=document.getElementById('floatCta');if(heroRect.bottom<0&&ctaRect.top>window.innerHeight){floatBtn.classList.add('visible');}else{floatBtn.classList.remove('visible');}});
+
+// FAQ ACCORDION
+function toggleFaq(el){var item=el.parentElement;item.classList.toggle('open');}
+
+// TESTIMONIAL CAROUSEL
+var testiIdx=0;var testiTimer;
+function goTesti(n){testiIdx=n;document.getElementById('testiSlides').style.transform='translateX(-'+n*100+'%)';document.querySelectorAll('.testi-dot').forEach(function(d,i){d.classList.toggle('on',i===n);});clearInterval(testiTimer);testiTimer=setInterval(function(){goTesti((testiIdx+1)%3);},7000);}
+testiTimer=setInterval(function(){goTesti((testiIdx+1)%3);},7000);
+
+// LANGUAGE
+function toggleLangPicker(){document.getElementById('langPicker').classList.toggle('open');}
+function setLanguage(l){document.cookie='databrew_language='+l+';path=/;max-age=31536000;SameSite=Lax';location.reload();}
+document.addEventListener('click',function(e){var lp=document.getElementById('langPicker');if(lp&&!lp.contains(e.target))lp.classList.remove('open');});
+
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Allow: /legal/
+Disallow: /accounts/
+Disallow: /delivery/
+Disallow: /mapping/
+Disallow: /imports/
+Disallow: /pipeline/
+Disallow: /system/
+Disallow: /api/
+Disallow: /c/
+Disallow: /shared/
+Disallow: /notifications/
+Disallow: /analytics/

@@ -1,0 +1,438 @@
+{% extends "admin/change_form.html" %}
+{% load i18n %}
+
+{% block extrahead %}
+{{ block.super }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" integrity="sha384-JpSFDs6kSMNPBKAwNhJHCLNJFmfFziKCAeVXjF3YSyPGEGTO3P2Dfr0TaIpBLI0" crossorigin="anonymous"></script>
+<style>
+    /* ── Import Snapshot Panel ── */
+    .db-snapshot {
+        margin: 0 0 24px;
+        padding: 24px;
+        background: #1a1a28;
+        border: 1px solid #24243a;
+        border-radius: 12px;
+        font-family: 'Instrument Sans', -apple-system, sans-serif;
+        color: #f0f0f8;
+    }
+    .db-snapshot-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #24243a;
+    }
+    .db-snapshot-header h2 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+        color: #f0f0f8;
+    }
+    .db-snapshot-header .badge {
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+    .badge-review { background: rgba(232,116,12,.15); color: #e8740c; }
+    .badge-published { background: rgba(44,182,125,.15); color: #2cb67d; }
+    .badge-pending { background: rgba(136,136,168,.15); color: #8888a8; }
+    .badge-failed { background: rgba(244,63,94,.15); color: #f43f5e; }
+    .badge-processing { background: rgba(59,130,246,.15); color: #3b82f6; }
+
+    /* ── Summary Cards ── */
+    .db-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 14px;
+        margin-bottom: 24px;
+    }
+    .db-card {
+        background: #14141e;
+        border: 1px solid #24243a;
+        border-radius: 10px;
+        padding: 16px;
+        position: relative;
+        overflow: hidden;
+    }
+    .db-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 3px;
+    }
+    .db-card.card-rows::before { background: #3b82f6; }
+    .db-card.card-qty::before { background: #e8740c; }
+    .db-card.card-revenue::before { background: #2cb67d; }
+    .db-card.card-quality::before { background: #8b5cf6; }
+    .db-card.card-valid::before { background: #10b981; }
+    .db-card.card-errors::before { background: #f43f5e; }
+    .db-card-label {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        color: #8888a8;
+        margin-bottom: 6px;
+    }
+    .db-card-value {
+        font-size: 26px;
+        font-weight: 700;
+        color: #f0f0f8;
+        line-height: 1.1;
+    }
+    .db-card-delta {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin-top: 8px;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .delta-up { background: rgba(44,182,125,.12); color: #2cb67d; }
+    .delta-down { background: rgba(244,63,94,.12); color: #f43f5e; }
+    .delta-flat { background: rgba(136,136,168,.12); color: #8888a8; }
+
+    /* ── Chart ── */
+    .db-chart-wrap {
+        background: #14141e;
+        border: 1px solid #24243a;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 24px;
+    }
+    .db-chart-wrap h3 {
+        font-size: 14px;
+        font-weight: 600;
+        color: #c8c8dc;
+        margin: 0 0 16px;
+    }
+    .db-chart-canvas {
+        width: 100% !important;
+        max-height: 280px;
+    }
+
+    /* ── Comparison Table ── */
+    .db-table-wrap {
+        background: #14141e;
+        border: 1px solid #24243a;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 24px;
+    }
+    .db-table-wrap h3 {
+        font-size: 14px;
+        font-weight: 600;
+        color: #c8c8dc;
+        margin: 0;
+        padding: 16px 20px;
+        border-bottom: 1px solid #24243a;
+    }
+    .db-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+    .db-table th {
+        text-align: left;
+        padding: 10px 16px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        color: #8888a8;
+        background: #0e0e14;
+        border-bottom: 1px solid #24243a;
+    }
+    .db-table td {
+        padding: 10px 16px;
+        color: #c8c8dc;
+        border-bottom: 1px solid rgba(36,36,58,.5);
+    }
+    .db-table tr:last-child td { border-bottom: none; }
+    .db-table tr.row-current {
+        background: rgba(232,116,12,.06);
+    }
+    .db-table tr.row-current td {
+        color: #f0f0f8;
+        font-weight: 600;
+        border-bottom: 2px solid rgba(232,116,12,.3);
+    }
+    .db-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .db-table .cell-up { color: #2cb67d; }
+    .db-table .cell-down { color: #f43f5e; }
+
+    /* ── No-history placeholder ── */
+    .db-empty {
+        text-align: center;
+        padding: 40px 20px;
+        color: #585878;
+    }
+    .db-empty svg { margin-bottom: 12px; opacity: .4; }
+    .db-empty p { font-size: 14px; }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if import_current %}
+<div class="db-snapshot">
+    <div class="db-snapshot-header">
+        <h2>Import Snapshot &mdash; {{ data_source_name }}</h2>
+        {% with status=import_current.status %}
+        <span class="badge
+            {% if status == 'review' %}badge-review
+            {% elif status == 'published' %}badge-published
+            {% elif status == 'failed' %}badge-failed
+            {% elif status == 'processing' or status == 'validating' or status == 'mapping' %}badge-processing
+            {% else %}badge-pending{% endif %}">
+            {{ status }}
+        </span>
+        {% endwith %}
+    </div>
+
+    <!-- ── Summary Cards ── -->
+    <div class="db-cards">
+        <div class="db-card card-rows">
+            <div class="db-card-label">Total Rows</div>
+            <div class="db-card-value">{{ import_current.total_rows|default:"0" }}</div>
+            {% if import_deltas.total_rows %}
+            <div class="db-card-delta delta-{{ import_deltas.total_rows.direction }}">
+                {% if import_deltas.total_rows.direction == 'up' %}&#9650;{% elif import_deltas.total_rows.direction == 'down' %}&#9660;{% else %}&#9644;{% endif %}
+                {{ import_deltas.total_rows.pct }}%
+            </div>
+            {% endif %}
+        </div>
+        <div class="db-card card-qty">
+            <div class="db-card-label">Total Quantity</div>
+            <div class="db-card-value" id="card-qty-val">-</div>
+            {% if import_deltas.total_quantity %}
+            <div class="db-card-delta delta-{{ import_deltas.total_quantity.direction }}">
+                {% if import_deltas.total_quantity.direction == 'up' %}&#9650;{% elif import_deltas.total_quantity.direction == 'down' %}&#9660;{% else %}&#9644;{% endif %}
+                {{ import_deltas.total_quantity.pct }}%
+            </div>
+            {% endif %}
+        </div>
+        <div class="db-card card-revenue">
+            <div class="db-card-label">Total Revenue</div>
+            <div class="db-card-value" id="card-rev-val">-</div>
+            {% if import_deltas.total_revenue %}
+            <div class="db-card-delta delta-{{ import_deltas.total_revenue.direction }}">
+                {% if import_deltas.total_revenue.direction == 'up' %}&#9650;{% elif import_deltas.total_revenue.direction == 'down' %}&#9660;{% else %}&#9644;{% endif %}
+                {{ import_deltas.total_revenue.pct }}%
+            </div>
+            {% endif %}
+        </div>
+        <div class="db-card card-quality">
+            <div class="db-card-label">Quality Score</div>
+            <div class="db-card-value">{{ import_current.quality_score|default:"-" }}{% if import_current.quality_score %}%{% endif %}</div>
+        </div>
+        <div class="db-card card-valid">
+            <div class="db-card-label">Valid Rows</div>
+            <div class="db-card-value">{{ import_current.valid_rows|default:"0" }}</div>
+        </div>
+        <div class="db-card card-errors">
+            <div class="db-card-label">Error Rows</div>
+            <div class="db-card-value">{{ import_current.error_rows|default:"0" }}</div>
+        </div>
+    </div>
+
+    {% if has_history %}
+    <!-- ── Trend Chart ── -->
+    <div class="db-chart-wrap">
+        <h3>Import Trends (Revenue &amp; Quantity)</h3>
+        <canvas id="dbTrendChart" class="db-chart-canvas"></canvas>
+    </div>
+
+    <!-- ── Comparison Table ── -->
+    <div class="db-table-wrap">
+        <h3>Previous Imports Comparison</h3>
+        <table class="db-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>File</th>
+                    <th>Status</th>
+                    <th class="num">Rows</th>
+                    <th class="num">Quantity</th>
+                    <th class="num">Revenue</th>
+                    <th class="num">Quality</th>
+                    <th class="num">Qty Change</th>
+                    <th class="num">Rev Change</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Current import row (highlighted) -->
+                <tr class="row-current">
+                    <td>{{ import_current.created_at }}</td>
+                    <td>{{ import_current.file_name }}</td>
+                    <td><span class="badge badge-{{ import_current.status }}">{{ import_current.status }}</span></td>
+                    <td class="num">{{ import_current.total_rows }}</td>
+                    <td class="num" id="tbl-curr-qty">-</td>
+                    <td class="num" id="tbl-curr-rev">-</td>
+                    <td class="num">{{ import_current.quality_score|default:"-" }}</td>
+                    <td class="num">
+                        {% if import_deltas.total_quantity %}
+                            <span class="cell-{{ import_deltas.total_quantity.direction }}">
+                                {% if import_deltas.total_quantity.direction == 'up' %}+{% endif %}{{ import_deltas.total_quantity.pct }}%
+                            </span>
+                        {% else %}-{% endif %}
+                    </td>
+                    <td class="num">
+                        {% if import_deltas.total_revenue %}
+                            <span class="cell-{{ import_deltas.total_revenue.direction }}">
+                                {% if import_deltas.total_revenue.direction == 'up' %}+{% endif %}{{ import_deltas.total_revenue.pct }}%
+                            </span>
+                        {% else %}-{% endif %}
+                    </td>
+                </tr>
+                <!-- Previous imports -->
+                {% for h in import_history %}
+                <tr>
+                    <td>{{ h.created_at }}</td>
+                    <td>{{ h.file_name }}</td>
+                    <td><span class="badge badge-{{ h.status }}">{{ h.status }}</span></td>
+                    <td class="num">{{ h.total_rows }}</td>
+                    <td class="num">{{ h.total_quantity|floatformat:0 }}</td>
+                    <td class="num">R {{ h.total_revenue|floatformat:2 }}</td>
+                    <td class="num">{{ h.quality_score|default:"-" }}</td>
+                    <td class="num">-</td>
+                    <td class="num">-</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="db-empty">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#585878" stroke-width="1.5">
+            <path d="M3 12h4l3-9 4 18 3-9h4"/>
+        </svg>
+        <p>No previous imports for this data source yet.<br>
+        Comparison data will appear after the second import.</p>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+{{ block.super }}
+
+{% block admin_change_form_document_ready %}
+{{ block.super }}
+<script>
+(function() {
+    // Format numbers for the cards
+    var qty = {{ import_current.total_quantity|default:"0" }};
+    var rev = {{ import_current.total_revenue|default:"0" }};
+    var qtyEl = document.getElementById('card-qty-val');
+    var revEl = document.getElementById('card-rev-val');
+    var tblQty = document.getElementById('tbl-curr-qty');
+    var tblRev = document.getElementById('tbl-curr-rev');
+    if (qtyEl) qtyEl.textContent = qty.toLocaleString('en-ZA', {maximumFractionDigits: 0});
+    if (revEl) revEl.textContent = 'R ' + rev.toLocaleString('en-ZA', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    if (tblQty) tblQty.textContent = qty.toLocaleString('en-ZA', {maximumFractionDigits: 0});
+    if (tblRev) tblRev.textContent = 'R ' + rev.toLocaleString('en-ZA', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+    // Chart
+    var canvas = document.getElementById('dbTrendChart');
+    if (!canvas) return;
+
+    var labels = {{ chart_labels|safe }};
+    var qtyData = {{ chart_qty|safe }};
+    var revData = {{ chart_revenue|safe }};
+    var rowsData = {{ chart_rows|safe }};
+
+    new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Revenue (R)',
+                    data: revData,
+                    backgroundColor: revData.map(function(v, i) {
+                        return i === revData.length - 1
+                            ? 'rgba(44,182,125,.8)'
+                            : 'rgba(44,182,125,.3)';
+                    }),
+                    borderColor: '#2cb67d',
+                    borderWidth: 1,
+                    borderRadius: 4,
+                    yAxisID: 'y',
+                    order: 2,
+                },
+                {
+                    label: 'Quantity',
+                    data: qtyData,
+                    type: 'line',
+                    borderColor: '#e8740c',
+                    backgroundColor: 'rgba(232,116,12,.1)',
+                    pointBackgroundColor: qtyData.map(function(v, i) {
+                        return i === qtyData.length - 1 ? '#e8740c' : 'rgba(232,116,12,.5)';
+                    }),
+                    pointRadius: qtyData.map(function(v, i) {
+                        return i === qtyData.length - 1 ? 6 : 3;
+                    }),
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: true,
+                    yAxisID: 'y1',
+                    order: 1,
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: {
+                    labels: { color: '#8888a8', font: { size: 12 } }
+                },
+                tooltip: {
+                    backgroundColor: '#1a1a28',
+                    titleColor: '#f0f0f8',
+                    bodyColor: '#c8c8dc',
+                    borderColor: '#24243a',
+                    borderWidth: 1,
+                    callbacks: {
+                        label: function(ctx) {
+                            if (ctx.dataset.label.includes('Revenue')) {
+                                return 'Revenue: R ' + ctx.parsed.y.toLocaleString('en-ZA', {minimumFractionDigits: 2});
+                            }
+                            return 'Qty: ' + ctx.parsed.y.toLocaleString('en-ZA');
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { color: '#585878', font: { size: 11 } },
+                    grid: { color: 'rgba(36,36,58,.5)' }
+                },
+                y: {
+                    position: 'left',
+                    title: { display: true, text: 'Revenue (R)', color: '#2cb67d', font: { size: 11 } },
+                    ticks: {
+                        color: '#585878',
+                        callback: function(val) { return 'R ' + (val/1000).toFixed(0) + 'k'; }
+                    },
+                    grid: { color: 'rgba(36,36,58,.3)' }
+                },
+                y1: {
+                    position: 'right',
+                    title: { display: true, text: 'Quantity', color: '#e8740c', font: { size: 11 } },
+                    ticks: { color: '#585878' },
+                    grid: { drawOnChartArea: false }
+                }
+            }
+        }
+    });
+})();
+</script>
+{% endblock admin_change_form_document_ready %}
+{% endblock content %}

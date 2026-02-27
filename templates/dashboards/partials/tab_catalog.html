@@ -1,0 +1,229 @@
+{% load i18n humanize currency_tags %}
+
+{# ── Header Strip ── #}
+<div class="cd-tab-fade" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem;">
+  <div style="display:flex;align-items:center;gap:.6rem;">
+    <div style="background:var(--brand-soft, rgba(232,116,12,.12));border:1px solid var(--brand);border-radius:10px;padding:.45rem .75rem;display:flex;align-items:center;gap:.4rem;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span style="font-size:1rem;font-weight:700;color:var(--brand);">{{ total|intcomma }}</span>
+      <span style="font-size:.55rem;font-weight:600;text-transform:uppercase;color:var(--ink-3);">{% trans "Products in Catalog" %}</span>
+    </div>
+    <span style="font-size:.6rem;color:var(--ink-3);">{% trans "Performance for" %} {{ period_label }}</span>
+  </div>
+</div>
+
+{# ── Page-level filter state (carried through HTMX requests) ── #}
+<input type="hidden" class="cpf" name="period" value="{{ request.GET.period|default:'months' }}">
+<input type="hidden" class="cpf" name="months" value="{{ request.GET.months }}">
+<input type="hidden" class="cpf" name="source" value="{{ request.GET.source }}">
+<input type="hidden" class="cpf" name="location" value="{{ request.GET.location }}">
+<input type="hidden" class="cpf" name="vat" value="{{ request.GET.vat|default:'incl' }}">
+<input type="hidden" class="cpf" name="tab" value="catalog">
+
+{# ── Search & Filters ── #}
+<div style="display:flex;align-items:center;gap:.45rem;margin-bottom:.6rem;flex-wrap:wrap;">
+  <div class="cat-search">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--ink-3)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="catalogSearch" name="cq" value="{{ search }}" placeholder="{% trans "Search by name, brand, barcode, company..." %}"
+           hx-get="{% url 'portal:tab_catalog' tenant.slug %}"
+           hx-target="#tabContent" hx-swap="innerHTML"
+           hx-trigger="keyup changed delay:300ms"
+           hx-include="#catalogSearch, #catalogCatFilter, #catalogCoFilter, .cpf">
+  </div>
+  <select id="catalogCatFilter" name="ccat" class="dash-select"
+          hx-get="{% url 'portal:tab_catalog' tenant.slug %}"
+          hx-target="#tabContent" hx-swap="innerHTML"
+          hx-include="#catalogSearch, #catalogCatFilter, #catalogCoFilter, .cpf"
+          hx-trigger="change"
+          style="font-size:.72rem;padding:.32rem .5rem;">
+    <option value="">{% trans "All Categories" %}</option>
+    {% for cat in categories %}
+    <option value="{{ cat }}"{% if cat_filter == cat %} selected{% endif %}>{{ cat }}</option>
+    {% endfor %}
+  </select>
+  <select id="catalogCoFilter" name="cco" class="dash-select"
+          hx-get="{% url 'portal:tab_catalog' tenant.slug %}"
+          hx-target="#tabContent" hx-swap="innerHTML"
+          hx-include="#catalogSearch, #catalogCatFilter, #catalogCoFilter, .cpf"
+          hx-trigger="change"
+          style="font-size:.72rem;padding:.32rem .5rem;">
+    <option value="">{% trans "All Companies" %}</option>
+    {% for co in companies %}
+    <option value="{{ co.id }}"{% if company_filter == co.id %} selected{% endif %}>{{ co.name }}</option>
+    {% endfor %}
+  </select>
+  <span style="font-size:.58rem;color:var(--ink-3);font-weight:600;margin-left:auto;">{{ total|intcomma }} {% trans "products" %}</span>
+</div>
+
+{# ── Product Grid ── #}
+<div id="catalogGrid" class="cat-grid">
+  {% include 'dashboards/partials/catalog_rows.html' %}
+</div>
+
+{% if has_more %}
+<div id="catalogLoader"
+     hx-get="{% url 'portal:tab_catalog' tenant.slug %}?cpage={{ page|add:1 }}&cq={{ search }}&ccat={{ cat_filter }}&cco={{ company_filter }}&period={{ request.GET.period|default:'months' }}&months={{ request.GET.months }}&source={{ request.GET.source }}&location={{ request.GET.location }}&vat={{ request.GET.vat|default:'incl' }}"
+     hx-target="#catalogGrid" hx-swap="beforeend"
+     hx-trigger="revealed"
+     hx-indicator="#catalogSpinner"
+     style="padding:.6rem;text-align:center;">
+  <div id="catalogSpinner" class="htmx-indicator">
+    <span style="color:var(--ink-3);font-size:.72rem;">{% trans "Loading more..." %}</span>
+  </div>
+</div>
+{% endif %}
+
+<style>
+  .cat-search {
+    display: flex; align-items: center; gap: .35rem; flex: 1; min-width: 180px;
+    background: var(--bg-1); border: 1px solid var(--edge-0); border-radius: 8px;
+    padding: .3rem .55rem; transition: border-color .15s;
+  }
+  .cat-search:focus-within { border-color: var(--brand); }
+  .cat-search input {
+    border: none; background: transparent; color: var(--ink-0);
+    font-size: .76rem; font-family: inherit; outline: none; width: 100%;
+  }
+
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: .5rem;
+  }
+
+  .cat-card {
+    background: var(--bg-1); border: 1px solid var(--edge-0);
+    border-radius: 10px; overflow: hidden; transition: all .2s;
+    display: flex; flex-direction: column;
+  }
+  .cat-card:hover { border-color: var(--brand); transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,.12); }
+
+  .cat-img-row {
+    display: flex; gap: 0;
+  }
+  .cat-img {
+    width: 90px; height: 90px; object-fit: cover; flex-shrink: 0;
+    background: var(--bg-2);
+  }
+  .cat-img-placeholder {
+    width: 90px; height: 90px; flex-shrink: 0;
+    background: var(--bg-2);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cat-img-placeholder svg { opacity: .15; }
+  .cat-header {
+    flex: 1; padding: .5rem .6rem; display: flex; flex-direction: column; justify-content: center; min-width: 0;
+  }
+
+  .cat-brand {
+    font-size: .46rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .04em; color: var(--brand); margin-bottom: .08rem;
+  }
+  .cat-name {
+    font-size: .78rem; font-weight: 700; color: var(--ink-0);
+    line-height: 1.25; margin-bottom: .2rem;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .cat-badges { display: flex; gap: .2rem; flex-wrap: wrap; }
+  .cat-badge {
+    display: inline-flex; align-items: center; gap: .15rem;
+    font-size: .44rem; font-weight: 600; padding: .1rem .3rem;
+    border-radius: 4px; background: var(--bg-3, #e8e7e2); color: var(--ink-2);
+  }
+
+  .cat-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+    border-top: 1px solid var(--edge-0);
+  }
+  .cat-stat {
+    padding: .4rem .5rem; text-align: center;
+    border-right: 1px solid var(--edge-0);
+  }
+  .cat-stat:last-child { border-right: none; }
+  .cat-stat-v {
+    font-size: .72rem; font-weight: 700; color: var(--ink-0);
+    font-family: var(--font-mono, monospace);
+  }
+  .cat-stat-l {
+    font-size: .38rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .03em; color: var(--ink-3); margin-top: .05rem;
+  }
+  .cat-stat.hi .cat-stat-v { color: var(--brand); }
+
+  .cat-spark {
+    padding: .3rem .5rem;
+    border-top: 1px solid var(--edge-0);
+    display: flex; align-items: flex-end; gap: 1px; height: 32px;
+  }
+  .cat-spark-bar {
+    flex: 1; border-radius: 2px 2px 0 0; min-width: 0;
+    background: var(--brand); opacity: .4; transition: opacity .15s;
+  }
+  .cat-spark-bar:last-child { opacity: .8; }
+  .cat-card:hover .cat-spark-bar { opacity: .7; }
+  .cat-card:hover .cat-spark-bar:last-child { opacity: 1; }
+
+  .cat-footer {
+    padding: .3rem .5rem;
+    border-top: 1px solid var(--edge-0);
+    display: flex; gap: .5rem; flex-wrap: wrap;
+  }
+  .cat-detail-item { display: flex; flex-direction: column; }
+  .cat-detail-label {
+    font-size: .38rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .03em; color: var(--ink-3);
+  }
+  .cat-detail-value {
+    font-size: .6rem; font-weight: 600; color: var(--ink-2);
+    font-family: var(--font-mono, monospace);
+  }
+
+  .cat-no-sales {
+    text-align: center; padding: .3rem .5rem;
+    border-top: 1px solid var(--edge-0);
+    font-size: .55rem; color: var(--ink-3); font-style: italic;
+  }
+
+  /* ── Combo / Bundle Styles ── */
+  .cat-combo { border-color: rgba(99,102,241,.25); }
+  .cat-combo:hover { border-color: #6366f1; }
+  .cat-badge-combo {
+    background: rgba(99,102,241,.12) !important;
+    color: #6366f1 !important;
+  }
+  .cat-combo-section {
+    padding: .35rem .55rem;
+    border-top: 1px solid var(--edge-0);
+    background: rgba(99,102,241,.04);
+  }
+  .cat-combo-label {
+    display: flex; align-items: center; gap: .25rem;
+    font-size: .42rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .04em; color: #6366f1; margin-bottom: .25rem;
+  }
+  .cat-comp-row {
+    display: flex; align-items: center; gap: .35rem;
+    padding: .15rem 0;
+    border-bottom: 1px solid rgba(99,102,241,.08);
+  }
+  .cat-comp-row:last-child { border-bottom: none; }
+  .cat-comp-qty {
+    font-size: .6rem; font-weight: 700; color: #6366f1;
+    font-family: var(--font-mono, monospace);
+    min-width: 22px;
+  }
+  .cat-comp-name {
+    font-size: .62rem; font-weight: 500; color: var(--ink-1);
+    flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .cat-comp-pct {
+    font-size: .48rem; font-weight: 600; color: var(--ink-3);
+    font-family: var(--font-mono, monospace);
+    background: var(--bg-2); padding: .08rem .25rem; border-radius: 3px;
+  }
+
+  @media (max-width: 600px) {
+    .cat-grid { grid-template-columns: 1fr; gap: .35rem; }
+    .cat-stats { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>

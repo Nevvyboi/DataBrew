@@ -1,0 +1,322 @@
+# Italian translations for DataBrew JavaScript strings.
+# Copyright (C) 2026 DataBrew
+# This file is distributed under the same license as the DataBrew package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: DataBrew 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-02-25 00:00+0200\n"
+"PO-Revision-Date: 2026-02-25 00:00+0200\n"
+"Last-Translator: DataBrew <dev@databrew.co.za>\n"
+"Language-Team: Italian\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Domain: djangojs\n"
+
+msgid "0 views"
+msgstr "0 visualizzazioni"
+
+msgid "Active"
+msgstr "Attivo"
+
+msgid "Active Links"
+msgstr "Link attivi"
+
+msgid "All Categories"
+msgstr "Tutte le categorie"
+
+msgid "All Companies"
+msgstr "Tutte le aziende"
+
+msgid "All Data"
+msgstr "Tutti i dati"
+
+msgid "All Locations"
+msgstr "Tutte le sedi"
+
+msgid "All data sources are quantity-only — no revenue data available."
+msgstr ""
+"Tutte le fonti dati contengono solo quantità — nessun dato sul fatturato "
+"disponibile."
+
+msgid "Biggest Gainers"
+msgstr "Maggiori incrementi"
+
+msgid "Biggest Losers"
+msgstr "Maggiori cali"
+
+msgid "Budget"
+msgstr "Budget"
+
+msgid "By Location"
+msgstr "Per sede"
+
+msgid "CI Lower"
+msgstr "IC inferiore"
+
+msgid "CI Upper"
+msgstr "IC superiore"
+
+msgid "Categories"
+msgstr "Categorie"
+
+msgid "Click to drill into"
+msgstr "Clicca per approfondire"
+
+msgid "Copied!"
+msgstr "Copiato!"
+
+msgid "Copy"
+msgstr "Copia"
+
+msgid "Cost"
+msgstr "Costo"
+
+msgid "Could not load details"
+msgstr "Impossibile caricare i dettagli"
+
+msgid "Creating..."
+msgstr "Creazione in corso…"
+
+msgid "Cumulative"
+msgstr "Cumulativo"
+
+msgid "Cumulative %"
+msgstr "% cumulativa"
+
+msgid "Daily Revenue"
+msgstr "Fatturato giornaliero"
+
+msgid "Dark"
+msgstr "Scuro"
+
+msgid "Dates will snap to full months"
+msgstr "Le date verranno adattate ai mesi interi"
+
+msgid "Dates will snap to week boundaries (Mon–Sun)"
+msgstr "Le date verranno adattate ai confini settimanali (lun.–dom.)"
+
+msgid "Day"
+msgstr "Giorno"
+
+msgid "Delete"
+msgstr "Elimina"
+
+msgid "Disappeared"
+msgstr "Scomparso"
+
+msgid "Exp."
+msgstr "Scad."
+
+msgid "Failed to create share link."
+msgstr "Impossibile creare il link di condivisione."
+
+msgid "Failed to load breakdown data."
+msgstr "Impossibile caricare i dati di dettaglio."
+
+msgid "Failed to load category data."
+msgstr "Impossibile caricare i dati delle categorie."
+
+msgid "Failed to load details."
+msgstr "Impossibile caricare i dettagli."
+
+msgid "Failed to load saved views."
+msgstr "Impossibile caricare le viste salvate."
+
+msgid "Failed to save."
+msgstr "Impossibile salvare."
+
+msgid "Forecast"
+msgstr "Previsione"
+
+msgid "GONE"
+msgstr "RIMOSSO"
+
+msgid "Generate Link"
+msgstr "Genera link"
+
+msgid "Just now"
+msgstr "Adesso"
+
+msgid "Light"
+msgstr "Chiaro"
+
+msgid "Loading details..."
+msgstr "Caricamento dettagli…"
+
+msgid "Loading..."
+msgstr "Caricamento…"
+
+msgid "Locations"
+msgstr "Sedi"
+
+msgid "Month"
+msgstr "Mese"
+
+msgid "Monthly Revenue"
+msgstr "Fatturato mensile"
+
+msgid "NEW"
+msgstr "NUOVO"
+
+msgid "New This Period"
+msgstr "Nuovo in questo periodo"
+
+msgid "No branch data available for this period."
+msgstr "Nessun dato di filiale disponibile per questo periodo."
+
+msgid "No branch data yet"
+msgstr "Nessun dato di filiale ancora disponibile"
+
+msgid "No branches match"
+msgstr "Nessuna filiale corrispondente"
+
+msgid "No category data available."
+msgstr "Nessun dato di categoria disponibile."
+
+msgid "No data found for this location."
+msgstr "Nessun dato trovato per questa sede."
+
+msgid "No data found."
+msgstr "Nessun dato trovato."
+
+msgid "No declining products"
+msgstr "Nessun prodotto in calo"
+
+msgid "No expiry"
+msgstr "Senza scadenza"
+
+msgid "No gaining products"
+msgstr "Nessun prodotto in crescita"
+
+msgid "No location data"
+msgstr "Nessun dato sulla sede"
+
+msgid "No matching products."
+msgstr "Nessun prodotto corrispondente."
+
+msgid "No monthly data"
+msgstr "Nessun dato mensile"
+
+msgid "No product data yet"
+msgstr "Nessun dato prodotto ancora disponibile"
+
+msgid "No saved views yet."
+msgstr "Nessuna vista salvata per il momento."
+
+msgid "None"
+msgstr "Nessuno"
+
+msgid "Other"
+msgstr "Altro"
+
+msgid "Previous Year"
+msgstr "Anno precedente"
+
+msgid "Products"
+msgstr "Prodotti"
+
+msgid "Quality"
+msgstr "Qualità"
+
+msgid "Revenue"
+msgstr "Fatturato"
+
+msgid "Revenue Growth %"
+msgstr "Crescita fatturato %"
+
+msgid "Revenue History"
+msgstr "Storico fatturato"
+
+msgid "Revoke"
+msgstr "Revoca"
+
+msgid "Revoke this share link? Anyone with the link will lose access."
+msgstr ""
+"Revocare questo link di condivisione? Chiunque abbia il link perderà "
+"l'accesso."
+
+msgid "Revoked"
+msgstr "Revocato"
+
+msgid "Rows"
+msgstr "Righe"
+
+msgid "Saving..."
+msgstr "Salvataggio…"
+
+msgid "Share link created!"
+msgstr "Link di condivisione creato!"
+
+msgid "Share link revoked."
+msgstr "Link di condivisione revocato."
+
+msgid "This data source has quantity only — no revenue data available."
+msgstr ""
+"Questa fonte dati contiene solo quantità — nessun dato sul fatturato "
+"disponibile."
+
+msgid "Top Locations"
+msgstr "Sedi principali"
+
+msgid "Top Products"
+msgstr "Prodotti principali"
+
+msgid "Total:"
+msgstr "Totale:"
+
+msgid "Trend"
+msgstr "Tendenza"
+
+msgid "Units"
+msgstr "Unità"
+
+msgid "Units Growth %"
+msgstr "Crescita unità %"
+
+msgid "Units Sold"
+msgstr "Unità vendute"
+
+msgid "Unknown"
+msgstr "Sconosciuto"
+
+msgid "Use the form below to save your current filters."
+msgstr "Utilizza il modulo sottostante per salvare i filtri attuali."
+
+msgid "View"
+msgstr "Vista"
+
+msgid "View saved!"
+msgstr "Vista salvata!"
+
+msgid "Week"
+msgstr "Settimana"
+
+msgid "Weekly Revenue"
+msgstr "Fatturato settimanale"
+
+msgid "has revenue"
+msgstr "con fatturato"
+
+msgid "products"
+msgstr "prodotti"
+
+msgid "qty only"
+msgstr "solo qtà"
+
+msgid "units"
+msgstr "unità"
+
+msgid "unmapped"
+msgstr "non mappato"
+
+msgid "Something went wrong. Please try again or email us directly."
+msgstr ""
+"Si è verificato un errore. Riprovate o contattateci direttamente via e-mail."
+
+msgid "You’ve already submitted a request. We’ll be in touch soon!"
+msgstr "Avete già inviato una richiesta. Vi contatteremo presto!"

@@ -1,0 +1,517 @@
+{% extends 'base_client.html' %}
+{% load static humanize %}
+{% block title %}{{ tenant.name }} — Locations{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  .loc-map-layout {
+    display: flex; gap: .5rem; height: 520px;
+  }
+  .loc-map-panel {
+    flex: 6; min-width: 0; border-radius: var(--r3); overflow: hidden;
+    border: 1px solid var(--edge-0); background: var(--bg-1);
+  }
+  .loc-sidebar-panel {
+    flex: 4; min-width: 0; display: flex; flex-direction: column;
+    background: var(--bg-1); border: 1px solid var(--edge-0);
+    border-radius: var(--r3); overflow: hidden;
+  }
+  .loc-sb-header {
+    display: flex; align-items: center; gap: .4rem;
+    padding: .6rem .7rem; border-bottom: 1px solid var(--edge-0);
+    flex-shrink: 0;
+  }
+  .loc-sb-list {
+    flex: 1; overflow-y: auto; padding: .3rem;
+  }
+  .loc-sb-card {
+    border: 1px solid var(--edge-0); border-radius: var(--r2, 8px);
+    margin-bottom: .3rem; cursor: pointer; transition: all .15s;
+    overflow: hidden;
+  }
+  .loc-sb-card:hover { border-color: var(--edge-1); }
+  .loc-sb-card.active { border-color: var(--brand); background: var(--brand-soft, rgba(232,116,12,.06)); }
+  .loc-sb-summary {
+    display: flex; align-items: center; gap: .4rem;
+    padding: .5rem .6rem; font-size: .75rem;
+  }
+  .loc-sb-summary .loc-pin { font-size: .8rem; flex-shrink: 0; }
+  .loc-sb-name {
+    font-weight: 600; flex: 1; min-width: 0;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .loc-sb-region { font-size: .6rem; color: var(--ink-3); margin-left: -.1rem; }
+  .loc-sb-stats {
+    display: flex; gap: .5rem; margin-left: auto; flex-shrink: 0;
+    font-family: var(--font-mono, monospace); font-size: .65rem; font-weight: 600;
+    color: var(--ink-2);
+  }
+  .loc-sb-detail {
+    display: none; padding: .2rem .6rem .6rem;
+    border-top: 1px solid var(--edge-0);
+  }
+  .loc-sb-card.expanded .loc-sb-detail { display: block; }
+  .loc-detail-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: .65rem; padding: .2rem 0;
+  }
+  .loc-detail-label { color: var(--ink-3); }
+  .loc-detail-val { font-weight: 600; font-family: var(--font-mono, monospace); }
+  .loc-detail-section {
+    font-size: .6rem; font-weight: 600; color: var(--ink-2);
+    margin-top: .45rem; margin-bottom: .2rem;
+  }
+  .loc-monthly-bars {
+    display: flex; align-items: flex-end; gap: 2px; height: 36px; margin-bottom: .3rem;
+  }
+  .loc-monthly-bar {
+    flex: 1; border-radius: 2px 2px 0 0; min-width: 0;
+    transition: opacity .15s;
+  }
+  .loc-tp-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: .6rem; padding: .12rem 0;
+  }
+  .loc-tp-name {
+    flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; color: var(--ink-1);
+  }
+  .loc-tp-val {
+    font-family: var(--font-mono, monospace); font-weight: 600;
+    color: var(--brand); margin-left: .4rem;
+  }
+  .loc-src-chip {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: .18rem .45rem; border-radius: 20px; font-size: .58rem; font-weight: 600;
+    cursor: pointer; user-select: none; transition: all .15s;
+    border: 1px solid var(--edge-1); background: var(--bg-2); color: var(--ink-2);
+  }
+  .loc-src-chip.on {
+    border-color: var(--brand); background: var(--brand-soft); color: var(--brand);
+  }
+  .loc-src-chip .loc-src-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--ink-3); transition: background .15s;
+  }
+  .loc-src-chip.on .loc-src-dot { background: var(--brand); }
+  .leaflet-container { background: var(--bg-2) !important; }
+  @keyframes loc-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .4; }
+  }
+  .loc-marker-active { animation: loc-pulse 2s ease-in-out infinite; }
+  @media (max-width: 900px) {
+    .loc-map-layout { flex-direction: column; height: auto; }
+    .loc-map-panel { height: 300px; }
+    .loc-sidebar-panel { height: 400px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:var(--sp-4);">
+  <h1 style="font-size:1.3rem;font-weight:700;margin:0;">Locations</h1>
+  <p style="color:var(--ink-3);font-size:.82rem;margin-top:var(--sp-1);">All mapped locations for {{ tenant.name }}.</p>
+</div>
+
+{% if has_coordinates and locations_json %}
+{# ══════ MAP + SIDEBAR LAYOUT ══════ #}
+<div class="loc-map-layout">
+  {# ── Map panel ── #}
+  <div class="loc-map-panel">
+    <div id="locMap" style="width:100%;height:100%;border-radius:var(--r3);"></div>
+  </div>
+
+  {# ── Sidebar panel ── #}
+  <div class="loc-sidebar-panel">
+    <div class="loc-sb-header" style="flex-wrap:wrap;">
+      <span style="font-size:.78rem;font-weight:600;color:var(--ink-1);">Locations</span>
+      {% if regions|length > 1 %}
+      <select id="locRegionFilter" onchange="locFilterRegion(this.value)" class="dash-select" style="font-size:.62rem;padding:.25rem 1.4rem .25rem .4rem;">
+        <option value="All">All Regions</option>
+        {% for r in regions %}
+        <option value="{{ r }}">{{ r }}</option>
+        {% endfor %}
+      </select>
+      {% endif %}
+      <span id="locCount" style="font-size:.6rem;color:var(--ink-3);margin-left:auto;">{{ locations|length }}</span>
+      <div id="locSourceFilter" style="display:flex;flex-wrap:wrap;gap:4px;width:100%;margin-top:4px;"></div>
+    </div>
+    <div class="loc-sb-list" id="locSbList"></div>
+  </div>
+</div>
+
+{% elif locations %}
+{# ══════ FALLBACK TABLE (no coordinates) ══════ #}
+{% if regions|length > 1 %}
+<div class="tab-bar mb-5">
+  <a href="/c/{{ tenant.slug }}/locations/" class="tab-btn {% if not active_region %}active{% endif %}">All ({{ locations|length }})</a>
+  {% for region in regions %}
+  {% if region %}
+  <a href="/c/{{ tenant.slug }}/locations/?region={{ region|urlencode }}" class="tab-btn {% if active_region == region %}active{% endif %}">{{ region }}</a>
+  {% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="card" style="padding:0;overflow:hidden;">
+  <table class="data-table" style="width:100%;">
+    <thead>
+      <tr>
+        <th>Location</th>
+        <th>Region</th>
+        <th>Type</th>
+        <th>City</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for loc in locations %}
+      <tr>
+        <td style="font-weight:600;font-size:.88rem;">{{ loc.name }}</td>
+        <td style="font-size:.82rem;color:var(--ink-2);">{{ loc.region|default:"—" }}</td>
+        <td style="font-size:.82rem;color:var(--ink-2);">{{ loc.get_location_type_display }}</td>
+        <td style="font-size:.82rem;color:var(--ink-2);">{{ loc.city|default:"—" }}</td>
+        <td>
+          {% if loc.is_active %}
+          <span class="badge badge-success" style="font-size:.7rem;">Active</span>
+          {% else %}
+          <span class="badge badge-secondary" style="font-size:.7rem;">Inactive</span>
+          {% endif %}
+        </td>
+        <td>
+          <button class="btn btn-ghost btn-sm" onclick="openDrillDown('{{ loc.id }}')" style="font-size:.75rem;">View</button>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{# Drill-Down Modal #}
+<div id="drillModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;align-items:center;justify-content:center;">
+  <div style="background:var(--bg-1);border:1px solid var(--edge-0);border-radius:var(--r3);width:90%;max-width:600px;max-height:80vh;overflow-y:auto;padding:var(--sp-5);">
+    <div style="display:flex;justify-content:space-between;margin-bottom:var(--sp-4);">
+      <h2 id="drillTitle" style="font-size:1.1rem;font-weight:700;"></h2>
+      <button onclick="closeDrillDown()" class="btn btn-ghost btn-sm">&#10005;</button>
+    </div>
+    <div id="drillContent"><div style="text-align:center;padding:var(--sp-5);color:var(--ink-3);">Loading...</div></div>
+  </div>
+</div>
+
+{% else %}
+{# ══════ EMPTY STATE ══════ #}
+<div class="empty-state" style="padding:var(--sp-8);">
+  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+  <div class="empty-state-text">No locations mapped yet.</div>
+  <p style="color:var(--ink-3);font-size:.85rem;">Locations will appear once your data has been processed.</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv7JXGnFR1XFkA3cVSyUQ5sFxWsn1ItyKRKkdN" crossorigin="anonymous"></script>
+
+{% if has_coordinates and locations_json %}
+<script>
+(function() {
+  var LOC = {{ locations_json|safe }};
+  var SOURCES = {{ sources_json|safe }};
+  var brand = getComputedStyle(document.documentElement).getPropertyValue('--brand').trim() || '#e8740c';
+  var sym = '{{ currency_symbol }}';
+  var showRev = {{ show_revenue|yesno:"true,false" }};
+  var curRegion = 'All';
+  var selectedSources = new Set(); // empty = all sources
+  var activeIdx = null;
+  var markers = [];
+  var map = null;
+  var tileLayer = null;
+
+  function fmt(v) {
+    if (v >= 1e6) return sym + (v/1e6).toFixed(1) + 'm';
+    if (v >= 1e3) return sym + (v/1e3).toFixed(1) + 'k';
+    return sym + v;
+  }
+
+  function filtered() {
+    return LOC.filter(function(l) {
+      if (curRegion !== 'All' && l.region !== curRegion) return false;
+      if (selectedSources.size > 0) {
+        var match = l.source_ids && l.source_ids.some(function(sid) { return selectedSources.has(sid); });
+        if (!match) return false;
+      }
+      return true;
+    });
+  }
+
+  function getTileUrl() {
+    return 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+  }
+
+  // ── Map setup ──
+  function initMap() {
+    map = L.map('locMap', {
+      dragging: false, zoomControl: false, scrollWheelZoom: false,
+      doubleClickZoom: false, touchZoom: false, boxZoom: false,
+      keyboard: false, attributionControl: false
+    });
+
+    tileLayer = L.tileLayer(getTileUrl(), { maxZoom: 18, subdomains: 'abcd' }).addTo(map);
+
+    var bounds = [];
+    LOC.forEach(function(loc, i) {
+      if (loc.lat != null && loc.lng != null) {
+        var marker = L.circleMarker([loc.lat, loc.lng], {
+          radius: 7, fillColor: brand, fillOpacity: 0.7,
+          color: brand, weight: 2, opacity: 0.9
+        }).addTo(map);
+        marker._locIdx = i;
+        marker.on('click', function() { selectLocation(i); });
+        markers.push({ marker: marker, idx: i });
+        bounds.push([loc.lat, loc.lng]);
+      } else {
+        markers.push({ marker: null, idx: i });
+      }
+    });
+
+    if (bounds.length > 1) {
+      map.fitBounds(bounds, { padding: [30, 30] });
+    } else if (bounds.length === 1) {
+      map.setView(bounds[0], 10);
+    }
+  }
+
+  // ── Highlight active marker ──
+  function highlightMarker(idx) {
+    markers.forEach(function(m) {
+      if (m.marker) {
+        m.marker.setStyle({ radius: 7, fillOpacity: 0.7, weight: 2 });
+        var el = m.marker.getElement();
+        if (el) el.classList.remove('loc-marker-active');
+      }
+    });
+    if (idx != null) {
+      markers.forEach(function(m) {
+        if (m.idx === idx && m.marker) {
+          m.marker.setStyle({ radius: 10, fillOpacity: 1, weight: 3 });
+          m.marker.bringToFront();
+          var el = m.marker.getElement();
+          if (el) el.classList.add('loc-marker-active');
+        }
+      });
+    }
+  }
+
+  // ── Select / toggle location ──
+  function selectLocation(idx) {
+    if (activeIdx === idx) {
+      activeIdx = null;
+      highlightMarker(null);
+    } else {
+      activeIdx = idx;
+      var loc = LOC[idx];
+      if (loc.lat != null && loc.lng != null && map) {
+        map.flyTo([loc.lat, loc.lng], 14, { duration: 1.2 });
+      }
+      highlightMarker(idx);
+    }
+    renderSidebar();
+    if (activeIdx != null) {
+      var card = document.getElementById('loc-card-' + activeIdx);
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+  window.locSelectLocation = selectLocation;
+
+  // ── Render sidebar ──
+  function renderSidebar() {
+    var el = document.getElementById('locSbList');
+    if (!el) return;
+    var locs = filtered();
+    if (!locs.length) {
+      el.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--ink-3)"><div style="font-size:1.5rem;opacity:.4;margin-bottom:.3rem">&#128205;</div><div style="font-size:.75rem;font-weight:600;color:var(--ink-2)">No locations match</div></div>';
+      return;
+    }
+    var h = '';
+    locs.forEach(function(b) {
+      var origIdx = LOC.indexOf(b);
+      var isActive = activeIdx === origIdx;
+      var cls = 'loc-sb-card' + (isActive ? ' active expanded' : '');
+      h += '<div class="' + cls + '" id="loc-card-' + origIdx + '" onclick="locSelectLocation(' + origIdx + ')">';
+      h += '<div class="loc-sb-summary">';
+      h += '<span class="loc-pin">' + (b.is_mapped ? '&#128205;' : '&#128204;') + '</span>';
+      h += '<div style="flex:1;min-width:0">';
+      h += '<div class="loc-sb-name">' + b.name + (b.is_mapped ? '' : ' <span style="font-size:.5rem;font-weight:500;color:var(--ink-3);opacity:.7">unmapped</span>') + '</div>';
+      if (b.region) h += '<div class="loc-sb-region">' + b.region + '</div>';
+      h += '</div>';
+      h += '<div class="loc-sb-stats">';
+      if (showRev) h += '<span>' + fmt(b.revenue) + '</span>';
+      h += '<span>' + b.qty.toLocaleString() + 'u</span>';
+      h += '</div>';
+      h += '</div>';
+
+      // Expanded detail
+      h += '<div class="loc-sb-detail">';
+      if (showRev) {
+        h += '<div class="loc-detail-row"><span class="loc-detail-label">Revenue</span><span class="loc-detail-val">' + fmt(b.revenue) + '</span></div>';
+      }
+      h += '<div class="loc-detail-row"><span class="loc-detail-label">Units Sold</span><span class="loc-detail-val">' + b.qty.toLocaleString() + '</span></div>';
+      h += '<div class="loc-detail-row"><span class="loc-detail-label">Products</span><span class="loc-detail-val">' + b.products + '</span></div>';
+
+      // Trend bars: use per-source native granularity when filtered, monthly otherwise
+      var trendLabels = b.monthly_labels;
+      var trendRev = b.monthly_rev;
+      var trendFreq = 'monthly';
+      if (selectedSources.size > 0 && b.src_trends) {
+        // Merge trend data from selected sources
+        var merged = {};
+        var freq = null;
+        selectedSources.forEach(function(sid) {
+          var st = b.src_trends[sid];
+          if (st) {
+            freq = st.freq;
+            st.labels.forEach(function(lbl, i) {
+              if (!merged[lbl]) merged[lbl] = 0;
+              merged[lbl] += st.rev[i] || 0;
+            });
+          }
+        });
+        var keys = Object.keys(merged);
+        if (keys.length) {
+          trendLabels = keys;
+          trendRev = keys.map(function(k) { return merged[k]; });
+          trendFreq = freq || 'monthly';
+        }
+      }
+      if (trendRev && trendRev.length) {
+        var freqLabel = {daily:'Daily',weekly:'Weekly',monthly:'Monthly'}[trendFreq] || 'Monthly';
+        h += '<div class="loc-detail-section">' + freqLabel + ' Revenue</div>';
+        var mx = Math.max.apply(null, trendRev);
+        h += '<div class="loc-monthly-bars">';
+        trendRev.forEach(function(rv, mi) {
+          var pct = mx > 0 ? Math.max(rv / mx * 100, 2) : 2;
+          var title = (trendLabels[mi] || '') + ': ' + fmt(rv);
+          h += '<div class="loc-monthly-bar" style="height:' + pct + '%;background:' + brand + ';opacity:' + (rv > 0 ? '.7' : '.15') + ';" title="' + title + '"></div>';
+        });
+        h += '</div>';
+      }
+
+      if (b.top_products && b.top_products.length) {
+        h += '<div class="loc-detail-section">Top Products</div>';
+        b.top_products.forEach(function(p) {
+          h += '<div class="loc-tp-row">';
+          h += '<span class="loc-tp-name">' + p.name + '</span>';
+          if (showRev) h += '<span class="loc-tp-val">' + fmt(p.revenue) + '</span>';
+          else h += '<span class="loc-tp-val">' + p.qty + 'u</span>';
+          h += '</div>';
+        });
+      }
+      h += '</div>'; // end detail
+      h += '</div>'; // end card
+    });
+    el.innerHTML = h;
+  }
+
+  // ── Region filter ──
+  window.locFilterRegion = function(r) {
+    curRegion = r;
+    activeIdx = null;
+    highlightMarker(null);
+    applyFilters();
+  };
+
+  // ── Source filter chips ──
+  function renderSourceChips() {
+    var el = document.getElementById('locSourceFilter');
+    if (!el || SOURCES.length < 2) return;
+    var h = '';
+    SOURCES.forEach(function(s) {
+      var on = selectedSources.has(String(s.id));
+      h += '<span class="loc-src-chip' + (on ? ' on' : '') + '" data-sid="' + s.id + '" onclick="locToggleSource(\'' + s.id + '\')">';
+      h += '<span class="loc-src-dot"></span>' + s.name;
+      h += '</span>';
+    });
+    el.innerHTML = h;
+  }
+
+  window.locToggleSource = function(sid) {
+    sid = String(sid);
+    if (selectedSources.has(sid)) {
+      selectedSources.delete(sid);
+    } else {
+      selectedSources.add(sid);
+    }
+    activeIdx = null;
+    highlightMarker(null);
+    renderSourceChips();
+    applyFilters();
+  };
+
+  function applyFilters() {
+    var locs = filtered();
+    // Update count
+    var countEl = document.getElementById('locCount');
+    if (countEl) countEl.textContent = locs.length;
+    // Update marker visibility
+    markers.forEach(function(m) {
+      if (m.marker) {
+        var loc = LOC[m.idx];
+        var visible = filtered().some(function(fl) { return LOC.indexOf(fl) === m.idx; });
+        m.marker.setStyle({ fillOpacity: visible ? 0.7 : 0.08, opacity: visible ? 0.9 : 0.1 });
+      }
+    });
+    // Fit map to visible
+    if (map) {
+      var bounds = [];
+      locs.forEach(function(l) {
+        if (l.lat != null && l.lng != null) bounds.push([l.lat, l.lng]);
+      });
+      if (bounds.length > 1) {
+        map.flyToBounds(bounds, { padding: [30, 30], duration: 0.8 });
+      } else if (bounds.length === 1) {
+        map.flyTo(bounds[0], 10, { duration: 0.8 });
+      }
+    }
+    renderSidebar();
+  }
+
+  // Init
+  initMap();
+  renderSourceChips();
+  renderSidebar();
+})();
+</script>
+
+{% elif locations %}
+<script>
+function openDrillDown(locationId) {
+  var modal = document.getElementById('drillModal');
+  modal.style.display = 'flex';
+  document.getElementById('drillContent').innerHTML = '<div style="text-align:center;padding:var(--sp-5);color:var(--ink-3);">Loading...</div>';
+  fetch('/c/{{ tenant.slug }}/api/branch/' + locationId + '/')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      document.getElementById('drillTitle').textContent = data.name;
+      var html = '';
+      if (data.products.length) {
+        html += '<h4 style="font-size:.85rem;margin-bottom:var(--sp-2);">Top Products</h4>';
+        data.products.forEach(function(p, i) {
+          html += '<div style="display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) 0;border-bottom:1px solid var(--edge-0);font-size:.85rem;">';
+          html += '<span style="font-weight:700;color:var(--ink-3);width:2rem;">#' + (i+1) + '</span>';
+          html += '<span style="flex:1;">' + p.name + '</span>';
+          html += '<span style="color:var(--ink-2);">R' + Math.round(p.revenue).toLocaleString() + '</span>';
+          html += '</div>';
+        });
+      } else {
+        html = '<p style="color:var(--ink-3);font-size:.85rem;">No detailed data available yet.</p>';
+      }
+      document.getElementById('drillContent').innerHTML = html;
+    });
+}
+function closeDrillDown() { document.getElementById('drillModal').style.display = 'none'; }
+document.getElementById('drillModal').addEventListener('click', function(e) { if (e.target === this) closeDrillDown(); });
+</script>
+{% endif %}
+{% endblock %}

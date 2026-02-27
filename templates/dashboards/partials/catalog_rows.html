@@ -1,0 +1,146 @@
+{% load humanize currency_tags %}
+{% for p in products %}
+<div class="cat-card{% if p.is_combo %} cat-combo{% endif %}">
+  {# ── Image + Header row ── #}
+  <div class="cat-img-row">
+    {% if p.image_url %}
+    <img class="cat-img" src="{{ p.image_url }}" alt="{{ p.name }}" loading="lazy">
+    {% else %}
+    <div class="cat-img-placeholder">
+      {% if p.is_combo %}
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="1.5"><rect x="2" y="7" width="8" height="8" rx="1"/><rect x="14" y="7" width="8" height="8" rx="1"/><rect x="8" y="3" width="8" height="8" rx="1"/></svg>
+      {% else %}
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      {% endif %}
+    </div>
+    {% endif %}
+    <div class="cat-header">
+      <div class="cat-brand">{{ p.brand }}{% if p.company %} <span style="opacity:.55;font-weight:500;">&middot; {{ p.company.name }}</span>{% endif %}</div>
+      <div class="cat-name" title="{{ p.name }}">{{ p.name }}</div>
+      <div class="cat-badges">
+        <span class="cat-badge">{{ p.category.name }}</span>
+        {% if not p.is_combo %}
+        <span class="cat-badge">{{ p.unit_size|floatformat:"0" }}{{ p.unit_measure }}</span>
+        {% endif %}
+        {% if p.pack_size > 1 and not p.is_combo %}
+        <span class="cat-badge" style="background:var(--brand-soft, rgba(232,116,12,.12));color:var(--brand);">{{ p.pack_size }}-pack</span>
+        {% endif %}
+        {% if p.is_combo %}
+        <span class="cat-badge cat-badge-combo">
+          <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="7" width="8" height="8" rx="1"/><rect x="14" y="7" width="8" height="8" rx="1"/></svg>
+          Bundle &middot; {{ p.components|length }} items
+        </span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {# ── Combo Components ── #}
+  {% if p.is_combo and p.components %}
+  <div class="cat-combo-section">
+    <div class="cat-combo-label">
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+      Contains
+    </div>
+    {% for comp in p.components %}
+    <div class="cat-comp-row">
+      <span class="cat-comp-qty">{{ comp.quantity|floatformat:"0" }}x</span>
+      <span class="cat-comp-name">{{ comp.component_product.name }}</span>
+      {% if comp.revenue_split_pct %}
+      <span class="cat-comp-pct">{{ comp.revenue_split_pct|floatformat:"0" }}%</span>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {# ── Sales Performance Stats ── #}
+  {% if p.sales_qty > 0 %}
+  <div class="cat-stats">
+    {% if show_revenue %}
+    <div class="cat-stat hi">
+      <div class="cat-stat-v">{{ p.sales_revenue|currency_short:currency_symbol }}</div>
+      <div class="cat-stat-l">Revenue</div>
+    </div>
+    {% endif %}
+    <div class="cat-stat">
+      <div class="cat-stat-v">{{ p.sales_qty|floatformat:0|intcomma }}</div>
+      <div class="cat-stat-l">Units Sold</div>
+    </div>
+    {% if show_revenue %}
+    <div class="cat-stat">
+      <div class="cat-stat-v">{{ p.avg_price|currency:currency_symbol }}</div>
+      <div class="cat-stat-l">Avg Price</div>
+    </div>
+    {% else %}
+    <div class="cat-stat">
+      <div class="cat-stat-v">{{ p.sales_locations }}</div>
+      <div class="cat-stat-l">Locations</div>
+    </div>
+    {% endif %}
+  </div>
+
+  {# ── Monthly Sparkline ── #}
+  <div class="cat-spark" data-monthly='{{ p.monthly_json }}'>
+  </div>
+  {% else %}
+  <div class="cat-no-sales">No sales in this period</div>
+  {% endif %}
+
+  {# ── Product Details Footer ── #}
+  <div class="cat-footer">
+    {% if p.barcode %}
+    <div class="cat-detail-item">
+      <span class="cat-detail-label">Barcode</span>
+      <span class="cat-detail-value">{{ p.barcode }}</span>
+    </div>
+    {% endif %}
+    {% if p.sku %}
+    <div class="cat-detail-item">
+      <span class="cat-detail-label">SKU</span>
+      <span class="cat-detail-value">{{ p.sku }}</span>
+    </div>
+    {% endif %}
+    {% if p.reference_sell %}
+    <div class="cat-detail-item">
+      <span class="cat-detail-label">Ref. Price</span>
+      <span class="cat-detail-value">{{ currency_symbol }}{{ p.reference_sell|floatformat:2 }}</span>
+    </div>
+    {% endif %}
+    {% if p.sales_locations > 0 and show_revenue %}
+    <div class="cat-detail-item">
+      <span class="cat-detail-label">Locations</span>
+      <span class="cat-detail-value">{{ p.sales_locations }}</span>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% empty %}
+<div style="grid-column:1/-1;text-align:center;padding:2.5rem;color:var(--ink-3);">
+  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:.3;display:block;margin:0 auto .5rem;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+  <div style="font-size:.85rem;font-weight:600;">No products in catalog</div>
+  <div style="font-size:.72rem;margin-top:.2rem;">Products will appear here once data is mapped.</div>
+</div>
+{% endfor %}
+
+<script>
+(function() {
+  var brand = getComputedStyle(document.documentElement).getPropertyValue('--brand').trim() || '#e8740c';
+  document.querySelectorAll('.cat-spark[data-monthly]').forEach(function(el) {
+    if (el.dataset.rendered) return;
+    var data;
+    try { data = JSON.parse(el.dataset.monthly); } catch(e) { return; }
+    if (!data || !data.length) { el.style.display = 'none'; return; }
+    var mx = Math.max.apply(null, data);
+    if (mx === 0) { el.style.display = 'none'; return; }
+    data.forEach(function(v, i) {
+      var bar = document.createElement('div');
+      bar.className = 'cat-spark-bar';
+      bar.style.height = Math.max(v / mx * 100, 3) + '%';
+      if (i === data.length - 1) bar.style.opacity = '.8';
+      el.appendChild(bar);
+    });
+    el.dataset.rendered = '1';
+  });
+})();
+</script>

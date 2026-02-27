@@ -1,0 +1,406 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}{{ job.file_name }} — Import Review{% endblock %}
+{% block toolbar_title %}Imports{% endblock %}
+{% block toolbar_crumb %}/ {{ job.data_source.name }} / {{ job.file_name|truncatechars:30 }}{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ══════════════════════════════════════════════════════════════
+   IMPORT REVIEW — immersive design
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── Animated dot-grid background ── */
+.ir-wrap { position: relative; min-height: 100vh; padding-bottom: 5rem; }
+.ir-wrap::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image: radial-gradient(circle, var(--edge-1) 1px, transparent 1px);
+  background-size: 28px 28px; opacity: .35;
+  animation: irGrid 20s linear infinite;
+}
+@keyframes irGrid { from { background-position: 0 0; } to { background-position: 28px 28px; } }
+.ir-wrap > * { position: relative; z-index: 1; }
+
+/* ── Hero banner ── */
+.ir-hero {
+  position: relative; overflow: hidden;
+  background: linear-gradient(135deg, var(--brand-soft) 0%, rgba(128,128,128,.04) 50%, var(--brand-soft) 100%);
+  border: 1px solid var(--edge-0); border-radius: 16px;
+  padding: 1.8rem 2rem 1.4rem; margin-bottom: 1.2rem;
+}
+.ir-hero::before {
+  content: ''; position: absolute; top: -80px; right: -80px;
+  width: 300px; height: 300px; border-radius: 50%;
+  background: radial-gradient(circle, var(--brand-glow), transparent 70%);
+  animation: irOrb 8s ease-in-out infinite alternate;
+}
+.ir-hero::after {
+  content: ''; position: absolute; bottom: -60px; left: -40px;
+  width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, var(--brand-glow), transparent 70%);
+  animation: irOrb 10s ease-in-out infinite alternate-reverse;
+}
+@keyframes irOrb { from { transform: scale(1) translate(0,0); } to { transform: scale(1.3) translate(20px,-15px); } }
+
+.ir-hero-inner {
+  position: relative; z-index: 1;
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 1.5rem; flex-wrap: wrap;
+}
+.ir-hero-text { flex: 1; min-width: 250px; }
+.ir-hero h1 {
+  font-size: 1.5rem; font-weight: 800; color: var(--ink-0);
+  margin: 0 0 .3rem; letter-spacing: -.02em;
+  word-break: break-all;
+}
+.ir-hero h1 span {
+  color: var(--brand);
+  -webkit-text-fill-color: var(--brand);
+}
+.ir-hero-sub { font-size: .82rem; color: var(--ink-3); line-height: 1.6; }
+.ir-hero-actions {
+  display: flex; gap: .4rem; flex-shrink: 0; align-items: center;
+}
+
+/* ── KPI row ── */
+.ir-kpis {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  gap: .6rem; margin-bottom: 1.2rem;
+}
+@media (max-width: 1100px) { .ir-kpis { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 600px)  { .ir-kpis { grid-template-columns: repeat(2, 1fr); } }
+
+.ir-kpi {
+  background: var(--bg-2); border: 1px solid var(--edge-0);
+  border-radius: 12px; padding: .85rem 1rem;
+  position: relative; overflow: hidden;
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+  animation: irUp .4s ease both;
+}
+.ir-kpi:nth-child(1) { animation-delay: .06s; }
+.ir-kpi:nth-child(2) { animation-delay: .10s; }
+.ir-kpi:nth-child(3) { animation-delay: .14s; }
+.ir-kpi:nth-child(4) { animation-delay: .18s; }
+.ir-kpi:nth-child(5) { animation-delay: .22s; }
+
+.ir-kpi:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,.06);
+  border-color: var(--edge-2, var(--edge-1));
+}
+.ir-kpi-val {
+  font-size: 1.35rem; font-weight: 800; color: var(--ink-0);
+  letter-spacing: -.02em;
+}
+.ir-kpi-lbl {
+  font-size: .68rem; color: var(--ink-3); text-transform: uppercase;
+  letter-spacing: .04em; margin-top: .1rem;
+}
+.ir-kpi-glow {
+  position: absolute; top: 0; right: 0;
+  width: 48px; height: 48px; border-radius: 0 12px 0 24px;
+  opacity: .07;
+}
+
+/* ── Cards ── */
+.ir-card {
+  background: var(--bg-2); border: 1px solid var(--edge-0);
+  border-radius: 14px; overflow: hidden; margin-bottom: 1rem;
+  transition: border-color .2s, box-shadow .2s;
+  animation: irUp .4s ease both;
+}
+.ir-card:hover {
+  border-color: var(--edge-2, var(--edge-1));
+  box-shadow: 0 4px 16px rgba(0,0,0,.04);
+}
+.ir-card-hd {
+  display: flex; align-items: center; gap: .5rem;
+  padding: .75rem 1rem; border-bottom: 1px solid var(--edge-0);
+}
+.ir-card-dot {
+  width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0;
+  box-shadow: 0 0 6px currentColor;
+}
+.ir-card-title {
+  font-size: .82rem; font-weight: 700; color: var(--ink-0); flex: 1;
+}
+.ir-card-badge {
+  font-size: .62rem; font-weight: 700; padding: .15rem .45rem;
+  border-radius: 5px; background: var(--bg-3); color: var(--ink-3);
+}
+
+/* ── Chips ── */
+.ir-chips { display: flex; flex-wrap: wrap; gap: .3rem; padding: .85rem 1rem; }
+.ir-chip {
+  padding: .2rem .55rem; border-radius: 6px; font-size: .72rem;
+  background: var(--bg-3, rgba(128,128,128,.06)); border: 1px solid var(--edge-0); color: var(--ink-1);
+}
+.ir-chip-warn {
+  padding: .2rem .55rem; border-radius: 6px; font-size: .72rem;
+  font-family: var(--font-mono); background: var(--danger-soft, rgba(244,63,94,.08)); color: var(--danger);
+  border: 1px solid color-mix(in srgb, var(--danger) 20%, transparent);
+}
+
+/* ── Table ── */
+.ir-table { width: 100%; border-collapse: collapse; font-size: .78rem; }
+.ir-table thead th {
+  text-align: left; padding: .55rem 1rem; font-size: .64rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3);
+  border-bottom: 1px solid var(--edge-0); white-space: nowrap;
+}
+.ir-table td {
+  padding: .45rem 1rem; border-bottom: 1px solid var(--edge-0);
+  color: var(--ink-1); vertical-align: middle;
+}
+.ir-table tr:last-child td { border-bottom: none; }
+.ir-table tr:hover td { background: var(--bg-3, rgba(128,128,128,.03)); }
+
+/* ── Sticky action bar ── */
+.ir-action-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 10;
+  background: color-mix(in srgb, var(--bg-1) 85%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--edge-0);
+  padding: .75rem 2rem;
+  display: flex; align-items: center; justify-content: flex-end; gap: .5rem;
+  animation: irUp .4s ease both .5s;
+}
+
+/* ── Anomaly items ── */
+.ir-anomaly {
+  padding: .6rem 1rem; border-bottom: 1px solid var(--edge-0); font-size: .78rem;
+  display: flex; gap: .5rem; align-items: baseline;
+}
+.ir-anomaly:last-child { border-bottom: none; }
+.ir-anomaly-type {
+  font-weight: 700; color: var(--warning); text-transform: capitalize;
+  white-space: nowrap;
+}
+
+/* ── Entrance animation ── */
+@keyframes irUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Responsive ── */
+@media (max-width: 700px) {
+  .ir-hero-inner { flex-direction: column; }
+  .ir-action-bar { padding: .75rem 1rem; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ir-wrap">
+
+  {# ── Hero Banner ── #}
+  <div class="ir-hero">
+    <div class="ir-hero-inner">
+      <div class="ir-hero-text">
+        <h1>{{ job.file_name }} <span>Review</span></h1>
+        <div class="ir-hero-sub">
+          {{ job.data_source.name }} &middot; {{ job.data_source.tenant.name }}
+          &middot; Uploaded {{ job.created_at|timesince }} ago
+          {% if job.uploaded_by %} by {{ job.uploaded_by.get_full_name|default:job.uploaded_by.email }}{% endif %}
+        </div>
+      </div>
+      <div class="ir-hero-actions">
+        <span class="st st-{% if job.status == 'published' or job.status == 'committed' %}ok{% elif job.status == 'failed' or job.status == 'duplicate' %}d{% elif job.status == 'review' %}w{% else %}i{% endif %}">
+          <span class="sd"></span>{{ job.get_status_display }}
+        </span>
+        <a href="{% url 'ingestion:source_detail' job.data_source_id %}" class="btn-v2 btn-sm" style="text-decoration:none;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          Back
+        </a>
+      </div>
+    </div>
+  </div>
+
+  {# ── KPI Cards ── #}
+  <div class="ir-kpis">
+    <div class="ir-kpi">
+      <div class="ir-kpi-val">{{ job.total_rows|default:0|intcomma }}</div>
+      <div class="ir-kpi-lbl">Total Rows</div>
+      <div class="ir-kpi-glow" style="background:#3b82f6;"></div>
+    </div>
+    <div class="ir-kpi">
+      <div class="ir-kpi-val" style="color:var(--accent);">{{ job.valid_rows|default:0|intcomma }}</div>
+      <div class="ir-kpi-lbl">Valid</div>
+      <div class="ir-kpi-glow" style="background:var(--accent);"></div>
+    </div>
+    <div class="ir-kpi">
+      <div class="ir-kpi-val" {% if job.error_rows %}style="color:var(--danger);"{% endif %}>{{ job.error_rows|default:0 }}</div>
+      <div class="ir-kpi-lbl">Errors</div>
+      <div class="ir-kpi-glow" style="background:var(--danger);"></div>
+    </div>
+    <div class="ir-kpi">
+      <div class="ir-kpi-val">{{ job.quality_score|floatformat:0|default:"--" }}{% if job.quality_score %}%{% endif %}</div>
+      <div class="ir-kpi-lbl">Quality</div>
+      <div class="ir-kpi-glow" style="background:var(--brand);"></div>
+    </div>
+    <div class="ir-kpi">
+      <div class="ir-kpi-val" style="color:var(--brand);">R{{ job.total_revenue|floatformat:0|default:"0"|intcomma }}</div>
+      <div class="ir-kpi-lbl">Revenue</div>
+      <div class="ir-kpi-glow" style="background:var(--brand);"></div>
+    </div>
+  </div>
+
+  {# ── Anomalies ── #}
+  {% if anomalies %}
+  <div class="ir-card" style="border-color:color-mix(in srgb, var(--warning) 30%, transparent);animation-delay:.26s;">
+    <div class="ir-card-hd">
+      <div class="ir-card-dot" style="color:var(--warning);background:var(--warning);"></div>
+      <div class="ir-card-title" style="color:var(--warning);">Anomalies Detected</div>
+      <div class="ir-card-badge">{{ anomalies|length }}</div>
+    </div>
+    {% for a in anomalies %}
+    <div class="ir-anomaly">
+      <span class="ir-anomaly-type">{{ a.type }}</span>
+      <span style="color:var(--ink-2);">{{ a.detail }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {# ── Error Rows ── #}
+  {% if error_records %}
+  <div class="ir-card" style="animation-delay:.30s;">
+    <div class="ir-card-hd">
+      <div class="ir-card-dot" style="color:var(--danger);background:var(--danger);"></div>
+      <div class="ir-card-title">Error Rows</div>
+      {% if job.error_rows > 50 %}<div class="ir-card-badge">Showing 50 of {{ job.error_rows }}</div>{% endif %}
+      <a href="{% url 'ingestion:download_errors' job.id %}" class="btn-v2 btn-xs" style="text-decoration:none;margin-left:auto;display:inline-flex;align-items:center;gap:.3rem;">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Download CSV
+      </a>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="ir-table">
+        <thead><tr><th>Row</th><th>Product</th><th>Error</th></tr></thead>
+        <tbody>
+        {% for r in error_records %}
+          <tr>
+            <td style="font-family:var(--font-mono);color:var(--ink-3);white-space:nowrap;">#{{ r.row_number }}</td>
+            <td>{{ r.data.product_raw|default:"--" }}</td>
+            <td style="color:var(--danger);">{{ r.validation_errors|join:", " }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  {# ── Unmapped Products ── #}
+  {% if unmapped_names %}
+  <div class="ir-card" style="animation-delay:.34s;">
+    <div class="ir-card-hd">
+      <div class="ir-card-dot" style="color:var(--warning);background:var(--warning);"></div>
+      <div class="ir-card-title">Unmapped Products</div>
+      <div class="ir-card-badge">{{ unmapped_names|length }}</div>
+      <a href="{% url 'mapping:speed' %}" class="btn-v2 btn-xs btn-ok" style="text-decoration:none;margin-left:auto;display:inline-flex;align-items:center;gap:.3rem;">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 2L3 14h9l-1 10 10-12h-9l1-10z"/>
+        </svg>
+        Speed Map
+      </a>
+    </div>
+    <div class="ir-chips">
+      {% for name in unmapped_names %}
+      <span class="ir-chip-warn">{{ name }}</span>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {# ── Locations ── #}
+  {% if locations %}
+  <div class="ir-card" style="animation-delay:.38s;">
+    <div class="ir-card-hd">
+      <div class="ir-card-dot" style="color:#06b6d4;background:#06b6d4;"></div>
+      <div class="ir-card-title">Locations</div>
+      <div class="ir-card-badge">{{ locations|length }}</div>
+    </div>
+    <div class="ir-chips">
+      {% for loc in locations %}
+      <span class="ir-chip">{{ loc }}</span>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {# ── Sample Valid Data ── #}
+  {% if sample_valid %}
+  <div class="ir-card" style="animation-delay:.42s;">
+    <div class="ir-card-hd">
+      <div class="ir-card-dot" style="color:var(--accent);background:var(--accent);"></div>
+      <div class="ir-card-title">Sample Data</div>
+      <div class="ir-card-badge">{{ sample_valid|length }} of {{ job.valid_rows|intcomma }} rows</div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="ir-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Location</th>
+            <th>Product</th>
+            <th style="text-align:right;">Qty</th>
+            <th style="text-align:right;">Revenue</th>
+            <th>Category</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for r in sample_valid %}
+          <tr>
+            <td style="white-space:nowrap;color:var(--ink-3);">{{ r.data.transaction_date }}</td>
+            <td>{{ r.data.location_name }}</td>
+            <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ r.data.product_raw }}</td>
+            <td style="text-align:right;font-family:var(--font-mono);">{{ r.data.quantity }}</td>
+            <td style="text-align:right;font-family:var(--font-mono);">R{{ r.data.revenue }}</td>
+            <td style="color:var(--ink-3);">{{ r.data.category_hint|default:"--" }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+{# ── Sticky Action Bar ── #}
+<div class="ir-action-bar">
+  {% if job.status == 'review' or job.status == 'validating' %}
+    <form method="post" action="{% url 'ingestion:import_action' job.id 'reject' %}" style="display:inline;"
+          onsubmit="return confirm('Reject this import? This will delete all parsed records.')">
+      {% csrf_token %}
+      <button type="submit" class="btn-v2 btn-d btn-sm">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        Reject
+      </button>
+    </form>
+    <form method="post" action="{% url 'ingestion:import_action' job.id 'approve' %}" style="display:inline;">
+      {% csrf_token %}
+      <button type="submit" class="btn-v2 btn-p">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        Approve
+      </button>
+    </form>
+  {% elif job.status == 'failed' or job.status == 'duplicate' %}
+    <form method="post" action="{% url 'ingestion:import_action' job.id 'reprocess' %}" style="display:inline;"
+          onsubmit="return confirm('Re-process this import from scratch?')">
+      {% csrf_token %}
+      <button type="submit" class="btn-v2 btn-sm">Re-process</button>
+    </form>
+    <form method="post" action="{% url 'ingestion:delete_import' job.id %}" style="display:inline;"
+          onsubmit="return confirm('Remove this file permanently?')">
+      {% csrf_token %}
+      <button type="submit" class="btn-v2 btn-d btn-sm">Remove File</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Your Profile{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:var(--sp-5);">
+  <h1 style="font-size:1.4rem;font-weight:700;margin:0;">Your Profile</h1>
+  <p style="color:var(--ink-3);font-size:.85rem;margin-top:var(--sp-1);">Manage your profile information and avatar.</p>
+</div>
+
+<div class="card" style="max-width:560px;padding:var(--sp-5);">
+  {% include "accounts/_avatar_upload.html" %}
+
+  <hr style="margin:1rem 0;border-color:var(--edge-0);">
+
+  <form method="post" action="{% url 'accounts:profile_update' %}">
+    {% csrf_token %}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+      <div style="margin-bottom:var(--sp-3);">
+        <label style="display:block;font-size:.82rem;font-weight:600;color:var(--ink-1);margin-bottom:var(--sp-1);">First Name</label>
+        <input type="text" name="first_name" value="{{ user.first_name }}" class="form-input">
+      </div>
+      <div style="margin-bottom:var(--sp-3);">
+        <label style="display:block;font-size:.82rem;font-weight:600;color:var(--ink-1);margin-bottom:var(--sp-1);">Last Name</label>
+        <input type="text" name="last_name" value="{{ user.last_name }}" class="form-input">
+      </div>
+    </div>
+
+    <div style="margin-bottom:var(--sp-3);">
+      <label style="display:block;font-size:.82rem;font-weight:600;color:var(--ink-1);margin-bottom:var(--sp-1);">Email</label>
+      <input type="email" value="{{ user.email }}" class="form-input" disabled style="opacity:.6;">
+      <span style="font-size:.68rem;color:var(--ink-4);">Contact admin to change email</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+      <div style="margin-bottom:var(--sp-3);">
+        <label style="display:block;font-size:.82rem;font-weight:600;color:var(--ink-1);margin-bottom:var(--sp-1);">Phone</label>
+        <input type="tel" name="phone" value="{{ user.phone_number }}" class="form-input" placeholder="+27 82 123 4567">
+      </div>
+      <div style="margin-bottom:var(--sp-3);">
+        <label style="display:block;font-size:.82rem;font-weight:600;color:var(--ink-1);margin-bottom:var(--sp-1);">Job Title</label>
+        <input type="text" name="job_title" value="{{ user.job_title }}" class="form-input">
+      </div>
+    </div>
+
+    <button class="btn btn-primary" type="submit" style="margin-top:var(--sp-3);">Save Changes</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}Users — DataBrew{% endblock %}
+{% block toolbar_title %}Users{% endblock %}
+{% block toolbar_crumb %}/ All{% endblock %}
+
+{% block content %}
+{# ── Page Header ── #}
+<div class="ph">
+    <div>
+        <h1>Users</h1>
+        <p>{{ total_users }} user{{ total_users|pluralize }} across all roles.</p>
+    </div>
+    <div class="ph-a">
+        <a href="{% url 'accounts:user_create' %}" class="btn-v2 btn-p" style="text-decoration:none;">+ New User</a>
+    </div>
+</div>
+
+{# ── Filters ── #}
+<div style="display:flex;gap:.45rem;align-items:center;margin-bottom:.85rem;flex-wrap:wrap;">
+    <div class="sub-tabs" style="margin-bottom:0;">
+        <a href="{% url 'accounts:user_list' %}" class="sub-tab{% if not role_filter %} on{% endif %}" style="text-decoration:none;">All</a>
+        {% for value, label in role_choices %}
+        <a href="{% url 'accounts:user_list' %}?role={{ value }}" class="sub-tab{% if role_filter == value %} on{% endif %}" style="text-decoration:none;">{{ label }}</a>
+        {% endfor %}
+    </div>
+    <div class="tb-s" style="margin-left:auto;">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Search users..." value="{{ search }}"
+               onkeyup="if(event.key==='Enter')window.location='{% url 'accounts:user_list' %}?q='+this.value+'{% if role_filter %}&role={{ role_filter }}{% endif %}'">
+    </div>
+</div>
+
+{# ── User Table ── #}
+<div class="cd">
+    {% if users %}
+    <table>
+        <thead>
+            <tr>
+                <th></th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Job Title</th>
+                <th>Line Manager</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td style="width:40px;">
+                    {% if user.avatar_url %}
+                    <img src="{{ user.avatar_url }}" style="width:28px;height:28px;border-radius:7px;object-fit:cover;">
+                    {% else %}
+                    <div class="tav" style="background:{{ user.profile_color }}">{{ user.get_initials }}</div>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="tn">{{ user.get_full_name|default:user.email }}</div>
+                    {% if user.job_title %}<div class="ts">{{ user.job_title }}</div>{% endif %}
+                </td>
+                <td class="tm">{{ user.email }}</td>
+                <td>
+                    <span class="st st-{% if user.role == 'superadmin' %}d{% elif user.role == 'delivery' %}ok{% elif user.role == 'data_engineer' %}i{% elif user.role == 'mapper' %}w{% else %}off{% endif %}">
+                        <span class="sd"></span>{{ user.get_role_display }}
+                    </span>
+                </td>
+                <td style="color:var(--brand);font-size:.76rem;">{{ user.job_title|default:"—" }}</td>
+                <td style="font-size:.76rem;">
+                    {% if user.line_manager %}{{ user.line_manager.get_full_name }}{% else %}<span style="color:var(--i3);">—</span>{% endif %}
+                </td>
+                <td>
+                    {% if user.is_active %}
+                    <span class="st st-ok"><span class="sd"></span>Active</span>
+                    {% else %}
+                    <span class="st st-off"><span class="sd"></span>Inactive</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'accounts:user_edit' user.pk %}" class="btn-v2 btn-xs" style="text-decoration:none;">Edit</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="padding:3rem;text-align:center;color:var(--i3);">
+        <div style="font-size:.88rem;font-weight:600;">No users found</div>
+        <p style="font-size:.76rem;margin-top:.25rem;">{% if search %}Try a different search term.{% else %}Add your first user to get started.{% endif %}</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

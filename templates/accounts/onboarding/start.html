@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+{% block title %}Client Onboarding — DataBrew{% endblock %}
+{% block toolbar_title %}Onboarding{% endblock %}
+{% block toolbar_crumb %}/ Overview{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ob-wrap { max-width: 780px; }
+
+    /* ── Header ── */
+    .ob-hd {
+        display: flex; justify-content: space-between; align-items: flex-start;
+        margin-bottom: 1.25rem;
+    }
+    .ob-hd h1 { font-family: var(--serif); font-size: 1.15rem; font-weight: 600; margin: 0 0 .2rem; }
+    .ob-hd p { font-size: .78rem; color: var(--i3); margin: 0; }
+
+    /* ── Quick-start Steps ── */
+    .ob-steps {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem;
+        margin-bottom: 1.5rem;
+    }
+    @media (max-width: 600px) { .ob-steps { grid-template-columns: 1fr 1fr; } }
+    .ob-step-card {
+        background: var(--bg-2); border: 1px solid var(--e0);
+        border-radius: var(--r2); padding: .85rem;
+        text-align: center;
+    }
+    .ob-step-num {
+        width: 28px; height: 28px; border-radius: 50%;
+        background: var(--brand-soft); color: var(--brand);
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: .72rem; font-weight: 700; margin-bottom: .4rem;
+    }
+    .ob-step-label {
+        font-size: .76rem; font-weight: 600; color: var(--i1);
+    }
+    .ob-step-desc {
+        font-size: .66rem; color: var(--i3); margin-top: .15rem;
+    }
+
+    /* ── Session Lists ── */
+    .ob-sec-label {
+        font-size: .72rem; font-weight: 700; text-transform: uppercase;
+        letter-spacing: .05em; color: var(--i3); margin-bottom: .5rem;
+    }
+    .ob-card {
+        background: var(--bg-2); border: 1px solid var(--e0);
+        border-radius: var(--r2); overflow: hidden;
+    }
+    .ob-card + .ob-sec-label { margin-top: 1.25rem; }
+    .ob-item {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: .75rem 1rem; text-decoration: none; color: inherit;
+        border-bottom: 1px solid var(--e0); transition: background .15s;
+    }
+    a.ob-item:hover { background: var(--bg-3); }
+    .ob-item:last-child { border-bottom: none; }
+    .ob-item-name { font-weight: 600; font-size: .84rem; color: var(--i0); }
+    .ob-item-meta { font-size: .72rem; color: var(--i3); margin-top: .1rem; }
+    .ob-item-step {
+        display: flex; gap: .2rem; align-items: center;
+    }
+    .ob-item-dot {
+        width: 8px; height: 8px; border-radius: 50%;
+        background: var(--e0);
+    }
+    .ob-item-dot.done { background: var(--accent); }
+    .ob-item-dot.cur { background: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+
+    /* ── Empty State ── */
+    .ob-empty {
+        text-align: center; padding: 3rem 1.5rem;
+    }
+    .ob-empty-icon {
+        width: 56px; height: 56px; border-radius: 14px;
+        background: var(--brand-soft); display: inline-flex;
+        align-items: center; justify-content: center;
+        margin-bottom: .75rem;
+    }
+    .ob-empty-icon svg { width: 26px; height: 26px; stroke: var(--brand); fill: none; stroke-width: 1.5; }
+
+    /* ── Delete Button ── */
+    .ob-del-btn {
+        width: 28px; height: 28px; border-radius: 6px;
+        border: 1px solid transparent; background: none;
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer; transition: all .15s; flex-shrink: 0;
+    }
+    .ob-del-btn svg {
+        width: 14px; height: 14px; stroke: var(--i3);
+        fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+        transition: stroke .15s;
+    }
+    .ob-del-btn:hover {
+        background: rgba(239,68,68,.08); border-color: rgba(239,68,68,.2);
+    }
+    .ob-del-btn:hover svg { stroke: #ef4444; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ob-wrap">
+    <div class="ob-hd">
+        <div>
+            <h1>Client Onboarding</h1>
+            <p>Set up new clients in 4 simple steps.</p>
+        </div>
+        <a href="{% url 'accounts:onboarding_new' %}" class="btn-v2 btn-p" style="text-decoration:none;">+ New Client</a>
+    </div>
+
+    {# ── How it works ── #}
+    <div class="ob-steps">
+        <div class="ob-step-card">
+            <div class="ob-step-num">1</div>
+            <div class="ob-step-label">Client Details</div>
+            <div class="ob-step-desc">Company, contact, VAT</div>
+        </div>
+        <div class="ob-step-card">
+            <div class="ob-step-num">2</div>
+            <div class="ob-step-label">Upload File</div>
+            <div class="ob-step-desc">Sample CSV or Excel</div>
+        </div>
+        <div class="ob-step-card">
+            <div class="ob-step-num">3</div>
+            <div class="ob-step-label">Map Columns</div>
+            <div class="ob-step-desc">Auto-match + review</div>
+        </div>
+        <div class="ob-step-card">
+            <div class="ob-step-num">4</div>
+            <div class="ob-step-label">Confirm</div>
+            <div class="ob-step-desc">Create tenant + login</div>
+        </div>
+    </div>
+
+    {# ── In Progress ── #}
+    {% if sessions %}
+    <div class="ob-sec-label">In Progress</div>
+    <div class="ob-card" style="margin-bottom:1.25rem;">
+        {% for s in sessions %}
+        <div class="ob-item" id="ob-row-{{ s.id }}">
+            <a href="{% url 'accounts:onboarding_step1' s.id %}" style="display:flex;align-items:center;flex:1;text-decoration:none;color:inherit;min-width:0;">
+                <div style="min-width:0;">
+                    <div class="ob-item-name">{{ s.company_name|default:"Untitled" }}</div>
+                    <div class="ob-item-meta">Step {{ s.current_step }} of 4 &middot; {{ s.updated_at|timesince }} ago</div>
+                </div>
+            </a>
+            <div style="display:flex;align-items:center;gap:.75rem;flex-shrink:0;">
+                <div class="ob-item-step">
+                    <span class="ob-item-dot{% if s.current_step > 1 %} done{% elif s.current_step == 1 %} cur{% endif %}"></span>
+                    <span class="ob-item-dot{% if s.current_step > 2 %} done{% elif s.current_step == 2 %} cur{% endif %}"></span>
+                    <span class="ob-item-dot{% if s.current_step > 3 %} done{% elif s.current_step == 3 %} cur{% endif %}"></span>
+                    <span class="ob-item-dot{% if s.current_step > 4 %} done{% elif s.current_step == 4 %} cur{% endif %}"></span>
+                </div>
+                <a href="{% url 'accounts:onboarding_step1' s.id %}" class="st st-i" style="text-decoration:none;"><span class="sd"></span>Resume</a>
+                <button class="ob-del-btn" title="Delete this onboarding" onclick="deleteOnboarding('{{ s.id }}', '{{ s.company_name|default:"Untitled"|escapejs }}')">
+                    <svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {# ── Completed ── #}
+    {% if completed %}
+    <div class="ob-sec-label">Recently Completed</div>
+    <div class="ob-card">
+        {% for s in completed %}
+        <div class="ob-item">
+            <div>
+                <div class="ob-item-name">{{ s.company_name }}</div>
+                <div class="ob-item-meta">Completed {{ s.updated_at|timesince }} ago</div>
+            </div>
+            <span class="st st-ok"><span class="sd"></span>Done</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {# ── Empty State ── #}
+    {% if not sessions and not completed %}
+    <div class="ob-card">
+        <div class="ob-empty">
+            <div class="ob-empty-icon">
+                <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+            </div>
+            <div style="font-size:.88rem;font-weight:600;color:var(--i1);">No onboarding sessions yet</div>
+            <p style="font-size:.76rem;color:var(--i3);margin-top:.25rem;">Click <strong>+ New Client</strong> to start setting up a new client.</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function deleteOnboarding(sessionId, name) {
+    if (!confirm('Delete onboarding for "' + name + '"? This cannot be undone.')) return;
+    fetch('/accounts/onboarding/' + sessionId + '/delete/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]')?.value
+                || '{{ csrf_token }}',
+            'X-Requested-With': 'XMLHttpRequest',
+        },
+    }).then(function(r) {
+        if (r.ok) {
+            var row = document.getElementById('ob-row-' + sessionId);
+            if (row) {
+                row.style.transition = 'opacity .25s, max-height .3s';
+                row.style.opacity = '0';
+                row.style.maxHeight = row.offsetHeight + 'px';
+                row.style.overflow = 'hidden';
+                setTimeout(function() {
+                    row.style.maxHeight = '0';
+                    row.style.padding = '0';
+                    row.style.borderBottom = 'none';
+                }, 50);
+                setTimeout(function() { row.remove(); }, 350);
+            }
+        } else {
+            alert('Could not delete. Please try again.');
+        }
+    });
+}
+</script>
+{% endblock %}

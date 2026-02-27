@@ -1,0 +1,653 @@
+{% load i18n humanize currency_tags dashboard_tags %}
+
+{# ── KPI Cards (6-col) ── #}
+{% with tip_i='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="5"/><path d="M6 8V6M6 4.5v0"/></svg>' %}
+<div class="cd-tab-fade" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:.6rem;margin-bottom:1.1rem;">
+  {% if show_revenue %}
+  <div class="p-kpi hi{% if kpi_targets.revenue %} kpi-rag kpi-rag-{{ kpi_targets.revenue.rag }}{% endif %}">
+    <span class="info-tip kpi-tip" data-tip="Sum of {{ kpi_vat_label }} revenue from {{ kpi_source_label }}. Data granularity: {{ kpi_freq_label }}.">{{ tip_i|safe }}</span>
+    <div class="p-kpi-v">{{ total_revenue|currency_short:currency_symbol }}</div>
+    <div class="p-kpi-l">{% trans "Revenue" %}</div>
+    {% if kpi_targets.revenue %}
+    <div class="p-kpi-target">
+      {% trans "Target:" %} {{ currency_symbol }}{{ kpi_targets.revenue.target|floatformat:0|intcomma }}
+      <span class="rag-badge rag-{{ kpi_targets.revenue.rag }}">{{ kpi_targets.revenue.variance_pct }}%</span>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+  <div class="p-kpi{% if kpi_targets.units %} kpi-rag kpi-rag-{{ kpi_targets.units.rag }}{% endif %}">
+    <span class="info-tip kpi-tip" data-tip="Total quantity of items sold across all transactions from {{ kpi_source_label }}.">{{ tip_i|safe }}</span>
+    <div class="p-kpi-v">{{ total_qty|floatformat:0|intcomma }}</div>
+    <div class="p-kpi-l">{% trans "Units Sold" %}</div>
+    {% if kpi_targets.units %}
+    <div class="p-kpi-target">
+      {% trans "Target:" %} {{ kpi_targets.units.target|floatformat:0|intcomma }}
+      <span class="rag-badge rag-{{ kpi_targets.units.rag }}">{{ kpi_targets.units.variance_pct }}%</span>
+    </div>
+    {% endif %}
+  </div>
+  <div class="p-kpi">
+    <span class="info-tip kpi-tip" data-tip="Count of distinct store locations with sales data from {{ kpi_source_label }}.">{{ tip_i|safe }}</span>
+    <div class="p-kpi-v">{{ unique_locations }}</div>
+    <div class="p-kpi-l">{% trans "Branches" %}</div>
+  </div>
+  <div class="p-kpi">
+    <span class="info-tip kpi-tip" data-tip="Count of distinct mapped products sold from {{ kpi_source_label }}.">{{ tip_i|safe }}</span>
+    <div class="p-kpi-v">{{ unique_products|intcomma }}</div>
+    <div class="p-kpi-l">{% trans "Products" %}</div>
+  </div>
+  {% if show_revenue %}
+  <div class="p-kpi{% if kpi_targets.avg_price %} kpi-rag kpi-rag-{{ kpi_targets.avg_price.rag }}{% endif %}">
+    <span class="info-tip kpi-tip" data-tip="Average unit price (revenue excl. VAT / quantity) from {{ kpi_source_label }}.">{{ tip_i|safe }}</span>
+    <div class="p-kpi-v">{{ currency_symbol }}{{ avg_price|floatformat:1 }}</div>
+    <div class="p-kpi-l">{% trans "Avg Price" %}</div>
+    {% if kpi_targets.avg_price %}
+    <div class="p-kpi-target">
+      {% trans "Target:" %} {{ currency_symbol }}{{ kpi_targets.avg_price.target|floatformat:1 }}
+      <span class="rag-badge rag-{{ kpi_targets.avg_price.rag }}">{{ kpi_targets.avg_price.variance_pct }}%</span>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% if show_cost %}
+  <div class="p-kpi{% if kpi_targets.margin_pct %} kpi-rag kpi-rag-{{ kpi_targets.margin_pct.rag }}{% endif %}">
+    <span class="info-tip kpi-tip" data-tip="Gross margin: (Revenue - Cost) / Revenue. Green: 20%+, amber: 10%+, red: below 10%. Source: {{ kpi_source_label }}.">{{ tip_i|safe }}</span>
+    <div class="p-kpi-v" style="color:{% if margin_pct >= 20 %}var(--accent){% elif margin_pct >= 10 %}var(--warning,#f59e0b){% else %}var(--danger){% endif %};">{{ margin_pct }}%</div>
+    <div class="p-kpi-l">{% trans "Margin" %}</div>
+    {% if kpi_targets.margin_pct %}
+    <div class="p-kpi-target">
+      {% trans "Target:" %} {{ kpi_targets.margin_pct.target|floatformat:1 }}%
+      <span class="rag-badge rag-{{ kpi_targets.margin_pct.rag }}">{{ kpi_targets.margin_pct.variance_pct }}%</span>
+    </div>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="p-kpi">
+    <span class="info-tip kpi-tip" data-tip="Percentage of sales records mapped to master products.">{{ tip_i|safe }}</span>
+    <div class="p-kpi-v">{{ mapped_pct }}%</div>
+    <div class="p-kpi-l">{% trans "Mapped" %}</div>
+  </div>
+  {% endif %}
+  {% if not is_aggregate %}
+  {% for vk in volume_kpis %}
+  <div class="p-kpi" style="cursor:pointer" onclick="openVolumeModal('{{ vk.type|escapejs }}', '{{ vk.label|escapejs }} ({{ vk.unit|escapejs }})')">
+    <span class="info-tip kpi-tip" data-tip="Aggregated {{ vk.label|lower }} from product unit data (pack size x unit size x quantity). Source: {{ kpi_source_label }}.">{{ tip_i|safe }}</span>
+    <div class="p-kpi-v">{{ vk.value }}<span style="font-size:.55em;margin-left:.12em;color:var(--ink-2);">{{ vk.unit }}</span></div>
+    <div class="p-kpi-l">{{ vk.label }}</div>
+  </div>
+  {% endfor %}
+  {% endif %}
+</div>
+{% endwith %}
+
+{# ── Chart Tab Switcher + Main Chart ── #}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;">
+  <div style="display:flex;align-items:center;gap:.15rem;">
+    {% if show_revenue %}
+    <button class="ov-chart-tab on" data-chart="revenue" onclick="switchOvChart('revenue',this)">{% trans "Revenue" %}</button>
+    {% endif %}
+    <button class="ov-chart-tab{% if not show_revenue %} on{% endif %}" data-chart="units" onclick="switchOvChart('units',this)">{% trans "Units" %}</button>
+    <button class="ov-chart-tab" data-chart="compare" onclick="switchOvChart('compare',this)">{% trans "Branch Compare" %}</button>
+    {% if has_budget %}<button class="ov-chart-tab ov-toggle-btn" id="budgetToggle" onclick="toggleBudgetOverlay(this)">{% trans "Budget" %}</button>{% endif %}
+    {% if has_yoy %}<button class="ov-chart-tab ov-toggle-btn" id="yoyToggle" onclick="toggleYoY(this)">{% trans "YoY" %}</button>{% endif %}
+    {% if has_forecast %}<button class="ov-chart-tab ov-toggle-btn" id="forecastToggle" onclick="toggleForecast(this)">{% trans "Forecast" %}</button><span class="info-tip" id="forecastInfo" data-tip="Forecast is an estimate based on historical trends using exponential smoothing. Actual results may vary due to seasonality, market conditions, and other factors. Not financial advice." style="margin-left:.15rem;"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="5"/><path d="M6 8V6M6 4.5v0"/></svg></span>{% endif %}
+    <span class="info-tip" data-tip="Trend chart showing {{ growth_label_long|default:'monthly' }} revenue or units. Branch Compare shows a side-by-side bar chart of locations." style="margin-left:.35rem;"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="5"/><path d="M6 8V6M6 4.5v0"/></svg></span>
+  </div>
+  {% if mixed_frequency %}<span style="display:inline-flex;align-items:center;gap:.3rem;font-size:.62rem;font-weight:700;padding:.2rem .5rem;border-radius:var(--r1);letter-spacing:.02em;background:#f0f4ff;color:#3b5998">{% trans "Mixed" %} <span style="font-weight:400;opacity:.7;">{% trans "granularity" %}&ensp;{% for f in source_frequencies %}{{ f }}{% if not forloop.last %}, {% endif %}{% endfor %}</span></span>{% else %}<span style="display:inline-flex;align-items:center;gap:.3rem;font-size:.62rem;font-weight:700;padding:.2rem .5rem;border-radius:var(--r1);letter-spacing:.02em;{% if source_frequency == 'daily' %}background:#dbeafe;color:#1d4ed8{% elif source_frequency == 'weekly' %}background:#fef3c7;color:#92400e{% else %}background:#d1fae5;color:#065f46{% endif %}">{% if source_frequency == 'daily' %}{% trans "Daily" %}{% elif source_frequency == 'weekly' %}{% trans "Weekly" %}{% else %}{% trans "Monthly" %}{% endif %} <span style="font-weight:400;opacity:.7;">{% trans "granularity" %}</span></span>{% endif %}
+</div>
+<div style="background:var(--bg-1);border:1px solid var(--edge-0);border-radius:var(--r3);padding:1rem;margin-bottom:1.1rem;position:relative;height:300px;">
+  <canvas id="ovMainChart"></canvas>
+</div>
+
+{# ── Three-Column Breakdown ── #}
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.9rem;">
+
+  {# ─ Top 10 Products ─ #}
+  <div style="background:var(--bg-1);border:1px solid var(--edge-0);border-radius:var(--r3);padding:1rem;">
+    <div style="display:flex;align-items:center;font-size:.78rem;font-weight:600;margin-bottom:.6rem;">{% trans "Top 10 Products" %}<span class="info-tip" data-tip="Top 10 products ranked by revenue for the selected period. Growth arrows show {{ growth_label|default:'MoM' }} change."><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="5"/><path d="M6 8V6M6 4.5v0"/></svg></span></div>
+    <div id="ovTopProducts"></div>
+  </div>
+
+  {# ─ Revenue by Category (doughnut) ─ #}
+  <div style="background:var(--bg-1);border:1px solid var(--edge-0);border-radius:var(--r3);padding:1rem;">
+    <div style="display:flex;align-items:center;font-size:.78rem;font-weight:600;margin-bottom:.4rem;">{% if show_revenue %}{% trans "Revenue by Category" %}{% else %}{% trans "Volume by Category" %}{% endif %}<span class="info-tip" data-tip="Breakdown of {% if show_revenue %}revenue{% else %}units sold{% endif %} across your top 8 product categories."><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="5"/><path d="M6 8V6M6 4.5v0"/></svg></span></div>
+    <div style="position:relative;height:240px;">
+      <canvas id="ovCategoryChart"></canvas>
+    </div>
+    <div id="ovCatLegend" style="display:flex;flex-wrap:wrap;gap:.3rem;justify-content:center;margin-top:.3rem;"></div>
+  </div>
+
+  {# ─ Branches with sparklines ─ #}
+  <div style="background:var(--bg-1);border:1px solid var(--edge-0);border-radius:var(--r3);padding:1rem;">
+    <div style="display:flex;align-items:center;font-size:.78rem;font-weight:600;margin-bottom:.6rem;">{% trans "Branches" %}<span class="info-tip" data-tip="All locations ranked by revenue. Sparklines show {{ growth_label_long|default:'monthly' }} trend across the full data range. Click a branch to see detailed breakdown."><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="5"/><path d="M6 8V6M6 4.5v0"/></svg></span></div>
+    <div id="ovBranches"></div>
+  </div>
+
+</div>
+
+{# ── Period-over-Period Growth ── #}
+<div style="background:var(--bg-1);border:1px solid var(--edge-0);border-radius:var(--r3);padding:1rem;margin-top:1.1rem;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;">
+    <div style="display:flex;align-items:center;font-size:.78rem;font-weight:600;">{% blocktrans with period=growth_label_long|default:"Month-over-Month" %}{{ period }} Growth{% endblocktrans %}<span class="info-tip" data-tip="Percentage change in revenue or units compared to the previous {{ growth_label|default:'MoM' }} period. Green bars indicate growth, red bars indicate decline."><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="5"/><path d="M6 8V6M6 4.5v0"/></svg></span></div>
+    <div style="display:flex;gap:.15rem;">
+      <button class="ov-chart-tab on" data-momchart="revenue" onclick="switchMomChart('revenue',this)">{% trans "Revenue" %}</button>
+      <button class="ov-chart-tab" data-momchart="units" onclick="switchMomChart('units',this)">{% trans "Units" %}</button>
+    </div>
+  </div>
+  <div style="position:relative;height:240px;">
+    <canvas id="ovMomChart"></canvas>
+  </div>
+</div>
+
+{# ── Category Revenue Trends ── #}
+<div style="background:var(--bg-1);border:1px solid var(--edge-0);border-radius:var(--r3);padding:1rem;margin-top:1.1rem;">
+  <div style="display:flex;align-items:center;font-size:.78rem;font-weight:600;margin-bottom:.5rem;">{% trans "Category Revenue Trends" %}<span class="info-tip" data-tip="Stacked bar chart showing revenue trends for your top 5 categories over time."><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="5"/><path d="M6 8V6M6 4.5v0"/></svg></span></div>
+  <div style="position:relative;height:280px;">
+    <canvas id="ovCatTrendChart"></canvas>
+  </div>
+  <div id="ovCatTrendLegend" style="display:flex;flex-wrap:wrap;gap:.3rem .5rem;justify-content:center;margin-top:.35rem;"></div>
+</div>
+
+{# ── Top Movers + Revenue Concentration ── #}
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.9rem;margin-top:1.1rem;">
+  <div style="background:var(--bg-1);border:1px solid var(--edge-0);border-radius:var(--r3);padding:1rem;">
+    <div style="display:flex;align-items:center;font-size:.78rem;font-weight:600;margin-bottom:.6rem;color:var(--accent,#2cb67d);">&#9650; {% trans "Top Gainers" %}<span class="info-tip" data-tip="Products with the largest revenue increase compared to the previous month."><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="5"/><path d="M6 8V6M6 4.5v0"/></svg></span></div>
+    <div id="ovMoversUp"></div>
+  </div>
+  <div style="background:var(--bg-1);border:1px solid var(--edge-0);border-radius:var(--r3);padding:1rem;">
+    <div style="display:flex;align-items:center;font-size:.78rem;font-weight:600;margin-bottom:.6rem;color:var(--danger,#f43f5e);">&#9660; {% trans "Top Decliners" %}<span class="info-tip" data-tip="Products with the largest revenue decrease compared to the previous month."><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="5"/><path d="M6 8V6M6 4.5v0"/></svg></span></div>
+    <div id="ovMoversDown"></div>
+  </div>
+  <div style="background:var(--bg-1);border:1px solid var(--edge-0);border-radius:var(--r3);padding:1rem;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+    <div style="display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:600;margin-bottom:.6rem;">{% trans "Revenue Concentration" %}<span class="info-tip" data-tip="Pareto analysis: what percentage of total revenue comes from the top 20% of products. Higher values indicate reliance on fewer products."><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="5"/><path d="M6 8V6M6 4.5v0"/></svg></span></div>
+    <div style="font-family:var(--font-mono,monospace);font-size:2.4rem;font-weight:700;color:var(--brand);">{{ pareto_pct }}%</div>
+    <div style="font-size:.68rem;color:var(--ink-3);text-align:center;margin-top:.3rem;line-height:1.4;">
+      {% trans "of revenue from top 20% of products" %}<br>
+      <span style="font-size:.52rem;">{% blocktrans with top_count=pareto_top_count total_count=pareto_total_count %}({{ top_count }} of {{ total_count }} products){% endblocktrans %}</span>
+    </div>
+    <div style="width:80%;height:6px;background:var(--bg-3,#1a1a28);border-radius:3px;margin-top:.5rem;overflow:hidden;">
+      <div style="height:100%;width:{{ pareto_pct }}%;background:var(--brand);border-radius:3px;"></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .ov-chart-tab {
+    padding: .32rem .7rem; border-radius: 8px; font-size: .72rem; font-weight: 500;
+    border: none; cursor: pointer; font-family: inherit; transition: all .15s;
+    color: var(--ink-2); background: transparent;
+  }
+  .ov-chart-tab.on { color: var(--brand); background: var(--brand-soft, rgba(232,116,12,.12)); font-weight: 600; }
+  .ov-chart-tab:hover:not(.on) { color: var(--ink-0); }
+  .ov-bar-track { height: 4px; border-radius: 2px; background: var(--bg-3, #e8e7e2); overflow: hidden; margin-top: .05rem; }
+  .ov-bar-fill { height: 100%; border-radius: 2px; }
+  .ov-branch {
+    margin-bottom: .45rem; cursor: pointer; padding: .3rem .35rem; border-radius: 8px; transition: background .1s;
+  }
+  .ov-branch:hover { background: var(--bg-2); }
+
+  /* Portal KPI styles (shared with home) */
+  .p-kpi {
+    background: var(--glass, rgba(255,255,255,.85)); backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border, rgba(0,0,0,.06));
+    border-radius: 12px; padding: .85rem .7rem; text-align: center; transition: all .2s;
+  }
+  .p-kpi:hover { border-color: var(--brand); transform: translateY(-2px); }
+  .p-kpi.hi {
+    border-color: var(--brand); background: var(--brand-soft, rgba(232,116,12,.12));
+    box-shadow: 0 4px 16px rgba(var(--brand-rgb, 232,116,12), .3);
+  }
+  .p-kpi-v { font-family: var(--font-mono, 'IBM Plex Mono', monospace); font-size: 1.45rem; font-weight: 700; }
+  .p-kpi.hi .p-kpi-v { color: var(--brand); }
+  .p-kpi-l { font-size: .56rem; font-weight: 600; text-transform: uppercase; color: var(--ink-3); margin-top: .15rem; letter-spacing: .03em; }
+  .p-kpi-d { font-size: .6rem; font-weight: 500; color: var(--accent, #2cb67d); }
+  .p-kpi-target { font-size: .52rem; color: var(--ink-3); margin-top: .2rem; }
+  .rag-badge { display: inline-block; padding: .08rem .3rem; border-radius: 4px; font-weight: 700; font-size: .5rem; }
+  .rag-green { background: rgba(44,182,125,.15); color: var(--accent, #2cb67d); }
+  .rag-amber { background: rgba(245,158,11,.15); color: var(--warning, #f59e0b); }
+  .rag-red { background: rgba(244,63,94,.15); color: var(--danger, #f43f5e); }
+  .kpi-rag-green { border-left: 3px solid var(--accent, #2cb67d) !important; }
+  .kpi-rag-amber { border-left: 3px solid var(--warning, #f59e0b) !important; }
+  .kpi-rag-red { border-left: 3px solid var(--danger, #f43f5e) !important; }
+  .ov-toggle-btn { border: 1px dashed var(--edge-1, #d4d3cc) !important; }
+  .ov-toggle-btn.on { border-color: var(--brand) !important; color: var(--brand) !important; background: var(--brand-soft) !important; }
+
+  @media (max-width: 900px) {
+    .cd-tab-fade[style*="grid-template-columns"] { grid-template-columns: repeat(2, 1fr) !important; }
+    div[style*="grid-template-columns:1fr 1fr 1fr"] { grid-template-columns: 1fr !important; }
+  }
+</style>
+
+<script>
+(function() {
+  var style = getComputedStyle(document.documentElement);
+  var ink2 = style.getPropertyValue('--ink-2').trim() || style.getPropertyValue('--i2').trim() || '#888';
+  var ink3 = style.getPropertyValue('--ink-3').trim() || style.getPropertyValue('--i3').trim() || '#585878';
+  var bg2 = style.getPropertyValue('--bg-2').trim() || style.getPropertyValue('--bg2').trim() || '#f2f1ee';
+  var bg3 = style.getPropertyValue('--bg-3').trim() || style.getPropertyValue('--bg3').trim() || '#e8e7e2';
+  var brand = style.getPropertyValue('--brand').trim() || '#e8740c';
+  var infoClr = style.getPropertyValue('--info').trim() || '#3b82f6';
+  var PC = [brand,'#3b82f6','#2cb67d','#8b5cf6','#f43f5e','#f59e0b','#6b7280','#14b8a6'];
+
+  var labels = {{ chart_labels_json|safe }};
+  var revData = {{ chart_revenue_json|safe }};
+  var volData = {{ chart_volume_json|safe }};
+  var catData = {{ categories_json|safe }};
+  var topProducts = {{ top_products_json|safe }};
+  var branches = {{ branches_json|safe }};
+
+  // ── Area/bar chart defaults ──
+  var lineOpts = {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, grid: { color: bg2 }, ticks: { color: ink2 } },
+      x: { grid: { display: false }, ticks: { color: ink2 } }
+    }
+  };
+
+  var mainChart = null;
+  var currentTab = '{% if show_revenue %}revenue{% else %}units{% endif %}';
+
+  function buildMainChart(tab) {
+    var canvas = document.getElementById('ovMainChart');
+    if (!canvas) return;
+    if (mainChart) mainChart.destroy();
+
+    if (tab === 'compare') {
+      // Horizontal bar: branch comparison
+      mainChart = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: branches.map(function(b) { return b.name; }),
+          datasets: [{
+            data: branches.map(function(b) { return b.revenue; }),
+            backgroundColor: brand + '88',
+            borderColor: brand,
+            borderWidth: 1,
+            borderRadius: 4,
+          }]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, grid: { color: bg2 }, ticks: { color: ink2 } },
+            y: { grid: { display: false }, ticks: { color: ink2 } }
+          }
+        }
+      });
+    } else if (tab === 'revenue') {
+      mainChart = new Chart(canvas, { type: 'line', data: { labels: labels, datasets: [{
+        label: gettext('Revenue'), data: revData,
+        borderColor: brand, backgroundColor: brand + '18',
+        fill: true, tension: .3, pointRadius: 3, pointBackgroundColor: brand,
+      }] }, options: lineOpts });
+    } else {
+      mainChart = new Chart(canvas, { type: 'bar', data: { labels: labels, datasets: [{
+        label: gettext('Units'), data: volData,
+        backgroundColor: '#2cb67d80', borderColor: '#2cb67d',
+        borderWidth: 1, borderRadius: 4,
+      }] }, options: lineOpts });
+    }
+  }
+
+  // Tab switcher
+  window.switchOvChart = function(tab, btn) {
+    document.querySelectorAll('.ov-chart-tab').forEach(function(t) { t.classList.remove('on'); });
+    btn.classList.add('on');
+    currentTab = tab;
+    // Hide forecast + budget toggles when not on revenue tab
+    var fcBtn = document.getElementById('forecastToggle');
+    var fcInfo = document.getElementById('forecastInfo');
+    var budBtn = document.getElementById('budgetToggle');
+    if (fcBtn) {
+      if (tab !== 'revenue') { fcBtn.style.display = 'none'; fcBtn.classList.remove('on'); if (fcInfo) fcInfo.style.display = 'none'; }
+      else { fcBtn.style.display = ''; if (fcInfo) fcInfo.style.display = ''; }
+    }
+    if (budBtn) {
+      if (tab !== 'revenue') { budBtn.style.display = 'none'; budBtn.classList.remove('on'); }
+      else { budBtn.style.display = ''; }
+    }
+    buildMainChart(tab);
+  };
+
+  // ── Top 10 Products (bar tracks) ──
+  var prodEl = document.getElementById('ovTopProducts');
+  if (prodEl && topProducts.length) {
+    var maxPR = topProducts[0].revenue;
+    var h = '';
+    topProducts.forEach(function(p, i) {
+      var pct = maxPR > 0 ? (p.revenue / maxPR * 100) : 0;
+      var name = esc(p.mapped_product_name || gettext('Unknown'));
+      var sym = '{{ currency_symbol }}';
+      var rv = p.revenue >= 1e6 ? sym + (p.revenue/1e6).toFixed(1) + 'm' : p.revenue >= 1e3 ? sym + (p.revenue/1e3).toFixed(1) + 'k' : sym + p.revenue;
+      var gBadge = '';
+      if (p.growth !== null && p.growth !== undefined) {
+        var gColor = p.growth > 0 ? 'var(--accent,#2cb67d)' : p.growth < 0 ? 'var(--danger,#f43f5e)' : ink3;
+        var gArrow = p.growth > 0 ? '&#9650;' : p.growth < 0 ? '&#9660;' : '';
+        gBadge = '<span style="font-size:.46rem;color:' + gColor + ';font-weight:600;margin-left:.25rem">' + gArrow + Math.abs(p.growth).toFixed(0) + '%</span>';
+      }
+      h += '<div style="margin-bottom:.45rem">';
+      h += '<div style="display:flex;justify-content:space-between;align-items:center;font-size:.68rem;margin-bottom:.08rem">';
+      h += '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:50%">' + name + '</span>';
+      h += '<span><span style="font-family:var(--font-mono,monospace);font-weight:600">' + rv + '</span>' + gBadge + '</span></div>';
+      h += '<div class="ov-bar-track"><div class="ov-bar-fill" style="width:' + pct + '%;background:' + PC[i % PC.length] + '"></div></div></div>';
+    });
+    prodEl.innerHTML = h;
+  } else if (prodEl) {
+    prodEl.innerHTML = '<div style="text-align:center;color:' + ink3 + ';padding:1rem;font-size:.62rem">' + gettext('No product data yet') + '</div>';
+  }
+
+  // ── Category Doughnut ──
+  if (catData.length) {
+    new Chart(document.getElementById('ovCategoryChart'), {
+      type: 'doughnut',
+      data: {
+        labels: catData.map(function(c) { return c.mapped_category || gettext('Other'); }),
+        datasets: [{
+          data: catData.map(function(c) { return c.revenue; }),
+          backgroundColor: PC, borderWidth: 0,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        cutout: '55%',
+        plugins: { legend: { display: false } }
+      }
+    });
+    // Custom legend
+    var legEl = document.getElementById('ovCatLegend');
+    if (legEl) {
+      var lh = '';
+      catData.forEach(function(c, i) {
+        lh += '<span style="font-size:.5rem;display:flex;align-items:center;gap:2px">';
+        lh += '<span style="width:6px;height:6px;border-radius:2px;background:' + PC[i % PC.length] + '"></span>';
+        lh += esc(c.mapped_category || gettext('Other')) + '</span>';
+      });
+      legEl.innerHTML = lh;
+    }
+  }
+
+  // ── Branches with sparklines ──
+  var brEl = document.getElementById('ovBranches');
+  if (brEl && branches.length) {
+    var h = '';
+    branches.forEach(function(b, i) {
+      var sym = '{{ currency_symbol }}';
+      var rv = b.revenue >= 1e6 ? sym + (b.revenue/1e6).toFixed(1) + 'm' : b.revenue >= 1e3 ? sym + (b.revenue/1e3).toFixed(1) + 'k' : sym + b.revenue;
+      // Build sparkline SVG
+      var spark = buildSparkSVG(b.sparkline, brand, 55, 16);
+      h += '<div class="ov-branch" onclick="if(typeof openLocationModal===\'function\')openLocationModal(0,\'' + esc(b.name||'').replace(/'/g,"\\'") + '\')">';
+      var bGrowth = '';
+      if (b.growth !== null && b.growth !== undefined) {
+        var gc = b.growth > 0 ? 'var(--accent,#2cb67d)' : b.growth < 0 ? 'var(--danger,#f43f5e)' : ink3;
+        var ga = b.growth > 0 ? '&#9650;' : b.growth < 0 ? '&#9660;' : '';
+        bGrowth = '<span style="font-size:.46rem;color:' + gc + ';font-weight:600">' + ga + Math.abs(b.growth).toFixed(0) + '%</span>';
+      }
+      h += '<div style="display:flex;justify-content:space-between;align-items:center;font-size:.7rem;margin-bottom:.08rem">';
+      h += '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40%">&#128205; ' + esc(b.name || gettext('Unknown')) + '</span>';
+      h += '<div style="display:flex;align-items:center;gap:.35rem">' + spark;
+      h += '<span style="font-family:var(--font-mono,monospace);font-weight:600;font-size:.7rem">' + rv + '</span>' + bGrowth + '</div></div>';
+      h += '<div class="ov-bar-track"><div class="ov-bar-fill" style="width:' + b.pct + '%;background:linear-gradient(90deg,' + brand + ',' + brand + 'cc);opacity:' + (1 - i * 0.05) + '"></div></div>';
+      h += '</div>';
+    });
+    brEl.innerHTML = h;
+  } else if (brEl) {
+    brEl.innerHTML = '<div style="text-align:center;color:' + ink3 + ';padding:1rem;font-size:.62rem">' + gettext('No branch data yet') + '</div>';
+  }
+
+  function buildSparkSVG(data, color, w, h) {
+    if (!data || !data.length) return '';
+    var mx = Math.max.apply(null, data.filter(function(v) { return v != null; }));
+    if (mx === 0) return '';
+    var bw = Math.max(w / data.length - 1, 2);
+    var s = '<svg width="' + w + '" height="' + h + '" style="display:block;flex-shrink:0">';
+    data.forEach(function(v, i) {
+      if (v == null || v === 0) {
+        s += '<rect x="' + (i * (w / data.length)) + '" y="' + (h - 2) + '" width="' + bw + '" height="2" fill="rgba(128,128,128,.2)" rx="1"/>';
+      } else {
+        var bh = Math.max((v / mx) * (h - 2), 2);
+        s += '<rect x="' + (i * (w / data.length)) + '" y="' + (h - bh) + '" width="' + bw + '" height="' + bh + '" fill="' + color + '" opacity="' + (i === data.length - 1 ? 1 : .35) + '" rx="1"/>';
+      }
+    });
+    return s + '</svg>';
+  }
+
+  // Init main chart
+  buildMainChart(currentTab);
+
+  // ── Budget Overlay ──
+  {% if has_budget %}
+  var budgetData = {{ budget_data_json|safe }};
+  window.toggleBudgetOverlay = function(btn) {
+    btn.classList.toggle('on');
+    if (!mainChart) return;
+    var dsIdx = -1;
+    mainChart.data.datasets.forEach(function(ds, i) { if (ds.label === gettext('Budget')) dsIdx = i; });
+    if (dsIdx >= 0) {
+      mainChart.data.datasets.splice(dsIdx, 1);
+    } else {
+      mainChart.data.datasets.push({
+        label: gettext('Budget'), data: budgetData,
+        borderColor: infoClr, borderDash: [5, 5],
+        fill: false, tension: .3, pointRadius: 2,
+        pointBackgroundColor: infoClr,
+      });
+    }
+    mainChart.update();
+  };
+  {% endif %}
+
+  // ── YoY Overlay ──
+  {% if has_yoy %}
+  var yoyRevData = {{ yoy_revenue_json|safe }};
+  var yoyVolData = {{ yoy_volume_json|safe }};
+  window.toggleYoY = function(btn) {
+    btn.classList.toggle('on');
+    if (!mainChart) return;
+    var dsIdx = -1;
+    mainChart.data.datasets.forEach(function(ds, i) { if (ds.label === gettext('Previous Year')) dsIdx = i; });
+    if (dsIdx >= 0) {
+      mainChart.data.datasets.splice(dsIdx, 1);
+    } else {
+      mainChart.data.datasets.push({
+        label: gettext('Previous Year'),
+        data: currentTab === 'units' ? yoyVolData : yoyRevData,
+        borderColor: ink2, backgroundColor: 'transparent',
+        borderDash: [4, 4], fill: false, tension: .3,
+        pointRadius: 2, pointBackgroundColor: ink2,
+      });
+    }
+    mainChart.update();
+  };
+  {% endif %}
+
+  // ── Forecast Overlay ──
+  {% if has_forecast %}
+  var fcLabels = {{ forecast_labels_json|safe }};
+  var fcRevenue = {{ forecast_revenue_json|safe }};
+  var fcUpper = {{ forecast_upper_json|safe }};
+  var fcLower = {{ forecast_lower_json|safe }};
+  var _origLabels = labels.slice();
+  var _origRevData = revData.slice();
+
+  window.toggleForecast = function(btn) {
+    btn.classList.toggle('on');
+    if (!mainChart) return;
+    var isOn = btn.classList.contains('on');
+    if (isOn) {
+      mainChart.data.labels = _origLabels.concat(fcLabels);
+      // Pad actual data with nulls for forecast zone
+      var padded = _origRevData.concat(fcRevenue.map(function() { return null; }));
+      mainChart.data.datasets[0].data = padded;
+      // Forecast line connecting from last actual
+      var fcLine = _origRevData.map(function() { return null; });
+      fcLine[fcLine.length - 1] = _origRevData[_origRevData.length - 1];
+      fcLine = fcLine.concat(fcRevenue);
+      mainChart.data.datasets.push({
+        label: gettext('Forecast'), data: fcLine,
+        borderColor: brand + '88', borderDash: [6, 3],
+        fill: false, tension: .3, pointRadius: 3,
+        pointBackgroundColor: brand + '88',
+      });
+      // Confidence band
+      var upper = _origRevData.map(function() { return null; });
+      upper[upper.length - 1] = _origRevData[_origRevData.length - 1];
+      upper = upper.concat(fcUpper);
+      var lower = _origRevData.map(function() { return null; });
+      lower[lower.length - 1] = _origRevData[_origRevData.length - 1];
+      lower = lower.concat(fcLower);
+      mainChart.data.datasets.push({
+        label: gettext('CI Upper'), data: upper,
+        borderColor: 'transparent', backgroundColor: brand + '10',
+        fill: '+1', pointRadius: 0,
+      });
+      mainChart.data.datasets.push({
+        label: gettext('CI Lower'), data: lower,
+        borderColor: 'transparent', backgroundColor: 'transparent',
+        fill: false, pointRadius: 0,
+      });
+    } else {
+      mainChart.data.labels = _origLabels;
+      mainChart.data.datasets = mainChart.data.datasets.filter(function(ds) {
+        return ds.label !== gettext('Forecast') && ds.label !== gettext('CI Upper') && ds.label !== gettext('CI Lower');
+      });
+      mainChart.data.datasets[0].data = _origRevData;
+    }
+    mainChart.update();
+  };
+  {% endif %}
+
+  // ── Month-over-Month Growth ──
+  var momLabels = {{ mom_labels_json|safe }};
+  var momRevPct = {{ mom_revenue_pct_json|safe }};
+  var momUnitPct = {{ mom_units_pct_json|safe }};
+  var momChart = null;
+
+  function buildMomChart(metric) {
+    var canvas = document.getElementById('ovMomChart');
+    if (!canvas) return;
+    if (momChart) momChart.destroy();
+
+    var data = metric === 'revenue' ? momRevPct : momUnitPct;
+    var label = metric === 'revenue' ? gettext('Revenue Growth %') : gettext('Units Growth %');
+    var colors = data.map(function(v) {
+      return v >= 0 ? '#2cb67d' : '#f43f5e';
+    });
+    var borders = colors.slice();
+
+    momChart = new Chart(canvas, {
+      type: 'bar',
+      data: {
+        labels: momLabels,
+        datasets: [{
+          label: label,
+          data: data,
+          backgroundColor: colors.map(function(c) { return c + '88'; }),
+          borderColor: borders,
+          borderWidth: 1,
+          borderRadius: 4,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(ctx) { return ctx.parsed.y.toFixed(1) + '%'; }
+            }
+          }
+        },
+        scales: {
+          y: { grid: { color: bg2 }, ticks: { color: ink2, callback: function(v) { return v + '%'; } } },
+          x: { grid: { display: false }, ticks: { color: ink2 } }
+        }
+      }
+    });
+  }
+
+  window.switchMomChart = function(metric, btn) {
+    document.querySelectorAll('[data-momchart]').forEach(function(t) { t.classList.remove('on'); });
+    btn.classList.add('on');
+    buildMomChart(metric);
+  };
+
+  if (momLabels.length) buildMomChart('revenue');
+
+  // ── Category Trends (Stacked Bar) ──
+  var catTrendLabels = {{ cat_trend_labels_json|safe }};
+  var catTrendDatasets = {{ cat_trend_datasets_json|safe }};
+
+  if (catTrendLabels.length && catTrendDatasets.length) {
+    var ctDatasets = catTrendDatasets.map(function(ds, i) {
+      return {
+        label: ds.label,
+        data: ds.data,
+        backgroundColor: PC[i % PC.length] + 'aa',
+        borderColor: PC[i % PC.length],
+        borderWidth: 1,
+        borderRadius: 2,
+      };
+    });
+
+    new Chart(document.getElementById('ovCatTrendChart'), {
+      type: 'bar',
+      data: { labels: catTrendLabels, datasets: ctDatasets },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { stacked: true, grid: { display: false }, ticks: { color: ink2 } },
+          y: { stacked: true, beginAtZero: true, grid: { color: bg2 }, ticks: { color: ink2 } }
+        }
+      }
+    });
+
+    var ctLeg = document.getElementById('ovCatTrendLegend');
+    if (ctLeg) {
+      var lh = '';
+      catTrendDatasets.forEach(function(ds, i) {
+        lh += '<span style="font-size:.52rem;display:flex;align-items:center;gap:3px">';
+        lh += '<span style="width:7px;height:7px;border-radius:2px;background:' + PC[i % PC.length] + '"></span>';
+        lh += ds.label + '</span>';
+      });
+      ctLeg.innerHTML = lh;
+    }
+  }
+
+  // ── Top Movers ──
+  var moversUp = {{ top_movers_up_json|safe }};
+  var moversDown = {{ top_movers_down_json|safe }};
+
+  function renderMovers(elId, data, isUp) {
+    var el = document.getElementById(elId);
+    if (!el) return;
+    if (!data.length) {
+      el.innerHTML = '<div style="text-align:center;color:' + ink3 + ';padding:1rem;font-size:.62rem">' +
+        (isUp ? gettext('No gaining products') : gettext('No declining products')) + '</div>';
+      return;
+    }
+    var sym = '{{ currency_symbol }}';
+    var h = '';
+    data.forEach(function(m) {
+      var rv = m.current >= 1e3 ? sym + (m.current / 1e3).toFixed(1) + 'k' : sym + m.current.toFixed(0);
+      var arrow = isUp ? '&#9650;' : '&#9660;';
+      var color = isUp ? 'var(--accent,#2cb67d)' : 'var(--danger,#f43f5e)';
+      var changeStr = Math.abs(m.change_pct).toFixed(0) + '%';
+      h += '<div style="display:flex;justify-content:space-between;align-items:center;font-size:.68rem;margin-bottom:.45rem;padding:.2rem 0;border-bottom:1px solid var(--edge-0,rgba(0,0,0,.06))">';
+      h += '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:55%">' + esc(m.name || gettext('Unknown')) + '</span>';
+      h += '<span style="display:flex;align-items:center;gap:.25rem">';
+      h += '<span style="font-family:var(--font-mono,monospace);font-weight:600">' + rv + '</span>';
+      h += '<span style="font-size:.46rem;color:' + color + ';font-weight:600">' + arrow + changeStr + '</span>';
+      h += '</span></div>';
+    });
+    el.innerHTML = h;
+  }
+
+  renderMovers('ovMoversUp', moversUp, true);
+  renderMovers('ovMoversDown', moversDown, false);
+})();
+</script>

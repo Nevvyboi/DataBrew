@@ -1,0 +1,54 @@
+{% load humanize currency_tags dashboard_tags %}
+{% for p in products %}
+<div class="prod-card" data-spark='{{ p.sparkline_json }}' data-product="{{ p.mapped_product_name|escapejs }}" onclick="toggleProdDetail(this)">
+  <div class="prod-main">
+    <div class="prod-rank">{{ p.rank }}</div>
+    <div class="prod-info">
+      <div class="prod-name-row">
+        <span class="prod-name">{{ p.mapped_product_name }}</span>
+        <span class="prod-cat">{{ p.mapped_category|default:"—" }}</span>
+      </div>
+      <div class="prod-bar-wrap">
+        <div class="prod-bar" style="width:{{ p.revenue_pct }}%"></div>
+      </div>
+      <div class="prod-meta">
+        <span><strong>{{ p.qty|floatformat:0|intcomma }}</strong> units</span>
+        {% if show_revenue %}<span>{{ p.avg_price|currency:currency_symbol }} avg</span>{% endif %}
+        {% if show_cost %}<span style="color:{{ p.margin_pct|margin_color }}">{{ p.margin_pct }}% margin</span>{% endif %}
+        {% if show_revenue %}<span>{{ p.rev_per_unit|currency:currency_symbol }}/unit</span>{% endif %}
+      </div>
+    </div>
+    {% if show_revenue %}
+    <div class="prod-rev-col">
+      <div class="prod-rev-val">{{ p.revenue|currency_short:currency_symbol }}</div>
+      <div class="prod-rev-share">{{ p.revenue_share }}% share
+        {% if p.growth is not None %}
+          <span style="font-size:.52rem;font-weight:600;margin-left:.2rem;{% if p.growth > 0 %}color:var(--accent,#2cb67d){% elif p.growth < 0 %}color:var(--danger,#f43f5e){% else %}color:var(--ink-3){% endif %}">{% if p.growth > 0 %}&#9650;{% elif p.growth < 0 %}&#9660;{% endif %}{{ p.growth }}%</span>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+    <div class="prod-qty-col">
+      <div class="prod-qty-val">{{ p.qty|floatformat:0|intcomma }}</div>
+    </div>
+    {% if show_revenue %}
+    <div class="prod-price-col">
+      <div class="prod-price-val">{{ p.avg_price|currency:currency_symbol }}</div>
+    </div>
+    {% endif %}
+    {% if show_cost %}
+    <div class="prod-margin-col">
+      <span class="prod-margin-pill {% if p.margin_pct >= 25 %}pm-good{% elif p.margin_pct >= 15 %}pm-ok{% else %}pm-low{% endif %}">{{ p.margin_pct }}%</span>
+    </div>
+    {% endif %}
+    <div class="prod-spark-col"></div>
+  </div>
+  <div class="prod-detail"></div>
+</div>
+{% empty %}
+<div style="text-align:center;padding:2.5rem;color:var(--ink-3);">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:.4;display:block;margin:0 auto .5rem;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+  <div style="font-size:.82rem;font-weight:600;">No products found</div>
+  <div style="font-size:.72rem;margin-top:.2rem;">Try adjusting your search or filters.</div>
+</div>
+{% endfor %}

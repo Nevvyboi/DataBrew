@@ -1,0 +1,374 @@
+{% load i18n humanize currency_tags dashboard_tags %}
+
+{# ── KPI Summary Strip ── #}
+<div class="cd-tab-fade" style="display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin-bottom:.7rem;">
+  <div class="prod-kpi">
+    <div class="prod-kpi-v">{{ total_count|intcomma }}</div>
+    <div class="prod-kpi-l">{% trans "Products" %}</div>
+  </div>
+  {% if show_revenue %}
+  <div class="prod-kpi hi">
+    <div class="prod-kpi-v">{{ total_revenue|currency_short:currency_symbol }}</div>
+    <div class="prod-kpi-l">{% trans "Total Revenue" %}</div>
+  </div>
+  {% endif %}
+  <div class="prod-kpi">
+    <div class="prod-kpi-v">{{ total_qty|floatformat:0|intcomma }}</div>
+    <div class="prod-kpi-l">{% trans "Units Sold" %}</div>
+  </div>
+  {% if show_cost %}
+  <div class="prod-kpi">
+    <div class="prod-kpi-v" style="color:{% if overall_margin >= 25 %}#2cb67d{% elif overall_margin >= 15 %}#f59e0b{% else %}#e5534b{% endif %}">{{ overall_margin }}%</div>
+    <div class="prod-kpi-l">{% trans "Avg Margin" %}</div>
+  </div>
+  {% else %}
+  <div class="prod-kpi">
+    <div class="prod-kpi-v">{{ category_count }}</div>
+    <div class="prod-kpi-l">{% trans "Categories" %}</div>
+  </div>
+  {% endif %}
+</div>
+
+{# ── Page-level filter state (carried through HTMX requests) ── #}
+<input type="hidden" class="pf" name="period" value="{{ request.GET.period|default:'months' }}">
+<input type="hidden" class="pf" name="months" value="{{ request.GET.months }}">
+<input type="hidden" class="pf" name="source" value="{{ request.GET.source }}">
+<input type="hidden" class="pf" name="location" value="{{ request.GET.location }}">
+<input type="hidden" class="pf" name="vat" value="{{ request.GET.vat|default:'incl' }}">
+<input type="hidden" class="pf" name="tab" value="products">
+
+{# ── Search & Filters ── #}
+<div style="display:flex;align-items:center;gap:.45rem;margin-bottom:.5rem;flex-wrap:wrap;">
+  <div class="prod-search">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--ink-3)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="productSearch" name="q" value="{{ search }}" placeholder="{% trans "Search products..." %}"
+           hx-get="{% url 'portal:tab_products' tenant.slug %}"
+           hx-target="#tabContent" hx-swap="innerHTML"
+           hx-trigger="keyup changed delay:300ms"
+           hx-include="#productSearch, #categoryFilter, #sortSelect, .pf">
+  </div>
+  <select id="categoryFilter" name="category" class="dash-select"
+          hx-get="{% url 'portal:tab_products' tenant.slug %}"
+          hx-target="#tabContent" hx-swap="innerHTML"
+          hx-include="#productSearch, #categoryFilter, #sortSelect, .pf"
+          hx-trigger="change"
+          style="font-size:.72rem;padding:.32rem .5rem;">
+    <option value="">{% trans "All Categories" %}</option>
+    {% for cat in categories %}
+    <option value="{{ cat }}"{% if category_filter == cat %} selected{% endif %}>{{ cat|default:_("Uncategorized") }}</option>
+    {% endfor %}
+  </select>
+  <select id="sortSelect" name="sort" class="dash-select"
+          hx-get="{% url 'portal:tab_products' tenant.slug %}"
+          hx-target="#tabContent" hx-swap="innerHTML"
+          hx-include="#productSearch, #categoryFilter, #sortSelect, .pf"
+          hx-trigger="change"
+          style="font-size:.72rem;padding:.32rem .5rem;">
+    <option value="revenue"{% if sort == 'revenue' %} selected{% endif %}>{% trans "Revenue" %}</option>
+    <option value="qty"{% if sort == 'qty' %} selected{% endif %}>{% trans "Quantity" %}</option>
+    <option value="name"{% if sort == 'name' %} selected{% endif %}>{% trans "Name A-Z" %}</option>
+    <option value="category"{% if sort == 'category' %} selected{% endif %}>{% trans "Category" %}</option>
+  </select>
+  <span style="font-size:.58rem;color:var(--ink-3);font-weight:600;margin-left:auto;">{{ total_count|intcomma }} {% trans "products" %}</span>
+</div>
+
+{# ── Column Headers ── #}
+<div class="prod-cols">
+  <span class="pc-rank">#</span>
+  <span class="pc-name">{% trans "Product" %}</span>
+  {% if show_revenue %}<span class="pc-rev">{% trans "Revenue" %}</span>{% endif %}
+  <span class="pc-qty">{% trans "Units" %}</span>
+  {% if show_revenue %}<span class="pc-price">{% trans "Avg Price" %}</span>{% endif %}
+  {% if show_cost %}<span class="pc-margin">{% trans "Margin" %}</span>{% endif %}
+  <span class="pc-trend">{% trans "Trend" %}</span>
+</div>
+
+{# ── Product List ── #}
+<div id="productList">
+  {% include 'dashboards/partials/product_rows.html' %}
+</div>
+
+{% if has_more %}
+<div id="productLoader"
+     hx-get="{% url 'portal:tab_products' tenant.slug %}?page={{ page|add:1 }}&q={{ search }}&category={{ category_filter }}&sort={{ sort }}&period={{ request.GET.period|default:'months' }}&months={{ request.GET.months }}&source={{ request.GET.source }}&location={{ request.GET.location }}&vat={{ request.GET.vat|default:'incl' }}"
+     hx-target="#productList" hx-swap="beforeend"
+     hx-trigger="revealed"
+     hx-indicator="#productSpinner"
+     style="padding:.6rem;text-align:center;">
+  <div id="productSpinner" class="htmx-indicator">
+    <span style="color:var(--ink-3);font-size:.72rem;">{% trans "Loading more..." %}</span>
+  </div>
+</div>
+{% endif %}
+
+<style>
+  /* ── KPI Cards ── */
+  .prod-kpi {
+    background: var(--glass, rgba(255,255,255,.85)); backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border, rgba(0,0,0,.06));
+    border-radius: 10px; padding: .5rem; text-align: center; transition: all .2s;
+  }
+  .prod-kpi:hover { border-color: var(--brand); transform: translateY(-1px); }
+  .prod-kpi.hi { border-color: var(--brand); background: var(--brand-soft, rgba(232,116,12,.12)); }
+  .prod-kpi-v { font-family: var(--font-mono, monospace); font-size: 1rem; font-weight: 700; }
+  .prod-kpi.hi .prod-kpi-v { color: var(--brand); }
+  .prod-kpi-l { font-size: .44rem; font-weight: 600; text-transform: uppercase; color: var(--ink-3); margin-top: .05rem; }
+
+  /* ── Search ── */
+  .prod-search {
+    display: flex; align-items: center; gap: .35rem; flex: 1; min-width: 180px;
+    background: var(--bg-1); border: 1px solid var(--edge-0); border-radius: 8px;
+    padding: .3rem .55rem; transition: border-color .15s;
+  }
+  .prod-search:focus-within { border-color: var(--brand); }
+  .prod-search input {
+    border: none; background: transparent; color: var(--ink-0);
+    font-size: .76rem; font-family: inherit; outline: none; width: 100%;
+  }
+
+  /* ── Column Headers ── */
+  .prod-cols {
+    display: flex; align-items: center; gap: .5rem;
+    padding: .3rem .65rem; margin-bottom: .15rem;
+    font-size: .48rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .05em; color: var(--ink-3);
+  }
+  .pc-rank { width: 26px; text-align: center; }
+  .pc-name { flex: 1; }
+  .pc-rev { width: 100px; text-align: right; }
+  .pc-qty { width: 65px; text-align: right; }
+  .pc-price { width: 72px; text-align: right; }
+  .pc-margin { width: 52px; text-align: right; }
+  .pc-trend { width: 58px; text-align: right; }
+
+  /* ── Product Card ── */
+  .prod-card {
+    background: var(--bg-1); border: 1px solid var(--edge-0);
+    border-radius: 8px; margin-bottom: .2rem;
+    transition: all .15s; overflow: hidden;
+  }
+  .prod-card:hover { border-color: var(--edge-1); }
+  .prod-card.expanded { border-color: var(--brand); }
+
+  .prod-main {
+    display: flex; align-items: center; gap: .5rem;
+    padding: .45rem .65rem; cursor: pointer;
+  }
+  .prod-rank {
+    width: 26px; text-align: center; flex-shrink: 0;
+    font-size: .58rem; font-weight: 700; color: var(--ink-3);
+    font-family: var(--font-mono, monospace);
+  }
+  .prod-card:nth-child(-n+3) .prod-rank { color: var(--brand); }
+
+  .prod-info { flex: 1; min-width: 0; }
+  .prod-name-row { display: flex; align-items: center; gap: .4rem; margin-bottom: .12rem; }
+  .prod-name {
+    font-size: .76rem; font-weight: 600; color: var(--ink-0);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .prod-cat {
+    font-size: .48rem; font-weight: 600; padding: .08rem .32rem;
+    border-radius: 4px; background: var(--bg-3, #e8e7e2);
+    color: var(--ink-2); white-space: nowrap; flex-shrink: 0;
+  }
+  .prod-bar-wrap {
+    height: 3px; border-radius: 2px; background: var(--bg-3, #e8e7e2);
+    margin-bottom: .1rem; overflow: hidden;
+  }
+  .prod-bar {
+    height: 100%; border-radius: 2px; background: var(--brand); opacity: .5;
+    transition: width .4s ease;
+  }
+  .prod-meta {
+    display: flex; gap: .55rem; font-size: .52rem; color: var(--ink-3);
+  }
+  .prod-meta strong { color: var(--ink-2); font-weight: 600; }
+
+  /* ── Right-side columns ── */
+  .prod-rev-col { width: 100px; text-align: right; flex-shrink: 0; }
+  .prod-rev-val {
+    font-size: .76rem; font-weight: 700;
+    font-family: var(--font-mono, monospace); color: var(--ink-0);
+  }
+  .prod-rev-share { font-size: .46rem; color: var(--ink-3); }
+  .prod-qty-col { width: 65px; text-align: right; flex-shrink: 0; }
+  .prod-qty-val {
+    font-size: .7rem; font-weight: 600;
+    font-family: var(--font-mono, monospace); color: var(--ink-1);
+  }
+  .prod-price-col { width: 72px; text-align: right; flex-shrink: 0; }
+  .prod-price-val {
+    font-size: .62rem; color: var(--ink-2);
+    font-family: var(--font-mono, monospace);
+  }
+  .prod-margin-col { width: 52px; text-align: right; flex-shrink: 0; }
+  .prod-margin-pill {
+    font-size: .55rem; font-weight: 700;
+    font-family: var(--font-mono, monospace);
+    padding: .1rem .28rem; border-radius: 4px;
+    display: inline-block;
+  }
+  .pm-good { color: #2cb67d; background: rgba(44,182,125,.1); }
+  .pm-ok { color: #f59e0b; background: rgba(245,158,11,.1); }
+  .pm-low { color: #e5534b; background: rgba(229,83,75,.1); }
+  .prod-spark-col { width: 58px; flex-shrink: 0; text-align: right; }
+
+  /* ── Expanded Detail ── */
+  .prod-detail {
+    display: none; padding: .55rem .65rem .65rem 2.8rem;
+    border-top: 1px solid var(--edge-0);
+  }
+  .prod-card.expanded .prod-detail { display: block; }
+  .prod-detail-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: .6rem;
+  }
+  .prod-detail-hd {
+    font-size: .52rem; font-weight: 700; color: var(--ink-2);
+    text-transform: uppercase; letter-spacing: .04em; margin-bottom: .3rem;
+  }
+  .prod-detail-bars { display: flex; align-items: flex-end; gap: 2px; height: 42px; }
+  .prod-detail-bar {
+    flex: 1; border-radius: 2px 2px 0 0; min-width: 0;
+    background: var(--brand); transition: opacity .15s;
+  }
+  .prod-detail-labels { display: flex; gap: 2px; margin-top: .12rem; }
+  .prod-detail-labels span {
+    flex: 1; text-align: center; font-size: .38rem; color: var(--ink-3);
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .prod-loc-row {
+    display: flex; align-items: center; gap: .4rem;
+    padding: .18rem 0; font-size: .6rem;
+    border-bottom: 1px solid var(--edge-0);
+  }
+  .prod-loc-row:last-child { border-bottom: none; }
+  .prod-loc-name {
+    flex: 1; color: var(--ink-1);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .prod-loc-val {
+    font-family: var(--font-mono, monospace); font-weight: 600;
+    color: var(--ink-2); font-size: .55rem;
+  }
+
+  @media (max-width: 900px) {
+    .prod-cols { display: none; }
+    .prod-main { flex-wrap: wrap; }
+    .prod-rev-col, .prod-qty-col, .prod-price-col, .prod-margin-col { width: auto; }
+    .prod-spark-col { display: none; }
+    .prod-detail-grid { grid-template-columns: 1fr; }
+    .prod-kpi { padding: .4rem; }
+    .prod-kpi-v { font-size: .85rem; }
+  }
+</style>
+
+<script>
+(function() {
+  var brand = getComputedStyle(document.documentElement).getPropertyValue('--brand').trim() || '#e8740c';
+  var sym = '{{ currency_symbol }}';
+  var tenant = '{{ tenant.slug }}';
+
+  function fmt(v) {
+    if (v >= 1e6) return sym + (v/1e6).toFixed(1) + 'm';
+    if (v >= 1e3) return sym + (v/1e3).toFixed(1) + 'k';
+    return sym + Math.round(v);
+  }
+
+  /* ── Render sparkline SVGs from data-spark attributes ── */
+  function renderSparklines() {
+    document.querySelectorAll('.prod-card[data-spark]').forEach(function(card) {
+      var sparkEl = card.querySelector('.prod-spark-col');
+      if (!sparkEl || sparkEl.dataset.rendered) return;
+      var data;
+      try { data = JSON.parse(card.dataset.spark); } catch(e) { return; }
+      if (!data || !data.length) { sparkEl.dataset.rendered = '1'; return; }
+      var mx = Math.max.apply(null, data);
+      if (mx === 0) { sparkEl.dataset.rendered = '1'; return; }
+      var w = 52, h = 16;
+      var bw = Math.max(w / data.length - 1, 3);
+      var s = '<svg width="'+w+'" height="'+h+'" style="display:block;margin-left:auto;">';
+      data.forEach(function(v, i) {
+        var bh = Math.max((v / mx) * (h - 2), 1);
+        var op = i === data.length - 1 ? '1' : '.3';
+        s += '<rect x="'+(i*(w/data.length))+'" y="'+(h-bh)+'" width="'+bw+'" height="'+bh+'" fill="'+brand+'" opacity="'+op+'" rx="1"/>';
+      });
+      sparkEl.innerHTML = s + '</svg>';
+      sparkEl.dataset.rendered = '1';
+    });
+  }
+
+  /* ── Toggle expand + AJAX load detail ── */
+  window.toggleProdDetail = function(card) {
+    var wasExpanded = card.classList.contains('expanded');
+    document.querySelectorAll('.prod-card.expanded').forEach(function(c) { c.classList.remove('expanded'); });
+    if (wasExpanded) return;
+    card.classList.add('expanded');
+
+    var detailEl = card.querySelector('.prod-detail');
+    if (!detailEl || detailEl.dataset.loaded) return;
+    var productName = card.dataset.product;
+    if (!productName) return;
+
+    detailEl.innerHTML = '<div style="text-align:center;padding:.5rem;color:var(--ink-3);font-size:.62rem;">' + gettext('Loading details...') + '</div>';
+
+    var filterParams = new URLSearchParams(window.location.search);
+    filterParams.set('product', productName);
+    fetch('/c/' + tenant + '/dashboard/api/product/?' + filterParams.toString())
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        var h = '<div class="prod-detail-grid">';
+
+        /* Revenue bars */
+        var trendLabel = '{{ source_frequency }}' === 'daily' ? gettext('Daily Revenue') : '{{ source_frequency }}' === 'weekly' ? gettext('Weekly Revenue') : gettext('Monthly Revenue');
+        h += '<div>';
+        h += '<div class="prod-detail-hd">' + trendLabel + '</div>';
+        if (data.monthly && data.monthly.length) {
+          var mxRev = Math.max.apply(null, data.monthly.map(function(m) { return m.revenue; }));
+          h += '<div class="prod-detail-bars">';
+          data.monthly.forEach(function(m) {
+            var pct = mxRev > 0 ? Math.max(m.revenue / mxRev * 100, 2) : 2;
+            h += '<div class="prod-detail-bar" style="height:'+pct+'%;opacity:'+(m.revenue > 0 ? '.65' : '.1')+'" title="'+m.month+': '+fmt(m.revenue)+'"></div>';
+          });
+          h += '</div>';
+          h += '<div class="prod-detail-labels">';
+          data.monthly.forEach(function(m) {
+            h += '<span>' + m.month.split(' ')[0] + '</span>';
+          });
+          h += '</div>';
+        } else {
+          h += '<div style="color:var(--ink-3);font-size:.58rem;">' + gettext('No monthly data') + '</div>';
+        }
+        h += '</div>';
+
+        /* Top locations */
+        h += '<div>';
+        h += '<div class="prod-detail-hd">' + gettext('Top Locations') + '</div>';
+        if (data.by_location && data.by_location.length) {
+          data.by_location.forEach(function(loc, i) {
+            h += '<div class="prod-loc-row">';
+            h += '<span style="color:var(--ink-3);font-size:.5rem;width:14px;">' + (i+1) + '</span>';
+            h += '<span class="prod-loc-name">' + loc.name + '</span>';
+            h += '<span class="prod-loc-val">' + fmt(loc.revenue) + '</span>';
+            h += '<span class="prod-loc-val" style="color:var(--ink-3);margin-left:.3rem;">' + Math.round(loc.qty).toLocaleString() + 'u</span>';
+            h += '</div>';
+          });
+        } else {
+          h += '<div style="color:var(--ink-3);font-size:.58rem;">' + gettext('No location data') + '</div>';
+        }
+        h += '</div>';
+        h += '</div>';
+
+        detailEl.innerHTML = h;
+        detailEl.dataset.loaded = '1';
+      })
+      .catch(function() {
+        detailEl.innerHTML = '<div style="color:var(--ink-3);font-size:.58rem;">' + gettext('Could not load details') + '</div>';
+      });
+  };
+
+  /* Init */
+  renderSparklines();
+  document.body.addEventListener('htmx:afterSettle', renderSparklines);
+})();
+</script>

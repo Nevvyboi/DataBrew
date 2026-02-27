@@ -1,0 +1,920 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block title %}{{ source.name }} — Mapping — DataBrew{% endblock %}
+{% block toolbar_title %}Mapping{% endblock %}
+{% block toolbar_crumb %}/ {{ source.name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .back-lk { display:inline-flex;align-items:center;gap:4px;font-size:.76rem;font-weight:600;color:var(--brand);margin-bottom:.65rem;text-decoration:none; }
+  .back-lk:hover { text-decoration:underline; }
+  .back-lk svg { width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2; }
+
+  .src-panel { display:none; }
+  .src-panel.active { display:block; }
+
+  .month-sel {
+    padding:.35rem .65rem; background:var(--bg-input); border:1px solid var(--e0);
+    border-radius:var(--r1); color:var(--i0); font-size:.78rem; font-weight:600;
+    cursor:pointer; outline:none;
+  }
+  .month-sel:focus { border-color:var(--brand); }
+
+  .st-count { font-family:var(--mono);font-size:.72rem;color:var(--i3); }
+  .raw-name { font-weight:600;font-size:.78rem;color:var(--i0); }
+  .mapped-to { font-weight:600;font-size:.76rem;color:var(--info); }
+  .mapped-sub { font-size:.66rem;color:var(--i3); }
+  .not-mapped { font-style:italic;font-size:.72rem;color:var(--i4); }
+  .rev { font-family:var(--mono);font-size:.72rem;color:var(--i2); }
+
+  .row-mapped { animation:flashGreen .6s ease; }
+  @keyframes flashGreen { 0%{background:var(--accent-soft)} 100%{background:transparent} }
+  .coord-grid { display:grid;grid-template-columns:1fr 1fr;gap:.5rem; }
+
+  /* ── Expandable rows ── */
+  .xp-row { cursor:pointer; transition:background .12s; }
+  .xp-row:hover { background:var(--brand-soft); }
+  .xp-row.active { background:color-mix(in srgb, var(--accent) 8%, transparent); }
+  .xp-row.active td { border-bottom-color:transparent; }
+  .xp-row.skipped { opacity:.45; }
+  .xp-row.skipped .raw-name { text-decoration:line-through; color:var(--i3); }
+  .xp-row .xp-chev { width:14px;height:14px;stroke:var(--i3);fill:none;stroke-width:2;transition:transform .2s;flex-shrink:0; }
+  .xp-row.active .xp-chev { transform:rotate(90deg); }
+
+  .xp-panel { display:none; }
+  .xp-panel.open { display:table-row; }
+  .xp-panel > td { padding:0 !important; background:var(--bg-2); border-bottom:2px solid var(--brand); }
+  .xp-inner { padding:.85rem 1.15rem; animation:slideDown .2s ease-out; }
+  @keyframes slideDown { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ── Inline search ── */
+  .inline-search { display:flex;gap:.5rem;align-items:center;margin-bottom:.65rem; }
+  .inline-search input {
+    flex:1;padding:.4rem .65rem;background:var(--bg-input);border:1px solid var(--e0);
+    border-radius:var(--r1);color:var(--i0);font-size:.82rem;outline:none;font-family:inherit;
+  }
+  .inline-search input:focus { border-color:var(--brand); }
+
+  .sr-tbl { width:100%;border-collapse:collapse;font-size:.76rem; }
+  .sr-tbl th {
+    text-align:left;font-size:.6rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--i3);padding:.35rem .55rem;border-bottom:1px solid var(--e0);background:var(--bg-3);
+  }
+  .sr-tbl td { padding:.35rem .55rem;border-bottom:1px solid var(--e0);color:var(--i1); }
+  .sr-tbl tr:hover td { background:var(--brand-soft); }
+
+  .btn-match {
+    background:var(--accent);color:#fff;border:none;padding:3px 10px;border-radius:var(--r1);
+    font-size:.68rem;font-weight:700;cursor:pointer;transition:all .15s;font-family:inherit;
+  }
+  .btn-match:hover { background:color-mix(in srgb, var(--accent) 80%, black); }
+
+  .btn-map {
+    background:var(--bg-2);color:var(--i1);border:1px solid var(--e1);
+    padding:3px 10px;border-radius:var(--r1);font-size:.72rem;font-weight:600;
+    cursor:pointer;transition:all .15s;font-family:inherit;
+  }
+  .btn-map:hover { background:var(--brand);color:#fff;border-color:var(--brand); }
+
+  .btn-skip {
+    background:transparent;color:var(--i3);border:1px solid var(--e0);
+    padding:3px 10px;border-radius:var(--r1);font-size:.68rem;font-weight:600;
+    cursor:pointer;transition:all .15s;font-family:inherit;
+  }
+  .btn-skip:hover { color:var(--danger);border-color:var(--danger);background:var(--danger-soft); }
+
+  /* ── Pagination ── */
+  .pag { display:flex;align-items:center;justify-content:space-between;padding:.5rem 1.15rem;font-size:.72rem;color:var(--i3); }
+  .pag-links { display:flex;gap:.2rem; }
+  .pag a,.pag span.pg {
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:28px;height:28px;padding:0 .35rem;
+    border-radius:var(--r1);font-size:.7rem;font-weight:600;
+    border:1px solid var(--e0);color:var(--i2);text-decoration:none;transition:all .15s;
+  }
+  .pag a:hover { border-color:var(--brand);color:var(--brand);background:var(--brand-soft); }
+  .pag .pg.on { background:var(--brand);color:#fff;border-color:var(--brand); }
+  .pag .pg.dis { opacity:.3;pointer-events:none; }
+
+  /* ── Sub-tab links ── */
+  .sub-tab-link {
+    padding:.35rem .75rem;font-size:.72rem;font-weight:600;color:var(--i2);
+    cursor:pointer;border:1px solid var(--e0);background:var(--bg-2);
+    transition:all .15s;text-decoration:none;display:inline-block;
+  }
+  .sub-tab-link:first-child { border-radius:var(--r1) 0 0 var(--r1); }
+  .sub-tab-link:last-child { border-radius:0 var(--r1) var(--r1) 0; }
+  .sub-tab-link:not(:last-child) { border-right:none; }
+  .sub-tab-link.on { background:var(--brand);color:#fff;border-color:var(--brand); }
+  .sub-tab-link:hover:not(.on) { color:var(--i0);background:var(--bg-3); }
+</style>
+{% endblock %}
+
+{% block content %}
+{# ── Back link ── #}
+<a href="{% url 'mapping:products' %}?tab=1" class="back-lk">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    Back to Sources
+</a>
+
+{# ── Page Header ── #}
+<div class="ph">
+    <div>
+        <h1>{{ source.name }}</h1>
+        <p>{{ tenant.name }} &middot; {{ source.get_source_type_display }} &middot; {{ source.get_business_type_display }}</p>
+    </div>
+    <div class="ph-a">
+        <select class="month-sel" onchange="filterMonth(this.value)">
+            <option value="">All months</option>
+            {% for m in months %}
+            <option value="{{ m|date:'Y-n' }}"{% if selected_month == m|date:'Y-n' %} selected{% endif %}>{{ m|date:'F Y' }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+
+{# ── Stat Cards ── #}
+<div class="sg" style="margin-bottom:.85rem;">
+    <div class="sc">
+        <div class="sc-l">Unique Products</div>
+        <div class="sc-v">{{ total_products }}</div>
+    </div>
+    <div class="sc">
+        <div class="sc-l">Products Mapped</div>
+        <div class="sc-v" style="color:var(--accent);">{{ mapped_products }} <span style="font-size:.55rem;color:var(--i3);">({{ product_pct }}%)</span></div>
+        <div class="prog" style="margin-top:.35rem;"><div class="prog-fill" style="width:{{ product_pct }}%;background:var(--accent);"></div></div>
+    </div>
+    <div class="sc">
+        <div class="sc-l">Unmapped Products</div>
+        <div class="sc-v" style="color:var(--danger);">{{ unmapped_products }}</div>
+    </div>
+    <div class="sc">
+        <div class="sc-l">Unique Locations</div>
+        <div class="sc-v">{{ total_locations }}</div>
+    </div>
+    <div class="sc">
+        <div class="sc-l">Locations Mapped</div>
+        <div class="sc-v" style="color:var(--accent);">{{ mapped_locations }} <span style="font-size:.55rem;color:var(--i3);">({{ location_pct }}%)</span></div>
+        <div class="prog" style="margin-top:.35rem;"><div class="prog-fill" style="width:{{ location_pct }}%;background:var(--accent);"></div></div>
+    </div>
+    <div class="sc">
+        <div class="sc-l">Unmapped Locations</div>
+        <div class="sc-v" style="color:var(--danger);">{{ unmapped_locations }}</div>
+    </div>
+</div>
+
+{# ── Tabs ── #}
+<div class="tabs" id="srcTabs">
+    <div class="tab on" onclick="srcTab(0,this)">Products ({{ total_products }})</div>
+    <div class="tab" onclick="srcTab(1,this)">Locations ({{ total_locations }})</div>
+</div>
+
+{# ════════════════════════════════════════════════════════════ #}
+{# TAB 0: Products                                              #}
+{# ════════════════════════════════════════════════════════════ #}
+<div class="src-panel active" id="srcP0">
+    <div class="cd">
+        <div class="cd-h">
+            <div class="cd-t">Raw Product Names</div>
+            <div style="display:flex;align-items:center;gap:.5rem;">
+                <div style="display:flex;">
+                    <a class="sub-tab-link{% if prod_filter == 'all' %} on{% endif %}"
+                       href="?pf=all{% if selected_month %}&month={{ selected_month }}{% endif %}">All ({{ total_products }})</a>
+                    <a class="sub-tab-link{% if prod_filter == 'mapped' %} on{% endif %}"
+                       href="?pf=mapped{% if selected_month %}&month={{ selected_month }}{% endif %}">Mapped ({{ mapped_products }})</a>
+                    <a class="sub-tab-link{% if prod_filter == 'unmapped' %} on{% endif %}"
+                       href="?pf=unmapped{% if selected_month %}&month={{ selected_month }}{% endif %}">Unmapped ({{ unmapped_products }})</a>
+                </div>
+            </div>
+        </div>
+
+        {# Pagination #}
+        {% if prod_page.has_other_pages %}
+        <div class="pag" style="border-bottom:1px solid var(--e0);">
+            <span>{{ prod_page.start_index }}&ndash;{{ prod_page.end_index }} of {{ prod_page.paginator.count }}</span>
+            <div class="pag-links">
+                {% if prod_page.has_previous %}
+                <a href="?pp={{ prod_page.previous_page_number }}&pf={{ prod_filter }}{% if selected_month %}&month={{ selected_month }}{% endif %}">&lsaquo;</a>
+                {% else %}
+                <span class="pg dis">&lsaquo;</span>
+                {% endif %}
+                {% for num in prod_page.paginator.page_range %}
+                    {% if num == prod_page.number %}
+                    <span class="pg on">{{ num }}</span>
+                    {% elif num > prod_page.number|add:"-3" and num < prod_page.number|add:"4" %}
+                    <a href="?pp={{ num }}&pf={{ prod_filter }}{% if selected_month %}&month={{ selected_month }}{% endif %}">{{ num }}</a>
+                    {% endif %}
+                {% endfor %}
+                {% if prod_page.has_next %}
+                <a href="?pp={{ prod_page.next_page_number }}&pf={{ prod_filter }}{% if selected_month %}&month={{ selected_month }}{% endif %}">&rsaquo;</a>
+                {% else %}
+                <span class="pg dis">&rsaquo;</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if products %}
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:28px;"></th>
+                    <th>Raw Product Name</th>
+                    <th style="text-align:right;">Revenue</th>
+                    <th style="text-align:right;">Rows</th>
+                    <th>Mapped To</th>
+                    <th>Status</th>
+                    <th style="text-align:right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in products %}
+                {# Summary row #}
+                <tr class="xp-row prod-row{% if item.is_skipped %} skipped{% endif %}"
+                    id="prod-{{ forloop.counter }}"
+                    data-mapped="{% if item.is_mapped %}yes{% elif item.is_skipped %}skipped{% else %}no{% endif %}"
+                    data-raw="{{ item.raw_name|escapejs }}"
+                    onclick="toggleExpand(this,'product')">
+                    <td>
+                        <svg class="xp-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+                    </td>
+                    <td><span class="raw-name">{{ item.raw_name }}</span></td>
+                    <td style="text-align:right;"><span class="rev">R{{ item.revenue|floatformat:0|intcomma }}</span></td>
+                    <td style="text-align:right;"><span class="st-count">{{ item.count }}</span></td>
+                    <td class="mapped-to-cell">
+                        {% if item.is_mapped %}
+                        <span class="mapped-to">{{ item.rule.master_product.name }}</span>
+                        <div class="mapped-sub">{{ item.rule.master_product.brand }} &middot; {{ item.rule.master_product.category.name }}</div>
+                        {% elif item.is_skipped %}
+                        <span style="font-size:.72rem;color:var(--i4);font-style:italic;">Skipped</span>
+                        {% else %}
+                        <span class="not-mapped">Not mapped</span>
+                        {% endif %}
+                    </td>
+                    <td class="status-cell">
+                        {% if item.is_mapped %}
+                        <span class="st st-ok"><span class="sd"></span> Mapped</span>
+                        {% elif item.is_skipped %}
+                        <span class="st st-off"><span class="sd"></span> Skipped</span>
+                        {% else %}
+                        <span class="st st-d"><span class="sd"></span> Unmapped</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align:right;" onclick="event.stopPropagation();">
+                        {% if not item.is_mapped and not item.is_skipped %}
+                        <button class="btn-map" onclick="toggleExpand(this.closest('tr'),'product')">Map</button>
+                        <button class="btn-skip" onclick="skipProduct('{{ item.raw_name|escapejs }}',this.closest('tr'))">Skip</button>
+                        {% elif item.is_skipped %}
+                        <button class="btn-skip" onclick="unskipProduct('{{ item.raw_name|escapejs }}',this.closest('tr'))">Unskip</button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {# Expansion panel #}
+                <tr class="xp-panel" id="panel-prod-{{ forloop.counter }}">
+                    <td colspan="7">
+                        <div class="xp-inner">
+                            <div style="font-size:.68rem;font-weight:600;color:var(--i2);margin-bottom:.45rem;">
+                                Search Master Products for: <span style="color:var(--brand);">{{ item.raw_name }}</span>
+                            </div>
+                            <div class="inline-search">
+                                <input type="text" placeholder="Search by name, brand, barcode..."
+                                       value="{{ item.raw_name }}"
+                                       onkeydown="if(event.key==='Enter'){event.preventDefault();inlineSearchProducts(this,'res-prod-{{ forloop.counter }}')}"
+                                       oninput="inlineSearchProducts(this,'res-prod-{{ forloop.counter }}')"
+                                       class="panel-search">
+                                <button class="btn-v2 btn-sm" onclick="inlineSearchProducts(this.closest('.inline-search').querySelector('input'),'res-prod-{{ forloop.counter }}')">Search</button>
+                                <button class="btn-v2 btn-ok btn-sm" onclick="openCreateProduct()">+ New Product</button>
+                            </div>
+                            <div id="res-prod-{{ forloop.counter }}" class="sr-wrap">
+                                <div style="color:var(--i4);font-size:.76rem;padding:.35rem;">Searching...</div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div style="padding:2rem;text-align:center;color:var(--i3);font-size:.82rem;">
+            No {% if prod_filter != 'all' %}{{ prod_filter }} {% endif %}products found{% if selected_month %} for this month{% endif %}.
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{# ════════════════════════════════════════════════════════════ #}
+{# TAB 1: Locations                                             #}
+{# ════════════════════════════════════════════════════════════ #}
+<div class="src-panel" id="srcP1">
+    <div class="cd">
+        <div class="cd-h">
+            <div class="cd-t">Raw Location Names</div>
+            <div style="display:flex;align-items:center;gap:.5rem;">
+                <div class="sub-tabs" style="margin-bottom:0;">
+                    <button class="sub-tab on" data-lf="all">All ({{ total_locations }})</button>
+                    <button class="sub-tab" data-lf="mapped">Mapped ({{ mapped_locations }})</button>
+                    <button class="sub-tab" data-lf="unmapped">Unmapped ({{ unmapped_locations }})</button>
+                </div>
+                <button class="btn-v2 btn-ok btn-xs" onclick="openCreateLocation()">+ New Location</button>
+            </div>
+        </div>
+
+        {% if locations %}
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:28px;"></th>
+                    <th>Raw Location Name</th>
+                    <th style="text-align:right;">Rows</th>
+                    <th>Mapped To</th>
+                    <th>Status</th>
+                    <th style="text-align:right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in locations %}
+                {# Summary row #}
+                <tr class="xp-row loc-row"
+                    id="loc-{{ forloop.counter }}"
+                    data-mapped="{% if item.is_mapped %}yes{% else %}no{% endif %}"
+                    data-raw="{{ item.raw_name|escapejs }}"
+                    onclick="toggleExpand(this,'location')">
+                    <td>
+                        <svg class="xp-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+                    </td>
+                    <td><span class="raw-name">{{ item.raw_name }}</span></td>
+                    <td style="text-align:right;"><span class="st-count">{{ item.count }}</span></td>
+                    <td class="mapped-to-cell">
+                        {% if item.is_mapped %}
+                        <span class="mapped-to">{{ item.alias.location.name }}</span>
+                        <div class="mapped-sub">
+                            {{ item.alias.location.get_location_type_display }}
+                            {% if item.alias.location.city %} &middot; {{ item.alias.location.city }}{% endif %}
+                        </div>
+                        {% else %}
+                        <span class="not-mapped">Not mapped</span>
+                        {% endif %}
+                    </td>
+                    <td class="status-cell">
+                        {% if item.is_mapped %}
+                        <span class="st st-ok"><span class="sd"></span> Mapped</span>
+                        {% else %}
+                        <span class="st st-d"><span class="sd"></span> Unmapped</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align:right;" onclick="event.stopPropagation();">
+                        {% if not item.is_mapped %}
+                        <button class="btn-map" onclick="toggleExpand(this.closest('tr'),'location')">Map</button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {# Expansion panel #}
+                <tr class="xp-panel" id="panel-loc-{{ forloop.counter }}">
+                    <td colspan="6">
+                        <div class="xp-inner">
+                            <div style="font-size:.68rem;font-weight:600;color:var(--i2);margin-bottom:.45rem;">
+                                Search Locations for: <span style="color:var(--brand);">{{ item.raw_name }}</span>
+                            </div>
+                            <div class="inline-search">
+                                <input type="text" placeholder="Search by name, city, code..."
+                                       value="{{ item.raw_name }}"
+                                       onkeydown="if(event.key==='Enter'){event.preventDefault();inlineSearchLocations(this,'res-loc-{{ forloop.counter }}')}"
+                                       oninput="inlineSearchLocations(this,'res-loc-{{ forloop.counter }}')"
+                                       class="panel-search">
+                                <button class="btn-v2 btn-sm" onclick="inlineSearchLocations(this.closest('.inline-search').querySelector('input'),'res-loc-{{ forloop.counter }}')">Search</button>
+                                <button class="btn-v2 btn-ok btn-sm" onclick="openCreateLocation()">+ New Location</button>
+                            </div>
+                            <div id="res-loc-{{ forloop.counter }}" class="sr-wrap">
+                                <div style="color:var(--i4);font-size:.76rem;padding:.35rem;">Searching...</div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div style="padding:2rem;text-align:center;color:var(--i3);font-size:.82rem;">
+            No location data found{% if selected_month %} for this month{% endif %}.
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{# ════════════════════════════════════════════════════════════ #}
+{# MODAL: Create Location (kept as-is)                         #}
+{# ════════════════════════════════════════════════════════════ #}
+<div class="modal-bg" id="createLocationModal" onclick="if(event.target===this)closeCreateLocation()">
+    <div class="modal-box-v2" style="width:min(620px,95vw);">
+        <div class="modal-hd">
+            <div>
+                <h2>Create Location</h2>
+                <div class="modal-hd-sub">Add a real-world location with address &amp; coordinates</div>
+            </div>
+            <button class="modal-close-v2" onclick="closeCreateLocation()">&#10005;</button>
+        </div>
+        <form id="createLocForm">
+            {% csrf_token %}
+            <input type="hidden" name="tenant_id" value="{{ tenant.id }}">
+            <div class="modal-body-v2">
+                <div id="clErrors" style="display:none;padding:.55rem .75rem;border-radius:var(--r1);background:var(--danger-soft);color:var(--danger);font-size:.76rem;font-weight:600;margin-bottom:.75rem;"></div>
+
+                <div class="sf-section">Basic Info</div>
+                <div class="sf-grid">
+                    <div class="sf-fld">
+                        <label>Location Name *</label>
+                        <input type="text" name="name" required placeholder="e.g. Sandton City Liquors">
+                    </div>
+                    <div class="sf-fld">
+                        <label>Short Code</label>
+                        <input type="text" name="short_code" placeholder="e.g. SCL01">
+                    </div>
+                    <div class="sf-fld">
+                        <label>Location Type</label>
+                        <select name="location_type">
+                            {% for val, label in loc_type_choices %}
+                            <option value="{{ val }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="sf-fld">
+                        <label>Region / Cluster</label>
+                        <input type="text" name="region" placeholder="e.g. Gauteng North">
+                    </div>
+                </div>
+
+                <hr class="sf-divider">
+                <div class="sf-section">Address</div>
+                <div class="sf-grid">
+                    <div class="sf-fld" style="grid-column:1/-1;">
+                        <label>Street Address</label>
+                        <input type="text" name="street_address" placeholder="e.g. 83 Rivonia Rd">
+                    </div>
+                    <div class="sf-fld">
+                        <label>Suburb</label>
+                        <input type="text" name="suburb" placeholder="e.g. Sandton">
+                    </div>
+                    <div class="sf-fld">
+                        <label>City</label>
+                        <input type="text" name="city" placeholder="e.g. Johannesburg">
+                    </div>
+                    <div class="sf-fld">
+                        <label>Province / State</label>
+                        <input type="text" name="province" placeholder="e.g. Gauteng">
+                    </div>
+                    <div class="sf-fld">
+                        <label>Postal Code</label>
+                        <input type="text" name="postal_code" placeholder="e.g. 2196">
+                    </div>
+                    <div class="sf-fld">
+                        <label>Country</label>
+                        <select name="country">
+                            <option value="ZA" selected>South Africa</option>
+                            <option value="US">United States</option>
+                            <option value="GB">United Kingdom</option>
+                            <option value="KE">Kenya</option>
+                            <option value="NG">Nigeria</option>
+                            <option value="MZ">Mozambique</option>
+                            <option value="BW">Botswana</option>
+                        </select>
+                    </div>
+                </div>
+
+                <hr class="sf-divider">
+                <div class="sf-section">Coordinates</div>
+                <div class="coord-grid">
+                    <div class="sf-fld">
+                        <label>Latitude</label>
+                        <input type="text" name="latitude" placeholder="e.g. -26.1076">
+                    </div>
+                    <div class="sf-fld">
+                        <label>Longitude</label>
+                        <input type="text" name="longitude" placeholder="e.g. 28.0567">
+                    </div>
+                </div>
+                <div class="sf-fld" style="margin-top:.35rem;">
+                    <div class="sf-hint">Optional. Used for map view and delivery routing.</div>
+                </div>
+            </div>
+            <div style="display:flex;gap:.5rem;justify-content:flex-end;padding:.85rem 1.5rem;border-top:1px solid var(--e0);">
+                <button type="button" class="btn-v2" onclick="closeCreateLocation()">Cancel</button>
+                <button type="submit" class="btn-v2 btn-p">Create Location</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+var TENANT_ID = '{{ tenant.id }}';
+var SOURCE_ID = '{{ source.id }}';
+var CSRF = '{{ csrf_token }}';
+var activePanel = null;
+
+/* ── Helpers ── */
+function esc(s) { var d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+
+/* ── Tab switching ── */
+function srcTab(n, el) {
+    document.querySelectorAll('#srcTabs .tab').forEach(function(t) { t.classList.remove('on'); });
+    el.classList.add('on');
+    [0, 1].forEach(function(i) {
+        var p = document.getElementById('srcP' + i);
+        if (p) { p.classList[i === n ? 'add' : 'remove']('active'); }
+    });
+    // Close any open panel when switching tabs
+    if (activePanel) {
+        activePanel.classList.remove('open');
+        var r = activePanel.previousElementSibling;
+        if (r) r.classList.remove('active');
+        activePanel = null;
+    }
+}
+
+/* ── Month filter ── */
+function filterMonth(val) {
+    var url = new URL(window.location.href);
+    if (val) { url.searchParams.set('month', val); }
+    else { url.searchParams.delete('month'); }
+    url.searchParams.delete('pp');
+    url.searchParams.delete('lp');
+    window.location.href = url.toString();
+}
+
+/* ── Location sub-filter tabs (client-side) ── */
+document.querySelectorAll('[data-lf]').forEach(function(tab) {
+    tab.addEventListener('click', function() {
+        this.parentElement.querySelectorAll('.sub-tab').forEach(function(t) { t.classList.remove('on'); });
+        this.classList.add('on');
+        var f = this.dataset.lf;
+        document.querySelectorAll('.loc-row').forEach(function(row) {
+            var panel = row.nextElementSibling;
+            if (f === 'all') { row.style.display = ''; }
+            else if (f === 'mapped') { row.style.display = row.dataset.mapped === 'yes' ? '' : 'none'; }
+            else if (f === 'unmapped') { row.style.display = row.dataset.mapped === 'no' ? '' : 'none'; }
+            // Hide expansion panels for hidden rows
+            if (panel && panel.classList.contains('xp-panel') && row.style.display === 'none') {
+                panel.classList.remove('open');
+                row.classList.remove('active');
+            }
+        });
+    });
+});
+
+/* ════════════════════════════════════════════ */
+/* Inline Expand / Collapse                     */
+/* ════════════════════════════════════════════ */
+function toggleExpand(row, type) {
+    var panel = row.nextElementSibling;
+    if (!panel || !panel.classList.contains('xp-panel')) return;
+
+    // If already open, close it
+    if (panel.classList.contains('open')) {
+        panel.classList.remove('open');
+        row.classList.remove('active');
+        activePanel = null;
+        return;
+    }
+
+    // Close any previously open panel
+    if (activePanel) {
+        activePanel.classList.remove('open');
+        var prev = activePanel.previousElementSibling;
+        if (prev) prev.classList.remove('active');
+    }
+
+    // Open this panel
+    panel.classList.add('open');
+    row.classList.add('active');
+    activePanel = panel;
+
+    // Auto-trigger search
+    var input = panel.querySelector('.panel-search');
+    var wrap = panel.querySelector('.sr-wrap');
+    if (input && wrap && input.value.length >= 2) {
+        if (type === 'product') {
+            inlineSearchProducts(input, wrap.id);
+        } else {
+            inlineSearchLocations(input, wrap.id);
+        }
+    }
+
+    // Focus the search input
+    if (input) setTimeout(function() { input.focus(); input.select(); }, 100);
+}
+
+/* ════════════════════════════════════════════ */
+/* Inline Product Search                        */
+/* ════════════════════════════════════════════ */
+var searchTimers = {};
+
+function inlineSearchProducts(inputEl, resultsId) {
+    var q = inputEl.value.trim();
+    var container = document.getElementById(resultsId);
+    if (!container) return;
+
+    clearTimeout(searchTimers[resultsId]);
+    if (q.length < 2) {
+        container.innerHTML = '<div style="color:var(--i4);font-size:.76rem;padding:.35rem;">Type at least 2 characters...</div>';
+        return;
+    }
+    container.innerHTML = '<div style="color:var(--i3);font-size:.76rem;padding:.35rem;">Searching...</div>';
+
+    searchTimers[resultsId] = setTimeout(function() {
+        fetch('{% url "mapping:search_products" %}?q=' + encodeURIComponent(q))
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (!data.results.length) {
+                container.innerHTML = '<div style="color:var(--i4);font-size:.76rem;padding:.5rem;">No products found. Try different terms or create a new product.</div>';
+                return;
+            }
+            var panelRow = container.closest('.xp-panel');
+            var summaryRow = panelRow ? panelRow.previousElementSibling : null;
+            var rawName = summaryRow ? summaryRow.dataset.raw : '';
+
+            var h = '<table class="sr-tbl"><thead><tr>';
+            h += '<th style="width:65px;"></th><th>Product Name</th><th>Brand</th><th>Category</th>';
+            h += '<th>Size</th><th>Barcode</th>';
+            h += '</tr></thead><tbody>';
+            data.results.forEach(function(p) {
+                h += '<tr>';
+                h += '<td><button class="btn-match" onclick="matchProduct(\'' + p.id + '\',\'' + esc(rawName).replace(/'/g,"&#39;") + '\',this)">Match</button></td>';
+                h += '<td style="font-weight:600;">' + esc(p.name) + '</td>';
+                h += '<td>' + esc(p.brand) + '</td>';
+                h += '<td>' + esc(p.category) + '</td>';
+                h += '<td style="font-family:var(--mono);font-size:.7rem;">' + esc(p.unit) + '</td>';
+                h += '<td style="font-family:var(--mono);font-size:.68rem;color:var(--i3);">' + esc(p.barcode) + '</td>';
+                h += '</tr>';
+            });
+            h += '</tbody></table>';
+            container.innerHTML = h;
+        })
+        .catch(function() {
+            container.innerHTML = '<div style="color:var(--danger);font-size:.76rem;padding:.5rem;">Search failed. Please try again.</div>';
+        });
+    }, 300);
+}
+
+/* ════════════════════════════════════════════ */
+/* Match Product (inline, no reload)            */
+/* ════════════════════════════════════════════ */
+function matchProduct(productId, rawName, btnEl) {
+    btnEl.disabled = true;
+    btnEl.textContent = '...';
+
+    var fd = new FormData();
+    fd.append('csrfmiddlewaretoken', CSRF);
+    fd.append('tenant_id', TENANT_ID);
+    fd.append('raw_name', rawName);
+    fd.append('product_id', productId);
+
+    fetch('{% url "mapping:manual_map" %}', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': CSRF, 'HX-Request': 'true' },
+        body: fd,
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        var panelRow = btnEl.closest('.xp-panel');
+        var summaryRow = panelRow ? panelRow.previousElementSibling : null;
+        if (!summaryRow) return;
+
+        // Update mapped-to cell
+        var mc = summaryRow.querySelector('.mapped-to-cell');
+        if (mc) mc.innerHTML = '<span class="mapped-to">' + esc(data.product) + '</span>';
+
+        // Update status cell
+        var sc = summaryRow.querySelector('.status-cell');
+        if (sc) sc.innerHTML = '<span class="st st-ok"><span class="sd"></span> Mapped</span>';
+
+        // Update data attribute and clear actions
+        summaryRow.dataset.mapped = 'yes';
+        var ac = summaryRow.querySelector('td:last-child');
+        if (ac) ac.innerHTML = '';
+
+        // Flash + close panel
+        summaryRow.classList.add('row-mapped');
+        panelRow.classList.remove('open');
+        summaryRow.classList.remove('active');
+        activePanel = null;
+
+        showToast('Mapped: ' + data.raw_name + ' \u2192 ' + data.product, 'success');
+    })
+    .catch(function() {
+        btnEl.disabled = false;
+        btnEl.textContent = 'Match';
+        showToast('Error mapping product', 'error');
+    });
+}
+
+/* ════════════════════════════════════════════ */
+/* Skip / Unskip Product                        */
+/* ════════════════════════════════════════════ */
+function skipProduct(rawName, rowEl) {
+    var fd = new FormData();
+    fd.append('csrfmiddlewaretoken', CSRF);
+    fd.append('tenant_id', TENANT_ID);
+    fd.append('raw_name', rawName);
+    fd.append('reason', 'other');
+
+    fetch('{% url "mapping:skip_product" %}', {
+        method: 'POST', headers: { 'X-CSRFToken': CSRF }, body: fd,
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        rowEl.classList.add('skipped');
+        rowEl.dataset.mapped = 'skipped';
+        var mc = rowEl.querySelector('.mapped-to-cell');
+        if (mc) mc.innerHTML = '<span style="font-size:.72rem;color:var(--i4);font-style:italic;">Skipped</span>';
+        var sc = rowEl.querySelector('.status-cell');
+        if (sc) sc.innerHTML = '<span class="st st-off"><span class="sd"></span> Skipped</span>';
+        var ac = rowEl.querySelector('td:last-child');
+        if (ac) ac.innerHTML = '<button class="btn-skip" onclick="unskipProduct(\'' + esc(rawName).replace(/'/g,"&#39;") + '\',this.closest(\'tr\'))">Unskip</button>';
+        // Close panel if open
+        var panel = rowEl.nextElementSibling;
+        if (panel && panel.classList.contains('open')) {
+            panel.classList.remove('open');
+            rowEl.classList.remove('active');
+            activePanel = null;
+        }
+        showToast('Skipped: ' + rawName, 'info');
+    })
+    .catch(function() { showToast('Error skipping product', 'error'); });
+}
+
+function unskipProduct(rawName, rowEl) {
+    var fd = new FormData();
+    fd.append('csrfmiddlewaretoken', CSRF);
+    fd.append('tenant_id', TENANT_ID);
+    fd.append('raw_name', rawName);
+
+    fetch('{% url "mapping:unskip_product" %}', {
+        method: 'POST', headers: { 'X-CSRFToken': CSRF }, body: fd,
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        rowEl.classList.remove('skipped');
+        rowEl.dataset.mapped = 'no';
+        var mc = rowEl.querySelector('.mapped-to-cell');
+        if (mc) mc.innerHTML = '<span class="not-mapped">Not mapped</span>';
+        var sc = rowEl.querySelector('.status-cell');
+        if (sc) sc.innerHTML = '<span class="st st-d"><span class="sd"></span> Unmapped</span>';
+        var ac = rowEl.querySelector('td:last-child');
+        if (ac) ac.innerHTML = '<button class="btn-map" onclick="toggleExpand(this.closest(\'tr\'),\'product\')">Map</button> <button class="btn-skip" onclick="skipProduct(\'' + esc(rawName).replace(/'/g,"&#39;") + '\',this.closest(\'tr\'))">Skip</button>';
+        showToast('Unskipped: ' + rawName, 'info');
+    })
+    .catch(function() { showToast('Error unskipping product', 'error'); });
+}
+
+/* ════════════════════════════════════════════ */
+/* Inline Location Search                       */
+/* ════════════════════════════════════════════ */
+function inlineSearchLocations(inputEl, resultsId) {
+    var q = inputEl.value.trim();
+    var container = document.getElementById(resultsId);
+    if (!container) return;
+
+    clearTimeout(searchTimers[resultsId]);
+    if (q.length < 2) {
+        container.innerHTML = '<div style="color:var(--i4);font-size:.76rem;padding:.35rem;">Type at least 2 characters...</div>';
+        return;
+    }
+    container.innerHTML = '<div style="color:var(--i3);font-size:.76rem;padding:.35rem;">Searching...</div>';
+
+    searchTimers[resultsId] = setTimeout(function() {
+        fetch('{% url "mapping:search_locations" %}?q=' + encodeURIComponent(q) + '&tenant_id=' + TENANT_ID)
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (!data.results.length) {
+                container.innerHTML = '<div style="color:var(--i4);font-size:.76rem;padding:.5rem;">No locations found. Try different terms or create a new location.</div>';
+                return;
+            }
+            var panelRow = container.closest('.xp-panel');
+            var summaryRow = panelRow ? panelRow.previousElementSibling : null;
+            var rawName = summaryRow ? summaryRow.dataset.raw : '';
+
+            var h = '<table class="sr-tbl"><thead><tr>';
+            h += '<th style="width:65px;"></th><th>Location Name</th><th>Type</th><th>City</th><th>Address</th>';
+            h += '</tr></thead><tbody>';
+            data.results.forEach(function(loc) {
+                h += '<tr>';
+                h += '<td><button class="btn-match" onclick="matchLocation(\'' + loc.id + '\',\'' + esc(rawName).replace(/'/g,"&#39;") + '\',this)">Match</button></td>';
+                h += '<td style="font-weight:600;">' + esc(loc.name) + '</td>';
+                h += '<td>' + esc(loc.type) + '</td>';
+                h += '<td>' + esc(loc.city) + '</td>';
+                h += '<td style="font-size:.7rem;color:var(--i3);">' + esc(loc.address) + '</td>';
+                h += '</tr>';
+            });
+            h += '</tbody></table>';
+            container.innerHTML = h;
+        })
+        .catch(function() {
+            container.innerHTML = '<div style="color:var(--danger);font-size:.76rem;padding:.5rem;">Search failed. Please try again.</div>';
+        });
+    }, 300);
+}
+
+/* ════════════════════════════════════════════ */
+/* Match Location (inline, no reload)           */
+/* ════════════════════════════════════════════ */
+function matchLocation(locationId, rawName, btnEl) {
+    btnEl.disabled = true;
+    btnEl.textContent = '...';
+
+    var fd = new FormData();
+    fd.append('csrfmiddlewaretoken', CSRF);
+    fd.append('tenant_id', TENANT_ID);
+    fd.append('raw_name', rawName);
+    fd.append('location_id', locationId);
+    fd.append('source_id', SOURCE_ID);
+
+    fetch('{% url "mapping:map_location" %}', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': CSRF, 'Accept': 'application/json' },
+        body: fd,
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        var panelRow = btnEl.closest('.xp-panel');
+        var summaryRow = panelRow ? panelRow.previousElementSibling : null;
+        if (!summaryRow) return;
+
+        var mc = summaryRow.querySelector('.mapped-to-cell');
+        if (mc) mc.innerHTML = '<span class="mapped-to">' + esc(data.location) + '</span>';
+        var sc = summaryRow.querySelector('.status-cell');
+        if (sc) sc.innerHTML = '<span class="st st-ok"><span class="sd"></span> Mapped</span>';
+        summaryRow.dataset.mapped = 'yes';
+        var ac = summaryRow.querySelector('td:last-child');
+        if (ac) ac.innerHTML = '';
+
+        summaryRow.classList.add('row-mapped');
+        panelRow.classList.remove('open');
+        summaryRow.classList.remove('active');
+        activePanel = null;
+
+        showToast('Mapped: ' + data.raw_name + ' \u2192 ' + data.location, 'success');
+    })
+    .catch(function() {
+        btnEl.disabled = false;
+        btnEl.textContent = 'Match';
+        showToast('Error mapping location', 'error');
+    });
+}
+
+/* ════════════════════════════════════════════ */
+/* Create Location Modal                        */
+/* ════════════════════════════════════════════ */
+function openCreateLocation() {
+    document.getElementById('createLocForm').reset();
+    document.getElementById('clErrors').style.display = 'none';
+    document.getElementById('createLocForm').querySelector('[name="tenant_id"]').value = TENANT_ID;
+    document.getElementById('createLocationModal').classList.add('open');
+    document.getElementById('createLocForm').querySelector('[name="name"]').focus();
+}
+function closeCreateLocation() { document.getElementById('createLocationModal').classList.remove('open'); }
+
+document.getElementById('createLocForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var form = this;
+    var errBox = document.getElementById('clErrors');
+    errBox.style.display = 'none';
+
+    var fd = new FormData(form);
+    fetch('{% url "mapping:create_location" %}', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': fd.get('csrfmiddlewaretoken'), 'Accept': 'application/json' },
+        body: fd,
+    })
+    .then(function(r) { return r.json().then(function(d) { return {ok: r.ok, data: d}; }); })
+    .then(function(res) {
+        if (!res.ok) {
+            errBox.textContent = res.data.errors ? res.data.errors.join(' ') : 'Error creating location';
+            errBox.style.display = 'block';
+            return;
+        }
+        closeCreateLocation();
+        showToast('Created location: ' + res.data.name, 'success');
+        setTimeout(function() { window.location.reload(); }, 800);
+    })
+    .catch(function() {
+        errBox.textContent = 'Network error \u2014 please try again.';
+        errBox.style.display = 'block';
+    });
+});
+
+/* ════════════════════════════════════════════ */
+/* Create Product (redirect to mapping page)    */
+/* ════════════════════════════════════════════ */
+function openCreateProduct() {
+    // Use the existing create-product endpoint's modal if available on the mapping page,
+    // or open mapping page with create flag
+    if (typeof openCreateProductModal === 'function') {
+        openCreateProductModal();
+    } else {
+        showToast('Navigate to the main Mapping page to create new products', 'info');
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,397 @@
+{% extends 'base.html' %}
+
+{% block title %}Audit Log — DataBrew{% endblock %}
+{% block toolbar_title %}Audit Log{% endblock %}
+{% block toolbar_crumb %}/ History{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── Audit page layout ── */
+.audit-stats {
+    display: flex; gap: .5rem; margin-bottom: 1rem; flex-wrap: wrap;
+}
+.audit-stat {
+    flex: 1; min-width: 120px;
+    background: var(--bg-1); border: 1px solid var(--e0); border-radius: var(--r2);
+    padding: .75rem 1rem; transition: all var(--tr);
+}
+.audit-stat-val {
+    font-family: var(--serif); font-size: 1.35rem; font-weight: 600;
+    letter-spacing: -.02em; color: var(--i0);
+}
+.audit-stat-lbl {
+    font-size: .64rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .06em; color: var(--i3); margin-top: .1rem;
+}
+
+/* ── Filter bar ── */
+.audit-filters {
+    display: flex; align-items: center; gap: .5rem; margin-bottom: .85rem; flex-wrap: wrap;
+}
+.audit-filters .tb-s { margin-left: auto; }
+
+/* ── Timeline ── */
+.audit-timeline { position: relative; }
+
+.audit-entry {
+    display: flex; gap: .85rem; padding: .75rem 1.15rem;
+    border-bottom: 1px solid var(--e0); cursor: pointer;
+    transition: background .15s;
+    position: relative;
+}
+.audit-entry:last-child { border-bottom: none; }
+.audit-entry:hover { background: var(--brand-soft); }
+
+/* Icon column */
+.ae-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    flex-shrink: 0; display: flex;
+    align-items: center; justify-content: center;
+    transition: all var(--tr);
+}
+.ae-icon svg {
+    width: 15px; height: 15px; stroke-width: 1.8;
+    stroke: currentColor; fill: none;
+    stroke-linecap: round; stroke-linejoin: round;
+}
+.ae-icon.import  { background: var(--info-soft); color: var(--info); }
+.ae-icon.mapping { background: var(--brand-soft); color: var(--brand); }
+.ae-icon.auth    { background: var(--accent-soft); color: var(--accent); }
+.ae-icon.publish { background: var(--accent-soft); color: var(--accent); }
+.ae-icon.tenant  { background: var(--warning-soft); color: var(--warning); }
+.ae-icon.error   { background: var(--danger-soft); color: var(--danger); }
+.ae-icon.system  { background: var(--danger-soft); color: var(--danger); }
+.ae-icon.other   { background: var(--bg-3); color: var(--i3); }
+
+/* Content column */
+.ae-body { flex: 1; min-width: 0; }
+.ae-main {
+    display: flex; align-items: baseline; gap: .4rem; flex-wrap: wrap;
+}
+.ae-action {
+    font-size: .82rem; font-weight: 600; color: var(--i0);
+}
+.ae-resource {
+    font-size: .76rem; color: var(--brand); font-weight: 500;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    max-width: 280px;
+}
+.ae-meta {
+    display: flex; align-items: center; gap: .65rem; margin-top: .2rem;
+    flex-wrap: wrap;
+}
+.ae-meta-item {
+    display: flex; align-items: center; gap: .25rem;
+    font-size: .68rem; color: var(--i3);
+}
+.ae-meta-item svg {
+    width: 11px; height: 11px; stroke: currentColor;
+    fill: none; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round;
+    flex-shrink: 0;
+}
+.ae-meta-item strong { color: var(--i2); font-weight: 600; }
+
+/* Right column: time + type */
+.ae-right {
+    display: flex; flex-direction: column; align-items: flex-end;
+    gap: .3rem; flex-shrink: 0;
+}
+.ae-time {
+    font-family: var(--mono); font-size: .68rem; color: var(--i3);
+    white-space: nowrap;
+}
+.ae-type {
+    display: inline-flex; align-items: center; gap: .2rem;
+    padding: .12rem .4rem; border-radius: 4px; font-size: .62rem; font-weight: 600;
+}
+.ae-type .sd { width: 5px; height: 5px; border-radius: 50%; }
+.ae-type.t-import  { background: var(--info-soft); color: var(--info); }
+.ae-type.t-import .sd  { background: var(--info); }
+.ae-type.t-mapping { background: var(--brand-soft); color: var(--brand); }
+.ae-type.t-mapping .sd { background: var(--brand); }
+.ae-type.t-auth    { background: var(--accent-soft); color: var(--accent); }
+.ae-type.t-auth .sd    { background: var(--accent); }
+.ae-type.t-publish { background: var(--accent-soft); color: var(--accent); }
+.ae-type.t-publish .sd { background: var(--accent); }
+.ae-type.t-tenant  { background: var(--warning-soft); color: var(--warning); }
+.ae-type.t-tenant .sd  { background: var(--warning); }
+.ae-type.t-error   { background: var(--danger-soft); color: var(--danger); }
+.ae-type.t-error .sd   { background: var(--danger); }
+.ae-type.t-system  { background: var(--danger-soft); color: var(--danger); }
+.ae-type.t-system .sd  { background: var(--danger); }
+.ae-type.t-other   { background: var(--bg-3); color: var(--i3); }
+.ae-type.t-other .sd   { background: var(--i3); }
+
+/* ── Detail Modal ── */
+.audit-detail-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.5);
+    backdrop-filter: blur(4px); z-index: 100;
+    opacity: 0; pointer-events: none; transition: opacity .25s;
+    display: flex; align-items: center; justify-content: center;
+}
+.audit-detail-overlay.open { opacity: 1; pointer-events: auto; }
+.audit-detail-box {
+    background: var(--bg-2); border: 1px solid var(--e0);
+    border-radius: var(--r3); width: min(560px, 92vw);
+    max-height: 85vh; overflow-y: auto;
+    box-shadow: 0 24px 80px rgba(0,0,0,.45);
+    transform: translateY(12px) scale(.97); transition: transform .25s;
+}
+.audit-detail-overlay.open .audit-detail-box { transform: translateY(0) scale(1); }
+.audit-detail-hd {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 1.25rem; border-bottom: 1px solid var(--e0);
+}
+.audit-detail-hd h2 { font-family: var(--serif); font-size: 1.05rem; font-weight: 600; }
+.audit-detail-close {
+    width: 28px; height: 28px; border-radius: var(--r1); border: 1px solid var(--e0);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: .78rem; color: var(--i3); background: transparent;
+    transition: all .15s;
+}
+.audit-detail-close:hover { border-color: var(--danger); color: var(--danger); }
+.audit-detail-body { padding: 1.25rem; }
+.audit-meta { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-bottom: 1rem; }
+.audit-meta-item label {
+    display: block; font-size: .62rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .06em; color: var(--i3); margin-bottom: .15rem;
+}
+.audit-meta-item span { font-size: .82rem; font-weight: 500; }
+.change-table { width: 100%; border-collapse: collapse; font-size: .78rem; margin-top: .5rem; }
+.change-table th {
+    text-align: left; padding: .4rem .6rem; font-size: .62rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .06em; color: var(--i3);
+    border-bottom: 1px solid var(--e0); background: var(--bg-3);
+}
+.change-table td { padding: .4rem .6rem; border-bottom: 1px solid var(--e0); }
+.change-before { color: var(--danger); text-decoration: line-through; opacity: .7; }
+.change-after { color: var(--accent); font-weight: 600; }
+.detail-raw { font-size: .72rem; color: var(--i3); font-family: var(--mono); word-break: break-all; }
+
+/* ── Empty state ── */
+.audit-empty {
+    padding: 3rem; text-align: center; color: var(--i3);
+}
+.audit-empty-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: var(--bg-3); display: flex;
+    align-items: center; justify-content: center;
+    margin: 0 auto .75rem;
+}
+.audit-empty-icon svg {
+    width: 22px; height: 22px; stroke: var(--i3);
+    fill: none; stroke-width: 1.8;
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .audit-stats { flex-direction: column; }
+    .ae-resource { max-width: 150px; }
+    .ae-meta { gap: .35rem; }
+    .audit-filters { flex-direction: column; align-items: stretch; }
+    .audit-filters .tb-s { margin-left: 0; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+{# ── Page Header ── #}
+<div class="ph">
+    <div>
+        <h1>Audit Log</h1>
+        <p>Who did what &mdash; {{ total_entries }} event{{ total_entries|pluralize }} recorded.</p>
+    </div>
+</div>
+
+{# ── Stats ── #}
+<div class="audit-stats">
+    <div class="audit-stat">
+        <div class="audit-stat-val">{{ total_entries }}</div>
+        <div class="audit-stat-lbl">Total events</div>
+    </div>
+    <div class="audit-stat">
+        <div class="audit-stat-val" style="color:var(--info);">{{ import_count|default:"0" }}</div>
+        <div class="audit-stat-lbl">Imports</div>
+    </div>
+    <div class="audit-stat">
+        <div class="audit-stat-val" style="color:var(--brand);">{{ mapping_count|default:"0" }}</div>
+        <div class="audit-stat-lbl">Mappings</div>
+    </div>
+    <div class="audit-stat">
+        <div class="audit-stat-val" style="color:var(--accent);">{{ auth_count|default:"0" }}</div>
+        <div class="audit-stat-lbl">Auth events</div>
+    </div>
+</div>
+
+{# ── Filters ── #}
+<div class="audit-filters">
+    <div class="sub-tabs" style="margin-bottom:0;">
+        <a href="{% url 'delivery:audit' %}" class="sub-tab{% if not action_filter %} on{% endif %}" style="text-decoration:none;">All</a>
+        <a href="{% url 'delivery:audit' %}?action=import" class="sub-tab{% if action_filter == 'import' %} on{% endif %}" style="text-decoration:none;">Imports</a>
+        <a href="{% url 'delivery:audit' %}?action=mapping" class="sub-tab{% if action_filter == 'mapping' %} on{% endif %}" style="text-decoration:none;">Mapping</a>
+        <a href="{% url 'delivery:audit' %}?action=auth" class="sub-tab{% if action_filter == 'auth' %} on{% endif %}" style="text-decoration:none;">Auth</a>
+        <a href="{% url 'delivery:audit' %}?action=publish" class="sub-tab{% if action_filter == 'publish' %} on{% endif %}" style="text-decoration:none;">Publishing</a>
+        <a href="{% url 'delivery:audit' %}?action=error" class="sub-tab{% if action_filter == 'error' %} on{% endif %}" style="text-decoration:none;">Errors</a>
+    </div>
+    <div class="tb-s">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Search events..." value="{{ search }}"
+               onkeyup="if(event.key==='Enter')window.location='{% url 'delivery:audit' %}?q='+this.value+'{% if action_filter %}&action={{ action_filter }}{% endif %}'">
+    </div>
+</div>
+
+{# ── Timeline Feed ── #}
+<div class="cd">
+    {% if entries %}
+    <div class="audit-timeline">
+        {% for entry in entries %}
+        {% with action=entry.action %}
+        {% if 'import' in action %}{% with cat="import" icon_cat="import" %}{% include "delivery/_audit_row.html" %}{% endwith %}
+        {% elif 'mapping' in action or 'product' in action %}{% with cat="mapping" icon_cat="mapping" %}{% include "delivery/_audit_row.html" %}{% endwith %}
+        {% elif 'publish' in action or 'analytics' in action %}{% with cat="publish" icon_cat="publish" %}{% include "delivery/_audit_row.html" %}{% endwith %}
+        {% elif 'client' in action or 'tenant' in action or 'source' in action %}{% with cat="tenant" icon_cat="tenant" %}{% include "delivery/_audit_row.html" %}{% endwith %}
+        {% elif 'login' in action or 'user' in action or 'password' in action %}{% with cat="auth" icon_cat="auth" %}{% include "delivery/_audit_row.html" %}{% endwith %}
+        {% elif 'error' in action or 'fail' in action %}{% with cat="error" icon_cat="error" %}{% include "delivery/_audit_row.html" %}{% endwith %}
+        {% else %}{% with cat="other" icon_cat="other" %}{% include "delivery/_audit_row.html" %}{% endwith %}
+        {% endif %}
+        {% endwith %}
+        {% endfor %}
+    </div>
+
+    {# ── Pagination ── #}
+    {% if page_obj.has_other_pages %}
+    <div style="display:flex;justify-content:center;align-items:center;padding:.75rem;gap:.45rem;">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% if action_filter %}&action={{ action_filter }}{% endif %}{% if search %}&q={{ search }}{% endif %}" class="btn-v2 btn-xs" style="text-decoration:none;">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            Prev
+        </a>
+        {% endif %}
+        <span style="font-size:.72rem;color:var(--i3);padding:.25rem .5rem;">
+            {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+        </span>
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if action_filter %}&action={{ action_filter }}{% endif %}{% if search %}&q={{ search }}{% endif %}" class="btn-v2 btn-xs" style="text-decoration:none;">
+            Next
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="audit-empty">
+        <div class="audit-empty-icon">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <div style="font-size:.88rem;font-weight:600;">No audit entries found</div>
+        <p style="font-size:.76rem;margin-top:.25rem;">{% if search %}Try a different search term.{% else %}Actions will be recorded as users interact with the platform.{% endif %}</p>
+    </div>
+    {% endif %}
+</div>
+
+{# ── Detail Modal ── #}
+<div class="audit-detail-overlay" id="auditDetailOverlay" onclick="if(event.target===this)closeAuditDetail()">
+    <div class="audit-detail-box">
+        <div class="audit-detail-hd">
+            <h2 id="adAction">Event Detail</h2>
+            <button class="audit-detail-close" onclick="closeAuditDetail()">&#10005;</button>
+        </div>
+        <div class="audit-detail-body">
+            <div class="audit-meta">
+                <div class="audit-meta-item">
+                    <label>When</label>
+                    <span id="adTime"></span>
+                </div>
+                <div class="audit-meta-item">
+                    <label>User</label>
+                    <span id="adUser"></span>
+                </div>
+                <div class="audit-meta-item">
+                    <label>Resource</label>
+                    <span id="adResource"></span>
+                </div>
+                <div class="audit-meta-item">
+                    <label>IP Address</label>
+                    <span id="adIP"></span>
+                </div>
+            </div>
+            <div id="adChanges"></div>
+            <div id="adRaw" style="margin-top:1rem;"></div>
+        </div>
+    </div>
+</div>
+
+{# ── Embed entry data as JSON for the modal ── #}
+{{ audit_json|json_script:"auditData" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+var auditEntries = {};
+try {
+    var rawData = JSON.parse(document.getElementById('auditData').textContent);
+    rawData.forEach(function(e) { auditEntries[e.id] = e; });
+} catch(err) {}
+
+function esc(s) {
+    var d = document.createElement('div');
+    d.textContent = s == null ? '' : String(s);
+    return d.innerHTML;
+}
+
+function showAuditDetail(id) {
+    var e = auditEntries[id];
+    if (!e) return;
+
+    document.getElementById('adAction').textContent = e.action;
+    document.getElementById('adTime').textContent = e.time;
+    document.getElementById('adUser').textContent = e.user;
+    document.getElementById('adResource').textContent = e.resource;
+    document.getElementById('adIP').textContent = e.ip;
+
+    var changesHtml = '';
+    if (e.details && e.details.changes && Object.keys(e.details.changes).length > 0) {
+        changesHtml += '<div style="font-weight:700;font-size:.82rem;margin-bottom:.35rem;">Changes</div>';
+        changesHtml += '<table class="change-table"><thead><tr><th>Field</th><th>Before</th><th>After</th></tr></thead><tbody>';
+        for (var field in e.details.changes) {
+            var c = e.details.changes[field];
+            var label = field.replace(/_/g, ' ').replace(/\b\w/g, function(l) { return l.toUpperCase(); });
+            changesHtml += '<tr><td style="font-weight:600;">' + esc(label) + '</td>';
+            changesHtml += '<td class="change-before">' + esc(c.before || '(empty)') + '</td>';
+            changesHtml += '<td class="change-after">' + esc(c.after || '(empty)') + '</td></tr>';
+        }
+        changesHtml += '</tbody></table>';
+    }
+    document.getElementById('adChanges').innerHTML = changesHtml;
+
+    var rawHtml = '';
+    if (e.details && Object.keys(e.details).length > 0) {
+        var otherKeys = Object.keys(e.details).filter(function(k) { return k !== 'changes'; });
+        if (otherKeys.length > 0) {
+            rawHtml += '<div style="font-weight:700;font-size:.82rem;margin-bottom:.35rem;">Details</div>';
+            rawHtml += '<div class="detail-raw">';
+            otherKeys.forEach(function(k) {
+                var val = e.details[k];
+                if (typeof val === 'object') val = JSON.stringify(val);
+                var label = k.replace(/_/g, ' ').replace(/\b\w/g, function(l) { return l.toUpperCase(); });
+                rawHtml += '<div style="margin-bottom:.25rem;"><strong>' + esc(label) + ':</strong> ' + esc(val) + '</div>';
+            });
+            rawHtml += '</div>';
+        }
+    }
+    document.getElementById('adRaw').innerHTML = rawHtml;
+
+    document.getElementById('auditDetailOverlay').classList.add('open');
+}
+
+function closeAuditDetail() {
+    document.getElementById('auditDetailOverlay').classList.remove('open');
+}
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeAuditDetail();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,669 @@
+{% extends "base.html" %}
+
+{% block title %}{{ tenant.name }} Settings — DataBrew{% endblock %}
+{% block toolbar_title %}Settings{% endblock %}
+{% block toolbar_crumb %}/ {{ tenant.name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .ts-shell { max-width: 960px; }
+  .ts-grid { display: grid; grid-template-columns: 190px 1fr; gap: 1.5rem; }
+  .ts-tabs { display: flex; flex-direction: column; gap: .2rem; position: sticky; top: 1rem; }
+  .ts-tab {
+    padding: .5rem .75rem; border-radius: var(--r1);
+    font-size: .82rem; cursor: pointer; color: var(--i2);
+    transition: all .15s;
+  }
+  .ts-tab:hover { background: var(--bg-2); color: var(--i0); }
+  .ts-tab.on { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+  .ts-sec { display: none; }
+  .ts-sec.on { display: block; }
+  .ts-card {
+    background: var(--bg-2); border: 1px solid var(--e0);
+    border-radius: var(--r3); padding: 1.25rem 1.5rem; margin-bottom: 1rem;
+  }
+  .ts-card h3 {
+    font-family: var(--serif); font-size: .95rem; font-weight: 600;
+    margin: 0 0 1rem; color: var(--i0);
+  }
+  .ts-row { margin-bottom: .85rem; }
+  .ts-row label {
+    display: block; font-size: .72rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .05em; color: var(--i2);
+    margin-bottom: .25rem;
+  }
+  .ts-row input, .ts-row select, .ts-row textarea {
+    width: 100%; padding: .45rem .65rem;
+    background: var(--bg-3); border: 1px solid var(--e0);
+    border-radius: var(--r1); color: var(--i0); font-size: .84rem;
+    font-family: var(--sans); transition: border-color .2s;
+  }
+  .ts-row input:focus, .ts-row select:focus, .ts-row textarea:focus {
+    outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft);
+  }
+  .ts-row .help { font-size: .68rem; color: var(--i3); margin-top: .2rem; }
+  .ts-2col { display: grid; grid-template-columns: 1fr 1fr; gap: .85rem; }
+  .ts-3col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .85rem; }
+  .ts-toggle {
+    display: flex; align-items: center; gap: .65rem;
+    padding: .5rem 0; border-bottom: 1px solid var(--e0);
+  }
+  .ts-toggle:last-child { border-bottom: none; }
+  .ts-toggle label { margin: 0; flex: 1; text-transform: none; font-size: .84rem; font-weight: 500; color: var(--i1); letter-spacing: 0; }
+  .ts-toggle .help { margin: 0; }
+  .logo-preview {
+    width: 72px; height: 72px; border-radius: var(--r2);
+    border: 1px solid var(--e0); object-fit: contain;
+    background: var(--bg-3);
+  }
+  .ts-actions {
+    margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--e0);
+    display: flex; justify-content: flex-end; gap: .5rem;
+  }
+  /* Clean up Django file widget */
+  .ts-row input[type="file"] {
+    font-size:.78rem; padding:.3rem 0;
+  }
+  .ts-row a { color:var(--brand); font-size:.78rem; }
+  .ts-row input[type="checkbox"] + label { font-size:.78rem; color:var(--i2); }
+  @media (max-width: 768px) {
+    .ts-grid { grid-template-columns: 1fr; }
+    .ts-tabs { flex-direction: row; overflow-x: auto; position: static; }
+    .ts-2col, .ts-3col { grid-template-columns: 1fr; }
+  }
+  /* ── Multi-select dropdown ── */
+  .ms-wrap { position: relative; }
+  .ms-btn {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    padding: .4rem .6rem; background: var(--bg-3); border: 1px solid var(--e0);
+    border-radius: var(--r1); color: var(--i0); font-size: .78rem; font-family: inherit;
+    cursor: pointer; transition: border-color .15s; gap: .35rem; text-align: left;
+  }
+  .ms-btn:hover { border-color: var(--brand); }
+  .ms-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ms-drop {
+    position: absolute; top: 100%; left: 0; right: 0; z-index: 50;
+    background: var(--bg-1); border: 1px solid var(--e0); border-radius: var(--r1);
+    box-shadow: 0 8px 24px rgba(0,0,0,.18); margin-top: .2rem;
+    max-height: 260px; display: flex; flex-direction: column;
+  }
+  .ms-search {
+    padding: .4rem .55rem; border: none; border-bottom: 1px solid var(--e0);
+    background: var(--bg-2); color: var(--i0); font-size: .76rem; font-family: inherit;
+    outline: none; border-radius: var(--r1) var(--r1) 0 0; width: 100%; box-sizing: border-box;
+  }
+  .ms-search::placeholder { color: var(--i3); }
+  .ms-list { overflow-y: auto; flex: 1; padding: .2rem 0; }
+  .ms-item {
+    display: flex; align-items: center; gap: .4rem; padding: .3rem .55rem;
+    font-size: .76rem; color: var(--i1); cursor: pointer; transition: background .1s;
+  }
+  .ms-item:hover { background: var(--brand-soft); }
+  .ms-item input[type="checkbox"] { margin: 0; cursor: pointer; accent-color: var(--brand); }
+  .ms-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ts-shell">
+  <div class="ph">
+    <div>
+      <h1>{{ tenant.name }}</h1>
+      <p>Settings, branding, and configuration.</p>
+    </div>
+    {% if tenant.is_active %}
+    <span class="st st-ok"><span class="sd"></span>Active</span>
+    {% else %}
+    <span class="st st-off"><span class="sd"></span>Inactive</span>
+    {% endif %}
+  </div>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div class="ts-grid">
+      {# ── Sidebar Tabs ── #}
+      <div class="ts-tabs">
+        <div class="ts-tab on" onclick="tsTab('general',this)">General</div>
+        <div class="ts-tab" onclick="tsTab('address',this)">Address</div>
+        <div class="ts-tab" onclick="tsTab('contract',this)">Contract & Billing</div>
+        <div class="ts-tab" onclick="tsTab('branding',this)">Branding</div>
+        <div class="ts-tab" onclick="tsTab('sharing',this)">Sharing</div>
+        <div class="ts-tab" onclick="tsTab('notes',this)">Notes</div>
+      </div>
+
+      {# ── Tab Content ── #}
+      <div>
+        {# ───────── GENERAL ───────── #}
+        <div class="ts-sec on" id="ts-general">
+          <div class="ts-card">
+            <h3>General Information</h3>
+            <div class="ts-2col">
+              <div class="ts-row">
+                <label for="id_name">Company Name</label>
+                {{ form.name }}
+              </div>
+              <div class="ts-row">
+                <label for="id_slug">URL Slug</label>
+                {{ form.slug }}
+                <div class="help">Portal URL: /c/{{ tenant.slug }}/</div>
+              </div>
+              <div class="ts-row">
+                <label for="id_industry">Industry</label>
+                {{ form.industry }}
+              </div>
+              <div class="ts-row">
+                <label for="id_tier">Subscription Tier</label>
+                {{ form.tier }}
+              </div>
+              <div class="ts-row">
+                <label for="id_currency_code">Currency</label>
+                {{ form.currency_code }}
+              </div>
+              <div class="ts-row">
+                <label for="id_timezone">Timezone</label>
+                {{ form.timezone }}
+              </div>
+              <div class="ts-row">
+                <label for="id_client_website">Website</label>
+                {{ form.client_website }}
+              </div>
+              <div class="ts-row">
+                <label for="id_parent">Parent Group</label>
+                {{ form.parent }}
+                <div class="help">Link to parent company for multi-brand / regional groups.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ts-card">
+            <h3>Registration</h3>
+            <div class="ts-2col">
+              <div class="ts-row">
+                <label for="id_company_registration">Company Registration No.</label>
+                {{ form.company_registration }}
+              </div>
+              <div class="ts-row">
+                <label for="id_vat_number">VAT Number</label>
+                {{ form.vat_number }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {# ───────── ADDRESS ───────── #}
+        <div class="ts-sec" id="ts-address">
+          <div class="ts-card">
+            <h3>Physical Address</h3>
+            <div class="ts-row">
+              <label for="id_address_street">Street Address</label>
+              {{ form.address_street }}
+            </div>
+            <div class="ts-3col">
+              <div class="ts-row">
+                <label for="id_address_city">City</label>
+                {{ form.address_city }}
+              </div>
+              <div class="ts-row">
+                <label for="id_address_province">Province / State</label>
+                {{ form.address_province }}
+              </div>
+              <div class="ts-row">
+                <label for="id_address_postal_code">Postal Code</label>
+                {{ form.address_postal_code }}
+              </div>
+            </div>
+            <div class="ts-row" style="max-width:320px;">
+              <label for="id_address_country">Country</label>
+              {{ form.address_country }}
+            </div>
+            {% if tenant.full_address %}
+            <div style="margin-top:.5rem;padding:.5rem .7rem;background:var(--bg-3);border-radius:var(--r1);font-size:.78rem;color:var(--i2);">
+              {{ tenant.full_address }}
+            </div>
+            {% endif %}
+          </div>
+        </div>
+
+        {# ───────── CONTRACT & BILLING ───────── #}
+        <div class="ts-sec" id="ts-contract">
+          <div class="ts-card">
+            <h3>Contract</h3>
+            <div class="ts-2col">
+              <div class="ts-row">
+                <label for="id_contract_start">Contract Start</label>
+                {{ form.contract_start }}
+              </div>
+              <div class="ts-row">
+                <label for="id_contract_end">Contract End</label>
+                {{ form.contract_end }}
+                <div class="help">Leave blank for open-ended contracts.</div>
+              </div>
+            </div>
+            {% if tenant.contract_start %}
+            <div style="margin-top:.5rem;padding:.4rem .7rem;background:{% if tenant.is_contract_active %}var(--accent-soft){% else %}var(--danger-soft){% endif %};border-radius:var(--r1);font-size:.78rem;font-weight:600;color:{% if tenant.is_contract_active %}var(--accent){% else %}var(--danger){% endif %};">
+              {% if tenant.is_contract_active %}Contract active{% else %}Contract expired{% endif %}
+            </div>
+            {% endif %}
+          </div>
+          <div class="ts-card">
+            <h3>Data Frequency</h3>
+            <div class="ts-row" style="max-width:320px;">
+              <label for="id_expected_frequency">Expected Data Frequency</label>
+              {{ form.expected_frequency }}
+              <div class="help">How often this client is expected to deliver data.</div>
+            </div>
+          </div>
+        </div>
+
+        {# ───────── BRANDING ───────── #}
+        <div class="ts-sec" id="ts-branding">
+          {# Logo #}
+          <div class="ts-card">
+            <h3>Logo</h3>
+            <div style="display:flex;gap:1.25rem;align-items:flex-start;">
+              <div style="text-align:center;">
+                <div id="logoPreviewWrap" style="width:100px;height:100px;border-radius:var(--r2);border:2px dashed var(--e0);overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--bg-3);position:relative;cursor:pointer;" onclick="document.getElementById('id_logo').click()">
+                  {% if tenant.logo_url %}
+                  <img src="{{ tenant.logo_url }}" alt="Logo" id="logoPreview" style="width:100%;height:100%;object-fit:contain;">
+                  {% else %}
+                  <div id="logoPreview" style="color:var(--i3);font-size:.7rem;text-align:center;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="display:block;margin:0 auto .3rem;opacity:.4;"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    Click to upload
+                  </div>
+                  {% endif %}
+                </div>
+                <div style="font-size:.66rem;color:var(--i3);margin-top:.35rem;">200x200 PNG</div>
+              </div>
+              <div style="flex:1;">
+                <div class="ts-row" style="margin:0;">
+                  <label for="id_logo">Upload Logo</label>
+                  {{ form.logo }}
+                  <div class="help">PNG with transparent background recommended. Will be cropped to square.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {# Background Image #}
+          <div class="ts-card">
+            <h3>Background Image</h3>
+            <div id="bgPreviewWrap" style="width:100%;height:160px;border-radius:var(--r2);border:2px dashed var(--e0);overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--bg-3);position:relative;cursor:pointer;margin-bottom:.85rem;" onclick="document.getElementById('id_background_image').click()">
+              {% if tenant.background_url %}
+              <img src="{{ tenant.background_url }}" alt="Background" id="bgPreview" style="width:100%;height:100%;object-fit:cover;">
+              {% else %}
+              <div id="bgPreview" style="color:var(--i3);font-size:.78rem;text-align:center;">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="display:block;margin:0 auto .3rem;opacity:.4;"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                Click to upload background image
+              </div>
+              {% endif %}
+            </div>
+            <div class="ts-2col">
+              <div class="ts-row">
+                <label for="id_background_image">Upload Background</label>
+                {{ form.background_image }}
+                <div class="help">Recommended: 1920x600, landscape. JPG or PNG.</div>
+              </div>
+              <div class="ts-row" style="max-width:200px;">
+                <label for="id_background_opacity">Opacity (1-20)</label>
+                {{ form.background_opacity }}
+                <div class="help">Lower = more subtle overlay.</div>
+              </div>
+            </div>
+          </div>
+
+          {# Portal Content #}
+          <div class="ts-card">
+            <h3>Portal Content</h3>
+            <div class="ts-row">
+              <label for="id_tagline">Tagline</label>
+              {{ form.tagline }}
+              <div class="help">Shown on the portal home page hero section.</div>
+            </div>
+            <div class="ts-row">
+              <label for="id_welcome_message">Welcome Message</label>
+              {{ form.welcome_message }}
+              <div class="help">Longer text below tagline. Supports basic HTML.</div>
+            </div>
+          </div>
+        </div>
+
+
+        {# ───────── SHARING ───────── #}
+        <div class="ts-sec" id="ts-sharing">
+          <div class="ts-card">
+            <h3>Share a Data Source</h3>
+            <p style="font-size:.78rem;color:var(--i3);margin-bottom:1rem;">Share {{ tenant.name }}'s data sources with other organizations (read-only access).</p>
+            <div style="display:flex;gap:.5rem;align-items:flex-end;flex-wrap:wrap;margin-bottom:.75rem;">
+              <div style="flex:1;min-width:160px;">
+                <label style="display:block;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--i2);margin-bottom:.25rem;">Source</label>
+                <select id="sh_source" style="width:100%;padding:.45rem .65rem;background:var(--bg-3);border:1px solid var(--e0);border-radius:var(--r1);color:var(--i0);font-size:.84rem;">
+                  {% for src in own_sources %}
+                  <option value="{{ src.id }}">{{ src.name }}</option>
+                  {% empty %}
+                  <option disabled>No sources</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div style="flex:1;min-width:160px;">
+                <label style="display:block;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--i2);margin-bottom:.25rem;">Share With</label>
+                <select id="sh_target" style="width:100%;padding:.45rem .65rem;background:var(--bg-3);border:1px solid var(--e0);border-radius:var(--r1);color:var(--i0);font-size:.84rem;">
+                  {% for t in all_tenants %}
+                  <option value="{{ t.id }}">{{ t.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <div style="margin-bottom:.75rem;">
+              <label style="display:block;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--i2);margin-bottom:.4rem;">Visibility</label>
+              <div style="display:flex;flex-wrap:wrap;gap:.6rem;">
+                <label style="display:flex;align-items:center;gap:.3rem;font-size:.78rem;color:var(--i1);cursor:pointer;"><input type="checkbox" id="sh_rev" checked> Revenue</label>
+                <label style="display:flex;align-items:center;gap:.3rem;font-size:.78rem;color:var(--i1);cursor:pointer;"><input type="checkbox" id="sh_qty" checked> Quantity</label>
+                <label style="display:flex;align-items:center;gap:.3rem;font-size:.78rem;color:var(--i1);cursor:pointer;"><input type="checkbox" id="sh_vol" checked> Volume</label>
+                <label style="display:flex;align-items:center;gap:.3rem;font-size:.78rem;color:var(--i1);cursor:pointer;"><input type="checkbox" id="sh_prod" checked> Products</label>
+                <label style="display:flex;align-items:center;gap:.3rem;font-size:.78rem;color:var(--i1);cursor:pointer;"><input type="checkbox" id="sh_loc" checked> Locations</label>
+                <label style="display:flex;align-items:center;gap:.3rem;font-size:.78rem;color:var(--i1);cursor:pointer;"><input type="checkbox" id="sh_cost"> Cost</label>
+              </div>
+            </div>
+            <div style="margin-bottom:.75rem;">
+              <label style="display:block;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--i2);margin-bottom:.4rem;">Data Filters <span style="font-weight:400;text-transform:none;letter-spacing:0;">(leave empty = show all)</span></label>
+              <div id="sh_filters_loading" style="font-size:.72rem;color:var(--i3);padding:.35rem 0;display:none;">Loading filter options...</div>
+              <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+                <div style="flex:1;min-width:160px;">
+                  <label style="display:block;font-size:.64rem;font-weight:600;color:var(--i3);margin-bottom:.2rem;">Categories</label>
+                  <div class="ms-wrap" id="sh_categories"></div>
+                </div>
+                <div style="flex:1;min-width:160px;">
+                  <label style="display:block;font-size:.64rem;font-weight:600;color:var(--i3);margin-bottom:.2rem;">Brands</label>
+                  <div class="ms-wrap" id="sh_brands"></div>
+                </div>
+                <div style="flex:1;min-width:160px;">
+                  <label style="display:block;font-size:.64rem;font-weight:600;color:var(--i3);margin-bottom:.2rem;">Companies <span style="font-weight:400;font-size:.58rem;">(brand owners)</span></label>
+                  <div class="ms-wrap" id="sh_companies"></div>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="btn-v2 btn-ok" onclick="addShare()">Share</button>
+          </div>
+
+          <div class="ts-card">
+            <h3>Currently Shared Out</h3>
+            <div id="sharedOutList">
+            {% if shared_out %}
+              {% for item in shared_out %}
+                {% for sa in item.shares %}
+                <div class="sh-row" style="display:flex;align-items:center;gap:.5rem;padding:.5rem .65rem;background:var(--bg-3);border-radius:var(--r1);margin-bottom:.35rem;font-size:.82rem;flex-wrap:wrap;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                  <strong style="color:var(--i0);">{{ item.source.name }}</strong>
+                  <span style="color:var(--i3);">&#8594;</span>
+                  <span style="color:var(--i1);">{{ sa.tenant.name }}</span>
+                  <span style="display:flex;gap:.2rem;flex-wrap:wrap;margin-left:.25rem;">
+                    {% if sa.show_revenue %}<span style="font-size:.56rem;padding:.1rem .3rem;border-radius:3px;background:var(--brand-soft);color:var(--brand);font-weight:600;">Rev</span>{% endif %}
+                    {% if sa.show_quantity %}<span style="font-size:.56rem;padding:.1rem .3rem;border-radius:3px;background:rgba(44,182,125,.1);color:var(--accent);font-weight:600;">Qty</span>{% endif %}
+                    {% if sa.show_volume %}<span style="font-size:.56rem;padding:.1rem .3rem;border-radius:3px;background:rgba(14,165,233,.1);color:#0ea5e9;font-weight:600;">Vol</span>{% endif %}
+                    {% if sa.show_products %}<span style="font-size:.56rem;padding:.1rem .3rem;border-radius:3px;background:rgba(59,130,246,.1);color:var(--info);font-weight:600;">Prod</span>{% endif %}
+                    {% if sa.show_locations %}<span style="font-size:.56rem;padding:.1rem .3rem;border-radius:3px;background:var(--info-soft);color:var(--info);font-weight:600;">Loc</span>{% endif %}
+                    {% if sa.show_cost %}<span style="font-size:.56rem;padding:.1rem .3rem;border-radius:3px;background:rgba(239,68,68,.1);color:var(--danger);font-weight:600;">Cost</span>{% endif %}
+                    {% if sa.allowed_categories %}<span style="font-size:.56rem;padding:.1rem .3rem;border-radius:3px;background:var(--bg-2);color:var(--i2);font-weight:500;">Cat filter</span>{% endif %}
+                    {% if sa.allowed_brands %}<span style="font-size:.56rem;padding:.1rem .3rem;border-radius:3px;background:var(--bg-2);color:var(--i2);font-weight:500;">Brand filter</span>{% endif %}
+                    {% if sa.allowed_companies %}<span style="font-size:.56rem;padding:.1rem .3rem;border-radius:3px;background:var(--bg-2);color:var(--i2);font-weight:500;">Co. filter</span>{% endif %}
+                  </span>
+                  <button type="button" onclick="removeShare('{{ item.source.id|escapejs }}','{{ sa.tenant.id|escapejs }}')" style="margin-left:auto;background:none;border:none;color:var(--danger);cursor:pointer;font-size:.76rem;font-weight:600;">Remove</button>
+                </div>
+                {% endfor %}
+              {% endfor %}
+            {% else %}
+              <div style="font-size:.78rem;color:var(--i3);padding:.35rem 0;">No data sources currently shared out.</div>
+            {% endif %}
+            </div>
+          </div>
+
+          {% if received_sources %}
+          <div class="ts-card">
+            <h3>Received from Others</h3>
+            {% for src in received_sources %}
+            <div style="display:flex;align-items:center;gap:.5rem;padding:.5rem .65rem;background:var(--bg-3);border-radius:var(--r1);margin-bottom:.35rem;font-size:.82rem;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--info)" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <strong style="color:var(--i0);">{{ src.name }}</strong>
+              <span style="color:var(--i3);">from {{ src.tenant.name }}</span>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+
+        {# ───────── NOTES ───────── #}
+        <div class="ts-sec" id="ts-notes">
+          <div class="ts-card">
+            <h3>Internal Notes</h3>
+            <div class="ts-row">
+              <label for="id_notes">Notes</label>
+              {{ form.notes }}
+              <div class="help">Only visible to internal staff. Not shown to client users.</div>
+            </div>
+          </div>
+        </div>
+
+        {# ── Save Button ── #}
+        <div class="ts-actions">
+          <a href="{% url 'delivery:clients' %}" class="btn-v2" style="text-decoration:none;">Cancel</a>
+          <button type="submit" class="btn-v2 btn-p">Save Settings</button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function tsTab(id, el) {
+  document.querySelectorAll('.ts-tab').forEach(function(t) { t.classList.remove('on'); });
+  document.querySelectorAll('.ts-sec').forEach(function(s) { s.classList.remove('on'); });
+  el.classList.add('on');
+  document.getElementById('ts-' + id).classList.add('on');
+}
+
+/* Sharing management */
+function getCsrf() {
+  var m = document.cookie.match('(^|;)\\s*csrftoken\\s*=\\s*([^;]+)');
+  return m ? m.pop() : '';
+}
+/* ── Multi-select dropdown component ── */
+function initMultiSelect(id) {
+  var wrap = document.getElementById(id);
+  if (!wrap || wrap.dataset.init) return;
+  wrap.dataset.init = '1';
+  wrap._items = [];
+  wrap._selected = new Set();
+
+  wrap.innerHTML =
+    '<button type="button" class="ms-btn" onclick="msToggle(\'' + id + '\')">' +
+      '<span class="ms-label">All (no filter)</span>' +
+      '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>' +
+    '</button>' +
+    '<div class="ms-drop" style="display:none;">' +
+      '<input type="text" class="ms-search" placeholder="Search..." oninput="msFilter(\'' + id + '\',this.value)">' +
+      '<div class="ms-list"></div>' +
+    '</div>';
+}
+
+function msToggle(id) {
+  var wrap = document.getElementById(id);
+  var drop = wrap.querySelector('.ms-drop');
+  var isOpen = drop.style.display !== 'none';
+  /* Close all other dropdowns first */
+  document.querySelectorAll('.ms-wrap .ms-drop').forEach(function(d) { d.style.display = 'none'; });
+  if (!isOpen) {
+    drop.style.display = '';
+    wrap.querySelector('.ms-search').focus();
+  }
+}
+
+function msFilter(id, query) {
+  var wrap = document.getElementById(id);
+  var q = query.toLowerCase();
+  wrap.querySelectorAll('.ms-item').forEach(function(item) {
+    item.style.display = item.dataset.val.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
+  });
+}
+
+function msCheck(id, value, cb) {
+  var wrap = document.getElementById(id);
+  if (cb.checked) wrap._selected.add(value);
+  else wrap._selected.delete(value);
+  msUpdateLabel(id);
+}
+
+function msUpdateLabel(id) {
+  var wrap = document.getElementById(id);
+  var label = wrap.querySelector('.ms-label');
+  var count = wrap._selected.size;
+  if (count === 0) label.textContent = 'All (no filter)';
+  else if (count === 1) label.textContent = Array.from(wrap._selected)[0];
+  else label.textContent = count + ' selected';
+  label.style.color = count > 0 ? 'var(--brand)' : '';
+}
+
+function getSelected(id) {
+  var wrap = document.getElementById(id);
+  return wrap._selected ? Array.from(wrap._selected) : [];
+}
+
+function populateSelect(id, items) {
+  var wrap = document.getElementById(id);
+  initMultiSelect(id);
+  wrap._items = items;
+  wrap._selected = new Set();
+  var list = wrap.querySelector('.ms-list');
+  var search = wrap.querySelector('.ms-search');
+  if (search) search.value = '';
+  if (!items.length) {
+    list.innerHTML = '<div style="padding:.4rem .5rem;font-size:.72rem;color:var(--i3);">No options</div>';
+    msUpdateLabel(id);
+    return;
+  }
+  var h = '';
+  items.forEach(function(item) {
+    h += '<label class="ms-item" data-val="' + item.replace(/"/g, '&quot;') + '">' +
+      '<input type="checkbox" onchange="msCheck(\'' + id + '\',\'' + item.replace(/'/g, "\\'") + '\',this)">' +
+      '<span>' + item + '</span></label>';
+  });
+  list.innerHTML = h;
+  msUpdateLabel(id);
+}
+
+function loadSourceOptions() {
+  var srcId = document.getElementById('sh_source').value;
+  if (!srcId) return;
+  var loading = document.getElementById('sh_filters_loading');
+  loading.style.display = 'block';
+  fetch('/delivery/{{ tenant.slug }}/sharing/source-options/' + srcId + '/')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      loading.style.display = 'none';
+      populateSelect('sh_categories', data.categories || []);
+      populateSelect('sh_brands', data.brands || []);
+      populateSelect('sh_companies', data.companies || []);
+    })
+    .catch(function() { loading.style.display = 'none'; });
+}
+/* Load options when source dropdown changes, and on page load */
+var shSource = document.getElementById('sh_source');
+if (shSource) {
+  shSource.addEventListener('change', loadSourceOptions);
+  loadSourceOptions();
+}
+/* Close dropdowns on outside click */
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.ms-wrap')) {
+    document.querySelectorAll('.ms-wrap .ms-drop').forEach(function(d) { d.style.display = 'none'; });
+  }
+});
+function addShare() {
+  var srcId = document.getElementById('sh_source').value;
+  var tgtId = document.getElementById('sh_target').value;
+  if (!srcId || !tgtId) return;
+  fetch('/delivery/{{ tenant.slug }}/sharing/add/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrf() },
+    body: JSON.stringify({
+      source_id: srcId,
+      target_tenant_id: tgtId,
+      show_revenue: document.getElementById('sh_rev').checked,
+      show_quantity: document.getElementById('sh_qty').checked,
+      show_volume: document.getElementById('sh_vol').checked,
+      show_products: document.getElementById('sh_prod').checked,
+      show_locations: document.getElementById('sh_loc').checked,
+      show_cost: document.getElementById('sh_cost').checked,
+      allowed_categories: getSelected('sh_categories'),
+      allowed_brands: getSelected('sh_brands'),
+      allowed_companies: getSelected('sh_companies'),
+    }),
+  }).then(function(r) { return r.json(); })
+  .then(function(d) {
+    if (d.ok) { location.reload(); } else { alert(d.error || 'Error'); }
+  });
+}
+/* Logo crop */
+var logoInput = document.getElementById('id_logo');
+if (logoInput) {
+  logoInput.addEventListener('change', function() {
+    var file = this.files[0];
+    if (!file) return;
+    var input = this;
+    openCropModal(file, {
+      aspectRatio: 1,
+      maxWidth: 400,
+      maxHeight: 400,
+      onSave: function(blob) {
+        /* Replace file input contents with cropped file */
+        var dt = new DataTransfer();
+        dt.items.add(new File([blob], 'cropped.jpg', { type: 'image/jpeg' }));
+        input.files = dt.files;
+        /* Update preview */
+        var url = URL.createObjectURL(blob);
+        var wrap = document.getElementById('logoPreviewWrap');
+        wrap.innerHTML = '<img src="' + url + '" id="logoPreview" style="width:100%;height:100%;object-fit:contain;">';
+      }
+    });
+  });
+}
+
+/* Background crop */
+var bgInput = document.getElementById('id_background_image');
+if (bgInput) {
+  bgInput.addEventListener('change', function() {
+    var file = this.files[0];
+    if (!file) return;
+    var input = this;
+    openCropModal(file, {
+      aspectRatio: 16 / 5,
+      maxWidth: 1920,
+      maxHeight: 600,
+      onSave: function(blob) {
+        /* Replace file input contents with cropped file */
+        var dt = new DataTransfer();
+        dt.items.add(new File([blob], 'cropped.jpg', { type: 'image/jpeg' }));
+        input.files = dt.files;
+        /* Update preview */
+        var url = URL.createObjectURL(blob);
+        var wrap = document.getElementById('bgPreviewWrap');
+        wrap.innerHTML = '<img src="' + url + '" id="bgPreview" style="width:100%;height:100%;object-fit:cover;">';
+      }
+    });
+  });
+}
+
+function removeShare(srcId, tgtId) {
+  fetch('/delivery/{{ tenant.slug }}/sharing/remove/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrf() },
+    body: JSON.stringify({ source_id: srcId, target_tenant_id: tgtId }),
+  }).then(function(r) { return r.json(); })
+  .then(function(d) {
+    if (d.ok) { location.reload(); } else { alert(d.error || 'Error'); }
+  });
+}
+</script>
+{% endblock %}

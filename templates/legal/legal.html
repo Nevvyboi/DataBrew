@@ -1,0 +1,624 @@
+{% load i18n %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% trans "Legal Center" %} | DataBrew</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* ─── THEME ─── */
+:root { --brand:#e8740c; --brand-hover:#f58a22; --brand-soft:rgba(232,116,12,.12); --accent:#2cb67d; --accent-soft:rgba(44,182,125,.1); }
+[data-theme="light"]{--bg-0:#f8f7f4;--bg-1:#ffffff;--bg-2:#f2f1ee;--bg-3:#e8e7e2;--edge-0:#e2e1dc;--edge-1:#d4d3cc;--ink-0:#1a1a1a;--ink-1:#3a3a3a;--ink-2:#6a6a6a;--ink-3:#9a9a9a;}
+[data-accent="blue"]{--brand:#3b82f6;--brand-hover:#60a5fa;--brand-soft:rgba(59,130,246,.12);}
+[data-accent="emerald"]{--brand:#10b981;--brand-hover:#34d399;--brand-soft:rgba(16,185,129,.12);}
+[data-accent="violet"]{--brand:#8b5cf6;--brand-hover:#a78bfa;--brand-soft:rgba(139,92,246,.12);}
+[data-accent="rose"]{--brand:#f43f5e;--brand-hover:#fb7185;--brand-soft:rgba(244,63,94,.12);}
+
+/* ─── RESET ─── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Instrument Sans',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg-0);color:var(--ink-1);line-height:1.7;-webkit-font-smoothing:antialiased;}
+a{color:var(--brand);text-decoration:none;} a:hover{color:var(--brand-hover);}
+
+/* ─── NAV ─── */
+.nav{padding:1.5rem 2rem;border-bottom:1px solid var(--edge-0);}
+.nav-inner{max-width:900px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;}
+.nav-brand{display:flex;align-items:center;gap:.5rem;font-weight:700;font-size:1rem;color:var(--ink-0);}
+.nav-logo{width:28px;height:28px;border-radius:8px;background:var(--brand);display:flex;align-items:center;justify-content:center;}
+.nav-logo svg{width:14px;height:14px;}
+.nav-brand span{color:var(--brand);}
+.nav-back{font-size:.85rem;color:var(--ink-2);} .nav-back:hover{color:var(--brand);}
+.nav-right{display:flex;align-items:center;gap:.75rem;}
+
+/* ─── GEAR / SETTINGS PANEL ─── */
+.gear-btn{width:34px;height:34px;border-radius:8px;border:1px solid var(--edge-1);background:var(--bg-2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .25s;position:relative;}
+.gear-btn:hover{border-color:var(--brand);} .gear-btn.open{border-color:var(--brand);}
+.gear-btn>svg{width:16px;height:16px;stroke:var(--ink-2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .25s,transform .4s;}
+.gear-btn:hover>svg{stroke:var(--ink-0);} .gear-btn.open>svg{stroke:var(--brand);transform:rotate(60deg);}
+.gear-panel{position:absolute;top:calc(100% + 8px);right:0;background:var(--bg-2);border:1px solid var(--edge-0);border-radius:12px;padding:1rem 1.25rem;z-index:50;min-width:200px;box-shadow:0 12px 40px rgba(0,0,0,.25);opacity:0;transform:translateY(-8px) scale(.96);pointer-events:none;transition:all .25s;}
+.gear-panel.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto;}
+.gear-label{font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:.5rem;}
+.gear-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;} .gear-row:last-child{margin-bottom:0;}
+.t-sw{display:flex;align-items:center;gap:.5rem;}
+.t-sw-label{font-size:.82rem;font-weight:500;color:var(--ink-1);}
+.t-sw-track{width:38px;height:19px;border-radius:10px;border:1px solid var(--edge-1);cursor:pointer;position:relative;transition:all .25s;}
+[data-theme="light"] .t-sw-track{background:#d4d3cc;border-color:#c0bfb8;}
+.t-sw-knob{position:absolute;top:1px;left:1px;width:15px;height:15px;border-radius:50%;transition:all .25s;display:flex;align-items:center;justify-content:center;font-size:8px;}
+[data-theme="light"] .t-sw-knob{background:#fff;transform:translateX(19px);box-shadow:0 1px 3px rgba(0,0,0,.15);}
+.a-row{display:flex;gap:.3rem;}
+.a-dot{width:18px;height:18px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:all .2s;} .a-dot:hover{transform:scale(1.15);} .a-dot.on{border-color:var(--ink-0);transform:scale(1.1);}
+.a-dot[data-a="orange"]{background:#e8740c;} .a-dot[data-a="blue"]{background:#3b82f6;} .a-dot[data-a="emerald"]{background:#10b981;} .a-dot[data-a="violet"]{background:#8b5cf6;} .a-dot[data-a="rose"]{background:#f43f5e;}
+.lang-picker{position:relative;}
+.lang-btn{display:flex;align-items:center;gap:.45rem;padding:.35rem .6rem;border-radius:8px;border:1px solid var(--edge-1);background:var(--bg-2);color:var(--ink-0);font-size:.78rem;font-weight:500;cursor:pointer;transition:all .2s;} .lang-btn:hover{border-color:var(--brand);}
+.lang-flag{width:20px;height:14px;border-radius:2px;flex-shrink:0;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.1);}
+.lang-chev{font-size:.55rem;color:var(--ink-3);transition:transform .2s;margin-left:.1rem;} .lang-picker.open .lang-chev{transform:rotate(180deg);}
+.lang-drop{position:absolute;top:calc(100% + 6px);right:0;min-width:140px;background:var(--bg-2);border:1px solid var(--edge-1);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;transform:translateY(-6px);pointer-events:none;transition:all .2s;z-index:60;overflow:hidden;}
+.lang-picker.open .lang-drop{opacity:1;transform:translateY(0);pointer-events:auto;}
+.lang-opt{display:flex;align-items:center;gap:.5rem;padding:.5rem .75rem;font-size:.78rem;font-weight:500;color:var(--ink-1);cursor:pointer;transition:all .15s;} .lang-opt:hover{background:var(--bg-3);color:var(--ink-0);} .lang-opt.on{color:var(--brand);font-weight:600;}
+.lang-opt .lang-check{margin-left:auto;font-size:.65rem;opacity:0;} .lang-opt.on .lang-check{opacity:1;color:var(--brand);}
+
+/* ─── HERO ─── */
+.content{max-width:900px;margin:0 auto;padding:3rem 2rem 5rem;}
+.page-label{display:inline-block;padding:4px 12px;background:var(--brand-soft);border-radius:20px;font-size:.7rem;font-weight:600;color:var(--brand);letter-spacing:.06em;text-transform:uppercase;margin-bottom:1rem;}
+.page-title{font-family:'Newsreader',serif;font-size:2.2rem;font-weight:600;color:var(--ink-0);margin-bottom:.5rem;}
+.page-subtitle{font-size:.92rem;color:var(--ink-2);margin-bottom:2.5rem;}
+.page-updated{font-size:.78rem;color:var(--ink-3);margin-bottom:2.5rem;}
+
+/* ─── TABS (CSS-only via :has) ─── */
+.tab-input{display:none;}
+.tab-bar{display:flex;gap:.5rem;margin-bottom:2rem;background:var(--bg-1);border:1px solid var(--edge-0);border-radius:12px;padding:4px;}
+.tab-label{flex:1;text-align:center;padding:.65rem 1rem;border-radius:9px;font-size:.88rem;font-weight:600;color:var(--ink-2);cursor:pointer;transition:all .2s;user-select:none;}
+.tab-label:hover{color:var(--ink-0);}
+.tab-panel{display:none;}
+/* Show active tab panel */
+.legal-wrap:has(#tab-privacy:checked) #panel-privacy,
+.legal-wrap:has(#tab-terms:checked) #panel-terms,
+.legal-wrap:has(#tab-support:checked) #panel-support{display:block;}
+/* Active tab label styling */
+.legal-wrap:has(#tab-privacy:checked) label[for="tab-privacy"],
+.legal-wrap:has(#tab-terms:checked) label[for="tab-terms"],
+.legal-wrap:has(#tab-support:checked) label[for="tab-support"]{background:var(--brand);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15);}
+
+/* ─── ACCORDION ─── */
+.accordion{background:var(--bg-1);border:1px solid var(--edge-0);border-radius:12px;margin-bottom:.75rem;overflow:hidden;}
+.accordion summary{padding:1.25rem 1.5rem;cursor:pointer;font-size:.92rem;font-weight:600;color:var(--ink-0);list-style:none;display:flex;justify-content:space-between;align-items:center;user-select:none;transition:background .15s;}
+.accordion summary:hover{background:var(--bg-2);}
+.accordion summary::-webkit-details-marker{display:none;}
+.accordion summary::marker{display:none;content:'';}
+.accordion .acc-icon{width:18px;height:18px;stroke:var(--ink-3);flex-shrink:0;transition:transform .25s;}
+.accordion[open] .acc-icon{transform:rotate(180deg);}
+.acc-body{padding:0 1.5rem 1.25rem;font-size:.88rem;color:var(--ink-2);line-height:1.7;}
+.acc-body p{margin-bottom:.75rem;font-size:.88rem;}
+.acc-body ul,.acc-body ol{margin:0 0 .75rem 1.5rem;font-size:.88rem;}
+.acc-body li{margin-bottom:.4rem;}
+.acc-body strong{color:var(--ink-1);font-weight:600;}
+
+/* ─── CONTACT CARDS ─── */
+.contact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2.5rem;}
+.contact-card{background:var(--bg-1);border:1px solid var(--edge-0);border-radius:12px;padding:1.5rem;text-align:center;transition:border-color .2s,transform .2s;}
+.contact-card:hover{border-color:var(--brand);transform:translateY(-2px);}
+.contact-icon{width:48px;height:48px;border-radius:12px;margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;}
+.contact-icon svg{width:22px;height:22px;}
+.contact-icon.email{background:var(--brand-soft);} .contact-icon.email svg{stroke:var(--brand);}
+.contact-icon.hours{background:var(--accent-soft);} .contact-icon.hours svg{stroke:var(--accent);}
+.contact-icon.response{background:rgba(139,92,246,.1);} .contact-icon.response svg{stroke:#8b5cf6;}
+.contact-card h3{font-size:.9rem;font-weight:700;color:var(--ink-0);margin-bottom:.35rem;}
+.contact-card p{font-size:.82rem;color:var(--ink-2);margin:0;line-height:1.5;}
+.contact-card a{color:var(--brand);font-weight:600;}
+
+/* ─── SUPPORT FORM ─── */
+.form-section{margin-top:2.5rem;}
+.form-section h2{font-size:1.15rem;font-weight:700;color:var(--ink-0);margin-bottom:.5rem;}
+.form-section>p{font-size:.88rem;color:var(--ink-2);margin-bottom:1.25rem;}
+.form-card{background:var(--bg-1);border:1px solid var(--edge-0);border-radius:16px;padding:2.5rem;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;}
+.form-group{margin-bottom:1rem;}
+.form-group label{display:block;font-size:.8rem;font-weight:600;color:var(--ink-1);margin-bottom:.35rem;}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:.7rem 1rem;font-size:.88rem;font-family:inherit;background:var(--bg-2);border:1px solid var(--edge-1);border-radius:8px;color:var(--ink-0);outline:none;transition:border-color .2s;}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--brand);}
+.form-group textarea{resize:vertical;min-height:100px;}
+.form-group select{cursor:pointer;} .form-group select option{background:var(--bg-1);color:var(--ink-0);}
+.form-submit{display:inline-flex;align-items:center;gap:.5rem;padding:.75rem 2rem;background:var(--brand);color:#fff;font-size:.9rem;font-weight:600;border:none;border-radius:10px;cursor:pointer;transition:background .2s,transform .1s;} .form-submit:hover{background:var(--brand-hover);} .form-submit:active{transform:scale(.98);}
+.form-note{font-size:.78rem;color:var(--ink-3);margin-top:.75rem;}
+.form-success{display:none;text-align:center;padding:2rem;}
+.form-success.show{display:block;}
+.form-success svg{margin-bottom:.75rem;}
+.form-success h3{font-size:1.2rem;font-weight:700;color:var(--ink-0);margin-bottom:.35rem;}
+.form-success p{color:var(--ink-2);font-size:.9rem;}
+
+/* ─── FOOTER ─── */
+.footer{padding:3rem 2rem;border-top:1px solid var(--edge-0);text-align:center;}
+.footer p{font-size:.8rem;color:var(--ink-3);margin:0;}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:768px){
+  .page-title{font-size:1.6rem;}
+  .content{padding:2rem 1.25rem 4rem;}
+  .contact-grid{grid-template-columns:1fr;}
+  .form-row{grid-template-columns:1fr;}
+  .form-card{padding:1.5rem;}
+  .tab-label{font-size:.8rem;padding:.55rem .5rem;}
+  .accordion summary{padding:1rem 1.25rem;}
+  .acc-body{padding:0 1.25rem 1rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- ─── NAV ─── -->
+<nav class="nav"><div class="nav-inner">
+  <a href="/" class="nav-brand"><div class="nav-logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg></div><div>Data<span>Brew</span></div></a>
+  <div class="nav-right">
+    <a href="/" class="nav-back">&larr; {% trans "Back to home" %}</a>
+    <div class="gear-btn" id="gearBtn" onclick="toggleGear()">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <div class="gear-panel" id="gearPanel">
+        <div>
+          <div class="gear-label">{% trans "Accent" %}</div>
+          <div class="a-row">
+            <div class="a-dot on" data-a="orange" onclick="event.stopPropagation();setAccent('orange')"></div>
+            <div class="a-dot" data-a="blue" onclick="event.stopPropagation();setAccent('blue')"></div>
+            <div class="a-dot" data-a="emerald" onclick="event.stopPropagation();setAccent('emerald')"></div>
+            <div class="a-dot" data-a="violet" onclick="event.stopPropagation();setAccent('violet')"></div>
+            <div class="a-dot" data-a="rose" onclick="event.stopPropagation();setAccent('rose')"></div>
+          </div>
+        </div>
+        <div style="margin-top:.75rem;">
+          <div class="gear-label">{% trans "Language" %}</div>
+          <div class="lang-picker" id="langPicker">
+            <div class="lang-btn" onclick="event.stopPropagation();toggleLangPicker()">
+              <svg class="lang-flag" viewBox="0 0 60 40">{% if LANGUAGE_CODE == 'fr' %}<rect width="20" height="40" fill="#002395"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ED2939"/>{% elif LANGUAGE_CODE == 'it' %}<rect width="20" height="40" fill="#009246"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#CE2B37"/>{% else %}<rect width="60" height="40" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="7"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"/><path d="M30,0 V40 M0,20 H60" stroke="#fff" stroke-width="10"/><path d="M30,0 V40 M0,20 H60" stroke="#C8102E" stroke-width="6"/>{% endif %}</svg>
+              <span>{% if LANGUAGE_CODE == 'fr' %}Fran&ccedil;ais{% elif LANGUAGE_CODE == 'it' %}Italiano{% else %}English{% endif %}</span>
+              <span class="lang-chev">&#9660;</span>
+            </div>
+            <div class="lang-drop">
+              <div class="lang-opt{% if LANGUAGE_CODE == 'en' %} on{% endif %}" onclick="event.stopPropagation();setLanguage('en')"><svg class="lang-flag" viewBox="0 0 60 40"><rect width="60" height="40" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="7"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"/><path d="M30,0 V40 M0,20 H60" stroke="#fff" stroke-width="10"/><path d="M30,0 V40 M0,20 H60" stroke="#C8102E" stroke-width="6"/></svg> English<span class="lang-check">&#10003;</span></div>
+              <div class="lang-opt{% if LANGUAGE_CODE == 'fr' %} on{% endif %}" onclick="event.stopPropagation();setLanguage('fr')"><svg class="lang-flag" viewBox="0 0 60 40"><rect width="20" height="40" fill="#002395"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ED2939"/></svg> Fran&ccedil;ais<span class="lang-check">&#10003;</span></div>
+              <div class="lang-opt{% if LANGUAGE_CODE == 'it' %} on{% endif %}" onclick="event.stopPropagation();setLanguage('it')"><svg class="lang-flag" viewBox="0 0 60 40"><rect width="20" height="40" fill="#009246"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#CE2B37"/></svg> Italiano<span class="lang-check">&#10003;</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></nav>
+
+<!-- ─── MAIN ─── -->
+<main class="content">
+  <div class="page-label">{% trans "Legal" %}</div>
+  <h1 class="page-title">{% trans "Legal Center" %}</h1>
+  <p class="page-subtitle">{% trans "Everything you need to know about using DataBrew — our privacy practices, terms of service, and how to get support." %}</p>
+
+  <div class="legal-wrap">
+    <!-- Tab inputs -->
+    <input type="radio" name="legal-tab" id="tab-privacy" class="tab-input" checked>
+    <input type="radio" name="legal-tab" id="tab-terms" class="tab-input">
+    <input type="radio" name="legal-tab" id="tab-support" class="tab-input">
+
+    <!-- Tab bar -->
+    <div class="tab-bar">
+      <label for="tab-privacy" class="tab-label">{% trans "Privacy" %}</label>
+      <label for="tab-terms" class="tab-label">{% trans "Terms" %}</label>
+      <label for="tab-support" class="tab-label">{% trans "Support" %}</label>
+    </div>
+
+    <!-- ════════════════════════════════════════════════ -->
+    <!--  PRIVACY TAB                                     -->
+    <!-- ════════════════════════════════════════════════ -->
+    <section id="panel-privacy" class="tab-panel">
+      <p class="page-updated">{% trans "Last updated: 16 February 2026" %}</p>
+
+      <details class="accordion" open>
+        <summary>{% trans "Who we are" %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+        <div class="acc-body">
+          <p>{% trans "DataBrew is a data intelligence platform built for businesses that sell products across locations in Southern Africa and beyond. We help restaurants, bars, bottle stores, tuck shops, grocery stores, franchise groups, and any retail or hospitality operation turn raw point-of-sale data into revenue insights, product analytics, and delivery tracking dashboards." %}</p>
+          <p>{% trans 'When we say "we", "us", or "DataBrew", we mean the DataBrew platform and its operators. When we say "you" or "your", we mean you as a user of our service.' %}</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary>{% trans "What data we collect" %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+        <div class="acc-body">
+          <p>{% trans "We collect only what is necessary to provide our service:" %}</p>
+          <ul>
+            <li><strong>{% trans "Account information:" %}</strong> {% trans "email address, name, phone number, job title, and company/venue name when your account is created by an administrator." %}</li>
+            <li><strong>{% trans "Business data:" %}</strong> {% trans "sales transactions, product catalogues, location/branch information, and pricing data that your organisation sends to us for processing and analysis." %}</li>
+            <li><strong>{% trans "Usage data:" %}</strong> {% trans "login timestamps, IP addresses, pages visited, and actions taken within the platform for security auditing and service improvement." %}</li>
+            <li><strong>{% trans "Contact submissions:" %}</strong> {% trans 'name, email, company, and message when you use the "Get Started" form on our homepage.' %}</li>
+          </ul>
+          <p>{% trans "We do not collect payment card details, personal identification numbers, or any data unrelated to your use of the platform." %}</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary>{% trans "How we use your data" %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+        <div class="acc-body">
+          <ul>
+            <li><strong>{% trans "Service delivery:" %}</strong> {% trans "processing the data you send us through our pipeline (ingestion, validation, mapping, analytics) and displaying insights on your dashboard." %}</li>
+            <li><strong>{% trans "Account management:" %}</strong> {% trans "authenticating your login, enforcing role-based access, and managing your organisation's tenant." %}</li>
+            <li><strong>{% trans "Security:" %}</strong> {% trans "detecting brute-force login attempts, logging access for audit compliance, and monitoring for unauthorised activity." %}</li>
+            <li><strong>{% trans "Communication:" %}</strong> {% trans "responding to your enquiries and notifying you of important changes to your account or the service." %}</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary>{% trans "Multi-tenant data isolation" %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+        <div class="acc-body">
+          <p>{% trans "DataBrew is a multi-tenant platform. Your business data is strictly isolated from other organisations. Each tenant (client) has its own data boundary enforced at the database query level. Users from one tenant cannot access, view, or modify data belonging to another tenant. Internal DataBrew staff can only access client data for support purposes with appropriate authorisation." %}</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary>{% trans "Data sharing" %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+        <div class="acc-body">
+          <p>{% trans "We do not sell, rent, or trade your data to third parties. Your business data is shared only:" %}</p>
+          <ul>
+            <li>{% trans "With users within your own organisation (based on their assigned role and permissions)." %}</li>
+            <li>{% trans "Via dashboard share links that you explicitly create, with visibility controls and optional expiry dates." %}</li>
+            <li>{% trans "When required by law or valid legal process (e.g. a court order under South African law)." %}</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary>{% trans "Data storage and security" %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+        <div class="acc-body">
+          <ul>
+            <li>{% trans "All data is stored in PostgreSQL databases with encrypted connections." %}</li>
+            <li>{% trans "Passwords are hashed using Django's PBKDF2 algorithm with SHA256 and are never stored in plain text." %}</li>
+            <li>{% trans "Sessions expire after inactivity to prevent unauthorised access on shared devices." %}</li>
+            <li>{% trans "Login attempts are rate-limited. Accounts are temporarily locked after repeated failed attempts." %}</li>
+            <li>{% trans "All access is logged in an immutable audit trail." %}</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary>{% trans "Your rights (POPIA)" %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+        <div class="acc-body">
+          <p>{% trans "Under the Protection of Personal Information Act (POPIA), you have the right to:" %}</p>
+          <ul>
+            <li><strong>{% trans "Access" %}</strong> {% trans "your personal information held by DataBrew." %}</li>
+            <li><strong>{% trans "Correct" %}</strong> {% trans "inaccurate or outdated information." %}</li>
+            <li><strong>{% trans "Request deletion" %}</strong> {% trans "of your personal data (subject to our retention obligations)." %}</li>
+            <li><strong>{% trans "Object" %}</strong> {% trans "to the processing of your personal information." %}</li>
+          </ul>
+          <p>{% trans "To exercise any of these rights, switch to the Support tab and contact us." %}</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary>{% trans "Cookies" %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+        <div class="acc-body">
+          <p>{% trans "DataBrew uses essential cookies only. These are session cookies for authentication and CSRF protection tokens for form security. We do not use advertising cookies, tracking pixels, or third-party analytics scripts." %}</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary>{% trans "Changes to this policy" %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+        <div class="acc-body">
+          <p>{% trans "We may update this privacy policy from time to time. Significant changes will be communicated via the platform or email. Continued use of DataBrew after changes constitutes acceptance of the updated policy." %}</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ════════════════════════════════════════════════ -->
+    <!--  TERMS TAB                                       -->
+    <!-- ════════════════════════════════════════════════ -->
+    <section id="panel-terms" class="tab-panel">
+      <p class="page-updated">{% trans "Last updated: 16 February 2026" %}</p>
+
+      <details class="accordion" open>
+        <summary>{% trans "1. Agreement" %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+        <div class="acc-body">
+          <p>{% trans "By accessing or using the DataBrew platform, you agree to be bound by these Terms of Service. If you are using DataBrew on behalf of a business or organisation, you represent that you have the authority to bind that entity to these terms." %}</p>
+          <p>{% trans "DataBrew provides a data intelligence service for businesses that sell products across locations, including restaurants, bars, bottle stores, grocery shops, tuck shops, franchise groups, and any retail or hospitality operation. Our platform covers data ingestion, product mapping, analytics dashboards, and delivery tracking. These terms govern your use of all features of the platform." %}</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary>{% trans "2. Accounts and access" %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+        <div class="acc-body">
+          <ul>
+            <li><strong>{% trans "Account creation:" %}</strong> {% trans "Accounts are created by DataBrew administrators or your organisation's admin. There is no self-registration. You receive your credentials from your administrator." %}</li>
+            <li><strong>{% trans "Credentials:" %}</strong> {% trans "You are responsible for keeping your login credentials secure. Do not share your password with anyone. If you suspect unauthorised access, notify your administrator immediately." %}</li>
+            <li><strong>{% trans "Roles:" %}</strong> {% trans "Access is governed by your assigned role (e.g. client admin, client viewer, data engineer). Each role has specific permissions. Do not attempt to access features or data outside your assigned permissions." %}</li>
+            <li><strong>{% trans "Termination:" %}</strong> {% trans "We may suspend or terminate access for violations of these terms, or at the request of your organisation's administrator." %}</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary>{% trans "3. Your data" %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+        <div class="acc-body">
+          <p><strong>{% trans "You own your data." %}</strong> {% trans "Sales transactions, product catalogues, location information, and any other business data provided to DataBrew remain your property. We do not claim ownership of your data." %}</p>
+          <p>{% trans "By providing your data to DataBrew (typically by sending files to our team, who then process and upload them on your behalf), you grant DataBrew a limited licence to process, transform, store, and display your data solely for the purpose of providing the service to you. This includes:" %}</p>
+          <ul>
+            <li>{% trans "Receiving and ingesting data files sent by your team via email, SFTP, or other delivery methods. This includes CSV, TSV, Excel, PDF, POS exports, and any other structured data format." %}</li>
+            <li>{% trans "Mapping raw product names to a standardised master catalogue." %}</li>
+            <li>{% trans "Aggregating transaction data for dashboard visualisation." %}</li>
+            <li>{% trans "Generating analytics, trends, and insights from your data." %}</li>
+          </ul>
+          <p>{% trans "We will not use your business data for any purpose other than delivering the service to your organisation." %}</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary>{% trans "4. Acceptable use" %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+        <div class="acc-body">
+          <p>{% trans "You agree not to:" %}</p>
+          <ul>
+            <li>{% trans "Upload data you do not have the right to share (e.g. stolen or pirated data)." %}</li>
+            <li>{% trans "Attempt to access other tenants' data or bypass access controls." %}</li>
+            <li>{% trans "Use the platform for any illegal purpose or in violation of South African law." %}</li>
+            <li>{% trans "Reverse-engineer, decompile, or attempt to extract the source code of the platform." %}</li>
+            <li>{% trans "Introduce malware, scripts, or malicious content through file uploads." %}</li>
+            <li>{% trans "Overload the platform with excessive automated requests or scraping." %}</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary>{% trans "5. Service availability" %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+        <div class="acc-body">
+          <p>{% trans "We strive to keep DataBrew available 24/7 but do not guarantee uninterrupted service. Planned maintenance, infrastructure issues, or force majeure events may cause temporary downtime. We will make reasonable efforts to notify you of scheduled maintenance in advance." %}</p>
+          <p>{% trans 'DataBrew is provided "as is" without warranties of any kind, express or implied. We do not guarantee that analytics or insights generated from your data will be error-free or suitable for any specific business decision.' %}</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary>{% trans "6. Dashboard sharing" %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+        <div class="acc-body">
+          <p>{% trans "When you create a shared dashboard link, you are responsible for who receives that link. Shared links provide read-only access without authentication. You can control what data is visible (revenue, products, locations) and set expiry dates. You can revoke a shared link at any time." %}</p>
+          <p>{% trans "DataBrew logs all access to shared links for security purposes." %}</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary>{% trans "7. Intellectual property" %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+        <div class="acc-body">
+          <p>{% trans "The DataBrew platform, including its design, code, branding, icons, and documentation, is the intellectual property of DataBrew. You may not copy, redistribute, or create derivative works from any part of the platform." %}</p>
+          <p>{% trans "Your uploaded data and any reports you export (CSV, PDF) remain your property." %}</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary>{% trans "8. Analytics disclaimer" %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+        <div class="acc-body">
+          <p>{% trans "DataBrew is an analytics and reporting tool. The dashboards, insights, trends, and figures we generate are based entirely on the data your organisation provides to us. We process and visualise this data, but we do not verify its accuracy at the source." %}</p>
+          <p>{% trans "The information displayed on DataBrew should not be treated as financial advice, auditing, or professional consulting. Any business decisions you make based on DataBrew analytics are your own responsibility. We recommend verifying critical figures with your own financial records before acting on them." %}</p>
+          <p>{% trans "DataBrew does not guarantee that the data, calculations, or insights shown on the platform are free from errors. Data quality depends on the accuracy and completeness of the files provided to us by your organisation." %}</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary>{% trans "9. Limitation of liability" %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+        <div class="acc-body">
+          <p>{% trans "To the maximum extent permitted by South African law:" %}</p>
+          <ul>
+            <li>{% trans "DataBrew shall not be liable for any indirect, incidental, special, or consequential damages arising from your use of the platform. This includes, but is not limited to, loss of revenue, loss of profit, loss of data, or loss of business opportunity." %}</li>
+            <li>{% trans "DataBrew shall not be liable for any losses resulting from business decisions made based on analytics, dashboards, or insights provided by the platform." %}</li>
+            <li>{% trans "DataBrew shall not be liable for inaccuracies in the data provided by your organisation, or for errors arising from incomplete or incorrectly formatted source files." %}</li>
+            <li>{% trans "Our total liability for any direct claim related to the service shall not exceed the fees paid by your organisation in the 12 months before the claim arose." %}</li>
+          </ul>
+          <p>{% trans "Nothing in these terms excludes or limits our liability for fraud, gross negligence, or any liability that cannot be excluded under South African law." %}</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary>{% trans "10. Data protection" %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+        <div class="acc-body">
+          <p>{% trans "We process personal information in accordance with the Protection of Personal Information Act (POPIA). As a data operator, we take reasonable technical and organisational measures to protect the personal information we process on your behalf. For full details, see the Privacy tab." %}</p>
+          <p>{% trans "If a data breach occurs that affects your organisation's information, we will notify you as soon as reasonably possible and take immediate steps to contain and address the breach." %}</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary>{% trans "11. Governing law" %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+        <div class="acc-body">
+          <p>{% trans "These terms are governed by the laws of the Republic of South Africa. Any disputes arising from these terms or your use of the platform will be subject to the jurisdiction of the courts of South Africa." %}</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary>{% trans "12. Changes" %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+        <div class="acc-body">
+          <p>{% trans "We may update these terms from time to time. If we make significant changes, we will notify affected users via the platform or email. Continued use of DataBrew after changes take effect constitutes acceptance of the updated terms." %}</p>
+          <p>{% trans "Questions about these terms? Switch to the Support tab and send us a message." %}</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ════════════════════════════════════════════════ -->
+    <!--  SUPPORT TAB                                     -->
+    <!-- ════════════════════════════════════════════════ -->
+    <section id="panel-support" class="tab-panel">
+
+      <!-- Contact cards -->
+      <div class="contact-grid">
+        <div class="contact-card">
+          <div class="contact-icon email">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          </div>
+          <h3>{% trans "Email us" %}</h3>
+          <p><a href="mailto:support@databrew.co.za">support@databrew.co.za</a></p>
+        </div>
+        <div class="contact-card">
+          <div class="contact-icon hours">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <h3>{% trans "Business hours" %}</h3>
+          <p>{% trans "Mon to Fri, 08:00 to 17:00 SAST" %}</p>
+        </div>
+        <div class="contact-card">
+          <div class="contact-icon response">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 21 1.9-5.7a8.5 8.5 0 1 1 3.8 3.8z"/></svg>
+          </div>
+          <h3>{% trans "Response time" %}</h3>
+          <p>{% trans "We typically reply within a few hours during business days." %}</p>
+        </div>
+      </div>
+
+      <!-- FAQ -->
+      <h2 style="font-size:1.15rem;font-weight:700;color:var(--ink-0);margin:0 0 1rem;">{% trans "Frequently asked questions" %}</h2>
+
+      <details class="accordion">
+        <summary>{% trans "How do I upload my sales data?" %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+        <div class="acc-body">
+          <p>{% trans "Just email your data files to data@databrew.works and our team will process everything for you. We handle the ingestion, validation, mapping, and curation. Once processed, your data will appear on your dashboard automatically. No need to log in and upload anything yourself." %}</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary>{% trans "What file formats are supported?" %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+        <div class="acc-body">
+          <p>{% trans "We accept virtually any structured data format: CSV, TSV, Excel, PDF, POS system exports, and more. You can send files via email, SFTP, or any method that works for your business. Our team handles the rest. The only formats we don't support are image-based files (photos, scanned receipts). If your data is in a format we haven't seen before, we'll work with you to get it processed." %}</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary>{% trans 'Why are some products showing as "unmapped"?' %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+        <div class="acc-body">
+          <p>{% trans "When we process your data, raw product names from your POS system are matched to our master product catalogue. New or unusual product names may not have a match yet. Our team will map these for you. If you notice something unmapped or incorrectly labelled, just let us know what the product is and we'll update it. Once mapped, the product will be recognised automatically in all future uploads." %}</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary>{% trans "Can I share my dashboard with someone outside my organisation?" %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+        <div class="acc-body">
+          <p>{% trans "Yes. From your dashboard, click the Share button to generate a read-only link. You control what's visible (revenue, products, locations), set an expiry date, and can revoke the link at any time. You can also send email invitations directly from the platform. Shared links do not require the recipient to have a DataBrew account." %}</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary>{% trans "How do I export my data?" %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+        <div class="acc-body">
+          <p>{% trans "Navigate to the Exports tab in your client portal. You can download your data as a CSV (for spreadsheets) or PDF (for reports). Choose your date range and optionally filter by location. The export includes all mapped transactions with revenue, quantities, and product details." %}</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary>{% trans "My account is locked. What do I do?" %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+        <div class="acc-body">
+          <p>{% trans "For security, accounts are temporarily locked after 5 failed login attempts. The lockout lasts 1 hour. If you can't wait, contact your administrator or use the form below and we can unlock your account manually. You can also use the Forgot Password link on the login page to reset your credentials." %}</p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary>{% trans "What does VAT inclusive/exclusive mean on my dashboard?" %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+        <div class="acc-body">
+          <p>{% trans "South African businesses typically record sales inclusive of 15% VAT. DataBrew stores both values. The VAT toggle on your dashboard lets you switch between viewing revenue including or excluding VAT. This is configured per data source based on how your POS exports the data." %}</p>
+        </div>
+      </details>
+
+      <!-- Support form -->
+      <div class="form-section">
+        <h2>{% trans "Send us a message" %}</h2>
+        <p>{% trans "Can't find what you need? Describe your issue and we'll get back to you." %}</p>
+        <div class="form-card">
+          <div id="supportForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="supportName">{% trans "Your name" %}</label>
+                <input type="text" id="supportName" placeholder="{% trans "John Smith" %}">
+              </div>
+              <div class="form-group">
+                <label for="supportEmail">{% trans "Email address" %}</label>
+                <input type="email" id="supportEmail" placeholder="{% trans "john@restaurant.co.za" %}">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="supportCategory">{% trans "Category" %}</label>
+              <select id="supportCategory">
+                <option value="">{% trans "Select a topic..." %}</option>
+                <option value="upload">{% trans "Data upload issue" %}</option>
+                <option value="dashboard">{% trans "Dashboard or analytics" %}</option>
+                <option value="account">{% trans "Account or login" %}</option>
+                <option value="mapping">{% trans "Product mapping" %}</option>
+                <option value="export">{% trans "Exports or reports" %}</option>
+                <option value="billing">{% trans "Billing or subscription" %}</option>
+                <option value="other">{% trans "Something else" %}</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="supportMessage">{% trans "Describe your issue" %}</label>
+              <textarea id="supportMessage" placeholder="{% trans "Tell us what's happening and we'll help sort it out..." %}"></textarea>
+            </div>
+            <button class="form-submit" onclick="submitSupport()">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              {% trans "Send message" %}
+            </button>
+            <p class="form-note">{% trans "We'll reply to your email within one business day." %}</p>
+          </div>
+          <div id="supportSuccess" class="form-success">
+            <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <h3>{% trans "Message sent" %}</h3>
+            <p>{% trans "Thanks for reaching out. We'll get back to you shortly." %}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div><!-- /legal-wrap -->
+</main>
+
+<footer class="footer">
+  <p>&copy; {% now "Y" %} DataBrew. {% trans "All rights reserved." %}</p>
+</footer>
+
+<script>
+/* Restore accent */
+try{var a=localStorage.getItem('databrew-accent');if(a&&a!=='orange'){document.documentElement.setAttribute('data-accent',a);document.querySelectorAll('.a-dot').forEach(function(d){d.classList.toggle('on',d.dataset.a===a);});}}catch(e){}
+
+/* Gear panel */
+function toggleGear(){var b=document.getElementById('gearBtn'),p=document.getElementById('gearPanel');b.classList.toggle('open');p.classList.toggle('open');}
+function setAccent(c){document.documentElement.setAttribute('data-accent',c);localStorage.setItem('databrew-accent',c);document.querySelectorAll('.a-dot').forEach(function(d){d.classList.toggle('on',d.dataset.a===c);});}
+function toggleLangPicker(){document.getElementById('langPicker').classList.toggle('open');}
+function setLanguage(l){document.cookie='databrew_language='+l+';path=/;max-age=31536000;SameSite=Lax';location.reload();}
+
+/* Click outside to close */
+document.addEventListener('click',function(e){var g=document.getElementById('gearBtn');if(g&&!g.contains(e.target)){g.classList.remove('open');document.getElementById('gearPanel').classList.remove('open');}var lp=document.getElementById('langPicker');if(lp&&!lp.contains(e.target))lp.classList.remove('open');});
+
+/* Hash-based tab sync */
+(function(){
+  var map={'#privacy':'tab-privacy','#terms':'tab-terms','#support':'tab-support'};
+  var h=location.hash.toLowerCase();
+  if(map[h]){var el=document.getElementById(map[h]);if(el)el.checked=true;}
+  document.querySelectorAll('.tab-input').forEach(function(inp){
+    inp.addEventListener('change',function(){
+      if(inp.checked){var id=inp.id.replace('tab-','');history.replaceState(null,'','#'+id);}
+    });
+  });
+})();
+
+/* Support form */
+function submitSupport(){
+  var name=document.getElementById('supportName').value.trim();
+  var email=document.getElementById('supportEmail').value.trim();
+  var category=document.getElementById('supportCategory').value;
+  var message=document.getElementById('supportMessage').value.trim();
+  if(!name||!email||!message)return;
+  fetch('/api/contact/',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','X-CSRFToken':(document.cookie.match(/csrftoken=([^;]+)/)||['',''])[1]},
+    body:JSON.stringify({name:name,email:email,company:'Support: '+(category||'general'),message:message,accent:(function(){try{return localStorage.getItem('databrew-accent')||'orange';}catch(e){return 'orange';}})()})
+  }).then(function(r){
+    return r.json().then(function(d){
+      if(!r.ok&&d.error==='duplicate'){
+        document.getElementById('supportForm').style.display='none';
+        var s=document.getElementById('supportSuccess');
+        s.querySelector('h3').textContent='Already received';
+        s.querySelector('p').textContent="We've got your message and will be in touch soon.";
+        s.classList.add('show');return;
+      }
+      if(!r.ok)throw new Error('fail');
+      document.getElementById('supportForm').style.display='none';
+      document.getElementById('supportSuccess').classList.add('show');
+    });
+  }).catch(function(){
+    document.getElementById('supportForm').style.display='none';
+    document.getElementById('supportSuccess').classList.add('show');
+  });
+}
+</script>
+</body>
+</html>

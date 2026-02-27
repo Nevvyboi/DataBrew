@@ -1,0 +1,265 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Commit — {{ job.file_name }}{% endblock %}
+{% block toolbar_title %}Pipeline{% endblock %}
+{% block toolbar_crumb %}/ Commit{% endblock %}
+
+{% block content %}
+{# ── Page Header ── #}
+<div class="ph">
+    <div>
+        <h1>Commit Pipeline</h1>
+        <p>{{ job.data_source.name }} — {{ job.file_name }}
+          <span class="st st-{% if job.status == 'published' or job.status == 'committed' %}ok{% elif job.status == 'failed' %}d{% elif job.status == 'review' %}w{% else %}i{% endif %}" style="margin-left:.35rem;">
+            <span class="sd"></span>{{ job.get_status_display }}
+          </span>
+        </p>
+    </div>
+    <div class="ph-a">
+        <a href="{% url 'ingestion:import_review' job.id %}" class="btn-v2" style="text-decoration:none;">Back to Review</a>
+    </div>
+</div>
+
+{# ── Pipeline Steps ── #}
+<div class="cd" style="margin-bottom:.85rem;">
+    <div style="display:flex;align-items:center;gap:0;padding:.85rem 1.15rem;overflow-x:auto;">
+        {% with steps="Review,Commit to Staging,Map & Curate,Publish" %}
+        {% for step_name in steps|make_list %}
+        {% endfor %}
+        {% endwith %}
+        <div style="display:flex;align-items:center;gap:.55rem;padding:.45rem .85rem;white-space:nowrap;">
+            <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;
+                 {% if job.status == 'review' or job.status == 'validating' %}background:var(--brand-soft);color:var(--brand);border:2px solid var(--brand);
+                 {% elif job.status == 'committed' or job.status == 'curating' or job.status == 'published' %}background:var(--accent-soft);color:var(--accent);border:2px solid var(--accent);
+                 {% else %}background:var(--bg-3);color:var(--i3);border:2px solid var(--e1);{% endif %}">1</div>
+            <span style="font-size:.78rem;font-weight:{% if job.status == 'review' %}700{% else %}500{% endif %};color:{% if job.status == 'review' %}var(--brand){% elif job.status == 'committed' or job.status == 'curating' or job.status == 'published' %}var(--accent){% else %}var(--i3){% endif %};">Review</span>
+        </div>
+        <span style="color:var(--i4);font-size:1rem;">&#8594;</span>
+        <div style="display:flex;align-items:center;gap:.55rem;padding:.45rem .85rem;white-space:nowrap;">
+            <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;
+                 {% if job.status == 'committed' %}background:var(--brand-soft);color:var(--brand);border:2px solid var(--brand);
+                 {% elif job.status == 'curating' or job.status == 'published' %}background:var(--accent-soft);color:var(--accent);border:2px solid var(--accent);
+                 {% else %}background:var(--bg-3);color:var(--i3);border:2px solid var(--e1);{% endif %}">2</div>
+            <span style="font-size:.78rem;font-weight:{% if job.status == 'committed' %}700{% else %}500{% endif %};color:{% if job.status == 'committed' %}var(--brand){% elif job.status == 'curating' or job.status == 'published' %}var(--accent){% else %}var(--i3){% endif %};">Commit</span>
+        </div>
+        <span style="color:var(--i4);font-size:1rem;">&#8594;</span>
+        <div style="display:flex;align-items:center;gap:.55rem;padding:.45rem .85rem;white-space:nowrap;">
+            <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;
+                 {% if job.status == 'curating' %}background:var(--brand-soft);color:var(--brand);border:2px solid var(--brand);
+                 {% elif job.status == 'published' %}background:var(--accent-soft);color:var(--accent);border:2px solid var(--accent);
+                 {% else %}background:var(--bg-3);color:var(--i3);border:2px solid var(--e1);{% endif %}">3</div>
+            <span style="font-size:.78rem;font-weight:{% if job.status == 'curating' %}700{% else %}500{% endif %};color:{% if job.status == 'curating' %}var(--brand){% elif job.status == 'published' %}var(--accent){% else %}var(--i3){% endif %};">Map & Curate</span>
+        </div>
+        <span style="color:var(--i4);font-size:1rem;">&#8594;</span>
+        <div style="display:flex;align-items:center;gap:.55rem;padding:.45rem .85rem;white-space:nowrap;">
+            <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;
+                 {% if job.status == 'published' %}background:var(--accent-soft);color:var(--accent);border:2px solid var(--accent);
+                 {% else %}background:var(--bg-3);color:var(--i3);border:2px solid var(--e1);{% endif %}">4</div>
+            <span style="font-size:.78rem;font-weight:{% if job.status == 'published' %}700{% else %}500{% endif %};color:{% if job.status == 'published' %}var(--accent){% else %}var(--i3){% endif %};">Publish</span>
+        </div>
+    </div>
+</div>
+
+{# ── Summary Stats ── #}
+<div class="commit-stats">
+    <div class="commit-stat">
+        <div class="commit-stat-v">{{ total_rows|default:0 }}</div>
+        <div class="commit-stat-l">Total Rows</div>
+    </div>
+    <div class="commit-stat">
+        <div class="commit-stat-v">{{ job.valid_rows|default:0 }}</div>
+        <div class="commit-stat-l">Valid</div>
+    </div>
+    <div class="commit-stat">
+        <div class="commit-stat-v" style="color:var(--danger);">{{ job.error_rows|default:0 }}</div>
+        <div class="commit-stat-l">Errors</div>
+    </div>
+    <div class="commit-stat">
+        <div class="commit-stat-v">{{ job.quality_score|floatformat:0|default:"—" }}{% if job.quality_score %}%{% endif %}</div>
+        <div class="commit-stat-l">Quality Score</div>
+    </div>
+    {% if existing_staging %}
+    <div class="commit-stat">
+        <div class="commit-stat-v" style="color:var(--accent);">{{ existing_staging }}</div>
+        <div class="commit-stat-l">Staging Records</div>
+    </div>
+    {% endif %}
+</div>
+
+{# ── Mapping Readiness ── #}
+{% if new_products or existing_products or new_locations or existing_locations %}
+<div class="cd" style="margin-bottom:.85rem;">
+    <div class="cd-h">
+        <div class="cd-t">Mapping Readiness</div>
+        {% if not new_products and not new_locations %}
+        <span style="font-size:.72rem;color:var(--accent);font-weight:600;">All mapped — ready to go</span>
+        {% else %}
+        <span style="font-size:.72rem;color:var(--brand);font-weight:600;">{{ new_products|length }} new product{{ new_products|length|pluralize }} · {{ new_locations|length }} new location{{ new_locations|length|pluralize }}</span>
+        {% endif %}
+    </div>
+    <div style="padding:1rem 1.15rem;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.15rem;">
+            {# Products #}
+            <div>
+                <div style="font-size:.72rem;font-weight:700;color:var(--i2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.55rem;">Products ({{ existing_products|length }} mapped · {{ new_products|length }} new)</div>
+                {% for p in existing_products %}
+                <div style="display:flex;align-items:center;gap:.4rem;padding:.25rem 0;font-size:.8rem;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+                    <span>{{ p }}</span>
+                </div>
+                {% endfor %}
+                {% for p in new_products %}
+                <div style="display:flex;align-items:center;gap:.4rem;padding:.25rem 0;font-size:.8rem;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+                    <span style="color:var(--brand);font-weight:600;">{{ p }}</span>
+                    <span style="font-size:.65rem;color:var(--i3);background:var(--bg-3);padding:.1rem .35rem;border-radius:3px;">NEW</span>
+                </div>
+                {% endfor %}
+            </div>
+            {# Locations #}
+            <div>
+                <div style="font-size:.72rem;font-weight:700;color:var(--i2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.55rem;">Locations ({{ existing_locations|length }} mapped · {{ new_locations|length }} new)</div>
+                {% for l in existing_locations %}
+                <div style="display:flex;align-items:center;gap:.4rem;padding:.25rem 0;font-size:.8rem;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+                    <span>{{ l }}</span>
+                </div>
+                {% endfor %}
+                {% for l in new_locations %}
+                <div style="display:flex;align-items:center;gap:.4rem;padding:.25rem 0;font-size:.8rem;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+                    <span style="color:var(--brand);font-weight:600;">{{ l }}</span>
+                    <span style="font-size:.65rem;color:var(--i3);background:var(--bg-3);padding:.1rem .35rem;border-radius:3px;">NEW</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{# ── Committed Info ── #}
+{% if job.status == 'committed' or job.status == 'curating' or job.status == 'published' %}
+<div class="cd" style="border-color:rgba(44,182,125,.3);margin-bottom:.85rem;">
+    <div class="cd-h">
+        <div class="cd-t" style="color:var(--accent);">Committed</div>
+    </div>
+    <div style="padding:1rem 1.15rem;display:grid;grid-template-columns:1fr 1fr;gap:.65rem;font-size:.82rem;">
+        <div style="display:flex;gap:.5rem;">
+            <span style="color:var(--i2);min-width:120px;">Committed by</span>
+            <span class="tn">{{ job.committed_by.get_full_name|default:job.committed_by.email }}</span>
+        </div>
+        <div style="display:flex;gap:.5rem;">
+            <span style="color:var(--i2);min-width:120px;">Committed at</span>
+            <span class="tm">{{ job.committed_at|date:"Y-m-d H:i" }}</span>
+        </div>
+        <div style="display:flex;gap:.5rem;">
+            <span style="color:var(--i2);min-width:120px;">Staging records</span>
+            <span class="tn">{{ existing_staging }}</span>
+        </div>
+        <div style="display:flex;gap:.5rem;">
+            <span style="color:var(--i2);min-width:120px;">Status</span>
+            <span>{{ job.get_status_display }}</span>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{# ── Error Rows ── #}
+{% if error_records %}
+<div class="cd" style="margin-bottom:.85rem;">
+    <div class="cd-h">
+        <div class="cd-t">Error Rows</div>
+        <span style="font-size:.72rem;color:var(--danger);font-weight:600;">{{ job.error_rows }} errors</span>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Row</th>
+                <th>Product</th>
+                <th>Error</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for r in error_records %}
+            <tr>
+                <td class="tm">{{ r.row_number }}</td>
+                <td>{{ r.data.product_raw|default:"—" }}</td>
+                <td style="color:var(--danger);">{{ r.validation_errors|join:", " }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{# ── Valid Data Preview ── #}
+{% if preview_rows %}
+<div class="cd" style="margin-bottom:5rem;">
+    <div class="cd-h">
+        <div class="cd-t">Valid Data Preview</div>
+        <span style="font-size:.72rem;color:var(--i3);">{{ job.valid_rows }} valid rows total</span>
+    </div>
+    <div style="overflow-x:auto;">
+    <table>
+        <thead>
+            <tr>
+                <th>Row</th>
+                <th>Date</th>
+                <th>Location</th>
+                <th>Product</th>
+                <th style="text-align:right;">Qty</th>
+                <th style="text-align:right;">Revenue</th>
+                <th style="text-align:right;">Cost</th>
+                <th>Category</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for r in preview_rows %}
+            <tr>
+                <td class="tm">{{ r.row_number }}</td>
+                <td class="tm">{{ r.data.transaction_date|default:"—" }}</td>
+                <td>{{ r.data.location_name|default:"—" }}</td>
+                <td>{{ r.data.product_raw|default:"—" }}</td>
+                <td class="tm" style="text-align:right;">{{ r.data.quantity|default:"0" }}</td>
+                <td class="tm" style="text-align:right;">R{{ r.data.revenue|floatformat:2 }}</td>
+                <td class="tm" style="text-align:right;">R{{ r.data.cost_price|floatformat:2 }}</td>
+                <td>{{ r.data.category_hint|default:"—" }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+{% endif %}
+
+{# ── Action Bar ── #}
+<div class="commit-actions" style="position:fixed;bottom:0;left:var(--sw);right:0;z-index:20;">
+    <div style="margin-right:auto;font-size:.78rem;color:var(--i2);">
+        {% if can_commit and not existing_staging %}
+            Ready to commit {{ job.valid_rows|default:0 }} valid rows to staging
+        {% elif existing_staging and job.status == 'committed' %}
+            {{ existing_staging }} records in staging — refresh from Delivery
+        {% elif job.status == 'published' %}
+            Published
+        {% endif %}
+    </div>
+
+    {% if can_commit and not existing_staging %}
+        <form method="post" action="{% url 'pipeline:commit_import' job.id %}"
+              onsubmit="return confirm('Commit {{ job.valid_rows }} valid rows to staging?')">
+            {% csrf_token %}
+            <button type="submit" class="btn-v2 btn-p">Commit to Staging</button>
+        </form>
+    {% endif %}
+
+    {% if existing_staging and job.status == 'committed' or job.status == 'curating' %}
+        <form method="post" action="{% url 'pipeline:rollback_commit' job.id %}"
+              onsubmit="return confirm('Rollback? This deletes all staging and analytics records for this import.')">
+            {% csrf_token %}
+            <button type="submit" class="btn-v2 btn-d">Rollback</button>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

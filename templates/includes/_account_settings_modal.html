@@ -1,0 +1,75 @@
+{# ── Account Settings Modal — pre-populated from request.user ── #}
+<div class="as-overlay" id="asOverlay" onclick="if(event.target===this)closeAcctSettings()">
+  <div class="as-modal">
+    <div class="as-top">
+      <h2>Account Settings</h2>
+      <div class="as-close" onclick="closeAcctSettings()">&#10005;</div>
+    </div>
+    <div class="as-body">
+      <form method="post" action="{% url 'accounts:profile_update' %}" enctype="multipart/form-data" id="acctSettingsForm">
+        {% csrf_token %}
+
+        {# Avatar section #}
+        <div class="as-avatar-sec">
+          <div class="as-avatar-lg" id="asAvatar" style="background:{{ request.user.profile_color }}">
+            {% if request.user.avatar_url %}
+              <img src="{{ request.user.avatar_url }}" alt="{{ request.user.get_full_name }}">
+            {% else %}
+              <span id="asAvatarIni">{{ request.user.get_initials }}</span>
+            {% endif %}
+          </div>
+          <div class="as-avatar-upload">
+            <button type="button" class="btn-v2 btn-sm" onclick="document.getElementById('asFileInput').click()">Upload Photo</button>
+            {% if request.user.avatar_url %}
+            <button type="button" class="btn-v2 btn-sm btn-d" id="asRemoveBtn" onclick="removeAvatar()">Remove</button>
+            {% endif %}
+            <input type="file" id="asFileInput" name="avatar" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="previewAvatar(this)">
+            <span class="as-avatar-hint">JPEG, PNG, or WebP &middot; Max 5MB</span>
+          </div>
+        </div>
+
+        {# Profile fields #}
+        <div class="as-row">
+          <div class="as-field">
+            <label>First Name</label>
+            <input type="text" name="first_name" value="{{ request.user.first_name }}">
+          </div>
+          <div class="as-field">
+            <label>Last Name</label>
+            <input type="text" name="last_name" value="{{ request.user.last_name }}">
+          </div>
+        </div>
+
+        <div class="as-field">
+          <label>Email</label>
+          <input type="email" value="{{ request.user.email }}" disabled>
+          <div class="as-hint">Contact admin to change email</div>
+        </div>
+
+        <div class="as-row">
+          <div class="as-field">
+            <label>Phone</label>
+            <input type="tel" name="phone" value="{{ request.user.phone_number|default:'' }}" placeholder="+27 82 123 4567">
+          </div>
+          <div class="as-field">
+            <label>Job Title</label>
+            <input type="text" name="job_title" value="{{ request.user.job_title|default:'' }}">
+          </div>
+        </div>
+
+        <div class="as-field">
+          <label>Line Manager</label>
+          <input type="text" value="{{ request.user.line_manager.get_full_name|default:'—' }}" disabled>
+          <div class="as-hint">Updated by your administrator</div>
+        </div>
+
+        {# Actions #}
+        <div class="as-actions">
+          <button type="submit" class="btn-v2 btn-p">Save Changes</button>
+          <button type="button" class="btn-v2" onclick="closeAcctSettings()">Cancel</button>
+          <a href="{% url 'accounts:change_password' %}" class="btn-v2" style="margin-left:auto;">Change Password</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

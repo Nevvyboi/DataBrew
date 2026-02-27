@@ -1,0 +1,483 @@
+{% extends 'base_client.html' %}
+{% load i18n %}
+{% block title %}{{ tenant.name }} — {% trans "Sharing & Links" %}{% endblock %}
+{% block toolbar_title %}{% trans "Sharing & Links" %}{% endblock %}
+{% block toolbar_crumb %}/ {{ tenant.name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .sh-grid { display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-4); }
+  @media (max-width:800px) { .sh-grid { grid-template-columns:1fr; } }
+  /* Share link cards */
+  .share-card {
+    background:var(--bg-2); border:1px solid var(--edge-0); border-radius:var(--r2);
+    padding:var(--sp-4); margin-bottom:var(--sp-3); transition:border-color .15s;
+  }
+  .share-card:hover { border-color:var(--brand); }
+  .share-link {
+    display:flex; align-items:center; gap:var(--sp-2); padding:var(--sp-2) var(--sp-3);
+    background:var(--bg-0); border:1px solid var(--edge-1); border-radius:var(--r1);
+    font-family:var(--mono); font-size:.76rem; color:var(--ink-2); word-break:break-all;
+  }
+  .share-link button {
+    background:none; border:none; color:var(--brand); cursor:pointer;
+    font-size:.72rem; font-weight:600; white-space:nowrap; padding:.15rem .4rem;
+    border-radius:4px; transition:background .15s;
+  }
+  .share-link button:hover { background:var(--brand-soft); }
+  .share-meta { display:flex; gap:var(--sp-4); margin-top:var(--sp-2); font-size:.76rem; color:var(--ink-3); flex-wrap:wrap; }
+  .share-vis { display:inline-flex; gap:.35rem; flex-wrap:wrap; margin-top:var(--sp-2); }
+  .share-vis .sv-tag {
+    padding:.15rem .45rem; border-radius:4px; font-size:.68rem; font-weight:600;
+    background:var(--brand-soft); color:var(--brand);
+  }
+  .share-vis .sv-off { background:var(--bg-3); color:var(--ink-4); }
+  .share-status {
+    display:inline-flex; align-items:center; gap:.25rem;
+    padding:.15rem .5rem; border-radius:4px; font-size:.7rem; font-weight:600;
+  }
+  .share-status.active { background:rgba(16,185,129,.15); color:#10b981; }
+  .share-status.expired { background:rgba(239,68,68,.12); color:#ef4444; }
+  .share-status.revoked { background:var(--bg-3); color:var(--ink-4); }
+  /* Create share form */
+  .cs-field label { display:block; font-size:.76rem; font-weight:600; color:var(--ink-2); margin-bottom:.25rem; }
+  .cs-field input {
+    width:100%; padding:.45rem .6rem; background:var(--bg-input); border:1px solid var(--edge-1);
+    border-radius:var(--r1, 8px); color:var(--ink-0); font-size:.82rem; font-family:inherit;
+  }
+  .cs-field input:focus { border-color:var(--brand); outline:none; box-shadow:0 0 0 2px var(--brand-soft); }
+  .cs-field select {
+    appearance:none; -webkit-appearance:none;
+    width:100%; padding:.45rem 1.6rem .45rem .6rem; background:var(--bg-input); border:1px solid var(--edge-1);
+    border-radius:var(--r1, 8px); color:var(--ink-0); font-size:.82rem; font-weight:500; font-family:inherit;
+    cursor:pointer; transition:border-color .15s;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23888' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right .55rem center;
+  }
+  .cs-field select:hover { border-color:var(--brand); }
+  .cs-field select:focus { border-color:var(--brand); outline:none; box-shadow:0 0 0 2px var(--brand-soft); }
+  .cs-field select option { background:var(--bg-1); color:var(--ink-0); }
+  .cs-toggle { display:flex; align-items:center; gap:var(--sp-2); font-size:.82rem; padding:.35rem 0; }
+  .cs-toggle label { cursor:pointer; color:var(--ink-1); }
+  /* Toggles card */
+  .pref-row {
+    display:flex; align-items:center; gap:var(--sp-3);
+    padding:var(--sp-3) 0; border-bottom:1px solid var(--edge-0);
+  }
+  .pref-row:last-child { border-bottom:none; }
+  .pref-label { flex:1; }
+  .pref-label strong { font-size:.88rem; display:block; }
+  .pref-label span { font-size:.78rem; color:var(--ink-3); }
+  /* Disabled revenue toggle */
+  .cs-toggle.disabled { opacity:.45; pointer-events:none; }
+  .rev-src-tag { display:inline-block; padding:.1rem .4rem; border-radius:4px; font-size:.66rem; font-weight:600; margin-right:.25rem; }
+  .rev-src-tag.has-rev { background:var(--brand-soft); color:var(--brand); }
+  .rev-src-tag.no-rev { background:var(--bg-3); color:var(--ink-4); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:var(--sp-5);">
+  <h1 style="font-size:1.4rem;font-weight:700;margin:0;">{% trans "Sharing & Links" %}</h1>
+  <p style="color:var(--ink-3);font-size:.85rem;margin-top:var(--sp-1);">{% trans "Create public share links and manage portal visibility." %}</p>
+</div>
+
+<div class="sh-grid">
+  {# ── Left: Create Share Link ── #}
+  <div>
+    <div class="card" style="padding:var(--sp-5);margin-bottom:var(--sp-4);">
+      <div style="display:flex;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-4);">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.5" style="opacity:.7;flex-shrink:0;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <div>
+          <h3 style="font-size:1rem;font-weight:600;margin:0;">{% trans "Create Share Link" %}</h3>
+          <p style="font-size:.74rem;color:var(--ink-3);margin-top:.1rem;">{% trans "Generate a public link to share dashboard data." %}</p>
+        </div>
+      </div>
+
+      <div id="shareForm">
+        <div class="cs-field" style="margin-bottom:var(--sp-3);">
+          <label>{% trans "Title (optional)" %}</label>
+          <input type="text" id="shareTitle" placeholder="{% trans "e.g. January 2026 Report" %}">
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3);margin-bottom:var(--sp-3);">
+          <div class="cs-field">
+            <label>{% trans "Data Source" %}</label>
+            <select id="shareSource" onchange="onSourceChange()">
+              <option value="">{% trans "All Sources" %}</option>
+              {% for ds in share_sources %}
+              <option value="{{ ds.id }}" data-sales="{{ ds.sales_mode }}" data-freq="{{ ds.refresh_frequency|default:'monthly' }}">{{ ds.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="cs-field">
+            <label id="periodLabel">{% trans "Period" %}</label>
+            <select id="shareMonth" onchange="onMonthChange(this.value)">
+              <option value="">{% trans "All Time" %}</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3);margin-bottom:var(--sp-3);">
+          <div class="cs-field">
+            <label>{% trans "Expires After" %}</label>
+            <select id="shareExpiry">
+              <option value="1">{% trans "1 hour" %}</option>
+              <option value="24" selected>{% trans "24 hours" %}</option>
+              <option value="168">{% trans "7 days" %}</option>
+              <option value="720">{% trans "30 days" %}</option>
+              <option value="0">{% trans "Never" %}</option>
+            </select>
+          </div>
+          <div class="cs-field">
+            <label>{% trans "Custom Date Range" %}</label>
+            <div style="display:flex;gap:.35rem;align-items:center;">
+              <input type="date" id="shareDateFrom" style="flex:1;">
+              <span style="color:var(--ink-3);font-size:.72rem;">{% trans "to" %}</span>
+              <input type="date" id="shareDateTo" style="flex:1;">
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:var(--sp-3);">
+          <div style="font-size:.72rem;font-weight:600;color:var(--ink-2);margin-bottom:.35rem;">{% trans "Visibility" %}</div>
+          <div style="display:flex;gap:var(--sp-4);flex-wrap:wrap;align-items:flex-start;">
+            <div class="cs-toggle" id="revToggle">
+              <input type="checkbox" id="svRevenue" checked>
+              <label for="svRevenue">{% trans "Revenue" %}</label>
+            </div>
+            <div class="cs-toggle"><input type="checkbox" id="svProducts" checked><label for="svProducts">{% trans "Products" %}</label></div>
+            <div class="cs-toggle"><input type="checkbox" id="svLocations" checked><label for="svLocations">{% trans "Locations" %}</label></div>
+            <div class="cs-toggle"><input type="checkbox" id="svCost"><label for="svCost">{% trans "Cost" %}</label></div>
+            <div class="cs-toggle"><input type="checkbox" id="svQuality"><label for="svQuality">{% trans "Quality" %}</label></div>
+          </div>
+          <div id="revHint" style="display:none;font-size:.7rem;color:var(--ink-3);margin-top:.35rem;line-height:1.45;"></div>
+        </div>
+
+        <button class="btn btn-primary" onclick="createShareLink()" id="createShareBtn">{% trans "Generate Link" %}</button>
+      </div>
+
+      <div id="shareResult" style="display:none;margin-top:var(--sp-3);">
+        <div style="font-size:.82rem;font-weight:600;color:var(--accent);margin-bottom:.4rem;">{% trans "Link created!" %}</div>
+        <div class="share-link">
+          <span id="shareUrl" style="flex:1;"></span>
+          <button onclick="copyShareUrl()">{% trans "Copy" %}</button>
+        </div>
+        <div style="font-size:.74rem;color:var(--ink-3);margin-top:.35rem;" id="shareExpInfo"></div>
+        <button class="btn btn-primary" style="margin-top:var(--sp-2);font-size:.82rem;" onclick="resetShareForm()">{% trans "Create Another" %}</button>
+      </div>
+    </div>
+
+  </div>
+
+  {# ── Right: Active Share Links ── #}
+  <div>
+    <div class="card" style="padding:var(--sp-5);margin-bottom:var(--sp-4);">
+      <h3 style="font-size:1rem;font-weight:600;margin-bottom:var(--sp-4);">
+        {% trans "Active Links" %}
+        {% if shares %}<span style="font-size:.78rem;font-weight:400;color:var(--ink-3);margin-left:.3rem;">({{ shares|length }})</span>{% endif %}
+      </h3>
+
+      <div id="shareCardsList">
+      {% for share in shares %}
+      <div class="share-card" id="sc-{{ share.token }}">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-3);">
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:600;font-size:.85rem;color:var(--ink-0);margin-bottom:.2rem;">
+              {% if share.title %}{{ share.title }}{% else %}{% trans "Shared Dashboard" %}{% endif %}
+            </div>
+            <div class="share-link" style="margin-top:.35rem;">
+              <span style="flex:1;">{{ share.share_url }}</span>
+              <button onclick="navigator.clipboard.writeText(window.location.origin+'{{ share.share_url }}');showToast(gettext('Copied!'),'success')">{% trans "Copy" %}</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:.3rem;">
+            {% if not share.is_active %}
+            <span class="share-status revoked">{% trans "Revoked" %}</span>
+            {% elif share.is_expired %}
+            <span class="share-status expired">{% trans "Expired" %}</span>
+            {% else %}
+            <span class="share-status active">{% trans "Active" %}</span>
+            {% endif %}
+            {% if share.is_active and not share.is_expired %}
+            <button class="revoke-btn" onclick="revokeShare('{{ share.token }}')" style="background:none;border:none;color:var(--danger);font-size:.72rem;font-weight:600;cursor:pointer;">{% trans "Revoke" %}</button>
+            {% endif %}
+          </div>
+        </div>
+        <div class="share-meta">
+          <span>{{ share.created_at|timesince }} {% trans "ago" %}</span>
+          {% if share.expires_at %}<span>{% trans "Exp." %} {{ share.expires_at|date:"M j, Y" }}</span>{% else %}<span>{% trans "No expiry" %}</span>{% endif %}
+          <span>{{ share.view_count }} {% trans "view" %}{{ share.view_count|pluralize }}</span>
+        </div>
+        <div class="share-vis">
+          <span class="sv-tag {% if not share.show_revenue %}sv-off{% endif %}">{% trans "Revenue" %}</span>
+          <span class="sv-tag {% if not share.show_products %}sv-off{% endif %}">{% trans "Products" %}</span>
+          <span class="sv-tag {% if not share.show_locations %}sv-off{% endif %}">{% trans "Locations" %}</span>
+          <span class="sv-tag {% if not share.show_cost %}sv-off{% endif %}">{% trans "Cost" %}</span>
+          <span class="sv-tag {% if not share.show_quality %}sv-off{% endif %}">{% trans "Quality" %}</span>
+        </div>
+      </div>
+      {% empty %}
+      <div id="shareEmpty" style="text-align:center;padding:var(--sp-4);color:var(--ink-3);">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:.3;display:block;margin:0 auto .4rem;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <div style="font-size:.82rem;font-weight:600;">{% trans "No share links yet" %}</div>
+        <div style="font-size:.72rem;margin-top:.15rem;">{% trans "Create one to share dashboard data." %}</div>
+      </div>
+      {% endfor %}
+      </div>
+    </div>
+
+    {# ── Received Data Sources ── #}
+    {% if received_sources %}
+    <div class="card" style="padding:var(--sp-5);">
+      <h3 style="font-size:1rem;font-weight:600;margin-bottom:var(--sp-3);">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--info)" stroke-width="2" style="vertical-align:middle;margin-right:.25rem;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        {% trans "Shared With You" %}
+      </h3>
+      {% for source in received_sources %}
+      <div style="display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3);background:var(--bg-2);border-radius:var(--r1);margin-bottom:var(--sp-2);">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--info)" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        <div style="flex:1;">
+          <div style="font-weight:600;font-size:.82rem;color:var(--ink-0);">{{ source.name }}</div>
+          <div style="font-size:.72rem;color:var(--ink-3);">{% trans "From" %} {{ source.tenant.name }}</div>
+        </div>
+        <span style="padding:.12rem .45rem;border-radius:4px;font-size:.66rem;font-weight:600;background:var(--info-soft);color:var(--info);">{% trans "Read-only" %}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+var SHARE_PERIODS = {{ share_periods_json|safe }};
+var SOURCE_SALES = {{ source_sales_json|safe }};
+var SOURCE_FREQ = {{ source_freq_json|safe }};
+
+function onSourceChange() {
+  var sel = document.getElementById('shareSource');
+  var revCb = document.getElementById('svRevenue');
+  var revToggle = document.getElementById('revToggle');
+  var hint = document.getElementById('revHint');
+  var val = sel.value;
+
+  if (val) {
+    // Specific source selected
+    var opt = sel.options[sel.selectedIndex];
+    var mode = opt.dataset.sales;
+    if (mode === 'excl') {
+      revCb.checked = false;
+      revCb.disabled = true;
+      revToggle.classList.add('disabled');
+      hint.style.display = 'block';
+      hint.innerHTML = gettext('This data source has quantity only — no revenue data available.');
+    } else {
+      revCb.disabled = false;
+      revCb.checked = true;
+      revToggle.classList.remove('disabled');
+      hint.style.display = 'none';
+    }
+  } else {
+    // "All Sources" selected — check if mixed
+    var opts = sel.querySelectorAll('option[data-sales]');
+    var inclSources = [];
+    var exclSources = [];
+    opts.forEach(function(o) {
+      if (o.dataset.sales === 'incl') inclSources.push(o.textContent);
+      else exclSources.push(o.textContent);
+    });
+
+    revCb.disabled = false;
+    revToggle.classList.remove('disabled');
+
+    if (exclSources.length === 0) {
+      // All have revenue
+      revCb.checked = true;
+      hint.style.display = 'none';
+    } else if (inclSources.length === 0) {
+      // None have revenue
+      revCb.checked = false;
+      revCb.disabled = true;
+      revToggle.classList.add('disabled');
+      hint.style.display = 'block';
+      hint.innerHTML = gettext('All data sources are quantity-only — no revenue data available.');
+    } else {
+      // Mixed — show which have revenue and which don't
+      revCb.checked = true;
+      hint.style.display = 'block';
+      var tags = '';
+      inclSources.forEach(function(n) {
+        tags += '<span class="rev-src-tag has-rev">' + n + ' — ' + gettext('has revenue') + '</span> ';
+      });
+      exclSources.forEach(function(n) {
+        tags += '<span class="rev-src-tag no-rev">' + n + ' — ' + gettext('qty only') + '</span> ';
+      });
+      hint.innerHTML = tags;
+    }
+  }
+
+  // Repopulate period dropdown based on source frequency
+  var periodSel = document.getElementById('shareMonth');
+  var sourceVal = sel.value;
+  var periods = SHARE_PERIODS[sourceVal || 'all'] || SHARE_PERIODS['all'];
+  while (periodSel.options.length > 1) periodSel.remove(1);
+  periods.forEach(function(p) {
+    var opt = document.createElement('option');
+    opt.value = p.value;
+    opt.textContent = p.label;
+    opt.dataset.from = p.from;
+    opt.dataset.to = p.to;
+    periodSel.appendChild(opt);
+  });
+  // Reset date range when source changes
+  periodSel.value = '';
+  document.getElementById('shareDateFrom').value = '';
+  document.getElementById('shareDateTo').value = '';
+  // Update label
+  var freq = sourceVal ? (SOURCE_FREQ[sourceVal] || 'monthly') : 'monthly';
+  var lbl = document.getElementById('periodLabel');
+  if (lbl) lbl.textContent = freq === 'daily' ? gettext('Day') : freq === 'weekly' ? gettext('Week') : gettext('Month');
+}
+
+// Run on page load to set initial state
+document.addEventListener('DOMContentLoaded', function() { onSourceChange(); });
+
+function onMonthChange(val) {
+  var fromEl = document.getElementById('shareDateFrom');
+  var toEl = document.getElementById('shareDateTo');
+  if (!val) {
+    fromEl.value = '';
+    toEl.value = '';
+    return;
+  }
+  var sel = document.getElementById('shareMonth');
+  var opt = sel.options[sel.selectedIndex];
+  fromEl.value = opt.dataset.from || '';
+  toEl.value = opt.dataset.to || '';
+}
+
+function getCsrf() {
+  var m = document.cookie.match('(^|;)\\s*csrftoken\\s*=\\s*([^;]+)');
+  return m ? m.pop() : '';
+}
+
+function createShareLink() {
+  var btn = document.getElementById('createShareBtn');
+  btn.disabled = true;
+  btn.textContent = gettext('Creating...');
+
+  var sourceVal = document.getElementById('shareSource').value;
+  var payload = {
+    title: document.getElementById('shareTitle').value,
+    data_source_id: sourceVal || null,
+    expires_hours: parseInt(document.getElementById('shareExpiry').value),
+    show_revenue: document.getElementById('svRevenue').checked,
+    show_products: document.getElementById('svProducts').checked,
+    show_locations: document.getElementById('svLocations').checked,
+    show_cost: document.getElementById('svCost').checked,
+    show_quality: document.getElementById('svQuality').checked,
+    date_from: document.getElementById('shareDateFrom').value || null,
+    date_to: document.getElementById('shareDateTo').value || null,
+  };
+
+  fetch('/c/{{ tenant.slug }}/share/create/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrf() },
+    body: JSON.stringify(payload),
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    /* Remove empty state */
+    var empty = document.getElementById('shareEmpty');
+    if (empty) empty.remove();
+
+    /* Build card dynamically */
+    var expLabel = data.expires_at ? gettext('Exp.') + ' ' + new Date(data.expires_at).toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric'}) : gettext('No expiry');
+    var vis = [gettext('Revenue'),gettext('Products'),gettext('Locations'),gettext('Cost'),gettext('Quality')];
+    var flags = [data.show_revenue, data.show_products, data.show_locations, data.show_cost, data.show_quality];
+    var visTags = vis.map(function(v, i) {
+      return '<span class="sv-tag ' + (flags[i] ? '' : 'sv-off') + '">' + v + '</span>';
+    }).join('');
+
+    var card = document.createElement('div');
+    card.className = 'share-card';
+    card.id = 'sc-' + data.token;
+    card.style.animation = 'fadeIn .3s ease';
+    card.innerHTML =
+      '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-3);">' +
+        '<div style="flex:1;min-width:0;">' +
+          '<div style="font-weight:600;font-size:.85rem;color:var(--ink-0);margin-bottom:.2rem;">' + data.title + '</div>' +
+          '<div class="share-link" style="margin-top:.35rem;">' +
+            '<span style="flex:1;">' + data.share_url + '</span>' +
+            '<button onclick="navigator.clipboard.writeText(\'' + data.url + '\');showToast(gettext(\'Copied!\'),\'success\')">' + gettext('Copy') + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:.3rem;">' +
+          '<span class="share-status active">' + gettext('Active') + '</span>' +
+          '<button class="revoke-btn" onclick="revokeShare(\'' + data.token + '\')" style="background:none;border:none;color:var(--danger);font-size:.72rem;font-weight:600;cursor:pointer;">' + gettext('Revoke') + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="share-meta"><span>' + gettext('Just now') + '</span><span>' + expLabel + '</span><span>' + gettext('0 views') + '</span></div>' +
+      '<div class="share-vis">' + visTags + '</div>';
+
+    var list = document.getElementById('shareCardsList');
+    list.insertBefore(card, list.firstChild);
+
+    /* Update count in header */
+    var header = list.parentElement.querySelector('h3');
+    var count = list.querySelectorAll('.share-card').length;
+    header.innerHTML = gettext('Active Links') + ' <span style="font-size:.78rem;font-weight:400;color:var(--ink-3);margin-left:.3rem;">(' + count + ')</span>';
+
+    /* Reset form */
+    btn.disabled = false;
+    btn.textContent = gettext('Generate Link');
+    document.getElementById('shareTitle').value = '';
+    document.getElementById('shareSource').value = '';
+    document.getElementById('shareMonth').value = '';
+    document.getElementById('shareDateFrom').value = '';
+    document.getElementById('shareDateTo').value = '';
+    showToast(gettext('Share link created!'), 'success');
+  })
+  .catch(function() {
+    btn.disabled = false;
+    btn.textContent = gettext('Generate Link');
+    showToast(gettext('Failed to create share link.'), 'error');
+  });
+}
+
+function resetShareForm() {
+  document.getElementById('shareForm').style.display = '';
+  document.getElementById('shareResult').style.display = 'none';
+  document.getElementById('shareTitle').value = '';
+  document.getElementById('shareSource').value = '';
+  document.getElementById('shareMonth').value = '';
+  document.getElementById('shareDateFrom').value = '';
+  document.getElementById('shareDateTo').value = '';
+}
+
+function revokeShare(token) {
+  if (!confirm(gettext('Revoke this share link? Anyone with the link will lose access.'))) return;
+  fetch('/c/{{ tenant.slug }}/share/' + token + '/revoke/', {
+    method: 'POST',
+    headers: { 'X-CSRFToken': getCsrf() },
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(d) {
+    if (!d.revoked) return;
+    var card = document.getElementById('sc-' + token);
+    if (card) {
+      /* Update status badge */
+      var status = card.querySelector('.share-status');
+      if (status) { status.className = 'share-status revoked'; status.textContent = gettext('Revoked'); }
+      /* Remove revoke button */
+      var btn = card.querySelector('.revoke-btn');
+      if (btn) btn.remove();
+      card.style.opacity = '.6';
+    }
+    showToast(gettext('Share link revoked.'), 'info');
+  });
+}
+</script>
+{% endblock %}

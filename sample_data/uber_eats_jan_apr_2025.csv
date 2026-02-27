@@ -1,0 +1,64 @@
+Order Date,Restaurant,Menu Item,Category,Qty,Total Incl,Cost,Order ID
+2025-01-05,Flamebird Fourways,Peri-Peri Chicken Full,Mains,18,6300.00,2700.00,UE-1001
+2025-01-05,Flamebird Fourways,Espetada Beef,Mains,12,5280.00,2160.00,UE-1002
+2025-01-05,Flamebird Fourways,Fish & Chips,Mains,22,5500.00,1980.00,UE-1003
+2025-01-05,Flamebird V&A Waterfront,Mozambican Prawns 500g,Seafood,8,4800.00,2400.00,UE-1004
+2025-01-05,Flamebird V&A Waterfront,Peri-Peri Chicken Full,Mains,15,5250.00,2250.00,UE-1005
+2025-01-05,Flamebird Ballito,Chicken Trinchado,Mains,10,3000.00,1200.00,UE-1006
+2025-01-12,Flamebird Fourways,Peri-Peri Chicken Full,Mains,20,7000.00,3000.00,UE-1007
+2025-01-12,Flamebird Fourways,Calamari Starter,Seafood,15,2700.00,1050.00,UE-1008
+2025-01-12,Flamebird V&A Waterfront,Fish & Chips,Mains,25,6250.00,2250.00,UE-1009
+2025-01-12,Flamebird V&A Waterfront,Prego Roll,Mains,18,3060.00,1080.00,UE-1010
+2025-01-12,Flamebird Ballito,Espetada Beef,Mains,14,6160.00,2520.00,UE-1011
+2025-01-19,Flamebird Fourways,Chicken Trinchado,Mains,16,4800.00,1920.00,UE-1012
+2025-01-19,Flamebird Fourways,Mozambican Prawns 500g,Seafood,10,6000.00,3000.00,UE-1013
+2025-01-19,Flamebird V&A Waterfront,Calamari Starter,Seafood,20,3600.00,1400.00,UE-1014
+2025-01-19,Flamebird Ballito,Peri-Peri Chicken Full,Mains,12,4200.00,1800.00,UE-1015
+2025-01-26,Flamebird Fourways,Fish & Chips,Mains,28,7000.00,2520.00,UE-1016
+2025-01-26,Flamebird V&A Waterfront,Peri-Peri Chicken Full,Mains,22,7700.00,3300.00,UE-1017
+2025-01-26,Flamebird Ballito,Prego Roll,Mains,20,3400.00,1200.00,UE-1018
+2025-02-02,Flamebird Fourways,Peri-Peri Chicken Full,Mains,24,8400.00,3600.00,UE-2001
+2025-02-02,Flamebird Fourways,Espetada Beef,Mains,15,6600.00,2700.00,UE-2002
+2025-02-02,Flamebird V&A Waterfront,Fish & Chips,Mains,30,7500.00,2700.00,UE-2003
+2025-02-02,Flamebird V&A Waterfront,Mozambican Prawns 500g,Seafood,12,7200.00,3600.00,UE-2004
+2025-02-02,Flamebird Ballito,Chicken Trinchado,Mains,14,4200.00,1680.00,UE-2005
+2025-02-09,Flamebird Fourways,Calamari Starter,Seafood,18,3240.00,1260.00,UE-2006
+2025-02-09,Flamebird Fourways,Prego Roll,Mains,22,3740.00,1320.00,UE-2007
+2025-02-09,Flamebird V&A Waterfront,Peri-Peri Chicken Full,Mains,20,7000.00,3000.00,UE-2008
+2025-02-09,Flamebird Ballito,Espetada Beef,Mains,10,4400.00,1800.00,UE-2009
+2025-02-16,Flamebird Fourways,Peri-Peri Chicken Full,Mains,26,9100.00,3900.00,UE-2010
+2025-02-16,Flamebird V&A Waterfront,Calamari Starter,Seafood,22,3960.00,1540.00,UE-2011
+2025-02-16,Flamebird Ballito,Fish & Chips,Mains,18,4500.00,1620.00,UE-2012
+2025-02-23,Flamebird Fourways,Mozambican Prawns 500g,Seafood,14,8400.00,4200.00,UE-2013
+2025-02-23,Flamebird V&A Waterfront,Chicken Trinchado,Mains,12,3600.00,1440.00,UE-2014
+2025-02-23,Flamebird Ballito,Peri-Peri Chicken Full,Mains,16,5600.00,2400.00,UE-2015
+2025-03-02,Flamebird Fourways,Peri-Peri Chicken Full,Mains,28,9800.00,4200.00,UE-3001
+2025-03-02,Flamebird Fourways,Espetada Beef,Mains,18,7920.00,3240.00,UE-3002
+2025-03-02,Flamebird Fourways,Fish & Chips,Mains,32,8000.00,2880.00,UE-3003
+2025-03-02,Flamebird V&A Waterfront,Mozambican Prawns 500g,Seafood,15,9000.00,4500.00,UE-3004
+2025-03-02,Flamebird V&A Waterfront,Peri-Peri Chicken Full,Mains,25,8750.00,3750.00,UE-3005
+2025-03-02,Flamebird Ballito,Chicken Trinchado,Mains,16,4800.00,1920.00,UE-3006
+2025-03-09,Flamebird Fourways,Calamari Starter,Seafood,20,3600.00,1400.00,UE-3007
+2025-03-09,Flamebird V&A Waterfront,Prego Roll,Mains,24,4080.00,1440.00,UE-3008
+2025-03-09,Flamebird Ballito,Peri-Peri Chicken Full,Mains,18,6300.00,2700.00,UE-3009
+2025-03-16,Flamebird Fourways,Peri-Peri Chicken Full,Mains,30,10500.00,4500.00,UE-3010
+2025-03-16,Flamebird V&A Waterfront,Fish & Chips,Mains,28,7000.00,2520.00,UE-3011
+2025-03-16,Flamebird Ballito,Espetada Beef,Mains,12,5280.00,2160.00,UE-3012
+2025-03-23,Flamebird Fourways,Chicken Trinchado,Mains,20,6000.00,2400.00,UE-3013
+2025-03-23,Flamebird V&A Waterfront,Calamari Starter,Seafood,25,4500.00,1750.00,UE-3014
+2025-03-23,Flamebird Ballito,Mozambican Prawns 500g,Seafood,10,6000.00,3000.00,UE-3015
+2025-04-06,Flamebird Fourways,Peri-Peri Chicken Full,Mains,32,11200.00,4800.00,UE-4001
+2025-04-06,Flamebird Fourways,Espetada Beef,Mains,20,8800.00,3600.00,UE-4002
+2025-04-06,Flamebird V&A Waterfront,Fish & Chips,Mains,35,8750.00,3150.00,UE-4003
+2025-04-06,Flamebird V&A Waterfront,Peri-Peri Chicken Full,Mains,28,9800.00,4200.00,UE-4004
+2025-04-06,Flamebird Ballito,Chicken Trinchado,Mains,18,5400.00,2160.00,UE-4005
+2025-04-13,Flamebird Fourways,Mozambican Prawns 500g,Seafood,16,9600.00,4800.00,UE-4006
+2025-04-13,Flamebird Fourways,Calamari Starter,Seafood,22,3960.00,1540.00,UE-4007
+2025-04-13,Flamebird V&A Waterfront,Prego Roll,Mains,26,4420.00,1560.00,UE-4008
+2025-04-13,Flamebird Ballito,Peri-Peri Chicken Full,Mains,20,7000.00,3000.00,UE-4009
+2025-04-20,Flamebird Fourways,Peri-Peri Chicken Full,Mains,35,12250.00,5250.00,UE-4010
+2025-04-20,Flamebird V&A Waterfront,Espetada Beef,Mains,16,7040.00,2880.00,UE-4011
+2025-04-20,Flamebird Ballito,Fish & Chips,Mains,22,5500.00,1980.00,UE-4012
+2025-04-27,Flamebird Fourways,Chicken Trinchado,Mains,24,7200.00,2880.00,UE-4013
+2025-04-27,Flamebird V&A Waterfront,Calamari Starter,Seafood,28,5040.00,1960.00,UE-4014
+2025-04-27,Flamebird Ballito,Mozambican Prawns 500g,Seafood,12,7200.00,3600.00,UE-4015

@@ -1,0 +1,1390 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block title %}{{ source.name }} — Imports{% endblock %}
+{% block toolbar_title %}Imports{% endblock %}
+{% block toolbar_crumb %}/ {{ source.name }}{% endblock %}
+
+{% block content %}
+{# ── Page Header ── #}
+<div class="ph">
+    <div>
+        <h1>{{ source.name }}</h1>
+        <p>{{ source.tenant.name }} &middot; {{ source.get_source_type_display }} &middot; {{ source.get_business_type_display }} &middot; {{ jobs|length }} file{{ jobs|length|pluralize }}</p>
+    </div>
+    <div class="ph-a">
+        <span style="display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .7rem;border-radius:8px;font-size:.72rem;font-weight:600;background:var(--bg-2);border:1px solid var(--edge-0);color:var(--i1);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            {{ source.get_refresh_frequency_display }}
+        </span>
+    </div>
+</div>
+
+{# ── Summary Stats ── #}
+{% if jobs %}
+<div class="sg">
+    <div class="sc">
+        <div class="sc-l">Total Imports</div>
+        <div class="sc-v">{{ jobs|length }}</div>
+    </div>
+    <div class="sc">
+        {% with latest=jobs.0 %}
+        <div class="sc-l">Latest Rows</div>
+        <div class="sc-v">{{ latest.total_rows|default:0 }}</div>
+        {% endwith %}
+    </div>
+    <div class="sc">
+        {% with latest=jobs.0 %}
+        <div class="sc-l">Latest Revenue</div>
+        <div class="sc-v">{% if latest.total_revenue %}R{{ latest.total_revenue|floatformat:0 }}{% else %}&mdash;{% endif %}</div>
+        {% endwith %}
+    </div>
+    <div class="sc">
+        {% with latest=jobs.0 %}
+        <div class="sc-l">Quality Score</div>
+        <div class="sc-v">{{ latest.quality_score|floatformat:0|default:"—" }}{% if latest.quality_score %}%{% endif %}</div>
+        {% endwith %}
+    </div>
+</div>
+{% endif %}
+
+{# ── Commit Container — files awaiting review ── #}
+{% for rd in review_data %}
+<div class="cd commit-card" style="margin-bottom:.85rem;border-color:var(--brand);border-width:2px;">
+    <div class="cd-h" style="background:var(--brand-soft, rgba(232,116,12,.08));border-bottom-color:var(--brand);">
+        <div style="display:flex;align-items:center;gap:.5rem;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <div class="cd-t" style="color:var(--brand);">Ready to Commit</div>
+        </div>
+        <span class="st st-w"><span class="sd"></span>Needs Review</span>
+    </div>
+    <div style="padding:1rem 1.15rem;">
+        {# File info row #}
+        <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:1rem;">
+            <div class="modal-file-ic {% if '.csv' in rd.job.file_name %}csv{% elif '.xls' in rd.job.file_name %}xlsx{% endif %}" style="width:40px;height:40px;border-radius:var(--r1);font-size:.65rem;font-weight:700;flex-shrink:0;">
+                {% if '.csv' in rd.job.file_name %}CSV{% elif '.xls' in rd.job.file_name %}XLS{% else %}FILE{% endif %}
+            </div>
+            <div style="flex:1;min-width:0;">
+                <div style="font-weight:700;font-size:.88rem;">{{ rd.job.file_name }}</div>
+                <div style="font-size:.72rem;color:var(--i3);">Uploaded {{ rd.job.created_at|timesince }} ago{% if rd.job.uploaded_by %} by {{ rd.job.uploaded_by.get_full_name|default:rd.job.uploaded_by.email }}{% endif %}</div>
+            </div>
+        </div>
+
+        {# Stats grid #}
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;margin-bottom:1rem;">
+            <div style="background:var(--bg-2);border:1px solid var(--edge-0);border-radius:8px;padding:.6rem;text-align:center;">
+                <div style="font-size:1.1rem;font-weight:700;">{{ rd.job.total_rows|intcomma }}</div>
+                <div style="font-size:.52rem;font-weight:600;text-transform:uppercase;color:var(--i3);">Total Rows</div>
+            </div>
+            <div style="background:var(--bg-2);border:1px solid var(--edge-0);border-radius:8px;padding:.6rem;text-align:center;">
+                <div style="font-size:1.1rem;font-weight:700;color:var(--accent,#2cb67d);">{{ rd.job.valid_rows|intcomma }}</div>
+                <div style="font-size:.52rem;font-weight:600;text-transform:uppercase;color:var(--i3);">Valid</div>
+            </div>
+            <div style="background:var(--bg-2);border:1px solid var(--edge-0);border-radius:8px;padding:.6rem;text-align:center;">
+                <div style="font-size:1.1rem;font-weight:700;{% if rd.job.error_rows %}color:#f43f5e;{% endif %}">{{ rd.job.error_rows }}</div>
+                <div style="font-size:.52rem;font-weight:600;text-transform:uppercase;color:var(--i3);">Errors</div>
+            </div>
+            <div style="background:var(--bg-2);border:1px solid var(--edge-0);border-radius:8px;padding:.6rem;text-align:center;">
+                <div style="font-size:1.1rem;font-weight:700;">{{ rd.job.quality_score|floatformat:0 }}%</div>
+                <div style="font-size:.52rem;font-weight:600;text-transform:uppercase;color:var(--i3);">Quality</div>
+            </div>
+            <div style="background:var(--bg-2);border:1px solid var(--edge-0);border-radius:8px;padding:.6rem;text-align:center;">
+                <div style="font-size:1.1rem;font-weight:700;color:var(--brand);">R{{ rd.job.total_revenue|floatformat:0|intcomma }}</div>
+                <div style="font-size:.52rem;font-weight:600;text-transform:uppercase;color:var(--i3);">Revenue</div>
+            </div>
+        </div>
+
+        {# Location + Product chips #}
+        <div style="display:flex;gap:1.5rem;margin-bottom:1rem;flex-wrap:wrap;">
+            {% if rd.locations %}
+            <div style="flex:1;min-width:200px;">
+                <div style="font-size:.58rem;font-weight:600;text-transform:uppercase;color:var(--i3);margin-bottom:.35rem;">{{ rd.locations|length }} Location{{ rd.locations|length|pluralize }}</div>
+                <div style="display:flex;flex-wrap:wrap;gap:.25rem;">
+                    {% for loc in rd.locations %}
+                    <span style="padding:.15rem .45rem;border-radius:5px;font-size:.68rem;background:var(--bg-2);border:1px solid var(--edge-0);color:var(--i1);">{{ loc }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            {% if rd.products %}
+            <div style="flex:1;min-width:200px;">
+                <div style="font-size:.58rem;font-weight:600;text-transform:uppercase;color:var(--i3);margin-bottom:.35rem;">{{ rd.products|length }} Product{{ rd.products|length|pluralize }}</div>
+                <div style="display:flex;flex-wrap:wrap;gap:.25rem;">
+                    {% for prod in rd.products|slice:":12" %}
+                    <span style="padding:.15rem .45rem;border-radius:5px;font-size:.68rem;background:var(--bg-3,#e8e7e2);border:1px solid var(--edge-0);color:var(--i2);font-family:var(--font-mono,monospace);">{{ prod|truncatechars:35 }}</span>
+                    {% endfor %}
+                    {% if rd.products|length > 12 %}<span style="padding:.15rem .45rem;font-size:.68rem;color:var(--i3);">+{{ rd.products|length|add:"-12" }} more</span>{% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        {# ── Comparison vs Previous Import ── #}
+        {% if rd.has_comparison %}
+        <div style="background:var(--bg-2);border:1px solid var(--edge-0);border-radius:10px;padding:.85rem 1rem;margin-bottom:1rem;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem;">
+                <div style="font-size:.58rem;font-weight:600;text-transform:uppercase;color:var(--i3);display:flex;align-items:center;gap:.35rem;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--i3)" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+                    vs Previous Import
+                </div>
+                <span style="font-size:.62rem;color:var(--i3);">{{ rd.comparison.prev_job_name|truncatechars:30 }}</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:.4rem;">
+                {% for m in rd.comparison.metrics %}
+                <div style="text-align:center;padding:.35rem .25rem;">
+                    <div style="font-size:.85rem;font-weight:700;font-family:var(--font-mono,monospace);{% if m.delta > 0 %}color:#2cb67d;{% elif m.delta < 0 %}color:#f43f5e;{% else %}color:var(--i2);{% endif %}">
+                        {% if m.delta > 0 %}+{% endif %}{% if m.fmt == 'currency' %}R{{ m.delta|floatformat:0 }}{% elif m.fmt == 'percent' %}{{ m.delta|floatformat:1 }}pp{% else %}{{ m.delta|floatformat:0 }}{% endif %}
+                    </div>
+                    {% if m.pct != None %}
+                    <div style="font-size:.55rem;{% if m.delta > 0 %}color:#2cb67d;{% elif m.delta < 0 %}color:#f43f5e;{% else %}color:var(--i3);{% endif %}">
+                        {% if m.delta > 0 %}&#9650;{% elif m.delta < 0 %}&#9660;{% else %}&#8212;{% endif %} {{ m.pct|floatformat:1 }}%
+                    </div>
+                    {% endif %}
+                    <div style="font-size:.48rem;font-weight:600;text-transform:uppercase;color:var(--i3);margin-top:.1rem;">{{ m.label }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {# Action buttons #}
+        <div style="display:flex;gap:.5rem;justify-content:flex-end;">
+            <button onclick="openDetailsModal('{{ rd.job.pk|escapejs }}')" style="padding:.5rem 1rem;border-radius:8px;font-size:.78rem;font-weight:500;color:var(--i2);background:var(--bg-3,#e8e7e2);border:1px solid var(--edge-0);cursor:pointer;transition:all .15s;font-family:inherit;" onmouseover="this.style.borderColor='var(--edge-1)'" onmouseout="this.style.borderColor='var(--edge-0)'">
+                View Details
+            </button>
+            <button onclick="openCommitModal('{{ rd.job.pk|escapejs }}')" style="padding:.5rem 1.2rem;border-radius:8px;font-size:.78rem;font-weight:600;color:#fff;background:var(--brand);border:none;cursor:pointer;transition:all .15s;" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">
+                Commit Data
+            </button>
+        </div>
+    </div>
+</div>
+
+{# ── Commit Confirmation Modal ── #}
+<div id="commitModal-{{ rd.job.pk }}" class="cm-overlay" style="display:none;">
+    <div class="cm-modal">
+        <div class="cm-header">
+            <div>
+                <div class="cm-title">Commit Import Data</div>
+                <div class="cm-sub">{{ rd.job.file_name }} — {{ rd.job.data_source.name }}</div>
+            </div>
+            <button onclick="closeCommitModal('{{ rd.job.pk }}')" class="cm-close">&times;</button>
+        </div>
+
+        <div class="cm-body">
+            {# Stats row #}
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-bottom:1.2rem;">
+                <div class="cm-stat">
+                    <div class="cm-stat-v">{{ rd.job.valid_rows|intcomma }}</div>
+                    <div class="cm-stat-l">Rows to commit</div>
+                </div>
+                <div class="cm-stat">
+                    <div class="cm-stat-v" style="color:var(--brand);">R{{ rd.job.total_revenue|floatformat:0|intcomma }}</div>
+                    <div class="cm-stat-l">Total Revenue</div>
+                </div>
+                <div class="cm-stat">
+                    <div class="cm-stat-v">{{ rd.locations|length }}</div>
+                    <div class="cm-stat-l">Locations</div>
+                </div>
+                <div class="cm-stat">
+                    <div class="cm-stat-v">{{ rd.products|length }}</div>
+                    <div class="cm-stat-l">Products</div>
+                </div>
+            </div>
+
+            {% if rd.job.error_rows > 0 %}
+            <div style="background:rgba(244,63,94,.06);border:1px solid rgba(244,63,94,.15);border-radius:8px;padding:.65rem .85rem;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <span style="font-size:.78rem;color:#f43f5e;font-weight:500;">{{ rd.job.error_rows }} row{{ rd.job.error_rows|pluralize }} with errors will be skipped.</span>
+            </div>
+            {% endif %}
+
+            {# Sample data preview #}
+            {% if rd.sample %}
+            <div style="margin-bottom:1rem;">
+                <div style="font-size:.62rem;font-weight:600;text-transform:uppercase;color:var(--i3);margin-bottom:.4rem;">Data Preview</div>
+                <div style="overflow-x:auto;border:1px solid var(--edge-0);border-radius:8px;">
+                    <table style="width:100%;border-collapse:collapse;font-size:.72rem;">
+                        <thead>
+                            <tr style="background:var(--bg-3,#e8e7e2);">
+                                <th style="padding:.45rem .6rem;text-align:left;font-size:.55rem;font-weight:600;text-transform:uppercase;color:var(--i3);white-space:nowrap;">Date</th>
+                                <th style="padding:.45rem .6rem;text-align:left;font-size:.55rem;font-weight:600;text-transform:uppercase;color:var(--i3);white-space:nowrap;">Location</th>
+                                <th style="padding:.45rem .6rem;text-align:left;font-size:.55rem;font-weight:600;text-transform:uppercase;color:var(--i3);white-space:nowrap;">Product</th>
+                                <th style="padding:.45rem .6rem;text-align:right;font-size:.55rem;font-weight:600;text-transform:uppercase;color:var(--i3);white-space:nowrap;">Qty</th>
+                                <th style="padding:.45rem .6rem;text-align:right;font-size:.55rem;font-weight:600;text-transform:uppercase;color:var(--i3);white-space:nowrap;">Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for r in rd.sample %}
+                            <tr style="border-top:1px solid rgba(0,0,0,.04);">
+                                <td style="padding:.35rem .6rem;color:var(--i2);white-space:nowrap;">{{ r.data.transaction_date }}</td>
+                                <td style="padding:.35rem .6rem;color:var(--i1);">{{ r.data.location_name }}</td>
+                                <td style="padding:.35rem .6rem;color:var(--i1);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ r.data.product_raw }}</td>
+                                <td style="padding:.35rem .6rem;text-align:right;font-family:var(--font-mono,monospace);">{{ r.data.quantity }}</td>
+                                <td style="padding:.35rem .6rem;text-align:right;font-family:var(--font-mono,monospace);">R{{ r.data.revenue }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if rd.job.valid_rows > 10 %}
+                <div style="font-size:.65rem;color:var(--i3);margin-top:.3rem;">Showing 10 of {{ rd.job.valid_rows|intcomma }} rows</div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {# Mapping Readiness #}
+            <div style="margin-bottom:1rem;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.45rem;">
+                    <div style="font-size:.62rem;font-weight:600;text-transform:uppercase;color:var(--i3);">Mapping Readiness</div>
+                    {% if rd.all_mapped %}
+                    <span style="font-size:.65rem;font-weight:600;color:var(--accent);background:rgba(44,182,125,.08);padding:.15rem .5rem;border-radius:5px;">All mapped — ready to go</span>
+                    {% else %}
+                    <span style="font-size:.65rem;font-weight:600;color:var(--brand);background:rgba(255,107,53,.08);padding:.15rem .5rem;border-radius:5px;">{{ rd.new_products|length }} new product{{ rd.new_products|length|pluralize }} · {{ rd.new_locations|length }} new location{{ rd.new_locations|length|pluralize }}</span>
+                    {% endif %}
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:.85rem;">
+                    {# Products column #}
+                    <div>
+                        <div style="font-size:.58rem;font-weight:600;text-transform:uppercase;color:var(--i4);margin-bottom:.3rem;">Products ({{ rd.existing_products|length }} mapped · {{ rd.new_products|length }} new)</div>
+                        {% for p in rd.existing_products %}
+                        <div style="display:flex;align-items:center;gap:.3rem;padding:.15rem 0;font-size:.72rem;">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+                            <span style="color:var(--i2);">{{ p }}</span>
+                        </div>
+                        {% endfor %}
+                        {% for p in rd.new_products %}
+                        <div style="display:flex;align-items:center;gap:.3rem;padding:.15rem 0;font-size:.72rem;">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+                            <span style="color:var(--brand);font-weight:600;">{{ p }}</span>
+                            <span style="font-size:.55rem;color:var(--i3);background:var(--bg-3);padding:.05rem .3rem;border-radius:3px;font-weight:600;">NEW</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {# Locations column #}
+                    <div>
+                        <div style="font-size:.58rem;font-weight:600;text-transform:uppercase;color:var(--i4);margin-bottom:.3rem;">Locations ({{ rd.existing_locations|length }} mapped · {{ rd.new_locations|length }} new)</div>
+                        {% for l in rd.existing_locations %}
+                        <div style="display:flex;align-items:center;gap:.3rem;padding:.15rem 0;font-size:.72rem;">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+                            <span style="color:var(--i2);">{{ l }}</span>
+                        </div>
+                        {% endfor %}
+                        {% for l in rd.new_locations %}
+                        <div style="display:flex;align-items:center;gap:.3rem;padding:.15rem 0;font-size:.72rem;">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+                            <span style="color:var(--brand);font-weight:600;">{{ l }}</span>
+                            <span style="font-size:.55rem;color:var(--i3);background:var(--bg-3);padding:.05rem .3rem;border-radius:3px;font-weight:600;">NEW</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="cm-footer">
+            <button type="button" class="cm-btn cm-btn-danger" onclick="openRemoveModal('{{ rd.job.pk }}')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14H7L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                Remove
+            </button>
+            <div style="display:flex;gap:.5rem;">
+                <button onclick="closeCommitModal('{{ rd.job.pk }}')" class="cm-btn cm-btn-secondary">Cancel</button>
+                <form method="post" action="{% url 'pipeline:commit_import' rd.job.pk %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="cm-btn cm-btn-primary">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        Commit {{ rd.job.valid_rows|intcomma }} Rows
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{# ── Details Modal ── #}
+<div id="detailsModal-{{ rd.job.pk }}" class="cm-overlay" style="display:none;">
+    <div class="cm-modal" style="width:880px;">
+        <div class="cm-header">
+            <div>
+                <div class="cm-title">Import Details</div>
+                <div class="cm-sub">{{ rd.job.file_name }} — {{ rd.job.data_source.name }} — Uploaded {{ rd.job.created_at|date:"Y-m-d H:i" }}</div>
+            </div>
+            <button onclick="closeDetailsModal('{{ rd.job.pk }}')" class="cm-close">&times;</button>
+        </div>
+
+        <div class="cm-body">
+            {# Stats row #}
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;margin-bottom:1.2rem;">
+                <div class="cm-stat">
+                    <div class="cm-stat-v">{{ rd.job.total_rows|intcomma }}</div>
+                    <div class="cm-stat-l">Total Rows</div>
+                </div>
+                <div class="cm-stat">
+                    <div class="cm-stat-v" style="color:var(--accent,#2cb67d);">{{ rd.job.valid_rows|intcomma }}</div>
+                    <div class="cm-stat-l">Valid</div>
+                </div>
+                <div class="cm-stat">
+                    <div class="cm-stat-v" {% if rd.job.error_rows %}style="color:#f43f5e;"{% endif %}>{{ rd.job.error_rows }}</div>
+                    <div class="cm-stat-l">Errors</div>
+                </div>
+                <div class="cm-stat">
+                    <div class="cm-stat-v">{{ rd.job.quality_score|floatformat:0 }}%</div>
+                    <div class="cm-stat-l">Quality</div>
+                </div>
+                <div class="cm-stat">
+                    <div class="cm-stat-v" style="color:var(--brand);">R{{ rd.job.total_revenue|floatformat:0|intcomma }}</div>
+                    <div class="cm-stat-l">Revenue</div>
+                </div>
+            </div>
+
+            {# Error rows section #}
+            {% if rd.error_sample %}
+            <div style="margin-bottom:1.2rem;">
+                <div style="font-size:.62rem;font-weight:600;text-transform:uppercase;color:#f43f5e;margin-bottom:.4rem;">
+                    Error Rows ({{ rd.job.error_rows }})
+                </div>
+                <div style="overflow-x:auto;border:1px solid rgba(244,63,94,.15);border-radius:8px;">
+                    <table style="width:100%;border-collapse:collapse;font-size:.72rem;">
+                        <thead>
+                            <tr style="background:rgba(244,63,94,.06);">
+                                <th style="padding:.45rem .6rem;text-align:left;font-size:.55rem;font-weight:600;text-transform:uppercase;color:#f43f5e;white-space:nowrap;">Row</th>
+                                <th style="padding:.45rem .6rem;text-align:left;font-size:.55rem;font-weight:600;text-transform:uppercase;color:#f43f5e;white-space:nowrap;">Errors</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for err in rd.error_sample %}
+                            <tr style="border-top:1px solid rgba(244,63,94,.08);">
+                                <td style="padding:.35rem .6rem;color:var(--i2);font-family:var(--font-mono,monospace);">#{{ err.row_number }}</td>
+                                <td style="padding:.35rem .6rem;color:#f43f5e;font-size:.7rem;">
+                                    {% for e in err.validation_errors %}{{ e }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if rd.job.error_rows > 5 %}
+                <div style="font-size:.65rem;color:var(--i3);margin-top:.3rem;display:flex;align-items:center;gap:.5rem;">
+                    Showing 5 of {{ rd.job.error_rows }} errors
+                    <a href="{% url 'ingestion:download_errors' rd.job.pk %}" style="color:var(--brand);text-decoration:none;font-weight:600;">Download CSV</a>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {# Sample data preview #}
+            {% if rd.sample %}
+            <div style="margin-bottom:1.2rem;">
+                <div style="font-size:.62rem;font-weight:600;text-transform:uppercase;color:var(--i3);margin-bottom:.4rem;">Data Preview</div>
+                <div style="overflow-x:auto;border:1px solid var(--edge-0);border-radius:8px;">
+                    <table style="width:100%;border-collapse:collapse;font-size:.72rem;">
+                        <thead>
+                            <tr style="background:var(--bg-3,#e8e7e2);">
+                                <th style="padding:.45rem .6rem;text-align:center;font-size:.55rem;font-weight:600;text-transform:uppercase;color:var(--i3);white-space:nowrap;">Row</th>
+                                <th style="padding:.45rem .6rem;text-align:left;font-size:.55rem;font-weight:600;text-transform:uppercase;color:var(--i3);white-space:nowrap;">Date</th>
+                                <th style="padding:.45rem .6rem;text-align:left;font-size:.55rem;font-weight:600;text-transform:uppercase;color:var(--i3);white-space:nowrap;">Location</th>
+                                <th style="padding:.45rem .6rem;text-align:left;font-size:.55rem;font-weight:600;text-transform:uppercase;color:var(--i3);white-space:nowrap;">Product</th>
+                                <th style="padding:.45rem .6rem;text-align:right;font-size:.55rem;font-weight:600;text-transform:uppercase;color:var(--i3);white-space:nowrap;">Qty</th>
+                                <th style="padding:.45rem .6rem;text-align:right;font-size:.55rem;font-weight:600;text-transform:uppercase;color:var(--i3);white-space:nowrap;">Revenue</th>
+                                <th style="padding:.45rem .6rem;text-align:right;font-size:.55rem;font-weight:600;text-transform:uppercase;color:var(--i3);white-space:nowrap;">Cost</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for r in rd.sample %}
+                            <tr style="border-top:1px solid rgba(0,0,0,.04);">
+                                <td style="padding:.35rem .6rem;text-align:center;color:var(--i3);font-size:.65rem;font-family:var(--font-mono,monospace);">{{ r.row_number }}</td>
+                                <td style="padding:.35rem .6rem;color:var(--i2);white-space:nowrap;">{{ r.data.transaction_date }}</td>
+                                <td style="padding:.35rem .6rem;color:var(--i1);">{{ r.data.location_name }}</td>
+                                <td style="padding:.35rem .6rem;color:var(--i1);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ r.data.product_raw }}</td>
+                                <td style="padding:.35rem .6rem;text-align:right;font-family:var(--font-mono,monospace);">{{ r.data.quantity }}</td>
+                                <td style="padding:.35rem .6rem;text-align:right;font-family:var(--font-mono,monospace);">R{{ r.data.revenue }}</td>
+                                <td style="padding:.35rem .6rem;text-align:right;font-family:var(--font-mono,monospace);color:var(--i3);">{% if r.data.cost_price %}R{{ r.data.cost_price }}{% else %}&mdash;{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if rd.job.valid_rows > 20 %}
+                <div style="font-size:.65rem;color:var(--i3);margin-top:.3rem;">Showing 20 of {{ rd.job.valid_rows|intcomma }} valid rows</div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {# Locations and Products side by side #}
+            <div style="display:flex;gap:1.5rem;flex-wrap:wrap;margin-bottom:1.2rem;">
+                {% if rd.locations %}
+                <div style="flex:1;min-width:200px;">
+                    <div style="font-size:.62rem;font-weight:600;text-transform:uppercase;color:var(--i3);margin-bottom:.35rem;">{{ rd.locations|length }} Location{{ rd.locations|length|pluralize }}</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:.25rem;">
+                        {% for loc in rd.locations %}
+                        <span style="padding:.15rem .5rem;border-radius:5px;font-size:.68rem;background:var(--bg-2);border:1px solid var(--edge-0);">{{ loc }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                {% if rd.products %}
+                <div style="flex:1;min-width:200px;">
+                    <div style="font-size:.62rem;font-weight:600;text-transform:uppercase;color:var(--i3);margin-bottom:.35rem;">{{ rd.products|length }} Product{{ rd.products|length|pluralize }}</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:.25rem;">
+                        {% for prod in rd.products %}
+                        <span style="padding:.15rem .5rem;border-radius:5px;font-size:.68rem;background:var(--bg-3,#e8e7e2);border:1px solid var(--edge-0);color:var(--i2);font-family:var(--font-mono,monospace);">{{ prod|truncatechars:40 }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            {# ── Comparison vs Previous Import ── #}
+            {% if rd.has_comparison %}
+            <div style="border-top:1px solid var(--edge-0);padding-top:1.2rem;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem;">
+                    <div style="font-size:.62rem;font-weight:600;text-transform:uppercase;color:var(--i3);display:flex;align-items:center;gap:.35rem;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+                        Comparison vs Previous Import
+                    </div>
+                    <span style="font-size:.62rem;color:var(--i3);background:var(--bg-2);padding:.2rem .55rem;border-radius:5px;border:1px solid var(--edge-0);">{{ rd.comparison.prev_job_name|truncatechars:35 }}</span>
+                </div>
+
+                {# Metric deltas grid #}
+                <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:.4rem;margin-bottom:1rem;">
+                    {% for m in rd.comparison.metrics %}
+                    <div style="background:var(--bg-2);border:1px solid var(--edge-0);border-radius:8px;padding:.5rem .35rem;text-align:center;">
+                        <div style="font-size:.88rem;font-weight:700;font-family:var(--font-mono,monospace);{% if m.delta > 0 %}color:#2cb67d;{% elif m.delta < 0 %}color:#f43f5e;{% else %}color:var(--i2);{% endif %}">
+                            {% if m.delta > 0 %}+{% endif %}{% if m.fmt == 'currency' %}R{{ m.delta|floatformat:0 }}{% elif m.fmt == 'percent' %}{{ m.delta|floatformat:1 }}pp{% else %}{{ m.delta|floatformat:0 }}{% endif %}
+                        </div>
+                        {% if m.pct != None %}
+                        <div style="font-size:.55rem;margin-top:.1rem;{% if m.delta > 0 %}color:#2cb67d;{% elif m.delta < 0 %}color:#f43f5e;{% else %}color:var(--i3);{% endif %}">
+                            {% if m.delta > 0 %}&#9650;{% elif m.delta < 0 %}&#9660;{% else %}&#8212;{% endif %} {{ m.pct|floatformat:1 }}%
+                        </div>
+                        {% endif %}
+                        <div style="font-size:.48rem;font-weight:600;text-transform:uppercase;color:var(--i3);margin-top:.15rem;">{{ m.label }}</div>
+                        <div style="font-size:.48rem;color:var(--i3);margin-top:.05rem;font-family:var(--font-mono,monospace);">
+                            {% if m.fmt == 'currency' %}R{{ m.previous|floatformat:0 }}{% elif m.fmt == 'percent' %}{{ m.previous|floatformat:0 }}%{% else %}{{ m.previous|floatformat:0 }}{% endif %}
+                            &rarr;
+                            {% if m.fmt == 'currency' %}R{{ m.current|floatformat:0 }}{% elif m.fmt == 'percent' %}{{ m.current|floatformat:0 }}%{% else %}{{ m.current|floatformat:0 }}{% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                {# By-location comparison table #}
+                {% if rd.comparison.locations %}
+                <div style="font-size:.62rem;font-weight:600;text-transform:uppercase;color:var(--i3);margin-bottom:.4rem;">Revenue by Location</div>
+                <div style="overflow-x:auto;border:1px solid var(--edge-0);border-radius:8px;">
+                    <table style="width:100%;border-collapse:collapse;font-size:.72rem;">
+                        <thead>
+                            <tr style="background:var(--bg-3,#e8e7e2);">
+                                <th style="padding:.45rem .6rem;text-align:left;font-size:.55rem;font-weight:600;text-transform:uppercase;color:var(--i3);">Location</th>
+                                <th style="padding:.45rem .6rem;text-align:right;font-size:.55rem;font-weight:600;text-transform:uppercase;color:var(--i3);">Previous</th>
+                                <th style="padding:.45rem .6rem;text-align:right;font-size:.55rem;font-weight:600;text-transform:uppercase;color:var(--i3);">Current</th>
+                                <th style="padding:.45rem .6rem;text-align:right;font-size:.55rem;font-weight:600;text-transform:uppercase;color:var(--i3);">Change</th>
+                                <th style="padding:.45rem .6rem;text-align:center;font-size:.55rem;font-weight:600;text-transform:uppercase;color:var(--i3);">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for lc in rd.comparison.locations %}
+                            <tr style="border-top:1px solid rgba(0,0,0,.04);">
+                                <td style="padding:.4rem .6rem;color:var(--i1);font-weight:500;">{{ lc.name }}</td>
+                                <td style="padding:.4rem .6rem;text-align:right;font-family:var(--font-mono,monospace);color:var(--i2);">
+                                    {% if lc.previous_rev %}R{{ lc.previous_rev|floatformat:0 }}{% else %}&mdash;{% endif %}
+                                </td>
+                                <td style="padding:.4rem .6rem;text-align:right;font-family:var(--font-mono,monospace);color:var(--i1);">
+                                    {% if lc.current_rev %}R{{ lc.current_rev|floatformat:0 }}{% else %}&mdash;{% endif %}
+                                </td>
+                                <td style="padding:.4rem .6rem;text-align:right;font-family:var(--font-mono,monospace);font-weight:600;{% if lc.delta_rev > 0 %}color:#2cb67d;{% elif lc.delta_rev < 0 %}color:#f43f5e;{% else %}color:var(--i3);{% endif %}">
+                                    {% if lc.delta_rev > 0 %}+{% endif %}R{{ lc.delta_rev|floatformat:0 }}
+                                    {% if lc.pct_rev != None %}<span style="font-size:.6rem;font-weight:400;"> ({{ lc.pct_rev|floatformat:1 }}%)</span>{% endif %}
+                                </td>
+                                <td style="padding:.4rem .6rem;text-align:center;">
+                                    {% if lc.status == 'new' %}
+                                    <span style="padding:.1rem .4rem;border-radius:4px;font-size:.6rem;font-weight:600;background:rgba(44,182,125,.1);color:#2cb67d;border:1px solid rgba(44,182,125,.2);">NEW</span>
+                                    {% elif lc.status == 'dropped' %}
+                                    <span style="padding:.1rem .4rem;border-radius:4px;font-size:.6rem;font-weight:600;background:rgba(244,63,94,.1);color:#f43f5e;border:1px solid rgba(244,63,94,.2);">DROPPED</span>
+                                    {% elif lc.status == 'up' %}
+                                    <span style="color:#2cb67d;font-size:.75rem;">&#9650;</span>
+                                    {% elif lc.status == 'down' %}
+                                    <span style="color:#f43f5e;font-size:.75rem;">&#9660;</span>
+                                    {% else %}
+                                    <span style="color:var(--i3);font-size:.7rem;">&#8212;</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+            </div>
+            {% else %}
+            <div style="border-top:1px solid var(--edge-0);padding-top:1rem;">
+                <div style="text-align:center;padding:.8rem;color:var(--i3);font-size:.75rem;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--i3)" stroke-width="2" style="vertical-align:middle;margin-right:.3rem;"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+                    No previous import to compare against &mdash; this is the first import for this source.
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="cm-footer">
+            <div style="font-size:.68rem;color:var(--i3);">
+                {% if rd.job.uploaded_by %}Uploaded by {{ rd.job.uploaded_by.get_full_name|default:rd.job.uploaded_by.email }}{% endif %}
+            </div>
+            <button onclick="closeDetailsModal('{{ rd.job.pk }}')" class="cm-btn cm-btn-secondary">Close</button>
+        </div>
+    </div>
+</div>
+{# ── Remove Confirmation Modal ── #}
+<div id="removeModal-{{ rd.job.pk }}" class="cm-overlay" style="display:none;">
+    <div class="cm-modal" style="width:420px;">
+        <div class="cm-header" style="border-bottom-color:rgba(244,63,94,.15);">
+            <div style="display:flex;align-items:center;gap:.6rem;">
+                <div style="width:38px;height:38px;border-radius:10px;background:rgba(244,63,94,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14H7L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                </div>
+                <div>
+                    <div class="cm-title" style="color:#f43f5e;">Remove Import Data</div>
+                    <div class="cm-sub">This action cannot be undone</div>
+                </div>
+            </div>
+            <button onclick="closeRemoveModal('{{ rd.job.pk }}')" class="cm-close">&times;</button>
+        </div>
+        <div class="cm-body" style="padding:1.2rem 1.3rem;">
+            <p style="font-size:.82rem;color:var(--i1);line-height:1.6;margin:0 0 1rem;">
+                You are about to permanently remove <strong>{{ rd.job.file_name }}</strong> and all
+                <strong>{{ rd.job.total_rows|intcomma }}</strong> parsed records. This will:
+            </p>
+            <div style="display:flex;flex-direction:column;gap:.45rem;margin-bottom:1rem;">
+                <div style="display:flex;align-items:center;gap:.5rem;font-size:.76rem;color:var(--i2);">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    Delete all {{ rd.job.valid_rows|intcomma }} valid records
+                </div>
+                <div style="display:flex;align-items:center;gap:.5rem;font-size:.76rem;color:var(--i2);">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    Discard R{{ rd.job.total_revenue|floatformat:0|intcomma }} in revenue data
+                </div>
+                <div style="display:flex;align-items:center;gap:.5rem;font-size:.76rem;color:var(--i2);">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    Mark this import as rejected
+                </div>
+            </div>
+            <div style="background:rgba(244,63,94,.05);border:1px solid rgba(244,63,94,.12);border-radius:8px;padding:.6rem .8rem;">
+                <div style="font-size:.7rem;color:#f43f5e;font-weight:500;">You will need to re-upload the file to recover this data.</div>
+            </div>
+        </div>
+        <div class="cm-footer" style="border-top-color:rgba(244,63,94,.12);">
+            <button onclick="closeRemoveModal('{{ rd.job.pk }}')" class="cm-btn cm-btn-secondary">Cancel</button>
+            <form method="post" action="{% url 'ingestion:import_action' rd.job.pk 'reject' %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="cm-btn" style="background:#f43f5e;color:#fff;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14H7L5 6"/></svg>
+                    Yes, Remove Data
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{# ── Column Mapping Config ── #}
+<div class="cd" style="margin-bottom:.85rem;" id="colMapSection">
+    <div class="cd-h">
+        <div>
+            <div class="cd-t">Column Mapping</div>
+            <div class="cd-s">How file columns map to standard fields (Date, Product, Qty, Revenue, etc.)</div>
+        </div>
+        <button class="btn-v2 btn-xs" onclick="openEditColumnMap()" title="Edit column mapping">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Edit Mapping
+        </button>
+    </div>
+    <div id="colMapDisplay" style="padding:.65rem 1.15rem;">
+        {% if col_map_display %}
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.35rem;">
+            {% for m in col_map_display %}
+            <div style="display:flex;align-items:center;gap:.35rem;padding:.25rem .45rem;background:var(--bg-2);border-radius:var(--r1);font-size:.68rem;">
+                <span style="font-weight:600;color:var(--i2);min-width:80px;">{{ m.label }}{% if m.required %} *{% endif %}</span>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="var(--i4)" stroke-width="2"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+                <span style="color:var(--brand);font-weight:500;">{{ m.source }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="font-size:.72rem;color:var(--i4);font-style:italic;">No column mapping configured — columns will be auto-detected on upload.</div>
+        {% endif %}
+    </div>
+</div>
+
+{# ── Upload Zone ── #}
+<div class="cd" style="margin-bottom:.85rem;">
+    <div class="cd-h">
+        <div class="cd-t">Upload New File</div>
+    </div>
+    <form id="uploadForm" method="post" action="{% url 'ingestion:upload_file' source.pk %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div id="dropZone" onclick="document.getElementById('fileInput').click()"
+             style="border:2px dashed var(--e1);border-radius:var(--r2);padding:2.5rem 1.5rem;text-align:center;cursor:pointer;transition:all .15s;margin:1rem 1.15rem;">
+            <div style="margin-bottom:.5rem;opacity:.5;">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+            </div>
+            <div style="font-weight:600;font-size:.88rem;">Drop file here or click to browse</div>
+            <div style="color:var(--i3);font-size:.72rem;margin-top:.25rem;">CSV, Excel (.xlsx, .xls), TSV &middot; No size limit</div>
+            <input type="file" id="fileInput" name="file" accept=".csv,.xlsx,.xls,.tsv" style="display:none;">
+        </div>
+    </form>
+    <div id="uploadProgress" style="display:none;padding:0 1.15rem 1rem;">
+        <div class="prog-bar" style="margin-bottom:.35rem;">
+            <div class="prog-fill" id="progressBar" style="width:0%;background:var(--brand);"></div>
+        </div>
+        <div id="uploadStatus" style="font-size:.78rem;color:var(--i2);">Uploading...</div>
+    </div>
+</div>
+
+{# ── Monthly Revenue Chart ── #}
+{% if monthly %}
+<div class="cd" style="margin-bottom:.85rem;">
+    <div class="cd-h">
+        <div class="cd-t">Monthly Revenue</div>
+    </div>
+    <div class="mini-chart-v2" style="padding:.85rem 1.15rem 1.5rem;">
+        {% for m in monthly %}
+        {% if m.total_rev %}
+        <div class="mini-bar-v2" style="height:{{ m.pct|default:50 }}%;background:var(--brand);opacity:.65;"
+             title="{{ m.month }}: R{{ m.total_rev|floatformat:0 }}">
+            <div class="mini-bar-v2-val">R{{ m.total_rev|floatformat:0 }}</div>
+            <div class="mini-bar-v2-lbl">{{ m.month|truncatechars:7 }}</div>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{# ── Quality Trend Sparkline ── #}
+{% if quality_trend|length > 1 %}
+<div class="cd" style="margin-bottom:.85rem;">
+    <div class="cd-h">
+        <div class="cd-t">Quality Trend</div>
+        <span style="font-size:.68rem;color:var(--i3);">Last {{ quality_trend|length }} imports</span>
+    </div>
+    <div style="padding:.85rem 1.15rem;">
+        <svg id="qualitySparkline" viewBox="0 0 400 80" style="width:100%;height:80px;" preserveAspectRatio="none">
+            <defs>
+                <linearGradient id="qualGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="var(--accent)" stop-opacity=".25"/>
+                    <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+                </linearGradient>
+            </defs>
+            {# Zone backgrounds #}
+            <rect x="0" y="0" width="400" height="8" fill="rgba(244,63,94,.06)"/>
+            <rect x="0" y="8" width="400" height="16" fill="rgba(245,158,11,.06)"/>
+            <rect x="0" y="24" width="400" height="56" fill="rgba(16,185,129,.04)"/>
+            {# Zone labels #}
+            <text x="394" y="6" fill="var(--danger)" font-size="5" text-anchor="end" opacity=".5">&lt;70%</text>
+            <text x="394" y="22" fill="var(--warning)" font-size="5" text-anchor="end" opacity=".5">70-90%</text>
+            <text x="394" y="78" fill="var(--accent)" font-size="5" text-anchor="end" opacity=".5">90%+</text>
+        </svg>
+    </div>
+</div>
+<script>
+(function() {
+    var data = {{ quality_trend_json|safe }};
+    if (!data || data.length < 2) return;
+    var svg = document.getElementById('qualitySparkline');
+    var w = 400, h = 80, n = data.length;
+    var step = w / Math.max(n - 1, 1);
+    var ns = 'http://www.w3.org/2000/svg';
+
+    var pts = data.map(function(d, i) {
+        return { x: i * step, y: h - (d.score / 100) * h };
+    });
+
+    var polyPts = pts.map(function(p) { return p.x + ',' + p.y; }).join(' ');
+
+    var area = document.createElementNS(ns, 'polygon');
+    area.setAttribute('points', '0,' + h + ' ' + polyPts + ' ' + pts[pts.length-1].x + ',' + h);
+    area.setAttribute('fill', 'url(#qualGrad)');
+    svg.appendChild(area);
+
+    var line = document.createElementNS(ns, 'polyline');
+    line.setAttribute('points', polyPts);
+    line.setAttribute('fill', 'none');
+    line.setAttribute('stroke', 'var(--accent)');
+    line.setAttribute('stroke-width', '2');
+    line.setAttribute('stroke-linejoin', 'round');
+    svg.appendChild(line);
+
+    pts.forEach(function(p, i) {
+        var color = data[i].score >= 90 ? 'var(--accent)' : data[i].score >= 70 ? 'var(--warning)' : 'var(--danger)';
+        var dot = document.createElementNS(ns, 'circle');
+        dot.setAttribute('cx', p.x);
+        dot.setAttribute('cy', p.y);
+        dot.setAttribute('r', '3');
+        dot.setAttribute('fill', color);
+        dot.setAttribute('stroke', 'var(--bg-1)');
+        dot.setAttribute('stroke-width', '1.5');
+
+        var title = document.createElementNS(ns, 'title');
+        title.textContent = data[i].date + ': ' + data[i].score.toFixed(1) + '%';
+        dot.appendChild(title);
+        svg.appendChild(dot);
+    });
+})();
+</script>
+{% endif %}
+
+{# ── File History ── #}
+<div class="cd">
+    <div class="cd-h">
+        <div class="cd-t">File History</div>
+        <div style="display:flex;align-items:center;gap:.75rem;">
+            <span style="font-size:.68rem;color:var(--i3);">{{ jobs|length }} file{{ jobs|length|pluralize }}</span>
+            <a href="{% url 'ingestion:import_history' source.pk %}" class="btn-v2 btn-xs" style="text-decoration:none;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                Timeline
+            </a>
+        </div>
+    </div>
+    {% if jobs %}
+    {% for job in jobs %}
+    <a href="{% url 'ingestion:import_review' job.pk %}" class="fi" style="text-decoration:none;color:inherit;">
+        <div class="modal-file-ic {% if '.csv' in job.file_name %}csv{% elif '.xls' in job.file_name %}xlsx{% elif '.pdf' in job.file_name %}pdf{% endif %}" style="width:32px;height:32px;border-radius:var(--r1);font-size:.6rem;font-weight:700;">
+            {% if '.csv' in job.file_name %}CSV{% elif '.xls' in job.file_name %}XLS{% elif '.pdf' in job.file_name %}PDF{% else %}FILE{% endif %}
+        </div>
+        <div style="flex:1;min-width:0;">
+            <div class="fi-tx"><strong>{{ job.file_name|default:"—" }}</strong></div>
+            <div class="fi-tm">
+                {{ job.created_at|date:"Y-m-d H:i" }} &middot;
+                {{ job.total_rows }} rows
+                {% if job.file_size %} &middot; {{ job.file_size|filesizeformat }}{% endif %}
+            </div>
+        </div>
+        <span class="st st-{% if job.status == 'published' or job.status == 'committed' %}ok{% elif job.status == 'failed' or job.status == 'duplicate' %}d{% elif job.status == 'review' %}w{% else %}i{% endif %}" style="margin-right:.35rem;">
+            <span class="sd"></span>{{ job.get_status_display }}
+        </span>
+        <form method="post" action="{% url 'ingestion:delete_import' job.pk %}" style="display:inline;"
+              onclick="event.stopPropagation();event.preventDefault();"
+              onsubmit="return confirm('Remove &quot;{{ job.file_name }}&quot; and all its data? This cannot be undone.')">
+            {% csrf_token %}
+            <button type="submit" class="btn-v2 btn-xs" style="color:var(--danger);border-color:var(--danger);padding:.2rem .4rem;" title="Remove file">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            </button>
+        </form>
+    </a>
+    {% endfor %}
+    {% else %}
+    <div style="padding:2.5rem;text-align:center;color:var(--i3);">
+        <div style="font-size:.85rem;font-weight:600;">No files imported yet</div>
+        <p style="font-size:.74rem;margin-top:.25rem;">Upload your first file above.</p>
+    </div>
+    {% endif %}
+</div>
+
+{# ── Commit Modal Styles ── #}
+<style>
+.cm-overlay {
+    position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);
+    z-index:1000;display:flex;align-items:center;justify-content:center;
+}
+.cm-modal {
+    background:var(--bg-1);border:1px solid var(--edge-0);border-radius:14px;
+    width:680px;max-width:92vw;max-height:85vh;display:flex;flex-direction:column;
+    box-shadow:0 20px 60px rgba(0,0,0,.4);
+}
+.cm-header {
+    padding:1.1rem 1.3rem;border-bottom:1px solid var(--edge-0);
+    display:flex;align-items:center;justify-content:space-between;
+}
+.cm-title { font-size:1.05rem;font-weight:700; }
+.cm-sub { font-size:.72rem;color:var(--i3);margin-top:.15rem; }
+.cm-close {
+    width:32px;height:32px;border-radius:8px;border:none;background:var(--bg-3,#e8e7e2);
+    color:var(--i2);font-size:1.2rem;cursor:pointer;display:flex;align-items:center;
+    justify-content:center;transition:all .15s;
+}
+.cm-close:hover { background:var(--bg-4);color:var(--i0); }
+.cm-body { padding:1.2rem 1.3rem;overflow-y:auto;flex:1; }
+.cm-footer {
+    padding:.85rem 1.3rem;border-top:1px solid var(--edge-0);
+    display:flex;align-items:center;justify-content:space-between;
+}
+.cm-stat {
+    background:var(--bg-2);border:1px solid var(--edge-0);border-radius:8px;
+    padding:.55rem;text-align:center;
+}
+.cm-stat-v { font-size:1rem;font-weight:700;font-family:var(--font-mono,monospace); }
+.cm-stat-l { font-size:.45rem;font-weight:600;text-transform:uppercase;color:var(--i3);margin-top:.1rem; }
+.cm-btn {
+    display:inline-flex;align-items:center;gap:5px;padding:.5rem 1rem;border-radius:8px;
+    font-size:.78rem;font-weight:600;border:none;cursor:pointer;transition:all .15s;
+    text-decoration:none;font-family:inherit;
+}
+.cm-btn-primary { background:var(--brand);color:#fff; }
+.cm-btn-primary:hover { opacity:.85; }
+.cm-btn-secondary { background:var(--bg-3,#e8e7e2);color:var(--i1);border:1px solid var(--edge-0); }
+.cm-btn-secondary:hover { background:var(--bg-4); }
+.cm-btn-danger { background:rgba(244,63,94,.1);color:#f43f5e;border:1px solid rgba(244,63,94,.15); }
+.cm-btn-danger:hover { background:rgba(244,63,94,.2); }
+</style>
+
+{# ── Column Mapping Modal ── #}
+<div class="modal-bg" id="colMapModal" onclick="if(event.target===this)closeColMapModal()" style="z-index:200;">
+    <div class="modal-box-v2" style="width:min(820px,96vw);max-height:90vh;display:flex;flex-direction:column;">
+        <div class="modal-hd">
+            <div>
+                <h2>Map Columns</h2>
+                <div class="modal-hd-sub" id="colMapFileName"></div>
+            </div>
+            <button class="modal-close-v2" onclick="closeColMapModal()">&#10005;</button>
+        </div>
+        <div class="modal-body-v2" style="overflow-y:auto;flex:1;">
+            <div id="cmErrors" style="display:none;padding:.55rem .75rem;border-radius:var(--r1);background:var(--danger-soft);color:var(--danger);font-size:.76rem;font-weight:600;margin-bottom:.75rem;"></div>
+
+            {# Preview Table #}
+            <div style="margin-bottom:.85rem;">
+                <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--i3);margin-bottom:.35rem;">File Preview</div>
+                <div style="overflow-x:auto;border:1px solid var(--e0);border-radius:var(--r1);">
+                    <table id="cmPreviewTable" style="width:100%;border-collapse:collapse;font-size:.68rem;">
+                        <thead id="cmPreviewHead"></thead>
+                        <tbody id="cmPreviewBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            {# Mapping Grid #}
+            <div style="margin-bottom:.85rem;">
+                <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--i3);margin-bottom:.35rem;">Column Mapping</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:.45rem;" id="cmMappingGrid"></div>
+            </div>
+
+            {# Advanced Config (collapsible) #}
+            <details style="margin-bottom:.5rem;">
+                <summary style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--i3);cursor:pointer;margin-bottom:.35rem;">Advanced Settings</summary>
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin-top:.45rem;">
+                    <div class="sf-fld">
+                        <label style="font-size:.66rem;">Skip Rows</label>
+                        <input type="number" id="cmSkipRows" value="0" min="0" style="width:100%;padding:.3rem .5rem;border:1px solid var(--e0);border-radius:var(--r1);font-size:.72rem;">
+                        <div style="font-size:.56rem;color:var(--i4);margin-top:.15rem;">Rows before header</div>
+                    </div>
+                    <div class="sf-fld">
+                        <label style="font-size:.66rem;">Date Format</label>
+                        <input type="text" id="cmDateFormat" placeholder="Auto-detect" style="width:100%;padding:.3rem .5rem;border:1px solid var(--e0);border-radius:var(--r1);font-size:.72rem;">
+                        <div style="font-size:.56rem;color:var(--i4);margin-top:.15rem;">e.g. %d/%m/%Y</div>
+                    </div>
+                    <div class="sf-fld" id="cmSheetGroup">
+                        <label style="font-size:.66rem;">Sheet Name</label>
+                        <input type="text" id="cmSheetName" placeholder="First sheet" style="width:100%;padding:.3rem .5rem;border:1px solid var(--e0);border-radius:var(--r1);font-size:.72rem;">
+                        <div style="font-size:.56rem;color:var(--i4);margin-top:.15rem;">Excel only</div>
+                    </div>
+                    <div class="sf-fld">
+                        <label style="font-size:.66rem;">Encoding</label>
+                        <select id="cmEncoding" style="width:100%;padding:.3rem .5rem;border:1px solid var(--e0);border-radius:var(--r1);font-size:.72rem;">
+                            <option value="utf-8-sig">UTF-8 (BOM)</option>
+                            <option value="utf-8">UTF-8</option>
+                            <option value="latin-1">Latin-1</option>
+                            <option value="cp1252">Windows-1252</option>
+                        </select>
+                    </div>
+                </div>
+            </details>
+        </div>
+        <div style="display:flex;gap:.5rem;justify-content:space-between;align-items:center;padding:.85rem 1.5rem;border-top:1px solid var(--e0);">
+            <div id="cmMapStatus" style="font-size:.68rem;color:var(--i3);"></div>
+            <div style="display:flex;gap:.5rem;">
+                <button type="button" class="btn-v2" onclick="closeColMapModal()">Cancel</button>
+                <button type="button" class="btn-v2 btn-ok" id="cmSaveOnlyBtn" onclick="saveColumnMapOnly()" style="display:none;">Save Mapping</button>
+                <button type="button" class="btn-v2 btn-p" id="cmSaveUploadBtn" onclick="saveAndUpload()">Save &amp; Upload</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    #cmPreviewTable th {
+        background: var(--bg-2); padding: .35rem .5rem; font-size: .6rem;
+        font-weight: 700; text-transform: uppercase; letter-spacing: .02em;
+        color: var(--i2); white-space: nowrap; border-bottom: 1px solid var(--e0);
+        transition: background .15s;
+    }
+    #cmPreviewTable td {
+        padding: .3rem .5rem; border-bottom: 1px solid var(--e0);
+        white-space: nowrap; color: var(--i2); max-width: 180px;
+        overflow: hidden; text-overflow: ellipsis;
+    }
+    #cmPreviewTable th.cm-col-mapped { background: var(--brand-soft); color: var(--brand); }
+    #cmPreviewTable td.cm-col-mapped { background: var(--brand-soft); }
+
+    .cm-field-row {
+        display: flex; align-items: center; gap: .4rem;
+        padding: .35rem .55rem; border: 1px solid var(--e0);
+        border-radius: var(--r1); background: var(--bg-1);
+        transition: border-color .15s;
+    }
+    .cm-field-row.cm-required { border-left: 3px solid var(--brand); }
+    .cm-field-row.cm-unmapped.cm-required { border-color: var(--danger); background: var(--danger-soft); }
+    .cm-field-row.cm-mapped { border-color: var(--accent); }
+    .cm-field-label {
+        font-size: .72rem; font-weight: 600; color: var(--i1);
+        min-width: 100px; white-space: nowrap;
+    }
+    .cm-field-label .cm-req { color: var(--brand); font-weight: 700; }
+    .cm-field-select {
+        flex: 1; padding: .3rem .4rem; border: 1px solid var(--e0);
+        border-radius: var(--r1); font-size: .72rem; background: var(--bg-0);
+        color: var(--i0);
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    /* ── Commit modal ── */
+    window.openCommitModal = function(jobId) {
+        var m = document.getElementById('commitModal-' + jobId);
+        if (m) { m.style.display = 'flex'; }
+    };
+    window.closeCommitModal = function(jobId) {
+        var m = document.getElementById('commitModal-' + jobId);
+        if (m) { m.style.display = 'none'; }
+    };
+    window.openDetailsModal = function(jobId) {
+        var m = document.getElementById('detailsModal-' + jobId);
+        if (m) { m.style.display = 'flex'; }
+    };
+    window.closeDetailsModal = function(jobId) {
+        var m = document.getElementById('detailsModal-' + jobId);
+        if (m) { m.style.display = 'none'; }
+    };
+    window.openRemoveModal = function(jobId) {
+        var m = document.getElementById('removeModal-' + jobId);
+        if (m) { m.style.display = 'flex'; }
+    };
+    window.closeRemoveModal = function(jobId) {
+        var m = document.getElementById('removeModal-' + jobId);
+        if (m) { m.style.display = 'none'; }
+    };
+    // Close on overlay click
+    document.querySelectorAll('.cm-overlay').forEach(function(el) {
+        el.addEventListener('click', function(e) {
+            if (e.target === el) el.style.display = 'none';
+        });
+    });
+    // Close on Escape
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.cm-overlay').forEach(function(el) {
+                el.style.display = 'none';
+            });
+        }
+    });
+
+    /* ── File upload ── */
+    var dropZone = document.getElementById('dropZone');
+    var fileInput = document.getElementById('fileInput');
+    var form = document.getElementById('uploadForm');
+    var progressDiv = document.getElementById('uploadProgress');
+    var progressBar = document.getElementById('progressBar');
+    var statusText = document.getElementById('uploadStatus');
+    var sourceId = '{{ source.pk }}';
+    var pendingFile = null;  /* File waiting for column mapping before upload */
+    var cmPreviewData = null; /* Preview data from server */
+
+    ['dragenter', 'dragover'].forEach(function(evt) {
+        dropZone.addEventListener(evt, function(e) {
+            e.preventDefault();
+            dropZone.style.borderColor = 'var(--brand)';
+            dropZone.style.background = 'var(--brand-soft)';
+        });
+    });
+    ['dragleave', 'drop'].forEach(function(evt) {
+        dropZone.addEventListener(evt, function(e) {
+            e.preventDefault();
+            dropZone.style.borderColor = 'var(--e1)';
+            dropZone.style.background = '';
+        });
+    });
+    dropZone.addEventListener('drop', function(e) {
+        var files = e.dataTransfer.files;
+        if (files.length > 0) {
+            fileInput.files = files;
+            handleFileSelected();
+        }
+    });
+
+    fileInput.addEventListener('change', function() {
+        if (fileInput.files.length > 0) handleFileSelected();
+    });
+
+    /* Step 1: Preview columns before uploading */
+    function handleFileSelected() {
+        var file = fileInput.files[0];
+        if (!file) return;
+
+        var ext = file.name.split('.').pop().toLowerCase();
+        var allowed = ['csv', 'xlsx', 'xls', 'tsv'];
+        if (allowed.indexOf(ext) === -1) {
+            showToast('Unsupported file type ".' + ext + '". Use CSV, XLSX, XLS, or TSV.', 'error');
+            return;
+        }
+
+        pendingFile = file;
+        progressDiv.style.display = 'block';
+        statusText.textContent = 'Analysing columns in ' + file.name + '...';
+        progressBar.style.width = '30%';
+        progressBar.style.background = 'var(--brand)';
+
+        var fd = new FormData();
+        fd.append('file', file);
+        fd.append('csrfmiddlewaretoken', getCsrf());
+
+        fetch('/imports/source/' + sourceId + '/preview-columns/', {
+            method: 'POST',
+            body: fd,
+        })
+        .then(function(r) { return r.json().then(function(d) { return {ok: r.ok, data: d}; }); })
+        .then(function(res) {
+            progressBar.style.width = '50%';
+            if (!res.ok) {
+                progressBar.style.background = 'var(--danger)';
+                statusText.textContent = res.data.error || 'Could not preview columns.';
+                showToast(res.data.error || 'Preview failed', 'error');
+                return;
+            }
+            cmPreviewData = res.data;
+            if (res.data.all_required_mapped && res.data.has_existing_map) {
+                /* All good — proceed directly to upload */
+                statusText.textContent = 'Columns matched! Uploading ' + file.name + '...';
+                doUpload(file);
+            } else {
+                /* Need user to map columns */
+                progressDiv.style.display = 'none';
+                openColMapModal(res.data);
+            }
+        })
+        .catch(function() {
+            progressBar.style.background = 'var(--danger)';
+            statusText.textContent = 'Could not analyse file.';
+            showToast('Network error analysing file.', 'error');
+        });
+    }
+
+    /* Step 2: Actually upload the file */
+    function doUpload(file) {
+        progressDiv.style.display = 'block';
+        statusText.textContent = 'Uploading ' + file.name + ' (' + formatSize(file.size) + ')...';
+        progressBar.style.width = '0%';
+        progressBar.style.background = 'var(--brand)';
+
+        var formData = new FormData(form);
+        /* Ensure the file is in the formData */
+        formData.set('file', file);
+        var xhr = new XMLHttpRequest();
+
+        xhr.upload.addEventListener('progress', function(e) {
+            if (e.lengthComputable) {
+                var pct = Math.round((e.loaded / e.total) * 100);
+                progressBar.style.width = pct + '%';
+                if (pct >= 100) {
+                    statusText.textContent = 'Processing ' + file.name + '...';
+                } else {
+                    statusText.textContent = 'Uploading ' + file.name + '... ' + pct + '%';
+                }
+            }
+        });
+
+        xhr.addEventListener('load', function() {
+            try {
+                var resp = JSON.parse(xhr.responseText);
+            } catch(e) {
+                progressBar.style.background = 'var(--danger)';
+                statusText.textContent = 'Upload failed — server error.';
+                showToast('Upload failed. Please try again.', 'error');
+                return;
+            }
+
+            if (xhr.status === 200) {
+                progressBar.style.width = '100%';
+                if (resp.warnings && resp.warnings.length > 0) {
+                    resp.warnings.forEach(function(w) { showToast(w, 'warning'); });
+                }
+                if (resp.status === 'ok' && resp.job_status === 'review') {
+                    progressBar.style.background = 'var(--accent)';
+                    statusText.textContent = 'Parsed ' + resp.total_rows + ' rows (' + resp.valid_rows + ' valid). Refreshing...';
+                    showToast('File processed — ' + resp.valid_rows + ' rows ready to commit!', 'success');
+                } else if (resp.status === 'error') {
+                    progressBar.style.background = 'var(--danger)';
+                    statusText.textContent = 'Processing failed: ' + (resp.error || 'Unknown error');
+                    showToast('Processing failed: ' + (resp.error || ''), 'error');
+                } else {
+                    progressBar.style.background = 'var(--accent)';
+                    statusText.textContent = 'Upload complete! Refreshing...';
+                    showToast('File uploaded successfully!', 'success');
+                }
+                setTimeout(function() { window.location.reload(); }, 1500);
+            } else if (xhr.status === 409) {
+                progressBar.style.background = 'var(--warning)';
+                statusText.textContent = resp.error;
+                showToast(resp.error, 'warning');
+            } else {
+                progressBar.style.background = 'var(--danger)';
+                statusText.textContent = resp.error || 'Upload failed.';
+                showToast(resp.error || 'Upload failed. Please try again.', 'error');
+            }
+        });
+
+        xhr.addEventListener('error', function() {
+            progressBar.style.background = 'var(--danger)';
+            statusText.textContent = 'Network error.';
+            showToast('Network error. Please check your connection.', 'error');
+        });
+
+        xhr.open('POST', form.action);
+        xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+        xhr.send(formData);
+    }
+
+    function formatSize(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        if (bytes < 1024 * 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        return (bytes / (1024 * 1024 * 1024)).toFixed(1) + ' GB';
+    }
+
+    /* ═══════════════════════════════════════ */
+    /* Column Mapping Modal                   */
+    /* ═══════════════════════════════════════ */
+
+    function getCsrf() {
+        var el = document.querySelector('[name=csrfmiddlewaretoken]');
+        return el ? el.value : '';
+    }
+
+    window.openColMapModal = function(data) {
+        document.getElementById('cmErrors').style.display = 'none';
+        document.getElementById('colMapFileName').textContent = data.file_name || 'Configure Mapping';
+
+        /* Advanced settings */
+        document.getElementById('cmSkipRows').value = data.skip_rows || 0;
+        document.getElementById('cmDateFormat').value = data.date_format || '';
+        document.getElementById('cmSheetName').value = data.sheet_name || '';
+        document.getElementById('cmEncoding').value = data.encoding || 'utf-8-sig';
+        document.getElementById('cmSheetGroup').style.display = data.is_excel ? '' : 'none';
+
+        /* Show "Save Only" button when editing existing map (no pending file) */
+        document.getElementById('cmSaveOnlyBtn').style.display = pendingFile ? 'none' : '';
+        document.getElementById('cmSaveUploadBtn').style.display = pendingFile ? '' : 'none';
+
+        /* Build preview table */
+        var thead = document.getElementById('cmPreviewHead');
+        var tbody = document.getElementById('cmPreviewBody');
+        thead.innerHTML = '';
+        tbody.innerHTML = '';
+
+        if (data.headers && data.headers.length) {
+            var tr = document.createElement('tr');
+            data.headers.forEach(function(h) {
+                var th = document.createElement('th');
+                th.textContent = h;
+                th.dataset.col = h;
+                tr.appendChild(th);
+            });
+            thead.appendChild(tr);
+
+            (data.sample_rows || []).forEach(function(row) {
+                var rtr = document.createElement('tr');
+                row.forEach(function(cell, i) {
+                    var td = document.createElement('td');
+                    td.textContent = cell;
+                    td.dataset.col = data.headers[i] || '';
+                    rtr.appendChild(td);
+                });
+                tbody.appendChild(rtr);
+            });
+        }
+
+        /* Build mapping grid */
+        var grid = document.getElementById('cmMappingGrid');
+        grid.innerHTML = '';
+        var fields = data.standard_fields || [];
+        var suggested = data.suggested_mapping || {};
+
+        fields.forEach(function(f) {
+            var div = document.createElement('div');
+            div.className = 'cm-field-row' + (f.required ? ' cm-required' : '');
+            var mapped = suggested[f.key] || '';
+            if (mapped) div.classList.add('cm-mapped');
+            else if (f.required) div.classList.add('cm-unmapped');
+
+            var label = document.createElement('span');
+            label.className = 'cm-field-label';
+            label.innerHTML = f.label + (f.required ? ' <span class="cm-req">*</span>' : '');
+            div.appendChild(label);
+
+            var sel = document.createElement('select');
+            sel.className = 'cm-field-select';
+            sel.dataset.field = f.key;
+            sel.dataset.required = f.required ? '1' : '';
+            var opt0 = document.createElement('option');
+            opt0.value = '';
+            opt0.textContent = '— Not mapped —';
+            sel.appendChild(opt0);
+            (data.headers || []).forEach(function(h) {
+                var opt = document.createElement('option');
+                opt.value = h;
+                opt.textContent = h;
+                if (h === mapped) opt.selected = true;
+                sel.appendChild(opt);
+            });
+            sel.addEventListener('change', function() { updateColMapStatus(); highlightMappedCols(); });
+            div.appendChild(sel);
+            grid.appendChild(div);
+        });
+
+        updateColMapStatus();
+        highlightMappedCols();
+        document.getElementById('colMapModal').classList.add('open');
+    };
+
+    window.closeColMapModal = function() {
+        document.getElementById('colMapModal').classList.remove('open');
+    };
+
+    function updateColMapStatus() {
+        var selects = document.querySelectorAll('#cmMappingGrid .cm-field-select');
+        var total = 0, mapped = 0, reqMissing = 0;
+        selects.forEach(function(s) {
+            total++;
+            if (s.value) {
+                mapped++;
+                s.closest('.cm-field-row').classList.add('cm-mapped');
+                s.closest('.cm-field-row').classList.remove('cm-unmapped');
+            } else {
+                s.closest('.cm-field-row').classList.remove('cm-mapped');
+                if (s.dataset.required === '1') {
+                    s.closest('.cm-field-row').classList.add('cm-unmapped');
+                    reqMissing++;
+                }
+            }
+        });
+        var statusEl = document.getElementById('cmMapStatus');
+        if (reqMissing > 0) {
+            statusEl.innerHTML = '<span style="color:var(--danger);font-weight:600;">' + reqMissing + ' required field' + (reqMissing > 1 ? 's' : '') + ' unmapped</span>';
+        } else {
+            statusEl.innerHTML = '<span style="color:var(--accent);font-weight:600;">' + mapped + '/' + total + ' fields mapped</span>';
+        }
+        /* Disable save button if required fields missing */
+        var saveBtn = pendingFile ? document.getElementById('cmSaveUploadBtn') : document.getElementById('cmSaveOnlyBtn');
+        if (saveBtn) saveBtn.disabled = (reqMissing > 0);
+    }
+
+    function highlightMappedCols() {
+        /* Clear all highlights */
+        document.querySelectorAll('#cmPreviewTable th, #cmPreviewTable td').forEach(function(el) {
+            el.classList.remove('cm-col-mapped');
+        });
+        /* Highlight mapped columns */
+        var selects = document.querySelectorAll('#cmMappingGrid .cm-field-select');
+        var mappedCols = new Set();
+        selects.forEach(function(s) { if (s.value) mappedCols.add(s.value); });
+        document.querySelectorAll('#cmPreviewTable th, #cmPreviewTable td').forEach(function(el) {
+            if (mappedCols.has(el.dataset.col)) el.classList.add('cm-col-mapped');
+        });
+    }
+
+    function gatherMapping() {
+        var mappings = {};
+        document.querySelectorAll('#cmMappingGrid .cm-field-select').forEach(function(s) {
+            if (s.value) mappings[s.dataset.field] = s.value;
+        });
+        return {
+            mappings: mappings,
+            skip_rows: parseInt(document.getElementById('cmSkipRows').value) || 0,
+            date_format: document.getElementById('cmDateFormat').value.trim(),
+            sheet_name: document.getElementById('cmSheetName').value.trim(),
+            encoding: document.getElementById('cmEncoding').value,
+        };
+    }
+
+    /* Save mapping only (Edit Mapping button) */
+    window.saveColumnMapOnly = function() {
+        var payload = gatherMapping();
+        fetch('/imports/source/' + sourceId + '/save-column-map/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrf() },
+            body: JSON.stringify(payload),
+        })
+        .then(function(r) { return r.json().then(function(d) { return {ok: r.ok, data: d}; }); })
+        .then(function(res) {
+            if (!res.ok) {
+                var err = document.getElementById('cmErrors');
+                err.textContent = res.data.error || 'Error saving mapping';
+                err.style.display = 'block';
+                return;
+            }
+            closeColMapModal();
+            showToast('Column mapping saved!', 'success');
+            location.reload();
+        })
+        .catch(function() { showToast('Network error saving mapping.', 'error'); });
+    };
+
+    /* Save mapping then upload the pending file */
+    window.saveAndUpload = function() {
+        var payload = gatherMapping();
+        fetch('/imports/source/' + sourceId + '/save-column-map/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrf() },
+            body: JSON.stringify(payload),
+        })
+        .then(function(r) { return r.json().then(function(d) { return {ok: r.ok, data: d}; }); })
+        .then(function(res) {
+            if (!res.ok) {
+                var err = document.getElementById('cmErrors');
+                err.textContent = res.data.error || 'Error saving mapping';
+                err.style.display = 'block';
+                return;
+            }
+            closeColMapModal();
+            showToast('Column mapping saved! Uploading file...', 'success');
+            if (pendingFile) {
+                doUpload(pendingFile);
+            }
+        })
+        .catch(function() { showToast('Network error saving mapping.', 'error'); });
+    };
+
+    /* Edit existing column map (no file) */
+    window.openEditColumnMap = function() {
+        pendingFile = null;
+        fetch('/imports/source/' + sourceId + '/column-map/')
+        .then(function(r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+        })
+        .then(function(data) {
+            var headers = Object.values(data.mappings || {});
+            openColMapModal({
+                headers: headers.length ? headers : ['(Upload a file to see columns)'],
+                sample_rows: [],
+                suggested_mapping: data.mappings || {},
+                standard_fields: data.standard_fields || [],
+                has_existing_map: data.has_map,
+                skip_rows: data.skip_rows,
+                date_format: data.date_format,
+                sheet_name: data.sheet_name,
+                encoding: data.encoding,
+                is_excel: false,
+                file_name: 'Edit Column Mapping',
+            });
+        })
+        .catch(function(err) {
+            console.error('Edit mapping error:', err);
+            showToast('Error loading column mapping: ' + err.message, 'error');
+        });
+    };
+
+})();
+</script>
+{% endblock %}

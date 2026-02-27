@@ -1,0 +1,386 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang="{{ current_language|default:'en' }}" data-theme="light"
+      {% if request.user.preferences.accent %}data-accent="{{ request.user.preferences.accent|escapejs }}"{% endif %}>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}{{ tenant.name }} {% trans "Portal" %}{% endblock %}</title>
+  <link rel="icon" id="dynFavicon" type="image/png" href="{% static 'img/brand-icon.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v=2">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}">
+  <link rel="stylesheet" href="{% static 'css/redesign.css' %}?v=2">
+  <link rel="stylesheet" href="{% static 'css/portal.css' %}">
+  <style>
+    /* Taller toolbar for client portal */
+    .tb { height: 64px; min-height: 64px; padding: 0 1.25rem; }
+    .tb .tb-t { font-size: 1.15rem; }
+    .tb .client-logo { width: 32px; height: 32px; border-radius: 7px; object-fit: contain; }
+    [data-theme="light"] .client-logo {
+      border-radius: 7px;
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  {% csrf_token %}
+
+  {# ── Mobile header ── #}
+  <div class="mobile-header">
+    <div class="sb-logo">
+      <div class="sb-logo-i">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
+      </div>
+      <div class="sb-logo-t">Data<span>Brew</span></div>
+    </div>
+    <button class="hamburger" onclick="toggleMobileSidebar()" aria-label="Toggle navigation menu">&#9776;</button>
+  </div>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleMobileSidebar()"></div>
+
+  <a href="#ct" class="skip-link" style="position:absolute;top:-40px;left:0;background:var(--brand);color:#fff;padding:.5rem 1rem;z-index:9999;transition:top .15s;" onfocus="this.style.top='0'" onblur="this.style.top='-40px'">Skip to content</a>
+
+  <div class="shell">
+    {# ── Sidebar (same pattern as internal) ── #}
+    <aside class="sb" id="sb">
+      <div class="sb-logo">
+        <div class="sb-logo-i">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+            <line x1="6" y1="2" x2="6" y2="4"/>
+            <line x1="10" y1="2" x2="10" y2="4"/>
+            <line x1="14" y1="2" x2="14" y2="4"/>
+          </svg>
+        </div>
+        <div class="sb-logo-t">Data<span>Brew</span></div>
+      </div>
+
+      <nav class="sb-nav">
+        <div class="sb-sec">
+          <div class="sb-lbl">{% trans "Portal" %}</div>
+          <a href="/c/{{ tenant.slug }}/dashboard/"
+             class="sb-it{% if page == 'dashboard' and not active_source_id %} on{% endif %}">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            {% trans "Dashboard" %}
+          </a>
+          {% if page == 'dashboard' and portal_sources %}
+            {% for src in portal_sources %}
+            <a href="/c/{{ tenant.slug }}/dashboard/?source={{ src.id }}"
+               class="sb-sub{% if active_source_id == src.id %} on{% endif %}"
+               title="{{ src.name }}">
+              {{ src.name|truncatechars:15 }}
+            </a>
+            {% endfor %}
+          {% endif %}
+        </div>
+
+        <div class="sb-sec">
+          <div class="sb-lbl">{% trans "Data" %}</div>
+          <a href="/c/{{ tenant.slug }}/sources/"
+             class="sb-it{% if page == 'sources' %} on{% endif %}">
+            <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            {% trans "Data Sources" %}
+            {% if source_count %}<span class="sb-bg i">{{ source_count }}</span>{% endif %}
+          </a>
+          <a href="/c/{{ tenant.slug }}/exports/"
+             class="sb-it{% if page == 'exports' %} on{% endif %}">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            {% trans "Exports" %}
+          </a>
+        </div>
+
+        {% if shared_count %}
+        <div class="sb-div"></div>
+        <div class="sb-sec">
+          <div class="sb-lbl">{% trans "Shared" %}</div>
+          <a href="/c/{{ tenant.slug }}/shared/"
+             class="sb-it{% if page == 'shared' %} on{% endif %}">
+            <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            {% trans "Shared with You" %}
+            <span class="sb-bg i">{{ shared_count }}</span>
+          </a>
+        </div>
+        {% endif %}
+
+        {% if request.user.role == 'client_admin' or request.user.is_internal %}
+        <div class="sb-div"></div>
+        <div class="sb-sec">
+          <div class="sb-lbl">{% trans "Admin" %}</div>
+          <a href="/c/{{ tenant.slug }}/settings/"
+             class="sb-it{% if page == 'settings' %} on{% endif %}">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            {% trans "Settings" %}
+            {% if active_shares %}<span class="sb-bg i">{{ active_shares }}</span>{% endif %}
+          </a>
+        </div>
+        {% endif %}
+      </nav>
+
+      {# ── Sidebar user footer ── #}
+      {% if request.user.is_authenticated %}
+      <div class="sb-user">
+        {% if request.user.avatar_url %}
+          <img src="{{ request.user.avatar_url }}" alt="{{ request.user.get_full_name }}" style="width:32px;height:32px;border-radius:8px;object-fit:cover;">
+        {% else %}
+          <div class="sb-av" style="background:{{ request.user.profile_color }}">{{ request.user.get_initials }}</div>
+        {% endif %}
+        <div style="overflow:hidden;">
+          <div class="sb-uname">{{ request.user.get_full_name|default:request.user.email }}</div>
+          <div class="sb-utitle">{{ tenant.name }}</div>
+        </div>
+      </div>
+      {% endif %}
+    </aside>
+
+    {# ── Main area (toolbar + content) ── #}
+    <div class="mn">
+      {# ── Toolbar ── #}
+      <header class="tb">
+        <button class="mob btn-v2 btn-sm" onclick="toggleMobileSidebar()" style="display:none">&#9776;</button>
+        <div class="tb-t" style="display:flex;align-items:center;gap:.5rem;">
+          {% if tenant.logo_url %}
+            <img src="{{ tenant.logo_url }}" alt="{{ tenant.name }}" class="client-logo">
+          {% endif %}
+          {% block toolbar_title %}{{ tenant.name }}{% endblock %}
+        </div>
+        <span class="tb-c">{% block toolbar_crumb %}{% endblock %}</span>
+        <div style="margin-left:auto;"></div>
+        {% block toolbar_actions %}{% endblock %}
+        <div class="at" id="acT" role="button" aria-expanded="false" aria-haspopup="menu" onclick="toggleAccountPanel()">
+          {% if request.user.avatar_url %}
+            <img src="{{ request.user.avatar_url }}" alt="{{ request.user.get_full_name }}" style="width:28px;height:28px;border-radius:7px;object-fit:cover;">
+          {% else %}
+            <div class="at-av" style="background:{{ request.user.profile_color }}">{{ request.user.get_initials }}</div>
+          {% endif %}
+          <span class="at-n">{{ request.user.first_name|default:request.user.email|truncatechars:12 }}</span>
+          <svg class="at-ch" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        {# Account dropdown panel #}
+        <div class="ap" id="acP">
+          <div class="ap-hd">
+            {% if request.user.avatar_url %}
+              <img src="{{ request.user.avatar_url }}" alt="{{ request.user.get_full_name }}" style="width:36px;height:36px;border-radius:9px;object-fit:cover;">
+            {% else %}
+              <div class="ap-hav" style="background:{{ request.user.profile_color }}">{{ request.user.get_initials }}</div>
+            {% endif %}
+            <div>
+              <div class="ap-hn">{{ request.user.get_full_name|default:request.user.email }}</div>
+              <div class="ap-he">{{ request.user.email }}</div>
+              <div class="ap-ht">{{ request.user.job_title|default:request.user.get_role_display }}</div>
+            </div>
+          </div>
+          <div class="ap-ac">
+            <div class="acd{% if not request.user.preferences.accent or request.user.preferences.accent == 'orange' %} on{% endif %}" data-a="orange" onclick="setAccentV2('orange')"></div>
+            <div class="acd{% if request.user.preferences.accent == 'blue' %} on{% endif %}" data-a="blue" onclick="setAccentV2('blue')"></div>
+            <div class="acd{% if request.user.preferences.accent == 'emerald' %} on{% endif %}" data-a="emerald" onclick="setAccentV2('emerald')"></div>
+            <div class="acd{% if request.user.preferences.accent == 'violet' %} on{% endif %}" data-a="violet" onclick="setAccentV2('violet')"></div>
+            <div class="acd{% if request.user.preferences.accent == 'rose' %} on{% endif %}" data-a="rose" onclick="setAccentV2('rose')"></div>
+          </div>
+          <div class="ap-d"></div>
+          <div class="ap-i" onclick="openAcctSettings()">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.82 1.18V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0-.4-2.74H3a2 2 0 0 1 0-4h.09c.7-.08 1.3-.54 1.51-1.18a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06c.48.4 1.13.5 1.74.27h.08V3a2 2 0 0 1 4 0v.09c.08.7.54 1.3 1.18 1.51h.08l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.27 1.74v.08H21a2 2 0 0 1 0 4h-.09c-.7.08-1.3.54-1.51 1.18z"/></svg>
+            {% trans "Account Settings" %}
+          </div>
+          <div class="ap-d"></div>
+          <div style="padding:.4rem .75rem;">
+            <div style="font-size:.6rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--i3);margin-bottom:.4rem;">{% trans "Language" %}</div>
+            <div class="lang-picker" id="langPicker">
+              <div class="lang-btn" onclick="toggleLangPicker()">
+                {% if current_language == 'fr' %}<svg class="lang-flag" viewBox="0 0 60 40"><rect width="20" height="40" fill="#002395"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ED2939"/></svg>{% elif current_language == 'it' %}<svg class="lang-flag" viewBox="0 0 60 40"><rect width="20" height="40" fill="#009246"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#CE2B37"/></svg>{% else %}<svg class="lang-flag" viewBox="0 0 60 40"><rect width="60" height="40" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="7"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"/><path d="M30,0 V40 M0,20 H60" stroke="#fff" stroke-width="10"/><path d="M30,0 V40 M0,20 H60" stroke="#C8102E" stroke-width="6"/></svg>{% endif %}
+                <span>{% if current_language == 'fr' %}Fran&ccedil;ais{% elif current_language == 'it' %}Italiano{% else %}English{% endif %}</span>
+                <span class="lang-chev">&#9660;</span>
+              </div>
+              <div class="lang-drop">
+                <div class="lang-opt{% if current_language == 'en' %} on{% endif %}" onclick="setLang('en')"><svg class="lang-flag" viewBox="0 0 60 40"><rect width="60" height="40" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="7"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"/><path d="M30,0 V40 M0,20 H60" stroke="#fff" stroke-width="10"/><path d="M30,0 V40 M0,20 H60" stroke="#C8102E" stroke-width="6"/></svg> English<span class="lang-check">&#10003;</span></div>
+                <div class="lang-opt{% if current_language == 'fr' %} on{% endif %}" onclick="setLang('fr')"><svg class="lang-flag" viewBox="0 0 60 40"><rect width="20" height="40" fill="#002395"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ED2939"/></svg> Fran&ccedil;ais<span class="lang-check">&#10003;</span></div>
+                <div class="lang-opt{% if current_language == 'it' %} on{% endif %}" onclick="setLang('it')"><svg class="lang-flag" viewBox="0 0 60 40"><rect width="20" height="40" fill="#009246"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#CE2B37"/></svg> Italiano<span class="lang-check">&#10003;</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="ap-d"></div>
+          <form method="post" action="{% url 'accounts:logout' %}" style="margin:0;">
+            {% csrf_token %}
+            <button type="submit" class="ap-i x" style="width:100%;border:none;background:none;cursor:pointer;font:inherit;text-align:left;">
+              <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              {% trans "Log Out" %}
+            </button>
+          </form>
+        </div>
+      </header>
+
+      {# ── Content area ── #}
+      <div class="ct" id="ct">
+        {% if messages %}
+        <div style="margin-bottom: 1rem;">
+          {% for message in messages %}
+          <div class="toast toast-{{ message.tags|default:'info' }}" style="position:static;animation:none;margin-bottom:.5rem;">
+            {{ message }}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+  </div>
+
+  {# ── Account Settings Modal ── #}
+  {% include "includes/_account_settings_modal.html" %}
+
+  {# ── Toast container ── #}
+  <div class="toast-container" id="toasts"></div>
+
+  {# ── HTMX + Theme ── #}
+  <script src="{% static 'js/theme.js' %}?v=3"></script>
+  <script src="{% url 'javascript-catalog' %}"></script>
+  <script src="https://unpkg.com/htmx.org@1.9.10" integrity="sha384-D1Kt99CQMDuVetoL1lrYwg5t+9QdHe7NLX/SoJYkXDFfX37iInKRy53fw/OaA8O" crossorigin="anonymous"></script>
+  <script>
+  document.body.addEventListener('htmx:configRequest', function(e) {
+    var token = document.querySelector('[name=csrfmiddlewaretoken]');
+    e.detail.headers['X-CSRFToken'] = token ? token.value : '{{ csrf_token }}';
+  });
+  </script>
+
+  {# ── Theme / Accent / Account Panel JS ── #}
+  <script>
+  /* Cookie helper */
+  function getCookie(name) {
+    var v = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+    return v ? v.pop() : '';
+  }
+
+  /* Preference persistence (DB-first, localStorage fallback) */
+  var DB_ACCENT = '{{ request.user.preferences.accent|default:"" }}';
+
+  function savePreference(key, value) {
+    try { localStorage.setItem('databrew-' + key, value); } catch(e) {}
+    fetch('/api/preferences/', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+      body: JSON.stringify({ [key]: value }),
+    }).then(function() {
+      if (key === 'accent') DB_ACCENT = value;
+    }).catch(function() {});
+  }
+
+  /* Language picker */
+  function toggleLangPicker(){document.getElementById('langPicker').classList.toggle('open');}
+  function setLang(l){savePreference('language',l);location.reload();}
+  document.addEventListener('click',function(e){var lp=document.getElementById('langPicker');if(lp&&!lp.contains(e.target))lp.classList.remove('open');});
+
+  /* Accent picker (v2) */
+  function setAccentV2(accent) {
+    if (accent === 'orange') {
+      document.documentElement.removeAttribute('data-accent');
+    } else {
+      document.documentElement.setAttribute('data-accent', accent);
+    }
+    document.querySelectorAll('.acd').forEach(function(d) { d.classList.remove('on'); });
+    var dot = document.querySelector('.acd[data-a="' + accent + '"]');
+    if (dot) dot.classList.add('on');
+    savePreference('accent', accent);
+    updateFavicon();
+  }
+
+  /* Load accent */
+  try {
+    if (!DB_ACCENT) {
+      var savedAccent = localStorage.getItem('databrew-accent');
+      if (savedAccent && savedAccent !== 'orange') setAccentV2(savedAccent);
+    }
+  } catch(e) {}
+
+  /* Sync DB accent to localStorage */
+  try {
+    if (DB_ACCENT) localStorage.setItem('databrew-accent', DB_ACCENT);
+  } catch(e) {}
+
+  /* Account panel toggle */
+  function toggleAccountPanel() {
+    var trigger = document.getElementById('acT');
+    var panel = document.getElementById('acP');
+    trigger.classList.toggle('open');
+    panel.classList.toggle('open');
+    trigger.setAttribute('aria-expanded', panel.classList.contains('open'));
+  }
+  document.addEventListener('click', function(e) {
+    var trigger = document.getElementById('acT');
+    var panel = document.getElementById('acP');
+    if (trigger && panel && !trigger.contains(e.target) && !panel.contains(e.target)) {
+      trigger.classList.remove('open');
+      panel.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  /* Account settings modal */
+  function openAcctSettings() {
+    document.getElementById('asOverlay').classList.add('open');
+    var t = document.getElementById('acT');
+    var p = document.getElementById('acP');
+    if (t) t.classList.remove('open');
+    if (p) p.classList.remove('open');
+  }
+  function closeAcctSettings() {
+    document.getElementById('asOverlay').classList.remove('open');
+  }
+
+  /* Avatar preview */
+  function previewAvatar(input) {
+    if (input.files && input.files[0]) {
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        var avatar = document.getElementById('asAvatar');
+        avatar.innerHTML = '<img src="' + e.target.result + '" alt="Preview">';
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+  function removeAvatar() {
+    fetch('{% url "accounts:upload_avatar" %}', {
+      method: 'DELETE',
+      headers: { 'X-CSRFToken': getCookie('csrftoken') },
+    }).then(function() { window.location.reload(); });
+  }
+
+  /* Escape key */
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      closeAcctSettings();
+      var t = document.getElementById('acT');
+      var p = document.getElementById('acP');
+      if (t) t.classList.remove('open');
+      if (p) p.classList.remove('open');
+    }
+  });
+
+  /* Mobile sidebar */
+  function toggleMobileSidebar() {
+    document.getElementById('sb').classList.toggle('open');
+    var overlay = document.getElementById('sidebarOverlay');
+    if (overlay) overlay.classList.toggle('visible');
+  }
+
+  /* Toast helper */
+  function showToast(message, type) {
+    type = type || 'info';
+    var container = document.getElementById('toasts');
+    if (!container) return;
+    var toast = document.createElement('div');
+    toast.className = 'toast toast-' + type;
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(function() {
+      toast.style.animation = 'slideOut .3s ease forwards';
+      setTimeout(function() { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 300);
+    }, 4000);
+  }
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

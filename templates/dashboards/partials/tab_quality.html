@@ -1,0 +1,69 @@
+{% load i18n humanize %}
+
+<div class="cd-tab-fade">
+{# ── Quality Score Overview ── #}
+<div class="cd-row">
+  <div class="cd-card">
+    <div class="cd-card-hd">
+      <div class="cd-card-hd-t">{% trans "Data Quality Score" %}</div>
+    </div>
+    <div class="cd-card-body" style="display:flex;align-items:center;gap:1.5rem;">
+      <div class="cd-score-ring" style="background:conic-gradient(
+        {% if overall_score >= 90 %}var(--accent){% elif overall_score >= 70 %}var(--warning){% else %}var(--danger){% endif %} {{ overall_score }}%,
+        var(--bg-3) {{ overall_score }}%);
+        color:{% if overall_score >= 90 %}var(--accent){% elif overall_score >= 70 %}var(--warning){% else %}var(--danger){% endif %};">
+        {{ overall_score }}
+      </div>
+      <div style="flex:1;">
+        <div class="cd-quality-row">
+          <div class="cd-quality-lbl">{% trans "Mapping Coverage" %}</div>
+          <div class="cd-quality-bar">
+            <div class="cd-quality-fill" style="width:{{ mapping_pct }}%;background:{% if mapping_pct >= 90 %}var(--accent){% elif mapping_pct >= 70 %}var(--warning){% else %}var(--danger){% endif %};"></div>
+          </div>
+          <div class="cd-quality-val">{{ mapping_pct }}%</div>
+        </div>
+        <div class="cd-quality-row">
+          <div class="cd-quality-lbl">{% trans "Error Rate" %}</div>
+          <div class="cd-quality-bar">
+            <div class="cd-quality-fill" style="width:{% widthratio error_rate 10 100 %}%;background:{% if error_rate <= 1 %}var(--accent){% elif error_rate <= 5 %}var(--warning){% else %}var(--danger){% endif %};"></div>
+          </div>
+          <div class="cd-quality-val">{{ error_rate }}%</div>
+        </div>
+        <div class="cd-quality-row">
+          <div class="cd-quality-lbl">{% trans "Duplicate Rate" %}</div>
+          <div class="cd-quality-bar">
+            <div class="cd-quality-fill" style="width:{% widthratio dupe_rate 10 100 %}%;background:{% if dupe_rate <= 1 %}var(--accent){% elif dupe_rate <= 5 %}var(--warning){% else %}var(--danger){% endif %};"></div>
+          </div>
+          <div class="cd-quality-val">{{ dupe_rate }}%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cd-card">
+    <div class="cd-card-hd">
+      <div class="cd-card-hd-t">{% trans "Data Summary" %}</div>
+    </div>
+    <div class="cd-card-body">
+      <div class="cd-kpi-grid" style="margin-bottom:0;">
+        <div class="cd-kpi">
+          <div class="cd-kpi-v">{{ total_rows|intcomma }}</div>
+          <div class="cd-kpi-l">{% trans "Total Rows" %}</div>
+        </div>
+        <div class="cd-kpi">
+          <div class="cd-kpi-v" style="color:{% if error_rows %}var(--danger){% else %}var(--accent){% endif %};">{{ error_rows|intcomma }}</div>
+          <div class="cd-kpi-l">{% trans "Errors" %}</div>
+        </div>
+        <div class="cd-kpi">
+          <div class="cd-kpi-v" style="color:{% if dupe_rows %}var(--warning){% else %}var(--accent){% endif %};">{{ dupe_rows|intcomma }}</div>
+          <div class="cd-kpi-l">{% trans "Duplicates" %}</div>
+        </div>
+        <div class="cd-kpi">
+          <div class="cd-kpi-v">{{ mapped_products }}<span style="font-size:.8rem;font-weight:400">/{{ total_products }}</span></div>
+          <div class="cd-kpi-l">{% trans "Products Mapped" %}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>

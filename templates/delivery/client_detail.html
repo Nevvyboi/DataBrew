@@ -1,0 +1,850 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ tenant.name }} — Delivery{% endblock %}
+
+{% block toolbar_title %}{{ tenant.name }}{% endblock %}
+{% block toolbar_crumb %}/ Delivery{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ── Monthly Grid ── */
+    .mgrid { width: 100%; border-collapse: collapse; font-size: .82rem; }
+    .mgrid th {
+        padding: .55rem .75rem; font-size: .66rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: .06em; color: var(--i3);
+        border-bottom: 2px solid var(--e0); background: var(--bg-2);
+        white-space: nowrap; text-align: center;
+    }
+    .mgrid th:first-child { text-align: left; }
+    .mgrid td {
+        padding: .6rem .75rem; border-bottom: 1px solid var(--e0);
+        text-align: center; vertical-align: middle; font-size: .78rem;
+    }
+    .mgrid td:first-child { text-align: left; font-weight: 600; color: var(--i2); font-size: .72rem; }
+    .mgrid tbody tr:hover td { background: var(--brand-soft); }
+
+    .mgrid .mo-cell {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-width: 32px; padding: .2rem .5rem; border-radius: 6px;
+        font-size: .78rem; font-weight: 600;
+    }
+    .mgrid .mo-cell.has-data { background: var(--accent-soft); color: var(--accent); }
+    .mgrid .mo-cell.has-failed { background: var(--danger-soft); color: var(--danger); }
+    .mgrid .mo-cell.no-data { color: var(--i3); font-weight: 400; font-size: .74rem; }
+
+    /* ── Chart ── */
+    .chart-wrap { padding: 1rem 1.15rem; }
+    .chart-bars { display: flex; align-items: flex-end; gap: 4px; height: 140px; padding-bottom: 22px; position: relative; }
+    .chart-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; height: 100%; justify-content: flex-end; }
+    .chart-bar {
+        width: 100%; border-radius: 3px 3px 0 0; min-height: 3px;
+        transition: height .4s ease; position: relative;
+    }
+    .chart-bar.primary { background: var(--brand); opacity: .85; }
+    .chart-bar.secondary { background: var(--accent); opacity: .65; }
+    .chart-bar-lbl {
+        position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%);
+        font-size: .58rem; color: var(--i3); white-space: nowrap; font-weight: 600;
+    }
+    .chart-bar-val {
+        font-size: .56rem; font-weight: 700; color: var(--i2);
+        margin-bottom: 2px; white-space: nowrap;
+    }
+    .chart-legend {
+        display: flex; gap: 1rem; font-size: .66rem; color: var(--i2);
+        padding: .35rem 0 0; margin-top: .25rem;
+    }
+    .chart-legend-dot {
+        display: inline-block; width: 8px; height: 8px;
+        border-radius: 2px; margin-right: .25rem; vertical-align: middle;
+    }
+
+    /* ── Refreshed badge ── */
+    .refreshed {
+        display: inline-flex; align-items: center; gap: .3rem;
+        font-size: .7rem; color: var(--i3); font-weight: 500;
+    }
+    .refreshed .dot {
+        width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+        animation: pulse-dot 2s infinite;
+    }
+    @keyframes pulse-dot { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+
+    /* ── Alert badges ── */
+    .alert-badge {
+        display: inline-flex; align-items: center; gap: .35rem;
+        padding: .4rem .7rem; border-radius: var(--r1);
+        font-size: .74rem; font-weight: 600;
+    }
+    .alert-badge.warn { background: var(--warning-soft); color: var(--warning); }
+    .alert-badge.danger { background: var(--danger-soft); color: var(--danger); }
+
+    /* ── Diff tags ── */
+    .diff-list { list-style: none; margin: 0; padding: 0; }
+    .diff-list li {
+        font-size: .68rem; line-height: 1.6; white-space: nowrap; color: var(--i2);
+    }
+    .diff-list li::before {
+        content: ''; display: inline-block; width: 5px; height: 5px;
+        border-radius: 50%; margin-right: .35rem; vertical-align: middle;
+    }
+    .diff-list li.diff-add::before { background: var(--accent); }
+    .diff-list li.diff-rm::before { background: var(--danger); }
+    .diff-list .diff-val { font-weight: 700; font-family: var(--mono); font-size: .66rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+{# ── Back Link ── #}
+<a href="{% url 'delivery:dashboard' %}" class="cd-back" style="text-decoration:none;">
+    &larr; Back to Dashboard
+</a>
+
+{# ── Page Header ── #}
+<div class="ph">
+    <div>
+        <h1>{{ tenant.name }}</h1>
+        <p>{{ source_count }} source{{ source_count|pluralize }} &middot; {{ total_imports }} total import{{ total_imports|pluralize }}</p>
+    </div>
+    <div class="ph-a">
+        {# ── Last Analytics Refresh ── #}
+        {% if tenant.analytics_refreshed_at %}
+        <div class="refreshed" style="margin-right:.5rem;">
+            <span class="dot"></span>
+            Analytics refreshed {{ tenant.analytics_refreshed_at|timesince }} ago
+            {% if tenant.analytics_refreshed_by %}
+            by <strong style="color:var(--i1);">{{ tenant.analytics_refreshed_by.first_name|default:tenant.analytics_refreshed_by.email }}</strong>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="refreshed" style="margin-right:.5rem;">
+            <span class="dot" style="background:var(--warning);"></span>
+            <span style="color:var(--warning);">Never refreshed</span>
+        </div>
+        {% endif %}
+
+        {# ── Refresh Button ── #}
+        {% if active_refresh_task_id %}
+        <button class="btn-v2" disabled style="opacity:.7;cursor:not-allowed;">
+            &#8987; Refresh Running&hellip;
+        </button>
+        {% else %}
+        <button class="btn-v2 btn-ok" onclick="doRefresh('{% url 'delivery:refresh_analytics' tenant.slug %}', 'full')">
+            &#8635; Refresh Analytics
+        </button>
+        {% endif %}
+    </div>
+</div>
+
+{# ── Summary Cards ── #}
+<div class="sg" style="grid-template-columns: repeat({% if has_sales %}5{% else %}4{% endif %}, 1fr);">
+    <div class="sc">
+        <div class="sc-l">Total Imports</div>
+        <div class="sc-v">{{ total_imports }}</div>
+        <div class="sc-c" style="color:var(--i3);">{{ source_count }} source{{ source_count|pluralize }}</div>
+    </div>
+    <div class="sc">
+        <div class="sc-l">Total Rows</div>
+        <div class="sc-v">{{ total_rows|floatformat:0 }}</div>
+    </div>
+    {% if has_sales %}
+    <div class="sc">
+        <div class="sc-l">Total Revenue</div>
+        <div class="sc-v" style="color:var(--accent);">R{{ total_revenue|floatformat:0 }}</div>
+    </div>
+    {% endif %}
+    <div class="sc">
+        <div class="sc-l">Unmapped Products</div>
+        <div class="sc-v" style="color:{% if unmapped_products > 0 %}var(--warning){% else %}var(--accent){% endif %};">{{ unmapped_products }}</div>
+        {% if unmapped_products > 0 %}
+        <div class="sc-c dn">Needs mapping</div>
+        {% else %}
+        <div class="sc-c up">All mapped</div>
+        {% endif %}
+    </div>
+    <div class="sc">
+        <div class="sc-l">New Locations</div>
+        <div class="sc-v" style="color:{% if new_locations > 0 %}var(--warning){% else %}var(--accent){% endif %};">{{ new_locations }}</div>
+        {% if new_locations > 0 %}
+        <div class="sc-c dn">Needs review</div>
+        {% endif %}
+    </div>
+</div>
+
+{# ── Alerts ── #}
+{% if unmapped_products > 0 or new_locations > 0 %}
+<div style="display:flex; gap:.55rem; margin-bottom:1rem; flex-wrap:wrap;">
+    {% if unmapped_products > 0 %}
+    <div class="alert-badge warn">
+        <span class="sd" style="background:var(--warning);"></span>
+        {{ unmapped_products }} unmapped product{{ unmapped_products|pluralize }} — needs brand/category mapping
+    </div>
+    {% endif %}
+    {% if new_locations > 0 %}
+    <div class="alert-badge warn">
+        <span class="sd" style="background:var(--warning);"></span>
+        {{ new_locations }} new location{{ new_locations|pluralize }} — needs review
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+{# ── Data Sources ── #}
+<div class="cd" style="margin-bottom:.75rem;">
+    <div class="cd-h">
+        <div>
+            <div class="cd-t">Data Sources</div>
+            <div class="cd-s">Mapping status and per-source refresh</div>
+        </div>
+    </div>
+    {% if source_rows %}
+    <table style="width:100%;border-collapse:collapse;">
+        <thead>
+            <tr>
+                <th style="text-align:left;font-size:.64rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--i3);padding:.55rem 1.15rem;border-bottom:1px solid var(--e0);background:var(--bg-2);">Source</th>
+                <th style="text-align:center;font-size:.64rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--i3);padding:.55rem 1.15rem;border-bottom:1px solid var(--e0);background:var(--bg-2);">Records</th>
+                <th style="text-align:center;font-size:.64rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--i3);padding:.55rem 1.15rem;border-bottom:1px solid var(--e0);background:var(--bg-2);">Products</th>
+                <th style="text-align:center;font-size:.64rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--i3);padding:.55rem 1.15rem;border-bottom:1px solid var(--e0);background:var(--bg-2);">Locations</th>
+                <th style="text-align:center;font-size:.64rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--i3);padding:.55rem 1.15rem;border-bottom:1px solid var(--e0);background:var(--bg-2);">Status</th>
+                <th style="text-align:left;font-size:.64rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--i3);padding:.55rem 1.15rem;border-bottom:1px solid var(--e0);background:var(--bg-2);">Pending Changes</th>
+                <th style="text-align:right;font-size:.64rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--i3);padding:.55rem 1.15rem;border-bottom:1px solid var(--e0);background:var(--bg-2);"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in source_rows %}
+            <tr style="transition:background .12s;" onmouseover="this.style.background='var(--brand-soft)'" onmouseout="this.style.background=''">
+                <td style="padding:.6rem 1.15rem;border-bottom:1px solid var(--e0);">
+                    <div style="font-weight:600;font-size:.82rem;color:var(--i0);">{{ row.source.name }} <span style="display:inline-block;font-size:.58rem;font-weight:700;padding:.1rem .35rem;border-radius:var(--r1);vertical-align:middle;letter-spacing:.02em;{% if row.source.refresh_frequency == 'daily' %}background:#dbeafe;color:#1d4ed8{% elif row.source.refresh_frequency == 'weekly' %}background:#fef3c7;color:#92400e{% elif row.source.refresh_frequency == 'monthly' %}background:#d1fae5;color:#065f46{% else %}background:var(--bg-2);color:var(--i3){% endif %}">{{ row.source.get_refresh_frequency_display }}</span></div>
+                    <div style="font-size:.68rem;color:var(--i3);">{{ row.total_jobs }} import{{ row.total_jobs|pluralize }} · {{ row.source.get_source_type_display }}</div>
+                </td>
+                <td style="padding:.6rem 1.15rem;border-bottom:1px solid var(--e0);text-align:center;font-family:var(--mono);font-size:.78rem;color:var(--i2);">
+                    {{ row.staging_count|floatformat:0 }}
+                </td>
+                <td style="padding:.6rem 1.15rem;border-bottom:1px solid var(--e0);text-align:center;">
+                    {% if row.total_products > 0 %}
+                    <span style="font-family:var(--mono);font-size:.78rem;font-weight:600;color:{% if row.unmapped_products == 0 %}var(--accent){% else %}var(--i1){% endif %};">{{ row.mapped_products }}/{{ row.total_products }}</span>
+                    {% if row.unmapped_products > 0 %}
+                    <div style="font-size:.64rem;color:var(--warning);font-weight:600;">{{ row.unmapped_products }} unmapped</div>
+                    {% else %}
+                    <div style="font-size:.64rem;color:var(--accent);">all mapped</div>
+                    {% endif %}
+                    {% else %}
+                    <span style="font-size:.72rem;color:var(--i3);">—</span>
+                    {% endif %}
+                </td>
+                <td style="padding:.6rem 1.15rem;border-bottom:1px solid var(--e0);text-align:center;">
+                    {% if row.total_locations > 0 %}
+                    <span style="font-family:var(--mono);font-size:.78rem;font-weight:600;color:{% if row.unmapped_locations == 0 %}var(--accent){% else %}var(--i1){% endif %};">{{ row.mapped_locations }}/{{ row.total_locations }}</span>
+                    {% if row.unmapped_locations > 0 %}
+                    <div style="font-size:.64rem;color:var(--warning);font-weight:600;">{{ row.unmapped_locations }} unmapped</div>
+                    {% else %}
+                    <div style="font-size:.64rem;color:var(--accent);">all mapped</div>
+                    {% endif %}
+                    {% else %}
+                    <span style="font-size:.72rem;color:var(--i3);">—</span>
+                    {% endif %}
+                </td>
+                <td style="padding:.6rem 1.15rem;border-bottom:1px solid var(--e0);text-align:center;">
+                    {% if row.has_changes %}
+                    <span class="st st-w"><span class="sd"></span>Needs refresh</span>
+                    {% elif row.staging_count > 0 %}
+                    <span class="st st-ok"><span class="sd"></span>Up to date</span>
+                    {% else %}
+                    <span class="st st-off"><span class="sd"></span>No data</span>
+                    {% endif %}
+                </td>
+                <td style="padding:.45rem 1.15rem;border-bottom:1px solid var(--e0);">
+                    {% if row.has_changes %}
+                    <ul class="diff-list">
+                        {% if row.diff_records > 0 %}
+                        <li class="diff-add"><span class="diff-val">+{{ row.diff_records|floatformat:0 }}</span> records</li>
+                        {% elif row.diff_records < 0 %}
+                        <li class="diff-rm"><span class="diff-val">{{ row.diff_records|floatformat:0 }}</span> records</li>
+                        {% endif %}
+                        {% if row.diff_products > 0 %}
+                        <li class="diff-add"><span class="diff-val">+{{ row.diff_products }}</span> product{{ row.diff_products|pluralize }}</li>
+                        {% endif %}
+                        {% if row.diff_locations > 0 %}
+                        <li class="diff-add"><span class="diff-val">+{{ row.diff_locations }}</span> location{{ row.diff_locations|pluralize }}</li>
+                        {% endif %}
+                        {% if row.diff_categories > 0 %}
+                        <li class="diff-add"><span class="diff-val">+{{ row.diff_categories }}</span> categor{{ row.diff_categories|pluralize:"y,ies" }}</li>
+                        {% endif %}
+                        {% if row.diff_records == 0 and row.diff_products == 0 and row.diff_locations == 0 and row.diff_categories == 0 %}
+                        <li class="diff-add">Mapping updates</li>
+                        {% endif %}
+                    </ul>
+                    {% elif row.staging_count > 0 %}
+                    <span style="font-size:.7rem;color:var(--i3);">—</span>
+                    {% else %}
+                    <span style="font-size:.7rem;color:var(--i3);">—</span>
+                    {% endif %}
+                </td>
+                <td style="padding:.6rem 1.15rem;border-bottom:1px solid var(--e0);text-align:right;white-space:nowrap;">
+                    {% if row.is_refreshing %}
+                    <button class="btn-v2 btn-xs" disabled style="opacity:.7;cursor:not-allowed;">
+                        &#8987; Refreshing&hellip;
+                    </button>
+                    {% else %}
+                    <button class="btn-v2 btn-xs{% if row.has_changes %} btn-ok{% endif %}" onclick="doRefresh('{% url 'delivery:refresh_source' tenant.slug row.source.pk %}', '{{ row.source.name }}')">
+                        &#8635; Refresh
+                    </button>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="padding:2.5rem;text-align:center;color:var(--i3);">
+        <div style="font-size:.88rem;font-weight:600;">No active data sources</div>
+        <p style="font-size:.76rem;margin-top:.25rem;">Configure data sources to start importing.</p>
+    </div>
+    {% endif %}
+</div>
+
+{# ── Chart ── #}
+<div class="cd" style="margin-bottom:.75rem;">
+    <div class="cd-h">
+        <div>
+            <div class="cd-t">{% if has_sales %}Revenue & Volume{% else %}Volume{% endif %} Trend</div>
+            <div class="cd-s">Last {{ months|length }} months</div>
+        </div>
+        <div class="chart-legend">
+            <span><span class="chart-legend-dot" style="background:var(--brand);"></span> Rows</span>
+            {% if has_sales %}
+            <span><span class="chart-legend-dot" style="background:var(--accent);"></span> Revenue</span>
+            {% endif %}
+        </div>
+    </div>
+    <div class="chart-wrap">
+        <div class="chart-bars" id="chartBars"></div>
+    </div>
+</div>
+
+{# ── Monthly Data Grid ── #}
+<div class="cd" style="margin-bottom:.75rem;">
+    <div class="cd-h">
+        <div>
+            <div class="cd-t">Monthly Data Received</div>
+            <div class="cd-s">{{ months|length }}-month overview</div>
+        </div>
+        <div style="display:flex; gap:.75rem; font-size:.66rem; color:var(--i2); align-items:center;">
+            <span><span style="display:inline-block;width:8px;height:8px;border-radius:3px;background:var(--accent-soft);border:1px solid var(--accent);margin-right:.2rem;vertical-align:middle;"></span> Received</span>
+            <span><span style="display:inline-block;width:8px;height:8px;border-radius:3px;background:var(--danger-soft);border:1px solid var(--danger);margin-right:.2rem;vertical-align:middle;"></span> Failed</span>
+            <span style="color:var(--i3);">&mdash; None</span>
+        </div>
+    </div>
+    {% if month_data %}
+    <table class="mgrid">
+        <thead>
+            <tr>
+                <th style="width:12%;">Metric</th>
+                {% for mo in month_data reversed %}
+                <th>{{ mo.label }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {# Row: Imports #}
+            <tr>
+                <td>Imports</td>
+                {% for mo in month_data reversed %}
+                <td>
+                    {% if mo.has_data %}
+                        {% if mo.failed > 0 %}
+                        <span class="mo-cell has-failed" title="{{ mo.imports }} imports ({{ mo.failed }} failed)">{{ mo.imports }}</span>
+                        {% else %}
+                        <span class="mo-cell has-data" title="{{ mo.imports }} imports">{{ mo.imports }}</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="mo-cell no-data">&mdash;</span>
+                    {% endif %}
+                </td>
+                {% endfor %}
+            </tr>
+            {# Row: Rows #}
+            <tr>
+                <td>Rows</td>
+                {% for mo in month_data reversed %}
+                <td>
+                    {% if mo.has_data %}
+                        <span class="mo-cell has-data" title="{{ mo.rows }} rows">{{ mo.rows|floatformat:0 }}</span>
+                    {% else %}
+                        <span class="mo-cell no-data">&mdash;</span>
+                    {% endif %}
+                </td>
+                {% endfor %}
+            </tr>
+            {% if has_sales %}
+            {# Row: Revenue #}
+            <tr>
+                <td>Revenue</td>
+                {% for mo in month_data reversed %}
+                <td>
+                    {% if mo.has_data and mo.revenue > 0 %}
+                        <span class="mo-cell has-data" title="R{{ mo.revenue|floatformat:0 }}">R{{ mo.revenue|floatformat:0 }}</span>
+                    {% elif mo.has_data %}
+                        <span class="mo-cell no-data">R0</span>
+                    {% else %}
+                        <span class="mo-cell no-data">&mdash;</span>
+                    {% endif %}
+                </td>
+                {% endfor %}
+            </tr>
+            {# Row: Quantity #}
+            <tr>
+                <td>Quantity</td>
+                {% for mo in month_data reversed %}
+                <td>
+                    {% if mo.has_data and mo.qty > 0 %}
+                        <span class="mo-cell has-data">{{ mo.qty|floatformat:0 }}</span>
+                    {% elif mo.has_data %}
+                        <span class="mo-cell no-data">0</span>
+                    {% else %}
+                        <span class="mo-cell no-data">&mdash;</span>
+                    {% endif %}
+                </td>
+                {% endfor %}
+            </tr>
+            {% endif %}
+            {# Row: Quality #}
+            <tr>
+                <td>Quality</td>
+                {% for mo in month_data reversed %}
+                <td>
+                    {% if mo.has_data and mo.quality > 0 %}
+                        <span style="font-size:.76rem;font-weight:600;color:{% if mo.quality >= 90 %}var(--accent){% elif mo.quality >= 70 %}var(--warning){% else %}var(--danger){% endif %};">{{ mo.quality }}%</span>
+                    {% elif mo.has_data %}
+                        <span class="mo-cell no-data">&mdash;</span>
+                    {% else %}
+                        <span class="mo-cell no-data">&mdash;</span>
+                    {% endif %}
+                </td>
+                {% endfor %}
+            </tr>
+        </tbody>
+    </table>
+    {% endif %}
+</div>
+
+{# ── Recent Imports ── #}
+<div class="cd">
+    <div class="cd-h">
+        <div class="cd-t">Recent Imports</div>
+        {% if last_import %}
+        <div style="font-size:.72rem;color:var(--i3);">Last: {{ last_import|date:"M j, Y" }} &middot; {{ last_import|timesince }} ago</div>
+        {% endif %}
+    </div>
+    {% if recent_imports %}
+    <table style="width:100%;border-collapse:collapse;">
+        <thead>
+            <tr>
+                <th style="text-align:left;font-size:.64rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--i3);padding:.55rem 1.15rem;border-bottom:1px solid var(--e0);background:var(--bg-2);">Source</th>
+                <th style="text-align:left;font-size:.64rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--i3);padding:.55rem 1.15rem;border-bottom:1px solid var(--e0);background:var(--bg-2);">File</th>
+                <th style="text-align:center;font-size:.64rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--i3);padding:.55rem 1.15rem;border-bottom:1px solid var(--e0);background:var(--bg-2);">Status</th>
+                <th style="text-align:right;font-size:.64rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--i3);padding:.55rem 1.15rem;border-bottom:1px solid var(--e0);background:var(--bg-2);">Rows</th>
+                {% if has_sales %}
+                <th style="text-align:right;font-size:.64rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--i3);padding:.55rem 1.15rem;border-bottom:1px solid var(--e0);background:var(--bg-2);">Revenue</th>
+                {% endif %}
+                <th style="text-align:right;font-size:.64rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--i3);padding:.55rem 1.15rem;border-bottom:1px solid var(--e0);background:var(--bg-2);">Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for job in recent_imports %}
+            <tr style="cursor:pointer;transition:background .12s;" onmouseover="this.style.background='var(--brand-soft)'" onmouseout="this.style.background=''">
+                <td style="padding:.6rem 1.15rem;border-bottom:1px solid var(--e0);font-size:.8rem;font-weight:600;color:var(--i0);">{{ job.data_source.name }}</td>
+                <td style="padding:.6rem 1.15rem;border-bottom:1px solid var(--e0);font-size:.76rem;color:var(--i2);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                    <a href="{% url 'ingestion:import_review' job.pk %}" style="color:var(--i2);text-decoration:none;">{{ job.file_name|default:"—" }}</a>
+                </td>
+                <td style="padding:.6rem 1.15rem;border-bottom:1px solid var(--e0);text-align:center;">
+                    <span class="st {% if job.status == 'published' or job.status == 'committed' %}st-ok{% elif job.status == 'failed' %}st-d{% elif job.status == 'review' %}st-w{% else %}st-i{% endif %}">
+                        <span class="sd"></span>{{ job.get_status_display }}
+                    </span>
+                </td>
+                <td style="padding:.6rem 1.15rem;border-bottom:1px solid var(--e0);text-align:right;font-family:var(--mono);font-size:.76rem;color:var(--i2);">{{ job.total_rows|default:"—" }}</td>
+                {% if has_sales %}
+                <td style="padding:.6rem 1.15rem;border-bottom:1px solid var(--e0);text-align:right;font-family:var(--mono);font-size:.76rem;color:var(--i2);">{% if job.total_revenue %}R{{ job.total_revenue|floatformat:0 }}{% else %}—{% endif %}</td>
+                {% endif %}
+                <td style="padding:.6rem 1.15rem;border-bottom:1px solid var(--e0);text-align:right;font-size:.74rem;color:var(--i3);">{{ job.created_at|date:"M j" }}<br><span style="font-size:.66rem;">{{ job.created_at|timesince }} ago</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="padding:2.5rem;text-align:center;color:var(--i3);">
+        <div style="font-size:.88rem;font-weight:600;">No imports yet</div>
+        <p style="font-size:.76rem;margin-top:.25rem;">Upload data to this client to get started.</p>
+    </div>
+    {% endif %}
+</div>
+
+{# ── Chart JS ── #}
+{{ chart_data|json_script:"chartData" }}
+<script>
+(function(){
+    const raw = JSON.parse(document.getElementById('chartData').textContent);
+    const labels = raw.labels;
+    const rows = raw.rows;
+    const revenue = raw.revenue;
+    const hasSales = {{ has_sales|yesno:"true,false" }};
+
+    const maxRows = Math.max(...rows, 1);
+    const maxRev  = hasSales ? Math.max(...revenue, 1) : 0;
+    const maxVal  = Math.max(maxRows, maxRev, 1);
+
+    const container = document.getElementById('chartBars');
+    if (!container) return;
+
+    labels.forEach(function(lbl, i) {
+        const col = document.createElement('div');
+        col.className = 'chart-bar-col';
+
+        // Value label
+        const valEl = document.createElement('div');
+        valEl.className = 'chart-bar-val';
+        if (hasSales && revenue[i] > 0) {
+            valEl.textContent = 'R' + revenue[i].toLocaleString();
+        } else {
+            valEl.textContent = rows[i] > 0 ? rows[i].toLocaleString() : '';
+        }
+        col.appendChild(valEl);
+
+        // Bars wrapper (side by side if has sales)
+        if (hasSales) {
+            const barsWrap = document.createElement('div');
+            barsWrap.style.cssText = 'display:flex;gap:2px;width:100%;align-items:flex-end;height:100%;';
+
+            const rowBar = document.createElement('div');
+            rowBar.className = 'chart-bar primary';
+            rowBar.style.height = (rows[i] / maxVal * 100) + '%';
+            rowBar.style.flex = '1';
+
+            const revBar = document.createElement('div');
+            revBar.className = 'chart-bar secondary';
+            revBar.style.height = (revenue[i] / maxVal * 100) + '%';
+            revBar.style.flex = '1';
+
+            barsWrap.appendChild(rowBar);
+            barsWrap.appendChild(revBar);
+            col.appendChild(barsWrap);
+        } else {
+            const bar = document.createElement('div');
+            bar.className = 'chart-bar primary';
+            bar.style.height = (rows[i] / maxVal * 100) + '%';
+            bar.style.width = '100%';
+            col.appendChild(bar);
+        }
+
+        // Month label
+        const lblEl = document.createElement('div');
+        lblEl.className = 'chart-bar-lbl';
+        lblEl.textContent = lbl;
+        col.appendChild(lblEl);
+
+        container.appendChild(col);
+    });
+})();
+</script>
+
+{# ── Refresh Modal (enhanced with progress + sidebar) ── #}
+<style>
+.rm-overlay { display:none;position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.55);backdrop-filter:blur(4px); }
+.rm-dialog {
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    background:var(--bg-1);border:1px solid var(--e0);border-radius:var(--r2);
+    width:460px;max-width:92vw;box-shadow:0 20px 60px rgba(0,0,0,.3);
+    display:flex;overflow:hidden;transition:width .3s ease;
+}
+.rm-dialog.sb-open { width:740px; }
+.rm-center { flex:1;padding:2.25rem 2rem;text-align:center;display:flex;flex-direction:column;align-items:center; }
+.rm-sidebar { width:0;overflow:hidden;border-left:1px solid var(--e0);background:var(--bg-2);transition:width .3s ease; }
+.rm-dialog.sb-open .rm-sidebar { width:280px; }
+.rm-sb-inner { width:280px;padding:1.25rem; }
+.rm-bar-track { width:100%;height:8px;background:var(--bg-3,#e5e7eb);border-radius:4px;overflow:hidden; }
+.rm-bar-fill { height:100%;background:var(--accent);border-radius:4px;transition:width .4s ease;width:0%; }
+.rm-stage { display:flex;align-items:center;gap:.5rem;padding:.5rem 0;font-size:.76rem;color:var(--i2);border-bottom:1px solid var(--e0); }
+.rm-stage:last-child { border-bottom:none; }
+.rm-dot { width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--bg-3,#d1d5db); }
+.rm-dot.done { background:var(--accent); }
+.rm-dot.running { background:var(--brand);animation:pulse-dot 1.5s infinite; }
+.rm-toggle {
+    position:absolute;top:.75rem;right:.75rem;background:var(--bg-2);border:1px solid var(--e0);
+    border-radius:var(--r1);color:var(--i3);cursor:pointer;padding:.2rem .55rem;font-size:.68rem;transition:all .15s;
+}
+.rm-toggle:hover { color:var(--i1);border-color:var(--i3); }
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+
+<div id="rmOverlay" class="rm-overlay">
+  <div id="rmDialog" class="rm-dialog">
+    <button id="rmToggle" class="rm-toggle">Show details</button>
+    <div class="rm-center">
+      <div id="rmSpinner" style="margin-bottom:1rem;">
+        <svg width="38" height="38" viewBox="0 0 40 40" style="animation:spin 1s linear infinite;">
+          <circle cx="20" cy="20" r="16" fill="none" stroke="var(--e0)" stroke-width="3"/>
+          <circle cx="20" cy="20" r="16" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="80" stroke-dashoffset="60" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div id="rmIcon" style="display:none;margin-bottom:1rem;">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div id="rmOffline" style="display:none;background:var(--warning-soft);color:var(--warning);font-size:.72rem;font-weight:600;padding:.35rem .75rem;border-radius:var(--r1);margin-bottom:.75rem;width:100%;max-width:300px;">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:middle;margin-right:.3rem;"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.56 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+        Connection lost — refresh continues on server. Reconnecting&hellip;
+      </div>
+      <div id="rmTitle" style="font-size:1.05rem;font-weight:700;color:var(--i1);margin-bottom:.3rem;">Refreshing Analytics&hellip;</div>
+      <div id="rmSub" style="font-size:.78rem;color:var(--i3);margin-bottom:1rem;">Starting background refresh&hellip;</div>
+      <div style="width:100%;max-width:300px;">
+        <div class="rm-bar-track"><div class="rm-bar-fill" id="rmBarFill"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:.7rem;color:var(--i3);margin-top:.3rem;">
+          <span id="rmPct">0%</span>
+          <span id="rmRecords"></span>
+        </div>
+      </div>
+      <div style="display:flex;gap:1.25rem;margin-top:.65rem;font-size:.7rem;color:var(--i3);">
+        <span id="rmSpeed"></span>
+        <span id="rmEta"></span>
+      </div>
+      <div style="display:inline-flex;align-items:center;gap:.4rem;background:var(--bg-2);border:1px solid var(--e0);border-radius:var(--r1);padding:.4rem 1rem;margin-top:1.1rem;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--i3)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span id="rmTimer" style="font-family:var(--mono);font-size:.85rem;font-weight:600;color:var(--i1);">0:00</span>
+      </div>
+    </div>
+    <div class="rm-sidebar">
+      <div class="rm-sb-inner">
+        <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--i3);margin-bottom:.75rem;">Pipeline Progress</div>
+        <div id="rmStages"></div>
+        <div style="margin-top:1rem;padding-top:.75rem;border-top:1px solid var(--e0);">
+          <div style="font-size:.64rem;color:var(--i3);text-transform:uppercase;font-weight:600;margin-bottom:.3rem;">Performance</div>
+          <div id="rmSbSpeed" style="font-size:.78rem;color:var(--i2);font-family:var(--mono);">--</div>
+          <div id="rmSbEta" style="font-size:.7rem;color:var(--i3);margin-top:.2rem;">--</div>
+        </div>
+        <div style="margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--e0);">
+          <div style="font-size:.64rem;color:var(--i3);text-transform:uppercase;font-weight:600;margin-bottom:.3rem;">Current Job</div>
+          <div id="rmSbJob" style="font-size:.76rem;color:var(--i2);word-break:break-all;">--</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+    var overlay = document.getElementById('rmOverlay');
+    var dialog = document.getElementById('rmDialog');
+    var spinnerEl = document.getElementById('rmSpinner');
+    var iconEl = document.getElementById('rmIcon');
+    var titleEl = document.getElementById('rmTitle');
+    var subEl = document.getElementById('rmSub');
+    var timerEl = document.getElementById('rmTimer');
+    var barFill = document.getElementById('rmBarFill');
+    var pctEl = document.getElementById('rmPct');
+    var recordsEl = document.getElementById('rmRecords');
+    var etaEl = document.getElementById('rmEta');
+    var speedEl = document.getElementById('rmSpeed');
+    var stagesEl = document.getElementById('rmStages');
+    var toggleBtn = document.getElementById('rmToggle');
+    var sbSpeed = document.getElementById('rmSbSpeed');
+    var sbEta = document.getElementById('rmSbEta');
+    var sbJob = document.getElementById('rmSbJob');
+
+    var offlineEl = document.getElementById('rmOffline');
+    var clockInterval = null;
+    var pollInterval = null;
+    var elapsed = 0;
+    var failCount = 0;
+    var activeTaskId = null;
+
+    function getCsrf() {
+        var m = document.cookie.match('(^|;)\\s*csrftoken\\s*=\\s*([^;]+)');
+        return m ? m.pop() : '';
+    }
+
+    function setOffline(show) {
+        offlineEl.style.display = show ? 'block' : 'none';
+    }
+    function fmt(secs) {
+        var m = Math.floor(secs / 60), s = secs % 60;
+        return m + ':' + (s < 10 ? '0' : '') + s;
+    }
+    function fmtN(n) { return n ? n.toLocaleString() : '0'; }
+
+    toggleBtn.addEventListener('click', function() {
+        dialog.classList.toggle('sb-open');
+        toggleBtn.textContent = dialog.classList.contains('sb-open') ? 'Hide details' : 'Show details';
+    });
+
+    var PHASES = [
+        {key:'deleting', label:'Deleting old records'},
+        {key:'curating', label:'Curating fact tables'},
+        {key:'snapshots', label:'Building snapshots'},
+    ];
+
+    function updateStages(pd, curPhase) {
+        var html = '';
+        var pastCurrent = false;
+        PHASES.forEach(function(p) {
+            var d = pd[p.key] || {};
+            var cls = 'pending';
+            if (d.status === 'done') cls = 'done';
+            else if (d.status === 'running' || curPhase === p.key) { cls = 'running'; pastCurrent = true; }
+            else if (!pastCurrent && curPhase !== 'starting' && curPhase !== 'finalizing') cls = 'done';
+            html += '<div class="rm-stage"><div class="rm-dot ' + cls + '"></div><span style="flex:1;">' + p.label + '</span>';
+            if (d.status === 'done' && d.count !== undefined) {
+                html += '<span style="font-family:var(--mono);font-size:.68rem;color:var(--accent);">' + fmtN(d.count) + ' deleted</span>';
+            } else if (d.status === 'done' && d.elapsed !== undefined) {
+                html += '<span style="font-size:.66rem;color:var(--accent);">' + d.elapsed + 's</span>';
+            } else if (d.processed !== undefined && d.status === 'running') {
+                html += '<span style="font-family:var(--mono);font-size:.68rem;color:var(--brand);">' + fmtN(d.processed) + '/' + fmtN(d.total) + '</span>';
+            }
+            html += '</div>';
+        });
+        stagesEl.innerHTML = html;
+    }
+
+    function pollStatus(taskId) {
+        fetch('/delivery/refresh-status/' + taskId + '/')
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            // Connection recovered
+            if (failCount > 0) { failCount = 0; setOffline(false); }
+
+            barFill.style.width = d.progress_pct + '%';
+            pctEl.textContent = d.progress_pct + '%';
+            recordsEl.textContent = fmtN(d.records_processed) + ' / ' + fmtN(d.records_total);
+            subEl.textContent = d.phase_display + (d.current_job_name ? ' \u2014 ' + d.current_job_name : '');
+
+            var spd = d.records_per_sec > 0 ? fmtN(d.records_per_sec) + ' rec/s' : '';
+            var eta = d.eta_seconds > 0 ? 'ETA ' + fmt(d.eta_seconds) : '';
+            speedEl.textContent = spd;
+            etaEl.textContent = eta;
+            sbSpeed.textContent = spd || '--';
+            sbEta.textContent = eta || '--';
+            sbJob.textContent = d.current_job_name || '--';
+
+            updateStages(d.phase_detail, d.phase);
+
+            if (d.status === 'completed') {
+                clearInterval(clockInterval);
+                clearInterval(pollInterval);
+                spinnerEl.style.display = 'none';
+                iconEl.style.display = 'block';
+                titleEl.textContent = 'Refresh Complete';
+                subEl.textContent = d.result_message || 'Analytics updated.';
+                barFill.style.width = '100%';
+                pctEl.textContent = '100%';
+                etaEl.textContent = '';
+                speedEl.textContent = d.elapsed + 's total';
+                sbSpeed.textContent = d.elapsed + 's total';
+                sbEta.textContent = fmtN(d.total_records) + ' records';
+                setTimeout(function() { location.reload(); }, 2000);
+            }
+            if (d.status === 'failed') {
+                clearInterval(clockInterval);
+                clearInterval(pollInterval);
+                spinnerEl.style.display = 'none';
+                titleEl.textContent = 'Refresh Failed';
+                subEl.textContent = d.error_message || 'Something went wrong.';
+                subEl.style.color = 'var(--danger)';
+                barFill.style.background = 'var(--danger)';
+                setTimeout(function() {
+                    overlay.style.display = 'none';
+                    subEl.style.color = '';
+                    barFill.style.background = '';
+                }, 5000);
+            }
+        })
+        .catch(function() {
+            failCount++;
+            if (failCount >= 2) setOffline(true);
+        });
+    }
+
+    // Browser online/offline events for instant detection
+    window.addEventListener('offline', function() { setOffline(true); });
+    window.addEventListener('online', function() {
+        setOffline(false);
+        failCount = 0;
+        // Immediate poll to catch up
+        if (activeTaskId) pollStatus(activeTaskId);
+    });
+
+    function showModal(label) {
+        overlay.style.display = 'block';
+        dialog.classList.remove('sb-open');
+        toggleBtn.textContent = 'Show details';
+        spinnerEl.style.display = 'block';
+        iconEl.style.display = 'none';
+        barFill.style.width = '0%';
+        barFill.style.background = '';
+        pctEl.textContent = '0%';
+        recordsEl.textContent = '';
+        etaEl.textContent = '';
+        speedEl.textContent = '';
+        sbSpeed.textContent = '--';
+        sbEta.textContent = '--';
+        sbJob.textContent = '--';
+        stagesEl.innerHTML = '';
+        subEl.style.color = '';
+        setOffline(false);
+        titleEl.textContent = label === 'full'
+            ? 'Refreshing All Analytics\u2026'
+            : 'Refreshing ' + label + '\u2026';
+        subEl.textContent = 'Starting background refresh\u2026';
+    }
+
+    function startPolling(taskId) {
+        activeTaskId = taskId;
+        failCount = 0;
+        elapsed = 0;
+        timerEl.textContent = '0:00';
+        if (clockInterval) clearInterval(clockInterval);
+        if (pollInterval) clearInterval(pollInterval);
+        clockInterval = setInterval(function() { elapsed++; timerEl.textContent = fmt(elapsed); }, 1000);
+        pollInterval = setInterval(function() { pollStatus(taskId); }, 2500);
+        pollStatus(taskId);
+    }
+
+    window.doRefresh = function(url, label) {
+        showModal(label);
+
+        fetch(url, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': getCsrf(), 'X-Requested-With': 'XMLHttpRequest' },
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (data.async && data.task_id) {
+                startPolling(data.task_id);
+            } else {
+                clearInterval(clockInterval);
+                spinnerEl.style.display = 'none';
+                iconEl.style.display = 'block';
+                titleEl.textContent = 'Refresh Complete';
+                subEl.textContent = data.message || 'Done.';
+                barFill.style.width = '100%';
+                setTimeout(function() { location.reload(); }, 1500);
+            }
+        })
+        .catch(function() {
+            clearInterval(clockInterval);
+            spinnerEl.style.display = 'none';
+            titleEl.textContent = 'Refresh Failed';
+            subEl.textContent = 'Could not start refresh. Please try again.';
+            subEl.style.color = 'var(--danger)';
+            setTimeout(function() { overlay.style.display = 'none'; subEl.style.color = ''; }, 3000);
+        });
+    };
+
+    // ── Auto-resume: if a refresh is already running, show modal on page load ──
+    var resumeTaskId = '{{ active_refresh_task_id }}';
+    var resumeLabel = '{{ active_refresh_label }}';
+    if (resumeTaskId) {
+        showModal(resumeLabel || 'full');
+        startPolling(resumeTaskId);
+    }
+})();
+</script>
+{% endblock %}

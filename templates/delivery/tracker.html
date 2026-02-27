@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+
+{% block title %}Delivery — DataBrew{% endblock %}
+{% block toolbar_title %}Delivery{% endblock %}
+{% block toolbar_crumb %}/ {{ today|date:"D, M j" }}{% endblock %}
+
+{% block content %}
+{# ── Page Header ── #}
+<div class="ph">
+    <div>
+        <h1>Delivery</h1>
+        <p>Per-source mapping stats and refresh status across all clients.</p>
+    </div>
+</div>
+
+{# ── Summary Cards ── #}
+<div class="sg">
+    <div class="sc">
+        <div class="sc-l">Clients</div>
+        <div class="sc-v" id="card-clients">—</div>
+    </div>
+    <div class="sc">
+        <div class="sc-l">Total Sources</div>
+        <div class="sc-v" id="card-sources">—</div>
+    </div>
+    <div class="sc">
+        <div class="sc-l">Imports Today</div>
+        <div class="sc-v" style="color:var(--accent);">{{ delivered_today }}</div>
+    </div>
+    <div class="sc">
+        <div class="sc-l">Needs Refresh</div>
+        <div class="sc-v" id="card-needs-refresh" style="color:var(--i3);">—</div>
+        <div class="sc-c" id="card-needs-refresh-sub" style="font-size:.68rem;color:var(--i3);display:none;"></div>
+    </div>
+</div>
+
+{# ── Client Sources (loaded via AJAX, lazy per client) ── #}
+<div id="clientsLoading" style="padding:3rem;text-align:center;color:var(--i3);">
+    <div style="font-size:.88rem;font-weight:600;">Loading clients...</div>
+</div>
+<div id="clientsContent"></div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function getCsrf() {
+    var m = document.cookie.match('(^|;)\\s*csrftoken\\s*=\\s*([^;]+)');
+    return m ? m.pop() : '';
+}
+
+/* ── State tracking for lazy-loaded clients ── */
+var clientData = {};   /* slug → {loaded, sources} */
+var needsRefreshCount = 0;
+var loadedClientsCount = 0;
+var totalClientsCount = 0;
+
+function updateRefreshCard() {
+    var el = document.getElementById('card-needs-refresh');
+    var sub = document.getElementById('card-needs-refresh-sub');
+    if (loadedClientsCount === 0) {
+        el.textContent = '—';
+        el.style.color = 'var(--i3)';
+        sub.style.display = 'none';
+        return;
+    }
+    el.textContent = needsRefreshCount;
+    el.style.color = needsRefreshCount > 0 ? 'var(--warning)' : 'var(--accent)';
+    if (loadedClientsCount < totalClientsCount) {
+        sub.textContent = loadedClientsCount + '/' + totalClientsCount + ' checked';
+        sub.style.display = '';
+    } else {
+        sub.textContent = needsRefreshCount > 0 ? 'sources need refresh' : 'all up to date';
+        sub.style.display = '';
+    }
+}
+
+/* ── Load client list (instant — no heavy queries) ── */
+function loadClients() {
+    var loading = document.getElementById('clientsLoading');
+    var content = document.getElementById('clientsContent');
+    loading.style.display = '';
+    content.innerHTML = '';
+
+    fetch('/delivery/overview/sources/')
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            loading.style.display = 'none';
+            totalClientsCount = data.clients.length;
+            /* Populate top cards */
+            document.getElementById('card-clients').textContent = data.clients.length;
+            var totalSources = 0;
+            data.clients.forEach(function(c) { totalSources += c.source_count; });
+            document.getElementById('card-sources').textContent = totalSources;
+            renderClientList(data.clients, content);
+        })
+        .catch(function() {
+            loading.innerHTML = '<div style="color:var(--danger);padding:1rem;">Failed to load client list.</div>';
+        });
+}
+
+function renderClientList(clients, container) {
+    if (!clients.length) {
+        container.innerHTML = '<div class="cd" style="padding:3rem;text-align:center;color:var(--i3);"><div style="font-size:.88rem;font-weight:600;">No active clients with data sources</div></div>';
+        return;
+    }
+    var html = '';
+    clients.forEach(function(c) {
+        clientData[c.slug] = { loaded: false, sources: [] };
+        html += '<div class="cd" style="margin-bottom:.75rem;" id="client-' + c.slug + '">';
+        /* Header — clickable to expand */
+        html += '<div class="cd-h" style="cursor:pointer;" onclick="toggleClient(\'' + c.slug + '\')">';
+        html += '<div style="display:flex;align-items:center;gap:.65rem;">';
+        html += '<svg id="arrow-' + c.slug + '" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--i3)" stroke-width="2.5" style="transition:transform .2s;transform:rotate(0deg);flex-shrink:0;"><polyline points="9 6 15 12 9 18"/></svg>';
+        html += '<div>';
+        html += '<a href="/delivery/' + c.slug + '/" style="text-decoration:none;" onclick="event.stopPropagation();"><div class="cd-t" style="color:var(--i0);">' + c.name + '</div></a>';
+        html += '<div class="cd-s">' + c.source_count + ' source' + (c.source_count !== 1 ? 's' : '') + ' &middot; ' + (c.refreshed_ago ? 'Refreshed ' + c.refreshed_ago + (c.refreshed_by ? ' by ' + c.refreshed_by : '') : '<span style="color:var(--warning);">Never refreshed</span>') + '</div>';
+        html += '</div></div>';
+        html += '<a href="/delivery/' + c.slug + '/" class="btn-v2 btn-xs" onclick="event.stopPropagation();" style="text-decoration:none;">View &rarr;</a>';
+        html += '</div>';
+        /* Body — hidden until expanded */
+        html += '<div id="body-' + c.slug + '" style="display:none;">';
+        html += '<div id="loading-' + c.slug + '" style="padding:1.25rem;text-align:center;font-size:.78rem;color:var(--i3);">Loading source stats&hellip;</div>';
+        html += '<div id="sources-' + c.slug + '"></div>';
+        html += '</div>';
+        html += '</div>';
+    });
+    container.innerHTML = html;
+}
+
+/* ── Toggle client expand/collapse, lazy-load stats ── */
+function toggleClient(slug) {
+    var body = document.getElementById('body-' + slug);
+    var arrow = document.getElementById('arrow-' + slug);
+    var isOpen = body.style.display !== 'none';
+
+    if (isOpen) {
+        body.style.display = 'none';
+        arrow.style.transform = 'rotate(0deg)';
+        return;
+    }
+
+    body.style.display = '';
+    arrow.style.transform = 'rotate(90deg)';
+
+    /* Load stats if not yet fetched */
+    if (!clientData[slug].loaded) {
+        fetch('/delivery/overview/sources/?t=' + slug)
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                clientData[slug].loaded = true;
+                clientData[slug].sources = data.sources;
+                document.getElementById('loading-' + slug).style.display = 'none';
+                renderSources(slug, data.sources);
+                /* Update needs-refresh card */
+                loadedClientsCount++;
+                data.sources.forEach(function(s) {
+                    if (s.has_changes) needsRefreshCount++;
+                });
+                updateRefreshCard();
+            })
+            .catch(function() {
+                document.getElementById('loading-' + slug).innerHTML = '<span style="color:var(--danger);">Failed to load.</span>';
+            });
+    }
+}
+
+function renderSources(slug, sources) {
+    var container = document.getElementById('sources-' + slug);
+    if (!sources.length) {
+        container.innerHTML = '<div style="padding:1rem;text-align:center;font-size:.78rem;color:var(--i3);">No active sources.</div>';
+        return;
+    }
+    var th = 'text-align:center;font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--i3);padding:.45rem .75rem;border-bottom:1px solid var(--e0);background:var(--bg-2);';
+    var html = '<table style="width:100%;border-collapse:collapse;font-size:.82rem;">';
+    html += '<thead><tr>';
+    html += '<th style="text-align:left;' + th + '">Source</th>';
+    html += '<th style="' + th + '">Records</th>';
+    html += '<th style="' + th + '">Products</th>';
+    html += '<th style="' + th + '">Locations</th>';
+    html += '<th style="' + th + '">Status</th>';
+    html += '</tr></thead><tbody>';
+    sources.forEach(function(s) {
+        var rowId = 'src-' + s.id;
+        html += '<tr id="' + rowId + '" style="transition:background .12s;" onmouseover="this.style.background=\'var(--brand-soft)\'" onmouseout="this.style.background=\'\'">';
+        html += '<td style="padding:.5rem .75rem;border-bottom:1px solid var(--e0);"><div style="font-weight:600;font-size:.8rem;color:var(--i0);">' + s.name + '</div></td>';
+        html += '<td style="padding:.5rem .75rem;border-bottom:1px solid var(--e0);text-align:center;font-family:var(--mono);font-size:.76rem;color:var(--i2);">' + s.staging_count.toLocaleString() + '</td>';
+        /* Products */
+        html += '<td style="padding:.5rem .75rem;border-bottom:1px solid var(--e0);text-align:center;">';
+        if (s.total_products > 0) {
+            var pColor = s.unmapped_products === 0 ? 'var(--accent)' : 'var(--i1)';
+            html += '<span style="font-family:var(--mono);font-size:.76rem;font-weight:600;color:' + pColor + ';">' + s.mapped_products + '/' + s.total_products + '</span>';
+            if (s.unmapped_products > 0) html += '<div style="font-size:.62rem;color:var(--warning);font-weight:600;">' + s.unmapped_products + ' unmapped</div>';
+            else html += '<div style="font-size:.62rem;color:var(--accent);">all mapped</div>';
+        } else { html += '<span style="font-size:.72rem;color:var(--i3);">&mdash;</span>'; }
+        html += '</td>';
+        /* Locations */
+        html += '<td style="padding:.5rem .75rem;border-bottom:1px solid var(--e0);text-align:center;">';
+        if (s.total_locations > 0) {
+            var lColor = s.unmapped_locations === 0 ? 'var(--accent)' : 'var(--i1)';
+            html += '<span style="font-family:var(--mono);font-size:.76rem;font-weight:600;color:' + lColor + ';">' + s.mapped_locations + '/' + s.total_locations + '</span>';
+            if (s.unmapped_locations > 0) html += '<div style="font-size:.62rem;color:var(--warning);font-weight:600;">' + s.unmapped_locations + ' unmapped</div>';
+            else html += '<div style="font-size:.62rem;color:var(--accent);">all mapped</div>';
+        } else { html += '<span style="font-size:.72rem;color:var(--i3);">&mdash;</span>'; }
+        html += '</td>';
+        /* Status */
+        html += '<td id="' + rowId + '-status" style="padding:.5rem .75rem;border-bottom:1px solid var(--e0);text-align:center;">';
+        if (s.has_changes) html += '<span class="st st-w"><span class="sd"></span>Needs refresh</span>';
+        else if (s.staging_count > 0) html += '<span class="st st-ok"><span class="sd"></span>Up to date</span>';
+        else html += '<span class="st st-off"><span class="sd"></span>No data</span>';
+        html += '</td>';
+        html += '</tr>';
+    });
+    html += '</tbody></table>';
+    container.innerHTML = html;
+}
+
+
+/* ── Toast notification ── */
+function showToast(msg) {
+    var toast = document.createElement('div');
+    toast.style.cssText = 'position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;background:var(--bg-1);border:1px solid var(--accent);border-radius:var(--r2);padding:.65rem 1rem;font-size:.82rem;color:var(--i0);box-shadow:0 8px 30px rgba(0,0,0,.15);max-width:400px;animation:fadeIn .2s;';
+    toast.innerHTML = '<span style="color:var(--accent);font-weight:700;margin-right:.35rem;">&#10003;</span>' + msg;
+    document.body.appendChild(toast);
+    setTimeout(function() {
+        toast.style.transition = 'opacity .3s';
+        toast.style.opacity = '0';
+        setTimeout(function() { toast.remove(); }, 300);
+    }, 4000);
+}
+
+/* ── Auto-load client list on page load (instant) ── */
+loadClients();
+</script>
+{% endblock %}

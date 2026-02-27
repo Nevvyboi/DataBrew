@@ -1,0 +1,453 @@
+{% extends 'base.html' %}
+{% block title %}Onboard — Step 3: Map Columns{% endblock %}
+{% block toolbar_title %}Onboarding{% endblock %}
+{% block toolbar_crumb %}/ Map Columns{% endblock %}
+
+{% block extra_css %}
+<style>
+    .wz { max-width: 860px; }
+    .wz-steps { display: flex; gap: 0; margin-bottom: 1.5rem; border-bottom: 2px solid var(--e0); }
+    .wz-step {
+        flex: 1; padding: .65rem 1rem; font-size: .78rem; font-weight: 600;
+        color: var(--i3); text-align: center;
+    }
+    .wz-step.on { color: var(--brand); border-bottom: 2px solid var(--brand); margin-bottom: -2px; }
+    .wz-step.ok { color: var(--accent); }
+    .wz-step.ok::before { content: '\2713'; margin-right: .35rem; font-size: .7rem; }
+
+    .wz-card {
+        background: var(--bg-2); border: 1px solid var(--e0);
+        border-radius: var(--r3); padding: 1.5rem;
+    }
+    .wz-hd { margin-bottom: .5rem; }
+    .wz-hd h2 { font-family: var(--serif); font-size: 1.05rem; font-weight: 600; margin: 0 0 .25rem; }
+    .wz-hd p { font-size: .78rem; color: var(--i3); margin: 0; }
+    .wz-actions {
+        display: flex; justify-content: space-between; align-items: center;
+        margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--e0);
+    }
+
+    /* ── Health Bar ── */
+    .map-health {
+        display: flex; align-items: center; gap: .75rem;
+        padding: .65rem 1rem; margin-bottom: 1.15rem;
+        background: var(--bg-3); border-radius: var(--r2);
+        border: 1px solid var(--e0);
+    }
+    .map-health-bar {
+        flex: 1; height: 6px; background: var(--e0);
+        border-radius: 3px; overflow: hidden;
+    }
+    .map-health-fill {
+        height: 100%; border-radius: 3px;
+        transition: width .4s ease, background .3s;
+    }
+    .map-health-text {
+        font-size: .78rem; font-weight: 600; color: var(--i1);
+        white-space: nowrap;
+    }
+    .map-health-sub {
+        font-size: .68rem; color: var(--i3); white-space: nowrap;
+    }
+
+    /* ── Section Labels ── */
+    .map-section {
+        font-size: .68rem; font-weight: 700; text-transform: uppercase;
+        letter-spacing: .06em; color: var(--i3); padding: .5rem .75rem;
+        margin-top: .5rem;
+    }
+
+    /* ── Mapping Card ── */
+    .map-card {
+        display: flex; align-items: flex-start; gap: .75rem;
+        padding: .65rem .75rem; border-radius: var(--r2);
+        border: 1px solid transparent;
+        transition: all .2s;
+        margin-bottom: .25rem;
+    }
+    .map-card:hover { background: var(--bg-3); }
+    .map-card.req { border-left: 3px solid var(--brand); }
+    .map-card.req.unmatched { border-left-color: var(--danger); background: rgba(229,83,75,.04); }
+    .map-card.matched { border-left-color: var(--accent); }
+
+    /* Icon */
+    .map-icon {
+        width: 32px; height: 32px; border-radius: 8px;
+        display: flex; align-items: center; justify-content: center;
+        flex-shrink: 0; font-size: .7rem; margin-top: .1rem;
+    }
+    .map-icon.req { background: var(--brand-soft); color: var(--brand); }
+    .map-icon.opt { background: var(--bg-3); color: var(--i3); }
+    .map-icon.matched { background: rgba(var(--accent-rgb, 76,175,80), .12); color: var(--accent); }
+
+    .mc-icon-cal::after { content: '\1F4C5'; }
+    .mc-icon-pin::after { content: '\1F4CD'; }
+    .mc-icon-box::after { content: '\1F4E6'; }
+    .mc-icon-hash::after { content: '#'; font-weight: 800; font-size: .8rem; }
+    .mc-icon-cur::after { content: '\1F4B0'; }
+    .mc-icon-tag::after { content: '\1F3F7'; }
+    .mc-icon-type::after { content: '\21C4'; font-size: .8rem; }
+    .mc-icon-cat::after { content: '\1F4C1'; }
+    .mc-icon-unit::after { content: '\1F4CF'; }
+    .mc-icon-ref::after { content: '\1F4CB'; }
+
+    /* Info */
+    .map-info { flex: 1; min-width: 0; }
+    .map-label {
+        font-size: .84rem; font-weight: 600; color: var(--i0);
+        display: flex; align-items: center; gap: .4rem;
+    }
+    .map-desc { font-size: .7rem; color: var(--i3); margin-top: .1rem; }
+    .map-badge {
+        font-size: .6rem; font-weight: 700; text-transform: uppercase;
+        letter-spacing: .03em; padding: .1rem .35rem; border-radius: 4px;
+    }
+    .map-badge.req-b { background: var(--brand-soft); color: var(--brand); }
+    .map-badge.auto-b { background: rgba(var(--accent-rgb, 76,175,80), .12); color: var(--accent); }
+
+    /* Select & Samples */
+    .map-select-wrap {
+        display: flex; flex-direction: column; gap: .25rem;
+        min-width: 220px;
+    }
+    .map-select {
+        padding: .4rem .6rem; border: 1px solid var(--e0);
+        border-radius: var(--r1); background: var(--bg-3); color: var(--i0);
+        font-size: .82rem; font-family: var(--sans); width: 100%;
+        transition: border-color .2s;
+    }
+    .map-select:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px var(--brand-soft); }
+    .map-samples {
+        font-size: .68rem; color: var(--i3); font-family: var(--mono, monospace);
+        max-width: 220px; overflow: hidden; text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .map-samples span { color: var(--i2); }
+
+    /* ── Options Row ── */
+    .map-opts {
+        display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .75rem;
+        margin-top: 1rem; padding: .85rem 1rem;
+        background: var(--bg-3); border-radius: var(--r2);
+        border: 1px solid var(--e0);
+    }
+    @media (max-width: 600px) { .map-opts { grid-template-columns: 1fr; } }
+    .map-opts label { font-size: .72rem; font-weight: 600; color: var(--i2); }
+    .map-opts input, .map-opts select {
+        width: 100%; padding: .35rem .55rem; border: 1px solid var(--e0);
+        border-radius: var(--r1); background: var(--bg-2); color: var(--i0);
+        font-size: .82rem; margin-top: .2rem; font-family: var(--sans);
+    }
+    .map-opts input:focus, .map-opts select:focus { border-color: var(--brand); outline: none; }
+    .map-opts small { font-size: .68rem; color: var(--i3); }
+
+    /* ── Live Preview Table ── */
+    .map-preview {
+        margin-top: 1.15rem; border: 1px solid var(--e0);
+        border-radius: var(--r2); overflow: hidden;
+    }
+    .map-preview-hd {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: .55rem .85rem; background: var(--bg-3);
+        border-bottom: 1px solid var(--e0);
+        font-size: .78rem; font-weight: 600; color: var(--i1);
+    }
+    .map-preview-toggle {
+        font-size: .72rem; color: var(--brand); cursor: pointer;
+        font-weight: 600; background: none; border: none; font-family: var(--sans);
+    }
+    .map-preview-body { overflow-x: auto; }
+    .map-preview table {
+        width: 100%; border-collapse: collapse; font-size: .74rem;
+    }
+    .map-preview thead th {
+        text-align: left; padding: .4rem .6rem; font-size: .66rem;
+        text-transform: uppercase; letter-spacing: .04em;
+        color: var(--i3); border-bottom: 2px solid var(--e0);
+        background: var(--bg-3); white-space: nowrap;
+    }
+    .map-preview thead th.mapped {
+        color: var(--accent); border-bottom-color: var(--accent);
+    }
+    .map-preview thead th.unmapped { color: var(--i3); opacity: .5; }
+    .map-preview tbody td {
+        padding: .35rem .6rem; border-bottom: 1px solid var(--e0);
+        color: var(--i1); white-space: nowrap; max-width: 180px;
+        overflow: hidden; text-overflow: ellipsis;
+    }
+    .map-preview tbody td.mapped-cell { color: var(--i0); font-weight: 500; }
+    .map-preview tbody td.unmapped-cell { color: var(--i3); opacity: .5; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wz">
+    <div class="wz-steps">
+        <div class="wz-step ok">1. Details</div>
+        <div class="wz-step ok">2. Sample</div>
+        <div class="wz-step on">3. Map Columns</div>
+        <div class="wz-step">4. Confirm</div>
+    </div>
+
+    <div class="wz-card">
+        <div class="wz-hd">
+            <h2>Map Your Columns</h2>
+            <p>We auto-matched what we could from <strong>{{ session.sample_file_name }}</strong>. Review the mappings below and adjust if needed.</p>
+        </div>
+
+        {# ── Mapping Health Bar ── #}
+        <div class="map-health">
+            <div class="map-health-text" id="healthText">{{ matched_count }} / {{ total_columns }}</div>
+            <div class="map-health-bar">
+                <div class="map-health-fill" id="healthFill"
+                     style="width:{% widthratio matched_count total_columns 100 %}%;background:{% if required_unmatched %}var(--danger){% else %}var(--accent){% endif %};"></div>
+            </div>
+            <div class="map-health-sub" id="healthSub">
+                {% if required_unmatched %}
+                    <span style="color:var(--danger);font-weight:600;">{{ required_unmatched }} required column{{ required_unmatched|pluralize }} unmatched</span>
+                {% else %}
+                    <span style="color:var(--accent);">All required columns matched</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <form method="post" id="mapForm">
+            {% csrf_token %}
+
+            {# ── Required Columns ── #}
+            <div class="map-section">Required Columns</div>
+
+            {% for m in mapping_rows %}
+            {% if m.required %}
+            <div class="map-card req{% if not m.matched %} unmatched{% elif m.matched %} matched{% endif %}" data-std="{{ m.standard }}">
+                <div class="map-icon{% if m.matched %} matched{% else %} req{% endif %} mc-icon-{{ m.icon }}"></div>
+                <div class="map-info">
+                    <div class="map-label">
+                        {{ m.label }}
+                        <span class="map-badge req-b">Required</span>
+                        {% if m.matched %}<span class="map-badge auto-b">Auto</span>{% endif %}
+                    </div>
+                    <div class="map-desc">{{ m.desc }}</div>
+                </div>
+                <div class="map-select-wrap">
+                    <select name="map_{{ m.standard }}" class="map-select" data-std="{{ m.standard }}" onchange="onMapChange(this)">
+                        <option value="—">— skip —</option>
+                        {% for col in m.source_columns %}
+                        <option value="{{ col }}" {% if col == m.matched %}selected{% endif %}>{{ col }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="map-samples" id="samples_{{ m.standard }}">
+                        {% if m.samples %}
+                            {% for s in m.samples %}<span>{{ s }}</span>{% if not forloop.last %}, {% endif %}{% endfor %}
+                        {% else %}
+                            <em>—</em>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+
+            {# ── Optional Columns ── #}
+            <div class="map-section" style="margin-top:.75rem;">Optional Columns</div>
+
+            {% for m in mapping_rows %}
+            {% if not m.required %}
+            <div class="map-card{% if m.matched %} matched{% endif %}" data-std="{{ m.standard }}">
+                <div class="map-icon{% if m.matched %} matched{% else %} opt{% endif %} mc-icon-{{ m.icon }}"></div>
+                <div class="map-info">
+                    <div class="map-label">
+                        {{ m.label }}
+                        {% if m.matched %}<span class="map-badge auto-b">Auto</span>{% endif %}
+                    </div>
+                    <div class="map-desc">{{ m.desc }}</div>
+                </div>
+                <div class="map-select-wrap">
+                    <select name="map_{{ m.standard }}" class="map-select" data-std="{{ m.standard }}" onchange="onMapChange(this)">
+                        <option value="—">— skip —</option>
+                        {% for col in m.source_columns %}
+                        <option value="{{ col }}" {% if col == m.matched %}selected{% endif %}>{{ col }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="map-samples" id="samples_{{ m.standard }}">
+                        {% if m.samples %}
+                            {% for s in m.samples %}<span>{{ s }}</span>{% if not forloop.last %}, {% endif %}{% endfor %}
+                        {% else %}
+                            <em>—</em>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+
+            {# ── Advanced Options ── #}
+            <div class="map-opts">
+                <div>
+                    <label>Skip header rows</label>
+                    <input type="number" name="skip_rows" value="{{ session.skip_rows }}" min="0">
+                    <small>Rows to skip before header</small>
+                </div>
+                <div>
+                    <label>Date format</label>
+                    <input type="text" name="date_format" value="{{ session.date_format }}" placeholder="auto-detect">
+                    <small>e.g. %d/%m/%Y or %m-%d-%Y</small>
+                </div>
+                <div>
+                    <label>File encoding</label>
+                    <select name="encoding" disabled>
+                        <option>UTF-8 (auto-detected)</option>
+                    </select>
+                    <small>Detected automatically</small>
+                </div>
+            </div>
+
+            {# ── Live Data Preview ── #}
+            {% if preview %}
+            <div class="map-preview" id="previewPanel">
+                <div class="map-preview-hd">
+                    <span>Live Preview — {{ preview|length }} sample row{{ preview|length|pluralize }}</span>
+                    <button type="button" class="map-preview-toggle" onclick="togglePreview()">Hide</button>
+                </div>
+                <div class="map-preview-body" id="previewBody">
+                    <table id="previewTable">
+                        <thead>
+                            <tr>
+                                {% for col in session.detected_columns %}
+                                <th id="ph_{{ forloop.counter0 }}">{{ col }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody id="previewTbody"></tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="wz-actions">
+                <a href="{% url 'accounts:onboarding_step2' session.id %}" class="btn-v2" style="text-decoration:none;">&larr; Back</a>
+                <button type="submit" class="btn-v2 btn-p" id="nextBtn">Next: Confirm &rarr;</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+var colSamples = {{ col_samples_json|safe }};
+var sourceCols = [{% for col in session.detected_columns %}'{{ col|escapejs }}'{% if not forloop.last %},{% endif %}{% endfor %}];
+var previewRows = {{ preview_json|safe }};
+var totalCols = {{ total_columns }};
+
+/* Update sample values when mapping changes */
+function onMapChange(sel) {
+    var std = sel.dataset.std;
+    var val = sel.value;
+    var sampEl = document.getElementById('samples_' + std);
+    var card = sel.closest('.map-card');
+
+    if (val && val !== '\u2014') {
+        var samples = colSamples[val] || [];
+        sampEl.innerHTML = samples.length
+            ? samples.map(function(s) { return '<span>' + escHtml(s) + '</span>'; }).join(', ')
+            : '<em>No sample data</em>';
+        card.classList.add('matched');
+        card.classList.remove('unmatched');
+        /* Update icon */
+        var icon = card.querySelector('.map-icon');
+        icon.classList.remove('req', 'opt');
+        icon.classList.add('matched');
+    } else {
+        sampEl.innerHTML = '<em>\u2014</em>';
+        card.classList.remove('matched');
+        if (card.classList.contains('req')) card.classList.add('unmatched');
+        var icon = card.querySelector('.map-icon');
+        icon.classList.remove('matched');
+        icon.classList.add(card.classList.contains('req') ? 'req' : 'opt');
+    }
+
+    updateHealth();
+    highlightPreviewCols();
+}
+
+/* Update health bar */
+function updateHealth() {
+    var selects = document.querySelectorAll('.map-select');
+    var matched = 0;
+    var reqUnmatched = 0;
+    selects.forEach(function(s) {
+        var card = s.closest('.map-card');
+        if (s.value && s.value !== '\u2014') {
+            matched++;
+        } else if (card && card.classList.contains('req')) {
+            reqUnmatched++;
+        }
+    });
+
+    var pct = Math.round(matched / totalCols * 100);
+    document.getElementById('healthText').textContent = matched + ' / ' + totalCols;
+    var fill = document.getElementById('healthFill');
+    fill.style.width = pct + '%';
+    fill.style.background = reqUnmatched ? 'var(--danger)' : 'var(--accent)';
+
+    var sub = document.getElementById('healthSub');
+    if (reqUnmatched) {
+        sub.innerHTML = '<span style="color:var(--danger);font-weight:600;">' + reqUnmatched + ' required column' + (reqUnmatched > 1 ? 's' : '') + ' unmatched</span>';
+    } else {
+        sub.innerHTML = '<span style="color:var(--accent);">All required columns matched</span>';
+    }
+}
+
+/* Highlight mapped columns in preview table + render rows */
+function highlightPreviewCols() {
+    var mappedSrcCols = new Set();
+    document.querySelectorAll('.map-select').forEach(function(s) {
+        if (s.value && s.value !== '\u2014') mappedSrcCols.add(s.value);
+    });
+
+    /* Update header highlights */
+    sourceCols.forEach(function(col, ci) {
+        var th = document.getElementById('ph_' + ci);
+        if (!th) return;
+        th.className = mappedSrcCols.has(col) ? 'mapped' : 'unmapped';
+    });
+
+    /* Render preview rows */
+    var tbody = document.getElementById('previewTbody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    previewRows.forEach(function(row) {
+        var tr = document.createElement('tr');
+        sourceCols.forEach(function(col) {
+            var td = document.createElement('td');
+            td.textContent = row[col] || '';
+            td.className = mappedSrcCols.has(col) ? 'mapped-cell' : 'unmapped-cell';
+            tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+    });
+}
+
+function togglePreview() {
+    var body = document.getElementById('previewBody');
+    var btn = document.querySelector('.map-preview-toggle');
+    if (body.style.display === 'none') {
+        body.style.display = '';
+        btn.textContent = 'Hide';
+    } else {
+        body.style.display = 'none';
+        btn.textContent = 'Show';
+    }
+}
+
+function escHtml(s) {
+    var d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+}
+
+/* Init */
+highlightPreviewCols();
+</script>
+{% endblock %}

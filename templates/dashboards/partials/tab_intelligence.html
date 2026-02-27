@@ -1,0 +1,489 @@
+{% load i18n humanize %}
+
+<div class="cd-tab-fade">
+
+{# ── 1. Smart Digest ── #}
+<div class="intel-digest">
+  <div class="intel-digest-icon">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+  </div>
+  <div class="intel-digest-text">{{ digest }}</div>
+</div>
+
+{# ── 2. Period Movers ── #}
+<div class="intel-section">
+  <h3 class="intel-h">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+    {% trans "What Changed" %}
+  </h3>
+  {% if has_comparison %}
+  <div id="intelMovers" class="intel-movers-grid"></div>
+  {% else %}
+  <div class="intel-empty">{% trans "Select a comparison period to see what changed." %}</div>
+  {% endif %}
+</div>
+
+{# ── 3. Branch Leaderboard ── #}
+<div class="intel-section">
+  <h3 class="intel-h">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15l-2 5l9-11h-5l2-5L7 15z"/></svg>
+    {% trans "Branch Leaderboard" %}
+  </h3>
+  <div id="intelBranches"></div>
+</div>
+
+{# ── 4. ABC / Pareto ── #}
+{% if show_revenue and total_products > 0 %}
+<div class="intel-section">
+  <h3 class="intel-h">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    {% trans "Product ABC / Pareto Analysis" %}
+  </h3>
+  <div class="intel-pareto-wrap" style="height:280px">
+    <canvas id="intelParetoChart"></canvas>
+  </div>
+  <div class="intel-abc-cards">
+    <div class="intel-abc-card intel-abc-a">
+      <div class="intel-abc-letter">A</div>
+      <div class="intel-abc-body">
+        <strong>{{ a_count }} product{{ a_count|pluralize }}</strong> ({{ a_pct }}%)
+        <div class="intel-abc-sub">{% trans "Drive" %} {{ a_rev_pct }}% {% trans "of revenue" %}</div>
+      </div>
+    </div>
+    <div class="intel-abc-card intel-abc-b">
+      <div class="intel-abc-letter">B</div>
+      <div class="intel-abc-body">
+        <strong>{{ b_count }} product{{ b_count|pluralize }}</strong> ({{ b_pct }}%)
+        <div class="intel-abc-sub">{% trans "Contribute" %} {{ b_rev_pct }}% {% trans "of revenue" %}</div>
+      </div>
+    </div>
+    <div class="intel-abc-card intel-abc-c">
+      <div class="intel-abc-letter">C</div>
+      <div class="intel-abc-body">
+        <strong>{{ c_count }} product{{ c_count|pluralize }}</strong> ({{ c_pct }}%)
+        <div class="intel-abc-sub">{% trans "Make up remaining" %} {{ c_rev_pct }}%</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{# ── 5. Category Treemap ── #}
+{% if show_revenue %}
+<div class="intel-section">
+  <h3 class="intel-h">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+    {% trans "Category Mix" %}
+  </h3>
+  <div class="intel-treemap-bread" id="intelBreadcrumb">
+    <span class="intel-bread-active">{% trans "All Categories" %}</span>
+  </div>
+  <div class="intel-treemap" id="intelTreemap"></div>
+</div>
+{% endif %}
+
+
+</div>{# /cd-tab-fade #}
+
+<style>
+/* ── Intelligence Tab Styles ── */
+.intel-digest{display:flex;align-items:flex-start;gap:.85rem;padding:1rem 1.2rem;border-radius:var(--r2);background:var(--brand-soft);border:1px solid var(--brand);margin-bottom:1.2rem}
+.intel-digest-icon{flex-shrink:0;width:38px;height:38px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center}
+.intel-digest-icon svg{stroke:#fff}
+.intel-digest-text{font-size:.82rem;line-height:1.55;color:var(--i0)}
+.intel-section{margin-bottom:1.4rem}
+.intel-h{display:flex;align-items:center;gap:.45rem;font-size:.82rem;font-weight:700;margin:0 0 .7rem;color:var(--i0)}
+.intel-empty{padding:1.5rem;text-align:center;font-size:.78rem;color:var(--i3);border:1px dashed var(--edge-0,#333);border-radius:var(--r2)}
+
+/* Movers Grid */
+.intel-movers-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.65rem}
+.intel-mover-group{background:var(--bg-1);border:1px solid var(--edge-0,#333);border-radius:var(--r2);padding:.75rem;backdrop-filter:blur(8px)}
+.intel-mover-title{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--i3);margin-bottom:.5rem;display:flex;align-items:center;gap:.35rem}
+.intel-mover-item{padding:.35rem 0;border-bottom:1px solid var(--edge-0,#222);font-size:.75rem;display:flex;justify-content:space-between;align-items:center}
+.intel-mover-item:last-child{border-bottom:none}
+.intel-mover-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--i0)}
+.intel-mover-cat{font-size:.65rem;color:var(--i3)}
+.intel-mover-badge{flex-shrink:0;font-size:.68rem;font-weight:700;padding:.1rem .4rem;border-radius:var(--r1);margin-left:.4rem}
+.intel-mover-badge.up{background:var(--accent-soft);color:var(--accent)}
+.intel-mover-badge.down{background:var(--danger-soft);color:var(--danger)}
+.intel-mover-badge.new{background:var(--info-soft);color:var(--info)}
+.intel-mover-badge.gone{background:rgba(156,163,175,.15);color:var(--i3)}
+.intel-mover-rev{flex-shrink:0;font-size:.68rem;color:var(--i2);margin-left:.35rem}
+
+/* Branch Leaderboard */
+.intel-branch{display:flex;align-items:center;gap:.6rem;padding:.55rem .7rem;border-radius:var(--r2);background:var(--bg-1);border:1px solid var(--edge-0,#333);margin-bottom:.35rem;backdrop-filter:blur(8px)}
+.intel-branch-rank{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800;background:var(--bg-2);color:var(--i2)}
+.intel-branch-rank.top{background:var(--brand);color:#fff}
+.intel-branch-info{flex:1;min-width:0}
+.intel-branch-name{font-size:.78rem;font-weight:600;color:var(--i0);display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.intel-branch-stats{font-size:.68rem;color:var(--i3);margin-top:.15rem;display:flex;gap:.8rem}
+.intel-branch-bar{flex:0 0 120px;height:6px;border-radius:3px;background:var(--bg-2);overflow:hidden}
+.intel-branch-bar-fill{height:100%;border-radius:3px;background:var(--brand);transition:width .4s}
+.intel-branch-spark{flex-shrink:0}
+.intel-branch-growth{flex-shrink:0;font-size:.72rem;font-weight:700;min-width:48px;text-align:right}
+.intel-branch-growth.up{color:var(--accent)}
+.intel-branch-growth.down{color:var(--danger)}
+.intel-badge{font-size:.58rem;font-weight:700;padding:.12rem .38rem;border-radius:var(--r1);text-transform:uppercase;letter-spacing:.03em}
+.intel-badge-top{background:var(--brand);color:#fff}
+.intel-badge-fast{background:var(--accent-soft);color:var(--accent)}
+.intel-badge-consistent{background:var(--info-soft);color:var(--info)}
+.intel-badge-attention{background:var(--danger-soft);color:var(--danger)}
+
+/* Pareto Chart */
+.intel-pareto-wrap{position:relative;background:var(--bg-1);border:1px solid var(--edge-0,#333);border-radius:var(--r2);padding:.75rem;margin-bottom:.65rem;backdrop-filter:blur(8px)}
+.intel-abc-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem}
+.intel-abc-card{display:flex;align-items:center;gap:.65rem;padding:.65rem .75rem;border-radius:var(--r2);background:var(--bg-1);border:1px solid var(--edge-0,#333);backdrop-filter:blur(8px)}
+.intel-abc-letter{flex-shrink:0;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:900;color:#fff}
+.intel-abc-a .intel-abc-letter{background:var(--brand)}
+.intel-abc-b .intel-abc-letter{background:var(--info)}
+.intel-abc-c .intel-abc-letter{background:var(--ink-3)}
+.intel-abc-body{font-size:.75rem;color:var(--i0)}
+.intel-abc-body strong{font-weight:700}
+.intel-abc-sub{font-size:.68rem;color:var(--i3);margin-top:.1rem}
+
+/* Category Treemap */
+.intel-treemap-bread{font-size:.72rem;color:var(--i3);margin-bottom:.5rem;display:flex;align-items:center;gap:.3rem}
+.intel-bread-link{color:var(--brand);cursor:pointer;text-decoration:underline}
+.intel-bread-sep{color:var(--i3)}
+.intel-bread-active{color:var(--i0);font-weight:600}
+.intel-treemap{display:flex;flex-wrap:wrap;gap:4px;min-height:120px}
+.intel-tree-cell{position:relative;border-radius:var(--r1);padding:.6rem .55rem;cursor:pointer;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;min-height:68px;transition:transform .15s,box-shadow .15s}
+.intel-tree-cell:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.intel-tree-name{font-size:.72rem;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.intel-tree-rev{font-size:.65rem;color:rgba(255,255,255,.85)}
+.intel-tree-meta{font-size:.6rem;color:rgba(255,255,255,.7);display:flex;gap:.5rem}
+
+/* Responsive */
+@media(max-width:900px){
+  .intel-movers-grid{grid-template-columns:repeat(2,1fr)}
+  .intel-abc-cards{grid-template-columns:1fr}
+  .intel-branch-bar{flex:0 0 80px}
+}
+@media(max-width:600px){
+  .intel-movers-grid{grid-template-columns:1fr}
+  .intel-branch{flex-wrap:wrap}
+  .intel-branch-bar{flex:1 1 100%;order:10}
+}
+</style>
+
+<script>
+(function(){
+  var CS = '{{ currency_symbol }}';
+  var SHOW_REV = {{ show_revenue|yesno:"true,false" }};
+
+  /* ── XSS-safe text escaping ── */
+  var _escEl = document.createElement('div');
+  function esc(s){
+    _escEl.textContent = s;
+    return _escEl.innerHTML;
+  }
+
+  function fmtRev(v){
+    v=+v||0;
+    if(v>=1e6) return CS+(v/1e6).toFixed(1)+'M';
+    if(v>=1e3) return CS+(v/1e3).toFixed(1)+'K';
+    return CS+v.toFixed(0);
+  }
+
+  function fmtQty(v){
+    v=+v||0;
+    if(v>=1e6) return (v/1e6).toFixed(1)+'M';
+    if(v>=1e3) return (v/1e3).toFixed(1)+'K';
+    return v.toLocaleString();
+  }
+
+  function fmtVal(v){
+    return SHOW_REV ? fmtRev(v) : fmtQty(v);
+  }
+
+  /* ── Resolve CSS variables for Chart.js (canvas can't use var()) ── */
+  var _cs = getComputedStyle(document.documentElement);
+  var clrMuted = _cs.getPropertyValue('--i3').trim() || _cs.getPropertyValue('--ink-3').trim() || '#888';
+  var clrAccent = _cs.getPropertyValue('--brand').trim() || '#e8740c';
+  var clrInfo = _cs.getPropertyValue('--info').trim() || '#3b82f6';
+
+  function buildSparkSVG(data, w, h, color){
+    if(!data||data.length<2) return '';
+    var max=Math.max.apply(null,data)||1, min=Math.min.apply(null,data);
+    var range=max-min||1;
+    var pts=data.map(function(v,i){
+      var x=(i/(data.length-1))*w;
+      var y=h-((v-min)/range)*(h-4)-2;
+      return x.toFixed(1)+','+y.toFixed(1);
+    }).join(' ');
+    return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" style="display:block"><polyline points="'+pts+'" fill="none" stroke="'+(color||clrAccent)+'" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+
+  /* ── Period Movers ── */
+  {% if has_comparison %}
+  (function(){
+    var gainers={{ gainers_json|safe }};
+    var losers={{ losers_json|safe }};
+    var newP={{ new_products_json|safe }};
+    var gone={{ disappeared_json|safe }};
+    var el=document.getElementById('intelMovers');
+    if(!el) return;
+
+    function renderGroup(title, items, badgeClass, icon){
+      var html='<div class="intel-mover-group"><div class="intel-mover-title">'+icon+' '+title+'</div>';
+      if(!items.length){ html+='<div style="font-size:.72rem;color:var(--i3);padding:.3rem 0">'+gettext('None')+'</div>'; }
+      items.forEach(function(p){
+        var badge='';
+        if(p.growth!==null&&p.growth!==undefined){
+          var cls=p.growth>=0?'up':'down';
+          badge='<span class="intel-mover-badge '+cls+'">'+(p.growth>0?'+':'')+p.growth.toFixed(0)+'%</span>';
+        } else if(badgeClass==='new'){
+          badge='<span class="intel-mover-badge new">'+gettext('NEW')+'</span>';
+        } else if(badgeClass==='gone'){
+          badge='<span class="intel-mover-badge gone">'+gettext('GONE')+'</span>';
+        }
+        html+='<div class="intel-mover-item"><div><div class="intel-mover-name">'+esc(p.name)+'</div><div class="intel-mover-cat">'+esc(p.category)+'</div></div><span class="intel-mover-rev">'+fmtVal(p.revenue)+'</span>'+badge+'</div>';
+      });
+      html+='</div>';
+      return html;
+    }
+
+    el.innerHTML=
+      renderGroup(gettext('Biggest Gainers'),gainers,'up','<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>')+
+      renderGroup(gettext('Biggest Losers'),losers,'down','<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/></svg>')+
+      renderGroup(gettext('New This Period'),newP,'new','<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>')+
+      renderGroup(gettext('Disappeared'),gone,'gone','<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>');
+  })();
+  {% endif %}
+
+  /* ── Branch Leaderboard ── */
+  (function(){
+    var branches={{ branches_json|safe }};
+    var el=document.getElementById('intelBranches');
+    if(!el) return;
+    if(!branches.length){
+      el.innerHTML='<div class="intel-empty">'+gettext('No branch data available for this period.')+'</div>';
+      return;
+    }
+
+    var html='';
+    branches.forEach(function(b,i){
+      var rankCls=i===0?' top':'';
+      var badges='';
+      (b.badges||[]).forEach(function(badge){
+        var cls='intel-badge ';
+        if(badge==='Top Performer') cls+='intel-badge-top';
+        else if(badge==='Fastest Growing') cls+='intel-badge-fast';
+        else if(badge==='Most Consistent') cls+='intel-badge-consistent';
+        else cls+='intel-badge-attention';
+        badges+='<span class="'+cls+'">'+esc(badge)+'</span> ';
+      });
+
+      var growthHtml='';
+      if(b.growth!==null&&b.growth!==undefined){
+        var gCls=b.growth>=0?'up':'down';
+        var arrow=b.growth>=0?'&#9650;':'&#9660;';
+        growthHtml='<div class="intel-branch-growth '+gCls+'">'+arrow+' '+Math.abs(b.growth).toFixed(1)+'%</div>';
+      }
+
+      var statsHtml=SHOW_REV?'<span>'+fmtRev(b.revenue)+'</span>':'';
+      statsHtml+='<span>'+(b.qty||0).toLocaleString()+' '+gettext('units')+'</span><span>'+b.products+' '+gettext('products')+'</span>';
+
+      html+='<div class="intel-branch">'+
+        '<div class="intel-branch-rank'+rankCls+'">'+(i+1)+'</div>'+
+        '<div class="intel-branch-info"><div class="intel-branch-name">'+esc(b.name)+' '+badges+'</div>'+
+        '<div class="intel-branch-stats">'+statsHtml+'</div></div>'+
+        '<div class="intel-branch-bar"><div class="intel-branch-bar-fill" style="width:'+b.pct+'%"></div></div>'+
+        '<div class="intel-branch-spark">'+buildSparkSVG(b.sparkline,70,24)+'</div>'+
+        growthHtml+
+        '</div>';
+    });
+    el.innerHTML=html;
+  })();
+
+  /* ── ABC / Pareto Chart ── */
+  {% if show_revenue and total_products > 0 %}
+  (function(){
+    var data={{ abc_chart_json|safe }};
+    var canvas=document.getElementById('intelParetoChart');
+    if(!canvas||!data.length) return;
+
+    var labels=data.map(function(d){ return d.name.length>14?d.name.substring(0,12)+'\u2026':d.name; });
+    var revenues=data.map(function(d){ return d.revenue; });
+    var cumPcts=data.map(function(d){ return d.cum_pct; });
+    var colors=data.map(function(d){
+      if(d.abc==='A') return clrAccent;
+      if(d.abc==='B') return clrInfo;
+      return clrMuted;
+    });
+
+    new Chart(canvas, {
+      type:'bar',
+      data:{
+        labels:labels,
+        datasets:[
+          {
+            label:gettext('Revenue'),
+            data:revenues,
+            backgroundColor:colors,
+            borderRadius:3,
+            yAxisID:'y',
+            order:2,
+          },
+          {
+            label:gettext('Cumulative %'),
+            data:cumPcts,
+            type:'line',
+            borderColor:'#f59e0b',
+            backgroundColor:'transparent',
+            borderWidth:2,
+            pointRadius:0,
+            tension:.3,
+            yAxisID:'y1',
+            order:1,
+          }
+        ]
+      },
+      options:{
+        responsive:true,
+        maintainAspectRatio:false,
+        interaction:{mode:'index',intersect:false},
+        plugins:{
+          legend:{display:false},
+          tooltip:{
+            callbacks:{
+              label:function(ctx){
+                if(ctx.datasetIndex===0) return gettext('Revenue')+': '+fmtRev(ctx.raw);
+                return gettext('Cumulative')+': '+ctx.raw.toFixed(1)+'%';
+              }
+            }
+          }
+        },
+        scales:{
+          x:{ticks:{font:{size:9},maxRotation:45,color:clrMuted},grid:{display:false}},
+          y:{position:'left',ticks:{callback:function(v){return fmtRev(v);},font:{size:10},color:clrMuted},grid:{color:'rgba(128,128,128,.1)'}},
+          y1:{position:'right',min:0,max:100,ticks:{callback:function(v){return v+'%';},font:{size:10},color:clrMuted},grid:{display:false}}
+        }
+      },
+      plugins:[{
+        id:'paretoLines',
+        afterDraw:function(chart){
+          var yScale=chart.scales.y1;
+          var ctx2=chart.ctx;
+          [80,95].forEach(function(pct){
+            var y=yScale.getPixelForValue(pct);
+            ctx2.save();
+            ctx2.beginPath();
+            ctx2.setLineDash([4,4]);
+            ctx2.strokeStyle=pct===80?'rgba(245,158,11,.5)':'rgba(107,114,128,.4)';
+            ctx2.lineWidth=1;
+            ctx2.moveTo(chart.chartArea.left,y);
+            ctx2.lineTo(chart.chartArea.right,y);
+            ctx2.stroke();
+            ctx2.fillStyle=ctx2.strokeStyle;
+            ctx2.font='10px sans-serif';
+            ctx2.fillText(pct+'%',chart.chartArea.right+4,y+3);
+            ctx2.restore();
+          });
+        }
+      }]
+    });
+  })();
+  {% endif %}
+
+  /* ── Category Treemap ── */
+  {% if show_revenue %}
+  (function(){
+    var catData={{ cat_data_json|safe }};
+    var container=document.getElementById('intelTreemap');
+    var breadcrumb=document.getElementById('intelBreadcrumb');
+    if(!container) return;
+
+    var palette=[clrAccent,'#3b82f6','#10b981','#f59e0b','#8b5cf6','#ec4899','#06b6d4','#84cc16','#f43f5e','#6366f1','#14b8a6','#eab308'];
+
+    function renderTreemap(items, drilled){
+      container.innerHTML='';
+      if(!items.length){
+        container.innerHTML='<div class="intel-empty">'+gettext('No category data available.')+'</div>';
+        return;
+      }
+      var total=items.reduce(function(s,c){return s+c.revenue;},0)||1;
+      items.forEach(function(c,i){
+        var share=c.revenue/total*100;
+        var flexBasis=Math.max(share,8);
+        var bg=palette[i%palette.length];
+        var opacity=0.85;
+        if(c.growth!==null&&c.growth!==undefined){
+          if(c.growth>20) opacity=1;
+          else if(c.growth<-10) opacity=0.55;
+        }
+
+        var cell=document.createElement('div');
+        cell.className='intel-tree-cell';
+        cell.style.cssText='flex:1 1 '+flexBasis+'%;background:'+bg+';opacity:'+opacity+';min-width:90px;';
+
+        var growthArrow='';
+        if(c.growth!==null&&c.growth!==undefined){
+          var sign=c.growth>=0?'+':'';
+          growthArrow=(c.growth>=0?'&#9650; ':'&#9660; ')+sign+c.growth.toFixed(0)+'%';
+        }
+
+        var nameEl=document.createElement('div');
+        nameEl.className='intel-tree-name';
+        nameEl.textContent=c.name;
+        cell.appendChild(nameEl);
+
+        var revEl=document.createElement('div');
+        revEl.className='intel-tree-rev';
+        revEl.textContent=fmtRev(c.revenue);
+        cell.appendChild(revEl);
+
+        var metaHtml='<span>'+c.share.toFixed(1)+'%</span>';
+        if(growthArrow) metaHtml+='<span>'+growthArrow+'</span>';
+        var metaEl=document.createElement('div');
+        metaEl.className='intel-tree-meta';
+        metaEl.innerHTML=metaHtml;
+        cell.appendChild(metaEl);
+
+        if(!drilled){
+          cell.onclick=(function(catKey,catName){
+            return function(){ drillCategory(catKey,catName); };
+          })(c.key||c.name, c.name);
+          cell.title=gettext('Click to drill into')+' '+c.name;
+        }
+
+        container.appendChild(cell);
+      });
+    }
+
+    function drillCategory(catKey,catName){
+      container.innerHTML='<div style="padding:1rem;text-align:center;font-size:.75rem;color:var(--i3)">'+gettext('Loading...')+'</div>';
+
+      var safeName=document.createElement('span');
+      safeName.className='intel-bread-active';
+      safeName.textContent=catName;
+      breadcrumb.innerHTML='<span class="intel-bread-link" onclick="window._intelResetTreemap()">'+gettext('All Categories')+'</span><span class="intel-bread-sep">&rsaquo;</span>';
+      breadcrumb.appendChild(safeName);
+
+      var params=new URLSearchParams(window.location.search);
+      params.set('category',catKey);
+      fetch('{% url "portal:category_brands_api" tenant.slug %}?'+params.toString())
+        .then(function(r){return r.json();})
+        .then(function(data){
+          renderTreemap(data.products||[], true);
+        })
+        .catch(function(){
+          container.innerHTML='<div class="intel-empty">'+gettext('Failed to load category data.')+'</div>';
+        });
+    }
+
+    function resetTreemap(){
+      breadcrumb.innerHTML='<span class="intel-bread-active">'+gettext('All Categories')+'</span>';
+      renderTreemap(catData, false);
+    }
+
+    window._intelDrillCategory=drillCategory;
+    window._intelResetTreemap=resetTreemap;
+
+    renderTreemap(catData, false);
+  })();
+  {% endif %}
+
+
+})();
+</script>
