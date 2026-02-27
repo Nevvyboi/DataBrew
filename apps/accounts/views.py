@@ -133,28 +133,17 @@ def update_preferences(request):
     ALLOWED_KEYS = {
         'accent',
         # Dashboard display
-        'hide_homepage_stats', 'hide_dashboard_stats', 'hide_quality_card', 'hide_activity_feed',
-        # Display preferences
-        'compact_tables', 'reduce_animations', 'sidebar_auto_collapse',
-        # Data & formatting
-        'date_format', 'number_format', 'default_time_range',
+        'hide_homepage_stats',
         # Language
         'language',
-        # Notifications
-        'notify_import_fail', 'notify_mapping_done', 'desktop_notifications',
     }
     # Strict validation for values that render in HTML attributes
     VALIDATED_VALUES = {
         'accent': {'orange', 'blue', 'emerald', 'violet', 'rose'},
-        'date_format': {'DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD'},
-        'number_format': {'space', 'comma', 'period'},
-        'default_time_range': {'1m', '3m', '6m', '12m', 'ytd'},
         'language': {'en', 'af', 'zu', 'pt'},
     }
     BOOLEAN_KEYS = {
-        'hide_homepage_stats', 'hide_dashboard_stats', 'hide_quality_card', 'hide_activity_feed',
-        'compact_tables', 'reduce_animations', 'sidebar_auto_collapse',
-        'notify_import_fail', 'notify_mapping_done', 'desktop_notifications',
+        'hide_homepage_stats',
     }
     for key in ALLOWED_KEYS:
         if key in data:

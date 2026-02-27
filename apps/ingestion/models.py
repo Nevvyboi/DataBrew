@@ -246,7 +246,7 @@ class RawRecord(models.Model):
 
     id = models.BigAutoField(primary_key = True)
     tenant = models.ForeignKey(Tenant, on_delete = models.CASCADE, db_index = True)
-    import_job = models.ForeignKey(ImportJob, on_delete = models.CASCADE, related_name = 'records')
+    import_job = models.ForeignKey(ImportJob, on_delete = models.SET_NULL, null = True, related_name = 'records')
 
     data = models.JSONField(help_text = "Standard 10-column format")
     extras = models.JSONField(

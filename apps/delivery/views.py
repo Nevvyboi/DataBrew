@@ -30,6 +30,8 @@ class DeliveryDashboardView(LoginRequiredMixin, TemplateView):
     NUM_MONTHS = 6
 
     def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
         if not (request.user.is_internal or request.user.role in ('superadmin', 'delivery')):
             raise PermissionDenied
         return super().dispatch(request, *args, **kwargs)
@@ -195,6 +197,8 @@ class ClientDeliveryDetailView(LoginRequiredMixin, TemplateView):
     NUM_MONTHS = 12
 
     def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
         if not (request.user.is_internal or request.user.role in ('superadmin', 'delivery')):
             raise PermissionDenied
         return super().dispatch(request, *args, **kwargs)

@@ -51,12 +51,10 @@ def _fact_base(tenant, **extra_filters):
         mapped_product_id=F('product__master_product_id'),
         mapped_location_id=F('store__mapped_location_id'),
         cost_price=F('cost'),
-        unit_price=ExpressionWrapper(
-            Case(
-                When(quantity__gt=0, revenue_excl__gt=0, then=F('revenue_excl') / F('quantity')),
-                When(quantity__gt=0, then=F('revenue') / F('quantity')),
-                default=Value(0),
-            ),
+        unit_price=Case(
+            When(quantity__gt=0, revenue_excl__gt=0, then=F('revenue_excl') / F('quantity')),
+            When(quantity__gt=0, then=F('revenue') / F('quantity')),
+            default=Value(0, output_field=DecimalField(max_digits=14, decimal_places=2)),
             output_field=DecimalField(max_digits=14, decimal_places=2),
         ),
     )
@@ -79,12 +77,10 @@ def _shared_fact_base(data_source, access):
         mapped_product_id=F('product__master_product_id'),
         mapped_location_id=F('store__mapped_location_id'),
         cost_price=F('cost'),
-        unit_price=ExpressionWrapper(
-            Case(
-                When(quantity__gt=0, revenue_excl__gt=0, then=F('revenue_excl') / F('quantity')),
-                When(quantity__gt=0, then=F('revenue') / F('quantity')),
-                default=Value(0),
-            ),
+        unit_price=Case(
+            When(quantity__gt=0, revenue_excl__gt=0, then=F('revenue_excl') / F('quantity')),
+            When(quantity__gt=0, then=F('revenue') / F('quantity')),
+            default=Value(0, output_field=DecimalField(max_digits=14, decimal_places=2)),
             output_field=DecimalField(max_digits=14, decimal_places=2),
         ),
     )
@@ -959,9 +955,9 @@ def tab_overview(request, tenant_slug):
         revenue = Sum(rev_field),
         qty = Sum('quantity'),
         rows = Count('id'),
-        avg_price = Avg('unit_price'),
-        total_cost = Sum('cost_price'),
-        total_margin = Sum('margin'),
+        avg_price = Avg('unit_price', output_field=DecimalField(max_digits=14, decimal_places=2)),
+        total_cost = Sum('cost_price', output_field=DecimalField(max_digits=14, decimal_places=2)),
+        total_margin = Sum('margin', output_field=DecimalField(max_digits=14, decimal_places=2)),
     )
 
     #Sparkline data — uses selected period, granularity adapts to source frequency
@@ -1428,8 +1424,8 @@ def tab_products(request, tenant_slug):
         .annotate(
             revenue = Sum(rev_field),
             qty = Sum('quantity'),
-            avg_price = Avg('unit_price'),
-            cost = Sum('cost_price'),
+            avg_price = Avg('unit_price', output_field=DecimalField(max_digits=14, decimal_places=2)),
+            cost = Sum('cost_price', output_field=DecimalField(max_digits=14, decimal_places=2)),
             row_count = Count('id'),
         )
     )
@@ -1456,7 +1452,7 @@ def tab_products(request, tenant_slug):
     _agg = qs.aggregate(
         _total_rev=Sum(rev_field),
         _total_qty=Sum('quantity'),
-        _total_cost=Sum('cost_price'),
+        _total_cost=Sum('cost_price', output_field=DecimalField(max_digits=14, decimal_places=2)),
     )
     total_revenue = float(_agg['_total_rev'] or 0)
     total_qty = int(_agg['_total_qty'] or 0)
@@ -2099,10 +2095,16 @@ def tab_pipeline(request, tenant_slug):
     # Fetch latest job per source in 1 query (avoid N+1)
     latest_jobs = {}
     if source_ids:
+        from django.db.models import Subquery, OuterRef
+        latest_sub = (
+            ImportJob.objects.filter(data_source_id=OuterRef('data_source_id'))
+            .order_by('-created_at')
+            .values('id')[:1]
+        )
         latest_job_ids = (
             ImportJob.objects.filter(data_source_id__in=source_ids)
             .values('data_source_id')
-            .annotate(latest_id=models_Max('id'))
+            .annotate(latest_id=Subquery(latest_sub))
             .values_list('latest_id', flat=True)
         )
         for lj in ImportJob.objects.filter(id__in=latest_job_ids):
@@ -2246,7 +2248,7 @@ def tab_intelligence(request, tenant_slug):
     totals = qs.aggregate(
         revenue=Sum(rev_field),
         qty=Sum('quantity'),
-        total_cost=Sum('cost_price'),
+        total_cost=Sum('cost_price', output_field=DecimalField(max_digits=14, decimal_places=2)),
     )
     total_rev = float(totals['revenue'] or 0)
     total_cost = float(totals['total_cost'] or 0)
@@ -3409,7 +3411,7 @@ def heatmap_scatter_api(request, tenant_slug):
         data = list(
             qs.values('mapped_product_name')
             .annotate(
-                revenue=Sum(rev_field), cost=Sum('cost_price'), qty=Sum('quantity'),
+                revenue=Sum(rev_field), cost=Sum('cost_price', output_field=DecimalField(max_digits=14, decimal_places=2)), qty=Sum('quantity'),
             )
             .filter(revenue__gt=0, cost__gt=0)
             .order_by('-revenue')[:50]
@@ -4061,16 +4063,16 @@ def client_export_download(request, tenant_slug):
             total_revenue = Sum('revenue'),
             total_revenue_excl = Sum('revenue_excl'),
             total_qty = Sum('quantity'),
-            total_cost = Sum('cost_price'),
+            total_cost = Sum('cost_price', output_field=DecimalField(max_digits=14, decimal_places=2)),
             total_margin = Sum('margin'),
             total_rows = Count('id'),
-            avg_price = Avg('unit_price'),
+            avg_price = Avg('unit_price', output_field=DecimalField(max_digits=14, decimal_places=2)),
         )
 
         monthly_data = list(
             records.annotate(month = TruncMonth('transaction_date'))
             .values('month')
-            .annotate(revenue = Sum('revenue'), qty = Sum('quantity'), cost = Sum('cost_price'))
+            .annotate(revenue = Sum('revenue'), qty = Sum('quantity'), cost = Sum('cost_price', output_field=DecimalField(max_digits=14, decimal_places=2)))
             .order_by('month')
         )
 
@@ -4082,13 +4084,13 @@ def client_export_download(request, tenant_slug):
 
         product_data = list(
             records.values('mapped_product_name', 'mapped_category')
-            .annotate(revenue = Sum('revenue'), qty = Sum('quantity'), cost = Sum('cost_price'))
+            .annotate(revenue = Sum('revenue'), qty = Sum('quantity'), cost = Sum('cost_price', output_field=DecimalField(max_digits=14, decimal_places=2)))
             .order_by('-revenue')[:50]
         )
 
         location_data = list(
             records.values('mapped_location_name')
-            .annotate(revenue = Sum('revenue'), qty = Sum('quantity'), cost = Sum('cost_price'))
+            .annotate(revenue = Sum('revenue'), qty = Sum('quantity'), cost = Sum('cost_price', output_field=DecimalField(max_digits=14, decimal_places=2)))
             .order_by('-revenue')
         )
 
@@ -4360,10 +4362,10 @@ def client_export_download(request, tenant_slug):
             total_revenue=Sum('revenue'),
             total_revenue_excl=Sum('revenue_excl'),
             total_qty=Sum('quantity'),
-            total_cost=Sum('cost_price'),
+            total_cost=Sum('cost_price', output_field=DecimalField(max_digits=14, decimal_places=2)),
             total_margin=Sum('margin'),
             total_rows=Count('id'),
-            avg_price=Avg('unit_price'),
+            avg_price=Avg('unit_price', output_field=DecimalField(max_digits=14, decimal_places=2)),
         )
         total_rev = totals['total_revenue'] or 0
         total_rev_excl = totals['total_revenue_excl'] or 0
@@ -4383,7 +4385,7 @@ def client_export_download(request, tenant_slug):
         period_trend = list(
             records.annotate(period=TruncPeriod('transaction_date'))
             .values('period')
-            .annotate(revenue=Sum('revenue'), qty=Sum('quantity'), cost=Sum('cost_price'))
+            .annotate(revenue=Sum('revenue'), qty=Sum('quantity'), cost=Sum('cost_price', output_field=DecimalField(max_digits=14, decimal_places=2)))
             .order_by('period')
         )
         max_period_rev = max((p['revenue'] or 0 for p in period_trend), default=1) or 1
@@ -4406,7 +4408,7 @@ def client_export_download(request, tenant_slug):
             records.values('mapped_product_name', 'mapped_category')
             .annotate(
                 revenue=Sum('revenue'), qty=Sum('quantity'),
-                cost=Sum('cost_price'), margin=Sum('margin'),
+                cost=Sum('cost_price', output_field=DecimalField(max_digits=14, decimal_places=2)), margin=Sum('margin'),
             )
             .order_by('-revenue')[:20]
         )
@@ -4419,7 +4421,7 @@ def client_export_download(request, tenant_slug):
             records.values('mapped_location_name')
             .annotate(
                 revenue=Sum('revenue'), qty=Sum('quantity'),
-                cost=Sum('cost_price'), margin=Sum('margin'),
+                cost=Sum('cost_price', output_field=DecimalField(max_digits=14, decimal_places=2)), margin=Sum('margin'),
             )
             .order_by('-revenue')[:20]
         )

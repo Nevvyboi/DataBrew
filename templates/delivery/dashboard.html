@@ -77,7 +77,6 @@
 </div>
 
 {# ── Summary Cards ── #}
-{% if not request.user.preferences.hide_dashboard_stats %}
 <div class="sg">
     <div class="sc">
         <div class="sc-l">Active Clients</div>
@@ -100,7 +99,6 @@
         <div class="sc-c">{{ total_rows|floatformat:0 }} rows</div>
     </div>
 </div>
-{% endif %}
 
 {# ── Data Received Grid (full width) ── #}
 <div class="cd">
@@ -176,9 +174,7 @@
 </div>
 
 {# ── Bottom Row: Activity Feed + Quality ── #}
-{% if not request.user.preferences.hide_activity_feed or not request.user.preferences.hide_quality_card %}
 <div class="dash-bottom">
-    {% if not request.user.preferences.hide_activity_feed %}
     {# ── Activity Feed ── #}
     <div class="cd">
         <div class="cd-h">
@@ -203,9 +199,7 @@
         </div>
         {% endif %}
     </div>
-    {% endif %}
 
-    {% if not request.user.preferences.hide_quality_card %}
     {# ── Quality Overview ── #}
     <div class="cd">
         <div class="cd-h">
@@ -229,7 +223,6 @@
             {% endif %}
         </div>
     </div>
-    {% endif %}
+
 </div>
-{% endif %}
 {% endblock %}

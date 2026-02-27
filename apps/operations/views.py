@@ -257,25 +257,29 @@ def system_health(request):
     # ── Redis ──
     try:
         from django.core.cache import cache
-        redis_client = cache._cache.get_client()
-        info = redis_client.info(section='memory')
-        server_info = redis_client.info(section='server')
-        clients_info = redis_client.info(section='clients')
+        backend = cache._cache if hasattr(cache, '_cache') else None
+        if backend is None or not hasattr(backend, 'get_client'):
+            health['redis'] = {'status': 'skipped', 'error': 'Not using Redis cache backend'}
+        else:
+            redis_client = backend.get_client()
+            info = redis_client.info(section='memory')
+            server_info = redis_client.info(section='server')
+            clients_info = redis_client.info(section='clients')
 
-        start = time.monotonic()
-        cache.set('_health_ping', '1', 5)
-        cache.get('_health_ping')
-        redis_ms = round((time.monotonic() - start) * 1000, 1)
+            start = time.monotonic()
+            cache.set('_health_ping', '1', 5)
+            cache.get('_health_ping')
+            redis_ms = round((time.monotonic() - start) * 1000, 1)
 
-        health['redis'] = {
-            'status': 'ok',
-            'response_ms': redis_ms,
-            'used_memory_mb': round(info.get('used_memory', 0) / (1024 * 1024), 1),
-            'max_memory_mb': round(info.get('maxmemory', 0) / (1024 * 1024), 1),
-            'connected_clients': clients_info.get('connected_clients', 0),
-            'version': server_info.get('redis_version', 'unknown'),
-            'eviction_policy': info.get('maxmemory_policy', 'unknown'),
-        }
+            health['redis'] = {
+                'status': 'ok',
+                'response_ms': redis_ms,
+                'used_memory_mb': round(info.get('used_memory', 0) / (1024 * 1024), 1),
+                'max_memory_mb': round(info.get('maxmemory', 0) / (1024 * 1024), 1),
+                'connected_clients': clients_info.get('connected_clients', 0),
+                'version': server_info.get('redis_version', 'unknown'),
+                'eviction_policy': info.get('maxmemory_policy', 'unknown'),
+            }
     except Exception as e:
         health['redis'] = {'status': 'error', 'error': str(e)}
 
@@ -320,7 +324,7 @@ def system_health(request):
 
     # ── Services summary ──
     all_ok = all(
-        health.get(svc, {}).get('status') == 'ok'
+        health.get(svc, {}).get('status') in ('ok', 'skipped')
         for svc in ['database', 'redis', 'disk']
     )
     health['overall'] = 'healthy' if all_ok else 'degraded'
@@ -528,3 +532,153 @@ def contact_email_verify(request):
     cfg.save()
 
     return JsonResponse({'success': True, 'message': 'Email verified'})
+
+
+# ═════════════════════════════════════════════════════════════════════
+# Email Composer — Preview & Send
+# ═════════════════════════════════════════════════════════════════════
+
+@login_required
+def compose_email_preview(request):
+    """Render the branded email wrapper with user body text for preview."""
+    if not request.user.is_internal:
+        return JsonResponse({'error': 'forbidden'}, status=403)
+    if request.method != 'POST':
+        return JsonResponse({'error': 'method not allowed'}, status=405)
+
+    try:
+        data = json.loads(request.body)
+    except json.JSONDecodeError:
+        return JsonResponse({'error': 'invalid json'}, status=400)
+
+    from apps.operations.email_templates import build_branded_email
+    from config.views import ACCENT_COLORS
+
+    body = data.get('body', '').strip()
+    if not body:
+        return JsonResponse({'error': 'Email body is required'}, status=400)
+
+    accent_name = data.get('accent', 'orange').strip()
+    accent_color = ACCENT_COLORS.get(accent_name, ACCENT_COLORS['orange'])
+
+    html = build_branded_email(body, accent_color)
+    return JsonResponse({'html': html})
+
+
+@login_required
+def compose_email_send(request):
+    """Send a composed email. CC addresses are sent as BCC for privacy."""
+    if not request.user.is_internal:
+        return JsonResponse({'error': 'forbidden'}, status=403)
+    if request.method != 'POST':
+        return JsonResponse({'error': 'method not allowed'}, status=405)
+
+    try:
+        data = json.loads(request.body)
+    except json.JSONDecodeError:
+        return JsonResponse({'error': 'invalid json'}, status=400)
+
+    from django.core.validators import validate_email
+    from django.core.exceptions import ValidationError
+    from django.core.mail import EmailMultiAlternatives
+    from apps.operations.email_templates import build_branded_email
+    from config.views import ACCENT_COLORS
+
+    # ── Validate To ──
+    to_raw = data.get('to', '').strip()
+    if not to_raw:
+        return JsonResponse({'error': 'At least one recipient is required'}, status=400)
+
+    to_addresses = [e.strip() for e in to_raw.split(',') if e.strip()]
+    invalid_to = []
+    for addr in to_addresses:
+        try:
+            validate_email(addr)
+        except ValidationError:
+            invalid_to.append(addr)
+    if invalid_to:
+        return JsonResponse({'error': f'Invalid To address: {", ".join(invalid_to)}'}, status=400)
+
+    # ── Validate CC (sent as BCC) ──
+    cc_raw = data.get('cc', '').strip()
+    bcc_addresses = []
+    if cc_raw:
+        candidates = [e.strip() for e in cc_raw.split(',') if e.strip()]
+        invalid_cc = []
+        for addr in candidates:
+            try:
+                validate_email(addr)
+                bcc_addresses.append(addr)
+            except ValidationError:
+                invalid_cc.append(addr)
+        if invalid_cc:
+            return JsonResponse({'error': f'Invalid CC address: {", ".join(invalid_cc)}'}, status=400)
+
+    # ── Subject ──
+    subject = data.get('subject', '').strip()[:200]
+    if not subject:
+        return JsonResponse({'error': 'Subject is required'}, status=400)
+
+    # ── Body ──
+    body = data.get('body', '').strip()
+    if not body:
+        return JsonResponse({'error': 'Email body is required'}, status=400)
+
+    accent_name = data.get('accent', 'orange').strip()
+    accent_color = ACCENT_COLORS.get(accent_name, ACCENT_COLORS['orange'])
+
+    html_body = build_branded_email(body, accent_color)
+    text_body = (
+        f"{subject}\n\n{body}\n\n"
+        f"DataBrew \u00b7 Johannesburg, South Africa \u00b7 https://databrew.co.za"
+    )
+
+    # ── Determine from address ──
+    from_email = django_settings.DEFAULT_FROM_EMAIL
+    try:
+        from apps.operations.models import SiteConfig
+        site = SiteConfig.objects.filter(pk=1).first()
+        if site and site.contact_email:
+            from_email = site.contact_email
+    except Exception:
+        pass
+
+    # ── Send ──
+    try:
+        msg = EmailMultiAlternatives(
+            subject=subject,
+            body=text_body,
+            from_email=from_email,
+            to=to_addresses,
+            bcc=bcc_addresses,
+        )
+        msg.attach_alternative(html_body, 'text/html')
+
+        # If SMTP is configured but credentials are empty, fall back to console
+        smtp_user = getattr(django_settings, 'EMAIL_HOST_USER', '')
+        smtp_pass = getattr(django_settings, 'EMAIL_HOST_PASSWORD', '')
+        backend_path = getattr(django_settings, 'EMAIL_BACKEND', '')
+
+        if 'smtp' in backend_path.lower() and (not smtp_user or not smtp_pass):
+            # No SMTP creds — send via console backend so the email is visible in logs
+            from django.core.mail.backends.console import EmailBackend as ConsoleBackend
+            connection = ConsoleBackend()
+            msg.connection = connection
+            msg.send(fail_silently=False)
+            count = len(to_addresses)
+            return JsonResponse({
+                'success': True,
+                'message': f'Email printed to server console ({count} recipient{"s" if count > 1 else ""}). Set EMAIL_HOST_USER/PASSWORD in .env for real delivery.',
+            })
+
+        msg.send(fail_silently=False)
+    except Exception as exc:
+        import logging
+        logging.getLogger(__name__).exception('Failed to send composed email')
+        return JsonResponse({'error': f'Send failed: {exc}'}, status=500)
+
+    count = len(to_addresses)
+    return JsonResponse({
+        'success': True,
+        'message': f'Email sent to {count} recipient{"s" if count > 1 else ""}',
+    })

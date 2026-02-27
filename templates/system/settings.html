@@ -216,6 +216,7 @@
 }
 .st-health-status.ok { background: #10b981; box-shadow: 0 0 6px #10b981; }
 .st-health-status.error { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
+.st-health-status.skipped { background: #f59e0b; box-shadow: 0 0 6px #f59e0b; }
 .st-health-status.loading { background: var(--ink-3); animation: stPulse 1s infinite; }
 @keyframes stPulse { 0%,100% { opacity: .4; } 50% { opacity: 1; } }
 
@@ -281,6 +282,96 @@
 }
 .st-code-input:focus { border-color: var(--brand, #e8740c); outline: none; }
 
+/* ── Email Composer ── */
+.ec-tag-wrap {
+  display: flex; flex-wrap: wrap; gap: .35rem;
+  background: var(--bg-1, var(--bg-2));
+  border: 1px solid var(--edge-0); border-radius: 8px;
+  padding: .35rem .5rem; cursor: text; min-height: 38px;
+  transition: border-color .15s;
+}
+.ec-tag-wrap:focus-within { border-color: var(--brand); }
+.ec-tag {
+  display: inline-flex; align-items: center; gap: .3rem;
+  background: var(--brand-soft, rgba(128,128,128,.1));
+  color: var(--ink-1); font-size: .73rem; font-weight: 500;
+  padding: .15rem .45rem; border-radius: 5px;
+}
+.ec-tag-rm {
+  cursor: pointer; color: var(--ink-3); font-size: .9rem; line-height: 1;
+}
+.ec-tag-rm:hover { color: #ef4444; }
+.ec-tag-input {
+  flex: 1; min-width: 140px; border: none; outline: none;
+  background: transparent; color: var(--ink-1); font-size: .8rem;
+  font-family: var(--font-sans);
+}
+.ec-field-label { font-size: .73rem; font-weight: 600; color: var(--ink-1); }
+.ec-field-input {
+  background: var(--bg-1, var(--bg-2)); color: var(--ink-1);
+  border: 1px solid var(--edge-0); border-radius: 8px;
+  padding: .45rem .7rem; font-size: .8rem;
+  font-family: var(--font-sans); transition: border-color .15s; width: 100%;
+}
+.ec-field-input:focus { border-color: var(--brand); outline: none; }
+.ec-field-textarea { resize: vertical; min-height: 68px; line-height: 1.5; }
+.ec-action-bar {
+  display: flex; align-items: center; gap: .6rem; padding: .85rem 1.1rem;
+  border-top: 1px solid var(--edge-0); justify-content: flex-end;
+}
+.ec-btn-preview {
+  background: var(--bg-2); color: var(--ink-1);
+  border: 1px solid var(--edge-0); border-radius: 8px;
+  padding: .5rem 1rem; font-size: .78rem; font-weight: 600;
+  cursor: pointer; transition: all .15s; font-family: var(--font-sans);
+}
+.ec-btn-preview:hover { border-color: var(--brand); color: var(--brand); }
+.ec-btn-send {
+  background: var(--brand); color: #fff; border: none;
+  border-radius: 8px; padding: .5rem 1.2rem; font-size: .78rem;
+  font-weight: 600; cursor: pointer; transition: opacity .15s; font-family: var(--font-sans);
+}
+.ec-btn-send:hover { opacity: .85; }
+.ec-btn-send:disabled { opacity: .5; cursor: not-allowed; }
+.ec-send-msg { font-size: .75rem; margin-right: auto; }
+.ec-send-msg.ok { color: #10b981; }
+.ec-send-msg.err { color: #ef4444; }
+.ec-btn-generate {
+  display: inline-flex; align-items: center; gap: .25rem;
+  background: var(--bg-1, var(--bg-2)); color: var(--ink-2);
+  border: 1px solid var(--edge-0); border-radius: 7px;
+  padding: .3rem .65rem; font-size: .72rem; font-weight: 600;
+  cursor: pointer; transition: all .15s; font-family: var(--font-sans);
+}
+.ec-btn-generate:hover { border-color: #a855f7; color: #a855f7; }
+.ec-btn-generate:disabled { opacity: .5; cursor: not-allowed; }
+.ec-modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.65);
+  z-index: 2000; display: flex; align-items: center; justify-content: center;
+  padding: 1.5rem; opacity: 0; transition: opacity .2s; pointer-events: none;
+}
+.ec-modal-overlay.open { opacity: 1; pointer-events: auto; }
+.ec-modal {
+  background: var(--bg-1, var(--bg-2)); border: 1px solid var(--edge-0);
+  border-radius: 14px; width: 100%; max-width: 660px; max-height: 90vh;
+  display: flex; flex-direction: column;
+  transform: translateY(16px); transition: transform .25s;
+  box-shadow: 0 24px 64px rgba(0,0,0,.3);
+}
+.ec-modal-overlay.open .ec-modal { transform: translateY(0); }
+.ec-modal-hd {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .85rem 1.1rem; border-bottom: 1px solid var(--edge-0);
+}
+.ec-modal-title { font-size: .9rem; font-weight: 700; color: var(--ink-0); }
+.ec-modal-close {
+  background: none; border: none; cursor: pointer; color: var(--ink-3);
+  font-size: 1.2rem; padding: .1rem .4rem; border-radius: 5px;
+  transition: color .15s; font-family: var(--font-sans);
+}
+.ec-modal-close:hover { color: var(--ink-0); }
+.ec-modal-body { flex: 1; overflow-y: auto; padding: 0; border-radius: 0 0 14px 14px; }
+.ec-modal-iframe { width: 100%; height: 600px; border: none; }
 /* ── Responsive ── */
 @media (max-width: 700px) {
   .st-orbit { display: none; }
@@ -344,159 +435,10 @@
                data-key="hide_homepage_stats" data-invert="true"
                onclick="stToggle(this)"></div>
         </div>
-        <div class="st-row">
-          <div class="st-row-info">
-            <div class="st-row-label">Summary stat cards</div>
-            <div class="st-row-desc">Show Active Clients, Data Sources, Total Imports, and Row counts at the top of the delivery dashboard</div>
-          </div>
-          <div class="st-switch{% if not request.user.preferences.hide_dashboard_stats %} on{% endif %}"
-               data-key="hide_dashboard_stats" data-invert="true"
-               onclick="stToggle(this)"></div>
-        </div>
-        <div class="st-row">
-          <div class="st-row-info">
-            <div class="st-row-label">Quality overview</div>
-            <div class="st-row-desc">Show the quality score and awaiting-data alert on the dashboard</div>
-          </div>
-          <div class="st-switch{% if not request.user.preferences.hide_quality_card %} on{% endif %}"
-               data-key="hide_quality_card" data-invert="true"
-               onclick="stToggle(this)"></div>
-        </div>
-        <div class="st-row">
-          <div class="st-row-info">
-            <div class="st-row-label">Activity feed</div>
-            <div class="st-row-desc">Show the recent imports activity feed on the dashboard</div>
-          </div>
-          <div class="st-switch{% if not request.user.preferences.hide_activity_feed %} on{% endif %}"
-               data-key="hide_activity_feed" data-invert="true"
-               onclick="stToggle(this)"></div>
-        </div>
       </div>
     </div>
 
-    {# ── Section 2: Display Preferences ── #}
-    <div class="st-section">
-      <div class="st-section-hd" onclick="stToggleSection(this)">
-        <span class="st-section-dot" style="color:var(--brand);background:var(--brand);"></span>
-        <span class="st-section-name">Display Preferences</span>
-        <span class="st-section-desc">Visual density and motion settings</span>
-        <svg class="st-section-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-      </div>
-      <div class="st-section-body">
-        <div class="st-row">
-          <div class="st-row-info">
-            <div class="st-row-label">Compact tables</div>
-            <div class="st-row-desc">Reduce row height and padding in data tables across the platform</div>
-          </div>
-          <div class="st-switch{% if request.user.preferences.compact_tables %} on{% endif %}"
-               data-key="compact_tables"
-               onclick="stToggle(this)"></div>
-        </div>
-        <div class="st-row">
-          <div class="st-row-info">
-            <div class="st-row-label">Reduce animations</div>
-            <div class="st-row-desc">Disable dot-grid, orbital, and entrance animations on system pages</div>
-          </div>
-          <div class="st-switch{% if request.user.preferences.reduce_animations %} on{% endif %}"
-               data-key="reduce_animations"
-               onclick="stToggle(this)"></div>
-        </div>
-        <div class="st-row">
-          <div class="st-row-info">
-            <div class="st-row-label">Sidebar auto-collapse</div>
-            <div class="st-row-desc">Automatically collapse the sidebar on narrow viewports</div>
-          </div>
-          <div class="st-switch{% if request.user.preferences.sidebar_auto_collapse %} on{% endif %}"
-               data-key="sidebar_auto_collapse"
-               onclick="stToggle(this)"></div>
-        </div>
-      </div>
-    </div>
-
-    {# ── Section 3: Data & Formatting ── #}
-    <div class="st-section">
-      <div class="st-section-hd" onclick="stToggleSection(this)">
-        <span class="st-section-dot" style="color:#3b82f6;background:#3b82f6;"></span>
-        <span class="st-section-name">Data & Formatting</span>
-        <span class="st-section-desc">Number, date, and time range defaults</span>
-        <svg class="st-section-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-      </div>
-      <div class="st-section-body">
-        <div class="st-row">
-          <div class="st-row-info">
-            <div class="st-row-label">Date format</div>
-            <div class="st-row-desc">How dates are displayed across the platform</div>
-          </div>
-          <select class="st-select" onchange="stSave('date_format', this.value)">
-            <option value="short"{% if request.user.preferences.date_format == 'short' or not request.user.preferences.date_format %} selected{% endif %}>Jan 15</option>
-            <option value="long"{% if request.user.preferences.date_format == 'long' %} selected{% endif %}>15 Jan 2025</option>
-            <option value="iso"{% if request.user.preferences.date_format == 'iso' %} selected{% endif %}>2025-01-15</option>
-          </select>
-        </div>
-        <div class="st-row">
-          <div class="st-row-info">
-            <div class="st-row-label">Number format</div>
-            <div class="st-row-desc">How numbers are formatted in tables and cards</div>
-          </div>
-          <select class="st-select" onchange="stSave('number_format', this.value)">
-            <option value="comma"{% if request.user.preferences.number_format == 'comma' or not request.user.preferences.number_format %} selected{% endif %}>1,234.56</option>
-            <option value="space"{% if request.user.preferences.number_format == 'space' %} selected{% endif %}>1 234,56</option>
-          </select>
-        </div>
-        <div class="st-row">
-          <div class="st-row-info">
-            <div class="st-row-label">Default time range</div>
-            <div class="st-row-desc">Default number of months shown in trend charts</div>
-          </div>
-          <select class="st-select" onchange="stSave('default_time_range', this.value)">
-            <option value="3"{% if request.user.preferences.default_time_range == '3' %} selected{% endif %}>3 months</option>
-            <option value="6"{% if request.user.preferences.default_time_range == '6' or not request.user.preferences.default_time_range %} selected{% endif %}>6 months</option>
-            <option value="12"{% if request.user.preferences.default_time_range == '12' %} selected{% endif %}>12 months</option>
-          </select>
-        </div>
-      </div>
-    </div>
-
-    {# ── Section 4: Notifications ── #}
-    <div class="st-section">
-      <div class="st-section-hd" onclick="stToggleSection(this)">
-        <span class="st-section-dot" style="color:#10b981;background:#10b981;"></span>
-        <span class="st-section-name">Notifications</span>
-        <span class="st-section-desc">Email alerts and browser notifications</span>
-        <svg class="st-section-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-      </div>
-      <div class="st-section-body">
-        <div class="st-row">
-          <div class="st-row-info">
-            <div class="st-row-label">Email on import failure</div>
-            <div class="st-row-desc">Receive an email notification when a data import fails</div>
-          </div>
-          <div class="st-switch{% if request.user.preferences.notify_import_fail != False %} on{% endif %}"
-               data-key="notify_import_fail"
-               onclick="stToggle(this)"></div>
-        </div>
-        <div class="st-row">
-          <div class="st-row-info">
-            <div class="st-row-label">Email on mapping completion</div>
-            <div class="st-row-desc">Receive an email when a mapping batch is approved</div>
-          </div>
-          <div class="st-switch{% if request.user.preferences.notify_mapping_done != False %} on{% endif %}"
-               data-key="notify_mapping_done"
-               onclick="stToggle(this)"></div>
-        </div>
-        <div class="st-row">
-          <div class="st-row-info">
-            <div class="st-row-label">Desktop notifications</div>
-            <div class="st-row-desc">Show browser push notifications for important events</div>
-          </div>
-          <div class="st-switch{% if request.user.preferences.desktop_notifications %} on{% endif %}"
-               data-key="desktop_notifications"
-               onclick="stToggle(this)"></div>
-        </div>
-      </div>
-    </div>
-
-    {# ── Section 5: Contact & Email ── #}
+    {# ── Section 2: Contact & Email ── #}
     <div class="st-section">
       <div class="st-section-hd" onclick="stToggleSection(this)">
         <span class="st-section-dot" style="color:#f43f5e;background:#f43f5e;"></span>
@@ -553,6 +495,89 @@
       </div>
     </div>
 
+    {# ── Section 4: Email Composer ── #}
+    <div class="st-section collapsed">
+      <div class="st-section-hd" onclick="stToggleSection(this)">
+        <span class="st-section-dot" style="color:#a855f7;background:#a855f7;"></span>
+        <span class="st-section-name">Email Composer</span>
+        <span class="st-section-desc">Send branded emails on behalf of your configured address</span>
+        <svg class="st-section-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="st-section-body">
+
+        <div style="padding:.75rem 1.1rem;display:flex;flex-direction:column;gap:.65rem;">
+          {# To #}
+          <div>
+            <div class="ec-field-label" style="margin-bottom:.3rem;">To</div>
+            <div class="ec-tag-wrap" id="ecToWrap" onclick="document.getElementById('ecToInput').focus()">
+              <input type="email" class="ec-tag-input" id="ecToInput"
+                     placeholder="Type email, press Enter"
+                     onkeydown="ecHandleTagInput(event,'to')"
+                     onblur="ecFinaliseTag('to')">
+            </div>
+          </div>
+          {# CC #}
+          <div>
+            <div class="ec-field-label" style="margin-bottom:.3rem;">CC <span style="font-weight:400;color:var(--ink-3);">(sent as BCC)</span></div>
+            <div class="ec-tag-wrap" id="ecCcWrap" onclick="document.getElementById('ecCcInput').focus()">
+              <input type="email" class="ec-tag-input" id="ecCcInput"
+                     placeholder="Type email, press Enter"
+                     onkeydown="ecHandleTagInput(event,'cc')"
+                     onblur="ecFinaliseTag('cc')">
+            </div>
+          </div>
+          {# Subject #}
+          <div>
+            <div class="ec-field-label" style="margin-bottom:.3rem;">Subject</div>
+            <input type="text" class="ec-field-input" id="ecSubject"
+                   placeholder="e.g. Turning your POS data into decisions">
+          </div>
+          {# Body #}
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.3rem;">
+              <div class="ec-field-label">Body</div>
+              <button class="ec-btn-generate" onclick="ecGenerate()" id="ecGenerateBtn" title="Generate a random email body">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:middle;margin-right:3px;"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                Generate
+              </button>
+            </div>
+            <textarea class="ec-field-input" id="ecBody" rows="10"
+                      style="min-height:180px;resize:vertical;line-height:1.7;"
+                      placeholder="Write your email here...&#10;&#10;Use blank lines for paragraphs.&#10;Lines starting with - become bullet points.&#10;Lines starting with # become subheadings."></textarea>
+          </div>
+
+          {# Inline preview #}
+          <div id="ecInlinePreview" style="display:none;">
+            <div class="ec-field-label" style="margin-bottom:.3rem;">Preview</div>
+            <div style="border:1px solid var(--edge-0);border-radius:10px;overflow:hidden;background:var(--bg-2);">
+              <iframe id="ecInlineFrame" style="width:100%;height:420px;border:none;" sandbox="allow-same-origin"></iframe>
+            </div>
+          </div>
+        </div>
+
+        {# Action bar #}
+        <div class="ec-action-bar">
+          <span class="ec-send-msg" id="ecSendMsg"></span>
+          <button class="ec-btn-preview" onclick="ecPreview()" id="ecPreviewBtn">Preview</button>
+          <button class="ec-btn-send" onclick="ecSend()" id="ecSendBtn">Send Email</button>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  {# ── Preview Modal ── #}
+  <div class="ec-modal-overlay" id="ecModalOverlay" onclick="ecCloseModal(event)">
+    <div class="ec-modal">
+      <div class="ec-modal-hd">
+        <span class="ec-modal-title">Email Preview</span>
+        <button class="ec-modal-close" onclick="ecCloseModal()">&#215;</button>
+      </div>
+      <div class="ec-modal-body">
+        <iframe class="ec-modal-iframe" id="ecPreviewFrame" sandbox="allow-same-origin"></iframe>
+      </div>
+    </div>
   </div>
 
   {# ── Saved toast ── #}
@@ -598,6 +623,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function() { t.classList.remove('show'); }, 1500);
   }
+  window.stFlash = stFlash;
 })();
 
 /* ── Contact Email ── */
@@ -690,7 +716,8 @@ function stVerifyMsg(msg, isErr) {
   }
 
   function statusDot(st) {
-    return '<span class="st-health-status ' + (st === 'ok' ? 'ok' : 'error') + '"></span>';
+    var cls = st === 'ok' ? 'ok' : st === 'skipped' ? 'skipped' : 'error';
+    return '<span class="st-health-status ' + cls + '"></span>';
   }
 
   function bar(pct) {
@@ -728,6 +755,9 @@ function stVerifyMsg(msg, isErr) {
       html += metric('Clients', r.connected_clients);
       html += metric('Version', r.version);
       html += metric('Eviction', r.eviction_policy);
+    } else if (r.status === 'skipped') {
+      html += metric('Status', 'Not configured');
+      html += '<p style="font-size:.75rem;color:var(--ink-3);margin:4px 0 0;">Using database cache. Redis available in production.</p>';
     } else {
       html += metric('Error', r.error || 'Connection failed');
     }
@@ -797,6 +827,207 @@ function stVerifyMsg(msg, isErr) {
   // Load on page open, refresh every 30s
   loadHealth();
   setInterval(loadHealth, 30000);
+})();
+
+/* ══════════════════════════════════════════════════════════════════════
+   Email Composer
+   ══════════════════════════════════════════════════════════════════════ */
+(function() {
+  var ecState = { toTags: [], ccTags: [] };
+
+  // Tag input handling
+  window.ecHandleTagInput = function(e, field) {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      ecFinaliseTag(field);
+    } else if (e.key === 'Backspace' && e.target.value === '') {
+      var arr = field === 'to' ? ecState.toTags : ecState.ccTags;
+      if (arr.length) { arr.pop(); ecRenderTags(field); }
+    }
+  };
+
+  window.ecFinaliseTag = function(field) {
+    var inputId = field === 'to' ? 'ecToInput' : 'ecCcInput';
+    var input = document.getElementById(inputId);
+    var val = input.value.replace(/,/g, '').trim();
+    if (!val) return;
+    var arr = field === 'to' ? ecState.toTags : ecState.ccTags;
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+      if (arr.indexOf(val) === -1) arr.push(val);
+      input.value = '';
+      ecRenderTags(field);
+    }
+  };
+
+  function ecRenderTags(field) {
+    var wrapId = field === 'to' ? 'ecToWrap' : 'ecCcWrap';
+    var inputId = field === 'to' ? 'ecToInput' : 'ecCcInput';
+    var arr = field === 'to' ? ecState.toTags : ecState.ccTags;
+    var wrap = document.getElementById(wrapId);
+    var input = document.getElementById(inputId);
+    Array.from(wrap.querySelectorAll('.ec-tag')).forEach(function(t) { t.remove(); });
+    arr.forEach(function(email, idx) {
+      var tag = document.createElement('span');
+      tag.className = 'ec-tag';
+      tag.innerHTML = email + ' <span class="ec-tag-rm" data-field="' + field +
+                      '" data-idx="' + idx + '" onclick="ecRemoveTag(this)">\u00d7</span>';
+      wrap.insertBefore(tag, input);
+    });
+  }
+
+  window.ecRemoveTag = function(el) {
+    var field = el.dataset.field;
+    var idx = parseInt(el.dataset.idx, 10);
+    var arr = field === 'to' ? ecState.toTags : ecState.ccTags;
+    arr.splice(idx, 1);
+    ecRenderTags(field);
+  };
+
+  function ecPayload() {
+    ecFinaliseTag('to');
+    ecFinaliseTag('cc');
+    return {
+      to:      ecState.toTags.join(', '),
+      cc:      ecState.ccTags.join(', '),
+      subject: document.getElementById('ecSubject').value.trim(),
+      body:    document.getElementById('ecBody').value.trim(),
+      accent:  DB_ACCENT || 'orange',
+    };
+  }
+
+  // Preview
+  window.ecPreview = function() {
+    var p = ecPayload();
+    if (!p.body) { ecShowMsg('Write something first', true); return; }
+    var btn = document.getElementById('ecPreviewBtn');
+    btn.textContent = 'Loading...';
+    btn.disabled = true;
+    fetch('{% url "operations:compose_email_preview" %}', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+      body: JSON.stringify(p),
+    })
+    .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, data: d }; }); })
+    .then(function(res) {
+      btn.textContent = 'Preview';
+      btn.disabled = false;
+      if (res.ok && res.data.html) {
+        document.getElementById('ecPreviewFrame').srcdoc = res.data.html;
+        document.getElementById('ecModalOverlay').classList.add('open');
+      } else {
+        ecShowMsg((res.data && res.data.error) || 'Preview failed', true);
+      }
+    })
+    .catch(function() { btn.textContent = 'Preview'; btn.disabled = false; ecShowMsg('Network error', true); });
+  };
+
+  window.ecCloseModal = function(e) {
+    if (!e || e.target === document.getElementById('ecModalOverlay') || !e.target)
+      document.getElementById('ecModalOverlay').classList.remove('open');
+  };
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') ecCloseModal(); });
+
+  // Send
+  window.ecSend = function() {
+    ecFinaliseTag('to');
+    ecFinaliseTag('cc');
+    if (!ecState.toTags.length) { ecShowMsg('Add at least one recipient', true); return; }
+    var p = ecPayload();
+    if (!p.subject) { ecShowMsg('Subject is required', true); return; }
+    if (!p.body) { ecShowMsg('Email body is required', true); return; }
+    var btn = document.getElementById('ecSendBtn');
+    btn.disabled = true; btn.textContent = 'Sending...'; ecShowMsg('');
+    fetch('{% url "operations:compose_email_send" %}', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+      body: JSON.stringify(p),
+    })
+    .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, data: d }; }); })
+    .then(function(res) {
+      btn.disabled = false; btn.textContent = 'Send Email';
+      if (res.ok) { ecShowMsg(res.data.message || 'Sent!', false); stFlash(); }
+      else { ecShowMsg((res.data && res.data.error) || 'Send failed', true); }
+    })
+    .catch(function() { btn.disabled = false; btn.textContent = 'Send Email'; ecShowMsg('Network error', true); });
+  };
+
+  function ecShowMsg(msg, isErr) {
+    var el = document.getElementById('ecSendMsg');
+    el.className = 'ec-send-msg' + (msg ? (isErr ? ' err' : ' ok') : '');
+    el.textContent = msg;
+  }
+
+  // ── Random email generator ──
+  var EC_TEMPLATES = [
+    {
+      subject: "Turning your POS data into decisions",
+      body: "Hi there,\n\nI came across your business and wanted to reach out — I think there's a real opportunity to unlock more value from the data you're already collecting.\n\n# What we do\n\nAt DataBrew, we take raw point-of-sale and operational data and transform it into clear, actionable insights.\n\n- Automated daily data ingestion from your existing systems\n- Clean dashboards showing sales trends, product performance, and store comparisons\n- Monthly reports delivered straight to your inbox\n\nWe handle all the heavy lifting — no spreadsheets, no manual work on your end.\n\nIf this sounds interesting, simply reply to this email and we can set up a quick 15-minute call.\n\nLooking forward to hearing from you."
+    },
+    {
+      subject: "Your data is sitting there — let's put it to work",
+      body: "Hi,\n\nMost businesses collect mountains of data every day but barely scratch the surface of what it can tell them.\n\n# The problem\n\nSpreadsheeting through POS exports, inconsistent formats across branches, and no single source of truth — sound familiar?\n\n# How DataBrew helps\n\n- We connect to your existing data sources automatically\n- Our pipeline cleans, maps, and standardises everything\n- You get a live dashboard with the metrics that actually matter\n\nNo IT team required. No software to install. We plug in and you start seeing results within days.\n\nInterested? Just reply to this email — I'd love to walk you through a quick demo."
+    },
+    {
+      subject: "Quick question about your reporting setup",
+      body: "Hi,\n\nI'll keep this short — I'm curious how you're currently handling reporting across your locations.\n\nWe work with multi-branch businesses in South Africa to automate their data pipeline. Instead of chasing spreadsheets from each store, our clients get:\n\n- A single dashboard covering all branches\n- Automated daily data pulls — no manual uploads\n- Product-level insights and trend analysis\n\n# The best part\n\nWe handle the entire setup. You don't need to change any of your existing systems.\n\nWould a 15-minute call be worth your time? Reply here and we'll find a slot.\n\nCheers."
+    },
+    {
+      subject: "See what your top-selling products actually look like across branches",
+      body: "Hi,\n\nHere's a question most multi-branch operators can't answer quickly: which products are performing best at which locations — and why?\n\n# That's where DataBrew comes in\n\nWe built a platform specifically for businesses like yours. We take the raw data from your POS systems and turn it into insights you can act on.\n\n- Compare store performance side by side\n- Spot underperforming products before they become a problem\n- Track trends week over week with zero manual effort\n\n# Getting started is simple\n\nWe connect to your systems, clean the data, and deliver your first dashboard within a week.\n\nCurious? Reply to this email and I'll share a sample dashboard so you can see exactly what to expect."
+    },
+    {
+      subject: "Stop guessing, start knowing — a better way to use your data",
+      body: "Hi,\n\nAre you making decisions based on gut feel when the answers are already sitting in your POS system?\n\nWe help businesses across South Africa move from guesswork to data-driven decisions.\n\n# What you get with DataBrew\n\n- Automated data collection from all your branches\n- Clean, consistent reporting you can trust\n- Insights into sales patterns, product mix, and store performance\n\n# What our clients say\n\nOne of our restaurant group clients reduced their reporting time from 3 days to zero — they just open their dashboard.\n\nI'd love to show you how it works. Reply to this email and we can set up a quick demo.\n\nBest regards."
+    },
+    {
+      subject: "Data-driven growth starts here",
+      body: "Hi,\n\nI wanted to introduce DataBrew — we're a South African data analytics company helping multi-branch businesses make sense of their numbers.\n\n# The challenge\n\nYou're collecting data every single day. Transactions, products, locations — it's all there. But turning that into something useful usually means hours of spreadsheet work.\n\n# Our approach\n\n- We pull data directly from your existing systems\n- Everything gets cleaned, standardised, and mapped automatically\n- You log into a dashboard that tells the story your data is trying to tell\n\nNo long contracts. No complicated setup. Just clear insights, delivered consistently.\n\nWant to see it in action? Reply here and I'll set up a walkthrough.\n\nWarm regards."
+    }
+  ];
+
+  window.ecGenerate = function() {
+    var btn = document.getElementById('ecGenerateBtn');
+    btn.disabled = true;
+    var tmpl = EC_TEMPLATES[Math.floor(Math.random() * EC_TEMPLATES.length)];
+    document.getElementById('ecSubject').value = tmpl.subject;
+    document.getElementById('ecBody').value = tmpl.body;
+    btn.disabled = false;
+    ecShowMsg('');
+    // Auto-update inline preview
+    ecUpdateInlinePreview();
+  };
+
+  // ── Inline preview ──
+  function ecUpdateInlinePreview() {
+    var body = document.getElementById('ecBody').value.trim();
+    if (!body) {
+      document.getElementById('ecInlinePreview').style.display = 'none';
+      return;
+    }
+    document.getElementById('ecInlinePreview').style.display = 'block';
+    fetch('{% url "operations:compose_email_preview" %}', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+      body: JSON.stringify({ body: body, accent: DB_ACCENT || 'orange' }),
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d.html) {
+        document.getElementById('ecInlineFrame').srcdoc = d.html;
+      }
+    })
+    .catch(function() {});
+  }
+
+  // Debounced live preview on typing
+  var ecPreviewTimer;
+  document.getElementById('ecBody').addEventListener('input', function() {
+    clearTimeout(ecPreviewTimer);
+    ecPreviewTimer = setTimeout(ecUpdateInlinePreview, 800);
+  });
 })();
 </script>
 {% endblock %}

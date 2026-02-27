@@ -15,6 +15,9 @@ def tenant_required(view_func):
 
     @wraps(view_func)
     def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect('accounts:login')
+
         tenant_slug = kwargs.get('tenant_slug')
         if not tenant_slug:
             return HttpResponseForbidden('No tenant specified.')

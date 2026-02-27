@@ -1545,7 +1545,7 @@ def list_companies(request):
                 'name': c.name,
                 'slug': c.slug,
                 'description': c.description,
-                'logo_url': c.logo.url if c.logo else '',
+                'logo_url': c.logo_url or '',
                 'is_active': c.is_active,
                 'product_count': c.product_count,
             }

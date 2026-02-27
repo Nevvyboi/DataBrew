@@ -10,4 +10,6 @@ urlpatterns = [
     path('models/', views.ml_models, name='ml_models'),
     path('contact-email/', views.contact_email_save, name='contact_email_save'),
     path('contact-email/verify/', views.contact_email_verify, name='contact_email_verify'),
+    path('compose-email/preview/', views.compose_email_preview, name='compose_email_preview'),
+    path('compose-email/send/', views.compose_email_send, name='compose_email_send'),
 ]
