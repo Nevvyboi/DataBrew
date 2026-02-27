@@ -32,3 +32,4 @@ test_*
 docker-compose*.yml
 Dockerfile
 *.log
+
