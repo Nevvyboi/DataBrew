@@ -422,3 +422,4 @@ echo -e "  Update:     ${BOLD}cd ${APP_DIR} && git pull && sudo bash scripts/dep
 echo ""
 echo -e "  ${RED}REMINDER:${NC} Edit ${APP_DIR}/.env.prod to set EMAIL_HOST_PASSWORD"
 echo ""
+
