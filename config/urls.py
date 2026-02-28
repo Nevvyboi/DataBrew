@@ -9,7 +9,7 @@ from apps.accounts.views import HomeView, update_preferences
 from apps.dashboards.sharing import view_shared
 from apps.core.views import health_check, serve_image
 from django.views.generic import RedirectView as _RedirectView
-from .views import contact_submit, legal
+from .views import contact_submit, legal, legal_documents, legal_nda_download, legal_dpa_download, legal_msa_download
 
 from django.views.decorators.http import require_POST as _require_POST
 
@@ -67,6 +67,10 @@ urlpatterns = [
     path('health/', health_check, name = 'health_check'),
     path('img/<str:model_type>/<str:pk>/<str:field>/', serve_image, name = 'serve_image'),
     path('legal/', legal, name = 'legal'),
+    path('legal/documents/', legal_documents, name = 'legal_documents'),
+    path('legal/documents/nda/download/', legal_nda_download, name = 'legal_nda_download'),
+    path('legal/documents/dpa/download/', legal_dpa_download, name = 'legal_dpa_download'),
+    path('legal/documents/msa/download/', legal_msa_download, name = 'legal_msa_download'),
     path('privacy/', _RedirectView.as_view(url = '/legal/#privacy', permanent = True)),
     path('terms/', _RedirectView.as_view(url = '/legal/#terms', permanent = True)),
     path('support/', _RedirectView.as_view(url = '/legal/#support', permanent = True)),

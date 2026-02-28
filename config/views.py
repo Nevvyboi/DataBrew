@@ -9,10 +9,12 @@ from django.core.exceptions import ValidationError
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.utils.html import escape
+from django.contrib.auth.decorators import login_required
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
 from django.core.mail import EmailMultiAlternatives
 from django.conf import settings
+from django.http import HttpResponse
 from apps.accounts.models import ContactRequest
 
 logger = logging.getLogger(__name__)
@@ -21,6 +23,58 @@ logger = logging.getLogger(__name__)
 @ensure_csrf_cookie
 def legal(request):
     return render(request, 'legal/legal.html')
+
+
+# ── Legal Document Downloads ──────────────────────────────────
+
+@login_required
+def legal_documents(request):
+    if not request.user.is_internal:
+        from django.core.exceptions import PermissionDenied
+        raise PermissionDenied
+    return render(request, 'legal/documents.html')
+
+
+def _legal_docx_response(builder_func, filename):
+    """Helper: generate a .docx and return as download response."""
+    import io
+    doc = builder_func()
+    buf = io.BytesIO()
+    doc.save(buf)
+    buf.seek(0)
+    response = HttpResponse(
+        buf.getvalue(),
+        content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    )
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+    return response
+
+
+@login_required
+def legal_nda_download(request):
+    if not request.user.is_internal:
+        from django.core.exceptions import PermissionDenied
+        raise PermissionDenied
+    from apps.operations.legal_docs import build_nda
+    return _legal_docx_response(build_nda, 'DataBrew_NDA.docx')
+
+
+@login_required
+def legal_dpa_download(request):
+    if not request.user.is_internal:
+        from django.core.exceptions import PermissionDenied
+        raise PermissionDenied
+    from apps.operations.legal_docs import build_dpa
+    return _legal_docx_response(build_dpa, 'DataBrew_DPA.docx')
+
+
+@login_required
+def legal_msa_download(request):
+    if not request.user.is_internal:
+        from django.core.exceptions import PermissionDenied
+        raise PermissionDenied
+    from apps.operations.legal_docs import build_msa
+    return _legal_docx_response(build_msa, 'DataBrew_MSA.docx')
 
 
 def custom_403(request, exception):

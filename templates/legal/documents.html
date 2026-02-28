@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Legal Documents — DataBrew{% endblock %}
+{% block toolbar_title %}Legal Documents{% endblock %}
+{% block toolbar_crumb %}/ System{% endblock %}
+
+{% block extra_css %}
+<style>
+.ld-wrap { max-width: 900px; margin: 0 auto; padding: 1.5rem 0; }
+.ld-hero {
+    background: linear-gradient(135deg, var(--brand-soft) 0%, rgba(128,128,128,.04) 100%);
+    border: 1px solid var(--edge-0); border-radius: 14px;
+    padding: 1.8rem 2rem 1.4rem; margin-bottom: 1.2rem;
+}
+.ld-hero h1 { font-size: 1.4rem; font-weight: 800; color: var(--ink-0); margin: 0 0 .3rem; }
+.ld-hero h1 span { color: var(--brand); }
+.ld-hero-sub { font-size: .82rem; color: var(--ink-3); line-height: 1.5; }
+
+.ld-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .85rem; }
+@media (max-width: 740px) { .ld-grid { grid-template-columns: 1fr; } }
+
+.ld-card {
+    background: var(--bg-2); border: 1px solid var(--edge-0);
+    border-radius: 12px; padding: 1.4rem 1.2rem;
+    display: flex; flex-direction: column; gap: .65rem;
+    transition: all .2s; animation: ldUp .4s ease both;
+}
+.ld-card:nth-child(1) { animation-delay: .05s; }
+.ld-card:nth-child(2) { animation-delay: .10s; }
+.ld-card:nth-child(3) { animation-delay: .15s; }
+.ld-card:hover { border-color: var(--brand); box-shadow: 0 4px 16px rgba(0,0,0,.05); }
+@keyframes ldUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+.ld-icon {
+    width: 44px; height: 44px; border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; flex-shrink: 0;
+}
+.ld-icon.nda { background: rgba(232,116,12,.12); color: #e8740c; }
+.ld-icon.dpa { background: rgba(59,130,246,.12); color: #3b82f6; }
+.ld-icon.msa { background: rgba(16,185,129,.12); color: #10b981; }
+
+.ld-title { font-size: .92rem; font-weight: 700; color: var(--ink-0); }
+.ld-desc { font-size: .76rem; color: var(--ink-3); line-height: 1.5; flex: 1; }
+.ld-btn {
+    display: inline-flex; align-items: center; gap: .4rem;
+    background: var(--brand); color: #fff; border: none;
+    border-radius: 8px; padding: .5rem 1rem; font-size: .78rem;
+    font-weight: 600; cursor: pointer; text-decoration: none;
+    transition: opacity .15s; align-self: flex-start;
+}
+.ld-btn:hover { opacity: .85; color: #fff; }
+.ld-btn svg { flex-shrink: 0; }
+
+.ld-note {
+    margin-top: .85rem; padding: .75rem 1rem; border-radius: 10px;
+    background: rgba(245,158,11,.08); border: 1px solid rgba(245,158,11,.2);
+    font-size: .75rem; color: var(--ink-2); line-height: 1.5;
+}
+.ld-note strong { color: var(--ink-0); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ld-wrap">
+    <div class="ld-hero">
+        <h1>Legal <span>Documents</span></h1>
+        <div class="ld-hero-sub">
+            Download branded, editable legal agreements for new client onboarding.
+            Each document downloads as a Word file you can customise before sending.
+        </div>
+    </div>
+
+    <div class="ld-grid">
+        {# NDA #}
+        <div class="ld-card">
+            <div class="ld-icon nda">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div class="ld-title">Non-Disclosure Agreement</div>
+            <div class="ld-desc">Mutual NDA protecting both parties' confidential information, business data, and trade secrets. 2-year survival clause.</div>
+            <a href="{% url 'legal_nda_download' %}" class="ld-btn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download NDA
+            </a>
+        </div>
+
+        {# DPA #}
+        <div class="ld-card">
+            <div class="ld-icon dpa">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <div class="ld-title">Data Processing Agreement</div>
+            <div class="ld-desc">POPIA-compliant agreement governing how DataBrew processes client data. References Act 4 of 2013 throughout.</div>
+            <a href="{% url 'legal_dpa_download' %}" class="ld-btn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download DPA
+            </a>
+        </div>
+
+        {# MSA #}
+        <div class="ld-card">
+            <div class="ld-icon msa">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            </div>
+            <div class="ld-title">Master Service Agreement</div>
+            <div class="ld-desc">Full service contract covering scope, fees, SLA, liability, termination, and dispute resolution. SA law governed.</div>
+            <a href="{% url 'legal_msa_download' %}" class="ld-btn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download MSA
+            </a>
+        </div>
+    </div>
+
+    <div class="ld-note">
+        <strong>Note:</strong> These documents are provided as editable Word files. Fill in the [bracketed placeholders] (client name, address, fees, dates) before sending to clients. Have all agreements reviewed by your legal adviser before execution.
+    </div>
+</div>
+{% endblock %}
