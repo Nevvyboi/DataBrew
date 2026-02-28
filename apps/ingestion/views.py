@@ -75,17 +75,22 @@ def source_list(request):
             'quality_tier': quality_tier,
         })
 
-    # Today's stats
+    # Today's stats (scoped to tenant)
     today = date.today()
     today_jobs = ImportJob.objects.filter(created_at__date = today)
+    if tenant:
+        today_jobs = today_jobs.filter(data_source__tenant = tenant)
     imports_today = today_jobs.count()
     rows_today = today_jobs.aggregate(t = Sum('valid_rows'))['t'] or 0
     avg_quality = round(
         (today_jobs.aggregate(a = Avg('quality_score'))['a'] or 0) * 100
     )
 
-    # Global review / failed counts
-    review_count = ImportJob.objects.filter(status = 'review').count()
+    # Review / failed counts (scoped to tenant)
+    review_qs = ImportJob.objects.filter(status = 'review')
+    if tenant:
+        review_qs = review_qs.filter(data_source__tenant = tenant)
+    review_count = review_qs.count()
     failed_count = today_jobs.filter(status = 'failed').count()
 
     context = {

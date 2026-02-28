@@ -912,11 +912,12 @@
         // Custom legend
         var legEl = document.getElementById('catLegend');
         if (legEl) {
+          function escHtml(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
           var h = '';
           catData.forEach(function(c, i) {
             h += '<div class="cat-legend-item">';
             h += '<span class="cat-legend-dot" style="background:' + PC[i % PC.length] + '"></span>';
-            h += '<span class="cat-legend-name">' + c.name + '</span>';
+            h += '<span class="cat-legend-name">' + escHtml(c.name) + '</span>';
             h += '<span class="cat-legend-val">' + fmtR(c.total) + '</span>';
             h += '</div>';
           });

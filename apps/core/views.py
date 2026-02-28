@@ -37,6 +37,17 @@ def serve_image(request, model_type, pk, field):
     Model = apps.get_model(app_label, model_name)
 
     obj = get_object_or_404(Model, pk=pk)
+
+    # Tenant isolation: non-internal users can only see their own tenant's images
+    if not request.user.is_internal:
+        if model_type == 'user' and obj.pk != request.user.pk:
+            return HttpResponseNotFound()
+        elif model_type == 'tenant' and obj.pk != getattr(request.user, 'tenant_id', None):
+            return HttpResponseNotFound()
+        elif model_type in ('product', 'company') and hasattr(obj, 'tenant_id'):
+            if obj.tenant_id != getattr(request.user, 'tenant_id', None):
+                return HttpResponseNotFound()
+
     data = getattr(obj, data_field)
     if not data:
         return HttpResponseNotFound()

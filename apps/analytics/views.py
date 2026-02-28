@@ -18,6 +18,12 @@ class OverviewView(LoginRequiredMixin, TemplateView):
     #System-wide analytics dashboard — cross-client overview.
     template_name = 'analytics/overview.html'
 
+    def dispatch(self, request, *args, **kwargs):
+        if not getattr(request.user, 'is_internal', False):
+            from django.core.exceptions import PermissionDenied
+            raise PermissionDenied
+        return super().dispatch(request, *args, **kwargs)
+
     NUM_MONTHS = 12
 
     def get_context_data(self, **kwargs):

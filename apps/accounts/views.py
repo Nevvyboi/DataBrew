@@ -140,7 +140,7 @@ def update_preferences(request):
     # Strict validation for values that render in HTML attributes
     VALIDATED_VALUES = {
         'accent': {'orange', 'blue', 'emerald', 'violet', 'rose'},
-        'language': {'en', 'af', 'zu', 'pt'},
+        'language': {'en', 'fr', 'it'},
     }
     BOOLEAN_KEYS = {
         'hide_homepage_stats',
@@ -339,6 +339,12 @@ def user_create(request):
     if request.method == 'POST':
         form = UserCreateForm(request.POST)
         if form.is_valid():
+            # client_admin: enforce own tenant + client-only roles
+            if request.user.role == 'client_admin':
+                if form.cleaned_data.get('role') not in ('client_admin', 'client_viewer'):
+                    messages.error(request, 'You can only create client roles.')
+                    return redirect('accounts:user_create')
+                form.instance.tenant = request.user.tenant
             user = form.save()
             from apps.accounts.audit import log_action
             log_action('user_created', request = request, target = user,
@@ -370,6 +376,12 @@ def user_edit(request, user_id):
     from django.shortcuts import get_object_or_404
 
     target_user = get_object_or_404(User, pk = user_id)
+
+    # Tenant isolation: client_admin can only edit users in their own tenant
+    if request.user.role == 'client_admin':
+        if target_user.tenant != request.user.tenant:
+            from django.http import HttpResponseForbidden
+            return HttpResponseForbidden('Access denied')
 
     if request.method == 'POST':
         #Capture before state for audit
