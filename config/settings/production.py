@@ -5,6 +5,26 @@ from .base import *  # noqa
 
 DEBUG = False
 
+# ── Safety checks ──
+if SECRET_KEY.startswith('generate-') or len(SECRET_KEY) < 32:  # noqa: F405
+    raise ValueError(
+        'SECRET_KEY is a placeholder or too short. '
+        'Generate a real one: python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"'
+    )
+
+# ── Force SMTP email in production ──
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+
+# ── Remove admin in production (URLs are disabled, no need for autodiscovery) ──
+INSTALLED_APPS = [app for app in INSTALLED_APPS if app != 'django.contrib.admin']  # noqa: F405
+
+# ── Database (prefer DATABASE_URL in production) ──
+_database_url = env('DATABASE_URL', default='')  # noqa: F405
+if _database_url:
+    DATABASES = {
+        'default': env.db('DATABASE_URL'),  # noqa: F405
+    }
+
 # ── HTTPS ──
 SECURE_SSL_REDIRECT = True
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
