@@ -484,6 +484,23 @@ to { opacity: 1; transform: translateY(0); }
 }
 
 
+/* HERO CAROUSEL */
+.hero-carousel { position: relative; width: 100%; max-width: 800px; min-height: 220px; }
+.hero-slide {
+  position: absolute; top: 0; left: 0; right: 0;
+  opacity: 0; transform: translateY(12px);
+  transition: opacity .6s ease, transform .6s ease;
+  pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+}
+.hero-slide.active { opacity: 1; transform: translateY(0); pointer-events: auto; position: relative; }
+.hero-carousel-dots { display: flex; gap: .5rem; justify-content: center; margin-top: 1.5rem; margin-bottom: 2rem; }
+.hero-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--ink-4); cursor: pointer; transition: all .3s;
+}
+.hero-dot.active { background: var(--brand); transform: scale(1.3); }
+
 /* INDUSTRY MARQUEE */
 .marquee-section {
   padding: 2.5rem 0;
@@ -1384,9 +1401,25 @@ to { opacity: 1; transform: translateY(0); }
 <!-- HERO -->
 <section class = "hero" id = "heroSection">
   <div class = "orb orb-1"></div><div class = "orb orb-2"></div><div class = "orb orb-3"></div>
-  <div class = "hero-badge"><div class = "dot"></div>{% trans "Trusted by 120+ South African venues" %}</div>
-  <h1>{% trans "Turn raw data into" %}<br><em>{% trans "strategic foresight" %}</em></h1>
-  <p class = "hero-sub">{% trans "DataBrew ingests messy PDFs, spreadsheets, and POS exports from your venues — and transforms them into clean, actionable dashboards. Automatically." %}</p>
+
+  <!-- Hero Carousel -->
+  <div class = "hero-carousel" id = "heroCarousel">
+    <div class = "hero-slide active">
+      <div class = "hero-badge"><div class = "dot"></div>{% trans "Trusted by 120+ South African venues" %}</div>
+      <h1>{% trans "Turn raw data into" %}<br><em>{% trans "strategic foresight" %}</em></h1>
+      <p class = "hero-sub">{% trans "DataBrew ingests messy PDFs, spreadsheets, and POS exports from your venues — and transforms them into clean, actionable dashboards. Automatically." %}</p>
+    </div>
+    <div class = "hero-slide">
+      <div class = "hero-badge"><div class = "dot"></div>{% trans "Smarter decisions, faster" %}</div>
+      <h1>{% trans "AI-powered analytics" %}<br><em>{% trans "built for your business" %}</em></h1>
+      <p class = "hero-sub">{% trans "Intelligent pattern detection, automated anomaly alerts, and predictive insights — so you can act before problems become losses." %}</p>
+    </div>
+  </div>
+  <div class = "hero-carousel-dots">
+    <span class = "hero-dot active" onclick = "goHeroSlide(0)"></span>
+    <span class = "hero-dot" onclick = "goHeroSlide(1)"></span>
+  </div>
+
   {% if not hide_homepage_stats %}
   <div class = "hero-counters">
     <div class = "hero-counter"><div class = "hero-counter-val" data-target = "120" data-suffix = "+">0</div><div class = "hero-counter-label">{% trans "Active Venues" %}</div></div>
@@ -1400,8 +1433,46 @@ to { opacity: 1; transform: translateY(0); }
 <!-- INDUSTRY MARQUEE -->
 <section class = "marquee-section">
   <div class = "marquee-track" id = "marqueeTrack">
-    <span class = "marquee-tag brand">🍽 {% trans "Restaurants" %}</span><span class = "marquee-tag accent">🏨 {% trans "Hotels" %}</span><span class = "marquee-tag">🛒 {% trans "Retail Chains" %}</span><span class = "marquee-tag brand">☕ {% trans "Coffee Shops" %}</span><span class = "marquee-tag accent">🍕 {% trans "QSR & Fast Food" %}</span><span class = "marquee-tag">🏪 {% trans "Convenience Stores" %}</span><span class = "marquee-tag brand">🍺 {% trans "Bars & Taverns" %}</span><span class = "marquee-tag accent">🎰 {% trans "Gaming Venues" %}</span><span class = "marquee-tag">🛍 {% trans "Liquor Stores" %}</span><span class = "marquee-tag brand">🍔 {% trans "Franchises" %}</span><span class = "marquee-tag accent">🏢 {% trans "Corporate Catering" %}</span><span class = "marquee-tag">📦 {% trans "Distributors" %}</span>
-    <span class = "marquee-tag brand">🍽 {% trans "Restaurants" %}</span><span class = "marquee-tag accent">🏨 {% trans "Hotels" %}</span><span class = "marquee-tag">🛒 {% trans "Retail Chains" %}</span><span class = "marquee-tag brand">☕ {% trans "Coffee Shops" %}</span><span class = "marquee-tag accent">🍕 {% trans "QSR & Fast Food" %}</span><span class = "marquee-tag">🏪 {% trans "Convenience Stores" %}</span><span class = "marquee-tag brand">🍺 {% trans "Bars & Taverns" %}</span><span class = "marquee-tag accent">🎰 {% trans "Gaming Venues" %}</span><span class = "marquee-tag">🛍 {% trans "Liquor Stores" %}</span><span class = "marquee-tag brand">🍔 {% trans "Franchises" %}</span><span class = "marquee-tag accent">🏢 {% trans "Corporate Catering" %}</span><span class = "marquee-tag">📦 {% trans "Distributors" %}</span>
+    <span class = "marquee-tag brand">🍽 {% trans "Restaurants" %}</span><span class = "marquee-tag accent">🏨 {% trans "Hotels" %}</span><span class = "marquee-tag">🛒 {% trans "Retail Chains" %}</span><span class = "marquee-tag brand">☕ {% trans "Coffee Shops" %}</span><span class = "marquee-tag accent">🍕 {% trans "QSR & Fast Food" %}</span><span class = "marquee-tag">🏪 {% trans "Convenience Stores" %}</span><span class = "marquee-tag accent">🎰 {% trans "Gaming Venues" %}</span><span class = "marquee-tag brand">🍔 {% trans "Franchises" %}</span><span class = "marquee-tag accent">🏢 {% trans "Corporate Catering" %}</span><span class = "marquee-tag">📦 {% trans "Distributors" %}</span>
+    <span class = "marquee-tag brand">🍽 {% trans "Restaurants" %}</span><span class = "marquee-tag accent">🏨 {% trans "Hotels" %}</span><span class = "marquee-tag">🛒 {% trans "Retail Chains" %}</span><span class = "marquee-tag brand">☕ {% trans "Coffee Shops" %}</span><span class = "marquee-tag accent">🍕 {% trans "QSR & Fast Food" %}</span><span class = "marquee-tag">🏪 {% trans "Convenience Stores" %}</span><span class = "marquee-tag accent">🎰 {% trans "Gaming Venues" %}</span><span class = "marquee-tag brand">🍔 {% trans "Franchises" %}</span><span class = "marquee-tag accent">🏢 {% trans "Corporate Catering" %}</span><span class = "marquee-tag">📦 {% trans "Distributors" %}</span>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class = "section" id = "features">
+  <div class = "section-label reveal">{% trans "What You Get" %}</div>
+  <h2 class = "section-title reveal">{% trans "Everything you need to" %} <em>{% trans "understand your business" %}</em></h2>
+  <p class = "section-desc reveal">{% trans "No more spreadsheet wrangling. No more guessing. Just clear, reliable data you can act on." %}</p>
+  <div class = "features-grid">
+    <div class = "feature-card reveal"><div class = "feature-icon">📥</div><h3>{% trans "Effortless Data Collection" %}</h3><p>{% trans "We connect to your existing POS, suppliers, and reporting systems. Send us anything — we handle the rest." %}</p></div>
+    <div class = "feature-card reveal reveal-delay-1"><div class = "feature-icon">🧹</div><h3>{% trans "Spotless Data Quality" %}</h3><p>{% trans "Duplicates, missing records, and inconsistencies are caught automatically — so you only ever see clean numbers." %}</p></div>
+    <div class = "feature-card reveal reveal-delay-2"><div class = "feature-icon">📊</div><h3>{% trans "Live Dashboards" %}</h3><p>{% trans "Sales trends, product rankings, location comparisons — all in real time on your branded analytics portal." %}</p></div>
+    <div class = "feature-card reveal reveal-delay-3"><div class = "feature-icon">📍</div><h3>{% trans "Multi-Location Insights" %}</h3><p>{% trans "Compare performance across branches, regions, and stores. See who's hitting targets and who needs attention." %}</p></div>
+    <div class = "feature-card reveal reveal-delay-1"><div class = "feature-icon">📋</div><h3>{% trans "One-Click Reports" %}</h3><p>{% trans "Export ready-made reports for stakeholders, investors, or internal reviews. Formatted and branded to your specs." %}</p></div>
+    <div class = "feature-card reveal reveal-delay-2"><div class = "feature-icon">🔒</div><h3>{% trans "Your Data, Your Access" %}</h3><p>{% trans "Role-based access means your team sees exactly what they need — nothing more, nothing less. Fully secure." %}</p></div>
+  </div>
+</section>
+
+<!-- DASHBOARD PREVIEW -->
+<section class = "preview" id = "preview">
+  <div class = "preview-inner">
+    <div class = "section-label reveal">{% trans "Dashboard Preview" %}</div>
+    <h2 class = "section-title reveal">{% trans "See your data" %} <em>{% trans "come alive" %}</em></h2>
+    <p class = "section-desc reveal">{% trans "Every client gets their own branded analytics portal." %}</p>
+    <div class = "preview-window reveal">
+      <div class = "preview-toolbar"><div class = "preview-dot"></div><div class = "preview-dot"></div><div class = "preview-dot"></div><div class = "preview-url">app.databrew.works/dashboard/overview</div></div>
+      <div class = "preview-body">
+        <div class = "preview-sidebar"><div class = "preview-sidebar-item active">☕ {% trans "Overview" %}</div><div class = "preview-sidebar-item">📈 {% trans "Sales Trends" %}</div><div class = "preview-sidebar-item">🏷️ {% trans "Product Mix" %}</div><div class = "preview-sidebar-item">📍 {% trans "Locations" %}</div><div class = "preview-sidebar-item">📋 {% trans "Reports" %}</div><div class = "preview-sidebar-item">⚙️ {% trans "Settings" %}</div></div>
+        <div class = "preview-content">
+          <div class = "preview-kpis">
+            <div class = "preview-kpi"><div class = "preview-kpi-label">{% trans "Total Revenue" %}</div><div class = "preview-kpi-val">R 2.4M</div><div class = "preview-kpi-change">{% trans "↑ 12.3% vs last month" %}</div></div>
+            <div class = "preview-kpi"><div class = "preview-kpi-label">{% trans "Transactions" %}</div><div class = "preview-kpi-val">14,832</div><div class = "preview-kpi-change">{% trans "↑ 8.1% vs last month" %}</div></div>
+            <div class = "preview-kpi"><div class = "preview-kpi-label">{% trans "Avg Basket" %}</div><div class = "preview-kpi-val">R 162</div><div class = "preview-kpi-change">{% trans "↑ 3.7% vs last month" %}</div></div>
+          </div>
+          <div class = "preview-chart"><div class = "preview-chart-title">{% trans "Monthly Revenue — Last 12 Months" %}</div><div class = "chart-bars"><div class = "chart-bar" style = "animation-delay: .05s"></div><div class = "chart-bar" style = "animation-delay: .1s"></div><div class = "chart-bar" style = "animation-delay: .15s"></div><div class = "chart-bar" style = "animation-delay: .2s"></div><div class = "chart-bar" style = "animation-delay: .25s"></div><div class = "chart-bar" style = "animation-delay: .3s"></div><div class = "chart-bar" style = "animation-delay: .35s"></div><div class = "chart-bar" style = "animation-delay: .4s"></div><div class = "chart-bar" style = "animation-delay: .45s"></div><div class = "chart-bar" style = "animation-delay: .5s"></div><div class = "chart-bar" style = "animation-delay: .55s"></div><div class = "chart-bar" style = "animation-delay: .6s"></div></div></div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -1437,21 +1508,6 @@ to { opacity: 1; transform: translateY(0); }
   </div>
 </section>
 
-<!-- FEATURES -->
-<section class = "section" id = "features">
-  <div class = "section-label reveal">{% trans "What You Get" %}</div>
-  <h2 class = "section-title reveal">{% trans "Everything you need to" %} <em>{% trans "understand your business" %}</em></h2>
-  <p class = "section-desc reveal">{% trans "No more spreadsheet wrangling. No more guessing. Just clear, reliable data you can act on." %}</p>
-  <div class = "features-grid">
-    <div class = "feature-card reveal"><div class = "feature-icon">📥</div><h3>{% trans "Effortless Data Collection" %}</h3><p>{% trans "We connect to your existing POS, suppliers, and reporting systems. Send us anything — we handle the rest." %}</p></div>
-    <div class = "feature-card reveal reveal-delay-1"><div class = "feature-icon">🧹</div><h3>{% trans "Spotless Data Quality" %}</h3><p>{% trans "Duplicates, missing records, and inconsistencies are caught automatically — so you only ever see clean numbers." %}</p></div>
-    <div class = "feature-card reveal reveal-delay-2"><div class = "feature-icon">📊</div><h3>{% trans "Live Dashboards" %}</h3><p>{% trans "Sales trends, product rankings, location comparisons — all in real time on your branded analytics portal." %}</p></div>
-    <div class = "feature-card reveal reveal-delay-3"><div class = "feature-icon">📍</div><h3>{% trans "Multi-Location Insights" %}</h3><p>{% trans "Compare performance across branches, regions, and stores. See who's hitting targets and who needs attention." %}</p></div>
-    <div class = "feature-card reveal reveal-delay-1"><div class = "feature-icon">📋</div><h3>{% trans "One-Click Reports" %}</h3><p>{% trans "Export ready-made reports for stakeholders, investors, or internal reviews. Formatted and branded to your specs." %}</p></div>
-    <div class = "feature-card reveal reveal-delay-2"><div class = "feature-icon">🔒</div><h3>{% trans "Your Data, Your Access" %}</h3><p>{% trans "Role-based access means your team sees exactly what they need — nothing more, nothing less. Fully secure." %}</p></div>
-  </div>
-</section>
-
 <!-- HOW IT WORKS -->
 <section class = "pipeline" id = "how-it-works">
   <div class = "pipeline-inner">
@@ -1466,30 +1522,6 @@ to { opacity: 1; transform: translateY(0); }
     </div>
   </div>
 </section>
-
-<!-- DASHBOARD PREVIEW -->
-<section class = "preview" id = "preview">
-  <div class = "preview-inner">
-    <div class = "section-label reveal">{% trans "Dashboard Preview" %}</div>
-    <h2 class = "section-title reveal">{% trans "See your data" %} <em>{% trans "come alive" %}</em></h2>
-    <p class = "section-desc reveal">{% trans "Every client gets their own branded analytics portal." %}</p>
-    <div class = "preview-window reveal">
-      <div class = "preview-toolbar"><div class = "preview-dot"></div><div class = "preview-dot"></div><div class = "preview-dot"></div><div class = "preview-url">app.databrew.works/dashboard/overview</div></div>
-      <div class = "preview-body">
-        <div class = "preview-sidebar"><div class = "preview-sidebar-item active">☕ {% trans "Overview" %}</div><div class = "preview-sidebar-item">📈 {% trans "Sales Trends" %}</div><div class = "preview-sidebar-item">🏷️ {% trans "Product Mix" %}</div><div class = "preview-sidebar-item">📍 {% trans "Locations" %}</div><div class = "preview-sidebar-item">📋 {% trans "Reports" %}</div><div class = "preview-sidebar-item">⚙️ {% trans "Settings" %}</div></div>
-        <div class = "preview-content">
-          <div class = "preview-kpis">
-            <div class = "preview-kpi"><div class = "preview-kpi-label">{% trans "Total Revenue" %}</div><div class = "preview-kpi-val">R 2.4M</div><div class = "preview-kpi-change">{% trans "↑ 12.3% vs last month" %}</div></div>
-            <div class = "preview-kpi"><div class = "preview-kpi-label">{% trans "Transactions" %}</div><div class = "preview-kpi-val">14,832</div><div class = "preview-kpi-change">{% trans "↑ 8.1% vs last month" %}</div></div>
-            <div class = "preview-kpi"><div class = "preview-kpi-label">{% trans "Avg Basket" %}</div><div class = "preview-kpi-val">R 162</div><div class = "preview-kpi-change">{% trans "↑ 3.7% vs last month" %}</div></div>
-          </div>
-          <div class = "preview-chart"><div class = "preview-chart-title">{% trans "Monthly Revenue — Last 12 Months" %}</div><div class = "chart-bars"><div class = "chart-bar" style = "animation-delay: .05s"></div><div class = "chart-bar" style = "animation-delay: .1s"></div><div class = "chart-bar" style = "animation-delay: .15s"></div><div class = "chart-bar" style = "animation-delay: .2s"></div><div class = "chart-bar" style = "animation-delay: .25s"></div><div class = "chart-bar" style = "animation-delay: .3s"></div><div class = "chart-bar" style = "animation-delay: .35s"></div><div class = "chart-bar" style = "animation-delay: .4s"></div><div class = "chart-bar" style = "animation-delay: .45s"></div><div class = "chart-bar" style = "animation-delay: .5s"></div><div class = "chart-bar" style = "animation-delay: .55s"></div><div class = "chart-bar" style = "animation-delay: .6s"></div></div></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
 
 <!-- FAQ -->
 <section class = "faq-section" id = "faq">
@@ -1606,6 +1638,11 @@ window.addEventListener('scroll',function(){var heroRect=heroEl.getBoundingClien
 // FAQ ACCORDION
 function toggleFaq(el){var item=el.parentElement;item.classList.toggle('open');}
 
+
+// HERO CAROUSEL
+var _heroSlideIdx=0,_heroSlides=document.querySelectorAll('.hero-slide'),_heroDots=document.querySelectorAll('.hero-dot'),_heroTimer;
+function goHeroSlide(i){_heroSlideIdx=i;_heroSlides.forEach(function(s,j){s.classList.toggle('active',j===i);});_heroDots.forEach(function(d,j){d.classList.toggle('active',j===i);});clearInterval(_heroTimer);_heroTimer=setInterval(function(){goHeroSlide((_heroSlideIdx+1)%_heroSlides.length);},6000);}
+if(_heroSlides.length>1)_heroTimer=setInterval(function(){goHeroSlide((_heroSlideIdx+1)%_heroSlides.length);},6000);
 
 // LANGUAGE
 function toggleLangPicker(){document.getElementById('langPicker').classList.toggle('open');}

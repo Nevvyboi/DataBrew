@@ -183,6 +183,10 @@
       </div>
     </div>
 
+    <a href = "{% url 'home' %}" class = "back-home-link" style = "display: inline-flex; align-items: center; gap: .4rem; font-size: .82rem; font-weight: 500; color: var(--ink-2); margin-bottom: 1.25rem; transition: color .2s; text-decoration: none; ">
+      <svg viewBox = "0 0 24 24" fill = "none" stroke = "currentColor" stroke-width = "2" stroke-linecap = "round" stroke-linejoin = "round" width = "16" height = "16"><polyline points = "15 18 9 12 15 6"/></svg>
+      {% trans "Back to Home" %}
+    </a>
     <div class = "form-box">
       <!-- Login form -->
       <form id = "loginForm" method = "post" action = "{% url 'accounts:login' %}">
@@ -198,8 +202,8 @@
             </div>
             <div class = "mobile-name">Data<span>Brew</span></div>
           </a>
-          <h2>{% trans "Welcome back" %}</h2>
-          <p>{% trans "Sign in with credentials provided by your administrator." %}</p>
+          <h2>{% trans "Welcome" %}</h2>
+          <p>{% trans "Sign in to access your dashboard." %}</p>
         </div>
 
         {% if form.errors %}
