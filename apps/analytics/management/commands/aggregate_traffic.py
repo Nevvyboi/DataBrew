@@ -81,6 +81,7 @@ class Command(BaseCommand):
 
         # ── Stream-parse and aggregate in one pass (memory-efficient) ──
         unique_ips = set()
+        auth_users = set()
         total_hits = auth_hits = anon_hits = bot_count = 0
         method_counter = Counter()
         status_counter = Counter()
@@ -112,6 +113,7 @@ class Command(BaseCommand):
                 unique_ips.add(ip)
                 if user_id:
                     auth_hits += 1
+                    auth_users.add(user_id)
                 else:
                     anon_hits += 1
                 method_counter[method] += 1

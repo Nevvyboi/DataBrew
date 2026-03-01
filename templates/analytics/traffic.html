@@ -257,12 +257,12 @@
     </div>
     <div class="an-kpi">
       <div class="an-kpi-v" data-count="{{ total_auth }}">0</div>
-      <div class="an-kpi-l">Authenticated</div>
-      <div class="an-kpi-s">Logged-in users</div>
+      <div class="an-kpi-l">Logged-In Hits</div>
+      <div class="an-kpi-s">Requests by users</div>
     </div>
     <div class="an-kpi">
       <div class="an-kpi-v" data-count="{{ total_anon }}">0</div>
-      <div class="an-kpi-l">Anonymous</div>
+      <div class="an-kpi-l">Visitor Hits</div>
       <div class="an-kpi-s">Not logged in</div>
     </div>
     <div class="an-kpi">
@@ -422,7 +422,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script id="geo-data" type="application/json">{{ geo_json }}</script>
+<script id="geo-data" type="application/json">{{ geo_json|safe }}</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7" integrity="sha384-JpSFDs6kSMNPBKAwNhJHCLNJFmfFziKCAeVXjF3YSyPGEGTO3P2Dfr0TaIpBLI0" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv7JXGnFR1XFkA3cVSyUQ5sFxWsn1ItyKRKkdN" crossorigin="anonymous"></script>
 <script>
@@ -511,39 +511,41 @@
   });
 
   /* ── Leaflet World Map ── */
-  var geoData = JSON.parse(document.getElementById('geo-data').textContent);
-  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  try {
+    var geoData = JSON.parse(document.getElementById('geo-data').textContent || '[]');
+    function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 
-  var map = L.map('trafficMap', {
-    center: [20, 10], zoom: 2,
-    scrollWheelZoom: false, attributionControl: false,
-  });
-
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-    maxZoom: 18, subdomains: 'abcd',
-  }).addTo(map);
-
-  if (geoData.length > 0) {
-    var maxHits = Math.max.apply(null, geoData.map(function(g) { return g.hits; }));
-    geoData.forEach(function(g) {
-      if (!g.lat && !g.lon) return;
-      var radius = Math.max(6, Math.min(30, (g.hits / maxHits) * 30));
-      L.circleMarker([g.lat, g.lon], {
-        radius: radius,
-        fillColor: brand,
-        fillOpacity: 0.55,
-        color: brand,
-        weight: 2,
-        opacity: 0.8,
-      })
-      .bindPopup(
-        '<strong>' + esc(g.country) + '</strong><br>' +
-        g.hits.toLocaleString() + ' visitor' + (g.hits !== 1 ? 's' : ''),
-        { className: 'leaflet-dark-tip', direction: 'top', offset: [0, -8] }
-      )
-      .addTo(map);
+    var map = L.map('trafficMap', {
+      center: [20, 10], zoom: 2,
+      scrollWheelZoom: false, attributionControl: false,
     });
-  }
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      maxZoom: 18, subdomains: 'abcd',
+    }).addTo(map);
+
+    if (geoData.length > 0) {
+      var maxHits = Math.max.apply(null, geoData.map(function(g) { return g.hits; }));
+      geoData.forEach(function(g) {
+        if (!g.lat && !g.lon) return;
+        var radius = Math.max(6, Math.min(30, (g.hits / maxHits) * 30));
+        L.circleMarker([g.lat, g.lon], {
+          radius: radius,
+          fillColor: brand,
+          fillOpacity: 0.55,
+          color: brand,
+          weight: 2,
+          opacity: 0.8,
+        })
+        .bindPopup(
+          '<strong>' + esc(g.country) + '</strong><br>' +
+          g.hits.toLocaleString() + ' visitor' + (g.hits !== 1 ? 's' : ''),
+          { className: 'leaflet-dark-tip', direction: 'top', offset: [0, -8] }
+        )
+        .addTo(map);
+      });
+    }
+  } catch(e) { console.warn('Map init error:', e); }
 
   /* ── Countdown to next 2:00 AM SAST (Africa/Johannesburg) ── */
   var cdEl = document.getElementById('cdTimer');
