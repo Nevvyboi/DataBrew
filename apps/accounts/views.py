@@ -7,12 +7,15 @@
 import json
 from io import BytesIO
 
+import logging
+
 from django.contrib.auth import login, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.password_validation import validate_password
-from django.contrib.auth.views import LoginView, LogoutView
+from django.contrib.auth.views import LoginView, LogoutView, PasswordResetView
 from django.contrib import messages
+from django.core.cache import cache as _cache
 from django.core.exceptions import ValidationError
 from django.http import JsonResponse
 from django.db.models import Q
@@ -22,6 +25,8 @@ from django.views import View
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_http_methods
+
+logger = logging.getLogger(__name__)
 
 try:
     from PIL import Image
@@ -118,6 +123,33 @@ class HomeView(View):
 
 class DataBrewLogoutView(LogoutView):
     next_page = "/login/" #Redirect to login page after logout
+
+
+class DataBrewPasswordResetView(PasswordResetView):
+    """Custom password reset with honeypot, rate limiting, and audit logging."""
+
+    def post(self, request, *args, **kwargs):
+        # Honeypot — bots auto-fill the hidden "website" field
+        if request.POST.get('website'):
+            return redirect('accounts:password_reset_done')
+
+        # Per-IP rate limiting: 5 reset requests per hour (app-level backup for nginx)
+        ip = request.META.get('HTTP_X_REAL_IP', request.META.get('REMOTE_ADDR', ''))
+        rl_key = f'pw_reset_rl:{ip}'
+        attempts = _cache.get(rl_key, 0)
+        if attempts >= 5:
+            logger.warning('Password reset rate limit hit for IP %s', ip)
+            # Still redirect to done page — don't reveal the block
+            return redirect('accounts:password_reset_done')
+        _cache.set(rl_key, attempts + 1, 3600)
+
+        # Audit log
+        from apps.accounts.audit import log_action
+        email = request.POST.get('email', '').strip()
+        log_action('password_reset_requested', request=request,
+                   details={'email': email, 'ip': ip})
+
+        return super().post(request, *args, **kwargs)
 
 
 @login_required
