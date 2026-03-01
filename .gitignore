@@ -13,6 +13,7 @@ staticfiles/
 .DS_Store
 Thumbs.db
 *.log
+logs/traffic/
 *.swp
 *.swo
 *~

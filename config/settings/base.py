@@ -99,6 +99,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django_htmx.middleware.HtmxMiddleware',
     'apps.core.error_middleware.ErrorMonitoringMiddleware',
+    'apps.analytics.middleware.TrafficLogMiddleware',
 ]
 
 # ─── URLS & TEMPLATES ────────────────────────────────

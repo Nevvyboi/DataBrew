@@ -2,14 +2,19 @@
 #Cross-client overview with KPIs, charts, breakdowns, and trends.
 
 import json
+from collections import Counter
 from datetime import date, timedelta
+from pathlib import Path
 
+from django.conf import settings
 from django.views.generic import TemplateView
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.exceptions import PermissionDenied
 from django.db.models import Sum, Avg, Count, Q, F, Max
 from django.db.models.functions import TruncMonth, TruncDate, Coalesce
 
 from apps.accounts.models import Tenant
+from apps.analytics.models import TrafficDay
 from apps.ingestion.models import ImportJob, DataSource
 from apps.mapping.models import MappingRule
 
@@ -198,3 +203,155 @@ class OverviewView(LoginRequiredMixin, TemplateView):
         )
 
         return ctx
+
+
+class TrafficDashboardView(LoginRequiredMixin, TemplateView):
+    """Traffic analytics dashboard — superadmin only."""
+    template_name = 'analytics/traffic.html'
+
+    def dispatch(self, request, *args, **kwargs):
+        if getattr(request.user, 'role', '') != 'superadmin':
+            raise PermissionDenied
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        today = date.today()
+
+        # Date range from query param (default 30 days)
+        try:
+            days = int(self.request.GET.get('days', 30))
+        except (TypeError, ValueError):
+            days = 30
+        days = max(7, min(days, 90))
+
+        start_date = today - timedelta(days=days - 1)
+        ctx['days'] = days
+
+        rows = list(
+            TrafficDay.objects.filter(date__gte=start_date, date__lte=today)
+            .order_by('date')
+        )
+
+        # ── Trend data for Chart.js ──
+        trend_labels = []
+        trend_hits = []
+        trend_unique = []
+        trend_bots = []
+        row_map = {r.date: r for r in rows}
+
+        for i in range(days):
+            d = start_date + timedelta(days=i)
+            trend_labels.append(d.strftime('%d %b'))
+            r = row_map.get(d)
+            trend_hits.append(r.total_hits if r else 0)
+            trend_unique.append(r.unique_ips if r else 0)
+            trend_bots.append(r.bot_hits if r else 0)
+
+        ctx['trend_labels_json'] = json.dumps(trend_labels)
+        ctx['trend_hits_json'] = json.dumps(trend_hits)
+        ctx['trend_unique_json'] = json.dumps(trend_unique)
+        ctx['trend_bots_json'] = json.dumps(trend_bots)
+
+        # ── Aggregate KPIs ──
+        total_hits = sum(r.total_hits for r in rows)
+        total_unique = sum(r.unique_ips for r in rows)
+        total_auth = sum(r.authenticated_hits for r in rows)
+        total_anon = sum(r.anonymous_hits for r in rows)
+        total_bots = sum(r.bot_hits for r in rows)
+
+        avg_times = [r.avg_response_ms for r in rows if r.avg_response_ms is not None]
+        avg_response = round(sum(avg_times) / len(avg_times), 1) if avg_times else None
+
+        ctx.update({
+            'total_hits': total_hits,
+            'total_unique': total_unique,
+            'total_auth': total_auth,
+            'total_anon': total_anon,
+            'total_bots': total_bots,
+            'avg_response': avg_response,
+        })
+
+        # ── Merge geo data across days ──
+        merged_geo = {}
+        for r in rows:
+            if not r.geo_data:
+                continue
+            for cc, info in r.geo_data.items():
+                if cc not in merged_geo:
+                    merged_geo[cc] = {
+                        'country': info.get('country', 'Unknown'),
+                        'hits': 0,
+                        'lat': info.get('lat', 0),
+                        'lon': info.get('lon', 0),
+                    }
+                merged_geo[cc]['hits'] += info.get('hits', 0)
+
+        ctx['geo_json'] = json.dumps(list(merged_geo.values()))
+
+        # ── Merge top pages across days ──
+        page_totals = Counter()
+        for r in rows:
+            if not r.top_pages:
+                continue
+            for p in r.top_pages:
+                page_totals[p['path']] += p['hits']
+        top_pages = [{'path': p, 'hits': c} for p, c in page_totals.most_common(20)]
+        ctx['top_pages'] = top_pages
+
+        # ── Merge suspicious IPs across days ──
+        sus_totals = {}
+        for r in rows:
+            if not r.suspicious_ips:
+                continue
+            for s in r.suspicious_ips:
+                ip = s['ip']
+                if ip not in sus_totals:
+                    sus_totals[ip] = {
+                        'ip': ip, 'hits': 0,
+                        'reasons': set(),
+                        'sample_paths': set(),
+                    }
+                sus_totals[ip]['hits'] += s.get('hits', 0)
+                sus_totals[ip]['reasons'].update(s.get('reasons', []))
+                sus_totals[ip]['sample_paths'].update(s.get('sample_paths', []))
+
+        suspicious = sorted(sus_totals.values(), key=lambda x: x['hits'], reverse=True)[:30]
+        for s in suspicious:
+            s['reasons'] = sorted(s['reasons'])
+            s['sample_paths'] = sorted(s['sample_paths'])[:5]
+        ctx['suspicious_ips'] = suspicious
+
+        # ── Status code breakdown ──
+        status_totals = Counter()
+        for r in rows:
+            if not r.status_counts:
+                continue
+            for code, count in r.status_counts.items():
+                status_totals[code] += count
+        ctx['status_counts'] = dict(status_totals.most_common(10))
+
+        # ── Today's live stats (from log file) ──
+        ctx.update(self._parse_today_log())
+
+        return ctx
+
+    @staticmethod
+    def _parse_today_log():
+        """Read today's log file for live stats."""
+        log_file = Path(settings.BASE_DIR) / 'logs' / 'traffic' / f"{date.today().isoformat()}.log"
+        if not log_file.exists():
+            return {'today_hits': 0, 'today_unique': 0}
+
+        ips = set()
+        count = 0
+        try:
+            with open(log_file, 'r', encoding='utf-8', errors='replace') as f:
+                for line in f:
+                    parts = line.strip().split('|', 3)
+                    if len(parts) >= 3:
+                        count += 1
+                        ips.add(parts[1])
+        except OSError:
+            pass
+        return {'today_hits': count, 'today_unique': len(ips)}
