@@ -16,7 +16,7 @@ INTERNAL_IPS = ['127.0.0.1']
 STATICFILES_STORAGE = 'django.contrib.staticfiles.storage.StaticFilesStorage'
 
 # --- Contact form notification ---
-CONTACT_NOTIFY_EMAILS = [os.environ.get('CONTACT_EMAIL', 'admin@databrew.co.za')]
+CONTACT_NOTIFY_EMAILS = [os.environ.get('CONTACT_EMAIL', 'info@databrew.works')]
 
 # --- Email backend (Gmail SMTP) ---
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
@@ -25,4 +25,4 @@ EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
-DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'DataBrew <noreply@databrew.co.za>')
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'DataBrew <noreply@databrew.works>')

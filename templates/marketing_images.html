@@ -15,12 +15,12 @@
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{font-family:'Instrument Sans',-apple-system,BlinkMacSystemFont,sans-serif;background:#06060a;color:#e8e8f0;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{font-family:'Instrument Sans',-apple-system,BlinkMacSystemFont,sans-serif;background:#f5f5f5;color:#18181b;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 
 :root{
   --brand:#e8740c;--brand-h:#f58a22;--green:#2cb67d;--blue:#3b82f6;--purple:#8b5cf6;--rose:#f43f5e;--amber:#f59e0b;--cyan:#06b6d4;
-  --cell:#0c0c14;--cell-border:rgba(255,255,255,.06);--cell-hover:rgba(255,255,255,.03);
-  --ink-0:#f0f0f8;--ink-1:#c8c8dc;--ink-2:#7a7a96;--ink-3:#4a4a64;
+  --cell:#ffffff;--cell-border:rgba(0,0,0,.08);--cell-hover:rgba(0,0,0,.02);
+  --ink-0:#18181b;--ink-1:#3f3f46;--ink-2:#71717a;--ink-3:#a1a1aa;
   --ease:cubic-bezier(.4,0,.2,1);--r:16px;
 }
 
@@ -37,10 +37,11 @@ body{font-family:'Instrument Sans',-apple-system,BlinkMacSystemFont,sans-serif;b
    ══════════════════════════════════════ */
 .hdr{display:flex;align-items:center;justify-content:space-between;padding:20px 0 32px}
 .hdr-logo{display:flex;align-items:center;gap:12px}
-.hdr-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--brand),var(--brand-h));border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 16px rgba(232,116,12,.3)}
+.hdr-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--brand),var(--brand-h));border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 16px rgba(232,116,12,.2)}
 .hdr-icon svg{width:22px;height:22px}
 .hdr-txt{font-size:1.3rem;font-weight:700;letter-spacing:-.01em}
 .hdr-txt em{font-style:normal;color:var(--brand)}
+.hdr-icon svg{stroke:#fff}
 .hdr-badge{font-size:.7rem;color:var(--ink-2);border:1px solid var(--cell-border);padding:6px 16px;border-radius:100px;letter-spacing:.03em}
 
 /* ══════════════════════════════════════
@@ -51,7 +52,7 @@ body{font-family:'Instrument Sans',-apple-system,BlinkMacSystemFont,sans-serif;b
 @media(max-width:560px){.bento{grid-template-columns:1fr}}
 
 .cell{background:var(--cell);border:1px solid var(--cell-border);border-radius:var(--r);overflow:hidden;position:relative;transition:opacity .6s var(--ease),transform .6s var(--ease),border-color .3s}
-.cell:hover{border-color:rgba(255,255,255,.1)}
+.cell:hover{border-color:rgba(0,0,0,.12);box-shadow:0 2px 12px rgba(0,0,0,.04)}
 
 /* Span helpers */
 .c2{grid-column:span 2}.c3{grid-column:span 3}.c4{grid-column:span 4}
@@ -62,11 +63,11 @@ body{font-family:'Instrument Sans',-apple-system,BlinkMacSystemFont,sans-serif;b
 /* ══════════════════════════════════════
    CELL: HERO (large)
    ══════════════════════════════════════ */
-.cell-hero{padding:56px 48px;position:relative;overflow:hidden;background:linear-gradient(160deg,#0c0c14 0%,#14100c 50%,#0c0c14 100%)}
-.cell-hero .glow{position:absolute;width:500px;height:500px;border-radius:50%;background:var(--brand);filter:blur(140px);opacity:.1;top:-150px;right:-100px;pointer-events:none}
-.cell-hero .glow2{position:absolute;width:300px;height:300px;border-radius:50%;background:var(--purple);filter:blur(100px);opacity:.05;bottom:-80px;left:-50px;pointer-events:none}
+.cell-hero{padding:56px 48px;position:relative;overflow:hidden;background:linear-gradient(160deg,#fff 0%,#fef3e7 50%,#fff 100%)}
+.cell-hero .glow{position:absolute;width:500px;height:500px;border-radius:50%;background:var(--brand);filter:blur(140px);opacity:.06;top:-150px;right:-100px;pointer-events:none}
+.cell-hero .glow2{position:absolute;width:300px;height:300px;border-radius:50%;background:var(--purple);filter:blur(100px);opacity:.03;bottom:-80px;left:-50px;pointer-events:none}
 .cell-hero h1{font-size:clamp(2rem,4vw,3.2rem);font-weight:800;line-height:1.1;letter-spacing:-.03em;margin-bottom:20px;max-width:560px;position:relative;z-index:1}
-.cell-hero h1 span{background:linear-gradient(135deg,#fff 20%,var(--brand));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.cell-hero h1 span{background:linear-gradient(135deg,#18181b 20%,var(--brand));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 .cell-hero p{font-size:1.05rem;color:var(--ink-2);line-height:1.7;max-width:480px;position:relative;z-index:1}
 @media(max-width:560px){.cell-hero{padding:36px 24px}}
 
@@ -101,7 +102,7 @@ body{font-family:'Instrument Sans',-apple-system,BlinkMacSystemFont,sans-serif;b
    ══════════════════════════════════════ */
 .cell-transform{padding:28px;overflow:hidden;position:relative}
 .cell-transform h3{font-size:.82rem;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:16px}
-.tx-row{display:flex;align-items:center;gap:12px;padding:7px 0;font-size:.75rem;font-family:'IBM Plex Mono',monospace;border-bottom:1px solid rgba(255,255,255,.03);transition:opacity .4s}
+.tx-row{display:flex;align-items:center;gap:12px;padding:7px 0;font-size:.75rem;font-family:'IBM Plex Mono',monospace;border-bottom:1px solid rgba(0,0,0,.05);transition:opacity .4s}
 .tx-before{color:var(--rose);text-decoration:line-through;opacity:.5;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx-arrow{color:var(--ink-3);flex-shrink:0;font-size:.7rem}
 .tx-after{color:var(--green);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -111,7 +112,7 @@ body{font-family:'Instrument Sans',-apple-system,BlinkMacSystemFont,sans-serif;b
 .tx-tag.merged{background:rgba(59,130,246,.15);color:var(--blue)}
 
 /* Shimmer animation on the transform cell */
-.cell-transform::after{content:'';position:absolute;top:0;left:-100%;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(232,116,12,.03),transparent);animation:shimmer 4s ease infinite}
+.cell-transform::after{content:'';position:absolute;top:0;left:-100%;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(232,116,12,.04),transparent);animation:shimmer 4s ease infinite}
 @keyframes shimmer{0%{left:-50%}100%{left:150%}}
 
 /* ══════════════════════════════════════
@@ -119,11 +120,11 @@ body{font-family:'Instrument Sans',-apple-system,BlinkMacSystemFont,sans-serif;b
    ══════════════════════════════════════ */
 .cell-dash{overflow:hidden;position:relative}
 .cell-dash-label{position:absolute;top:16px;left:20px;font-size:.7rem;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.1em;z-index:2}
-.dash-inner{background:#f5f5f0;color:#1a1a1a;font-size:12px;margin:40px 16px 16px;border-radius:12px;overflow:hidden;box-shadow:0 4px 40px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.08)}
+.dash-inner{background:#fff;color:#1a1a1a;font-size:12px;margin:40px 16px 16px;border-radius:12px;overflow:hidden;box-shadow:0 4px 40px rgba(0,0,0,.08);border:1px solid rgba(0,0,0,.08)}
 /* Mini dashboard components */
 .dm-bar{display:flex;align-items:center;gap:8px;padding:8px 16px;background:#fff;border-bottom:1px solid #eee}
 .dm-dot{width:20px;height:20px;background:linear-gradient(135deg,var(--brand),var(--brand-h));border-radius:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.dm-dot svg{width:11px;height:11px}
+.dm-dot svg{width:11px;height:11px;stroke:#fff}
 .dm-brand{font-size:.7rem;font-weight:700;color:#1a1a1a}.dm-brand em{font-style:normal;color:var(--brand)}
 .dm-tabs{display:flex;padding:0 16px;background:#fff;border-bottom:1px solid #eee;overflow:hidden}
 .dm-tab{padding:7px 12px;font-size:.62rem;font-weight:600;color:#aaa;border-bottom:2px solid transparent;white-space:nowrap}
@@ -155,8 +156,8 @@ body{font-family:'Instrument Sans',-apple-system,BlinkMacSystemFont,sans-serif;b
 .map-col{flex:1}
 .map-col-hd{font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px;color:var(--ink-3)}
 .map-item{font-size:.72rem;padding:6px 10px;border-radius:6px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.map-raw{background:rgba(244,63,94,.08);color:var(--rose);border:1px solid rgba(244,63,94,.12)}
-.map-master{background:rgba(44,182,125,.08);color:var(--green);border:1px solid rgba(44,182,125,.12)}
+.map-raw{background:rgba(244,63,94,.06);color:var(--rose);border:1px solid rgba(244,63,94,.15)}
+.map-master{background:rgba(44,182,125,.06);color:var(--green);border:1px solid rgba(44,182,125,.15)}
 .map-arrow-col{display:flex;flex-direction:column;justify-content:center;gap:22px;color:var(--ink-3)}
 .map-arrow-col span{font-size:.8rem;opacity:0;transition:opacity .4s var(--ease),transform .4s var(--ease);transform:translateX(-4px)}
 .cell-map.vis .map-arrow-col span{opacity:1;transform:none}
@@ -168,18 +169,18 @@ body{font-family:'Instrument Sans',-apple-system,BlinkMacSystemFont,sans-serif;b
 /* ══════════════════════════════════════
    CELL: STEPS (how it works)
    ══════════════════════════════════════ */
-.cell-steps{padding:32px 28px;background:linear-gradient(135deg,var(--cell) 0%,rgba(232,116,12,.04) 100%)}
+.cell-steps{padding:32px 28px;background:linear-gradient(135deg,#fff 0%,#fef3e7 100%)}
 .cell-steps h3{font-size:.82rem;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:20px}
 .step-row{display:flex;align-items:flex-start;gap:16px;margin-bottom:20px}
 .step-row:last-child{margin-bottom:0}
-.step-n{width:36px;height:36px;border-radius:50%;border:2px solid rgba(232,116,12,.25);display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800;color:var(--brand);flex-shrink:0;background:rgba(232,116,12,.06)}
+.step-n{width:36px;height:36px;border-radius:50%;border:2px solid rgba(232,116,12,.25);display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800;color:var(--brand);flex-shrink:0;background:rgba(232,116,12,.08)}
 .step-txt h4{font-size:.88rem;font-weight:700;color:var(--ink-0);margin-bottom:2px}
 .step-txt p{font-size:.78rem;color:var(--ink-2);line-height:1.5}
 
 /* ══════════════════════════════════════
    CELL: QUOTE
    ══════════════════════════════════════ */
-.cell-quote{padding:32px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(160deg,var(--cell),rgba(44,182,125,.04))}
+.cell-quote{padding:32px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(160deg,#fff,#ecfdf5)}
 .cell-quote blockquote{font-size:.95rem;line-height:1.65;color:var(--ink-1);font-style:italic;margin-bottom:16px}
 .cell-quote blockquote strong{color:var(--green);font-style:normal}
 .cell-quote cite{font-size:.75rem;color:var(--ink-3);font-style:normal;display:flex;align-items:center;gap:10px}
@@ -203,17 +204,57 @@ body{font-family:'Instrument Sans',-apple-system,BlinkMacSystemFont,sans-serif;b
 .foot{display:flex;align-items:center;justify-content:space-between;padding:32px 0;margin-top:8px}
 .foot-left{display:flex;align-items:center;gap:10px}
 .foot-ic{width:28px;height:28px;background:linear-gradient(135deg,var(--brand),var(--brand-h));border-radius:7px;display:flex;align-items:center;justify-content:center}
-.foot-ic svg{width:15px;height:15px}
+.foot-ic svg{width:15px;height:15px;stroke:#fff}
 .foot-name{font-size:.9rem;font-weight:700}.foot-name em{font-style:normal;color:var(--brand)}
 .foot p{font-size:.75rem;color:var(--ink-3)}
 
 /* ══════════════════════════════════════
+   CELL: BRAND ASSETS
+   ══════════════════════════════════════ */
+.bi-accents{display:flex;gap:8px;margin-bottom:20px}
+.bi-acc{width:32px;height:32px;border-radius:50%;border:2px solid transparent;background:var(--ac);cursor:pointer;transition:all .2s;padding:0}
+.bi-acc:hover{transform:scale(1.1)}
+.bi-acc.active{border-color:var(--ink-0);box-shadow:0 0 0 3px rgba(0,0,0,.1)}
+
+.bi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:900px){.bi-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.bi-grid{grid-template-columns:1fr}}
+
+.bi-card{background:var(--cell);border:1px solid var(--cell-border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.bi-card-wide{grid-column:span 1}
+
+.bi-preview{display:flex;align-items:center;justify-content:center;height:140px;padding:20px;gap:14px}
+.bi-preview-wide{justify-content:center}
+.bi-preview-checker{background-color:#e4e4e7;background-image:
+  linear-gradient(45deg,#d4d4d8 25%,transparent 25%),
+  linear-gradient(-45deg,#d4d4d8 25%,transparent 25%),
+  linear-gradient(45deg,transparent 75%,#d4d4d8 75%),
+  linear-gradient(-45deg,transparent 75%,#d4d4d8 75%);
+  background-size:16px 16px;
+  background-position:0 0,0 8px,8px -8px,-8px 0}
+
+.bi-icon-box{width:72px;height:72px;background:linear-gradient(135deg,var(--brand),var(--brand-h));border-radius:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(232,116,12,.3);flex-shrink:0}
+.bi-icon-box svg{width:40px;height:40px}
+.bi-icon-sm{width:48px;height:48px;border-radius:13px}
+.bi-icon-sm svg{width:26px;height:26px}
+
+.bi-wm-text{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;color:var(--ink-0)}
+.bi-wm-text em{font-style:normal;color:var(--brand)}
+
+.bi-info{padding:10px 14px 4px;display:flex;flex-direction:column;gap:2px}
+.bi-label{font-size:.78rem;font-weight:700;color:var(--ink-0)}
+.bi-meta{font-size:.65rem;color:var(--ink-3)}
+
+.bi-dl{margin:8px 14px 12px;padding:7px 0;background:rgba(0,0,0,.03);border:1px solid var(--cell-border);color:var(--ink-1);border-radius:8px;font-size:.72rem;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit}
+.bi-dl:hover{background:rgba(232,116,12,.08);color:var(--brand);border-color:rgba(232,116,12,.2)}
+
+/* ══════════════════════════════════════
    EXPORT BAR
    ══════════════════════════════════════ */
-.xbar{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:100;display:flex;gap:8px;padding:8px 16px;background:rgba(12,12,20,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--cell-border);border-radius:100px;box-shadow:0 8px 40px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .3s var(--ease)}
+.xbar{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:100;display:flex;gap:8px;padding:8px 16px;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--cell-border);border-radius:100px;box-shadow:0 8px 40px rgba(0,0,0,.1);opacity:0;pointer-events:none;transition:opacity .3s var(--ease)}
 .xbar.show{opacity:1;pointer-events:auto}
-.xbar button{background:rgba(255,255,255,.06);border:1px solid var(--cell-border);color:var(--ink-2);padding:6px 14px;border-radius:100px;font-size:.72rem;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit}
-.xbar button:hover{background:rgba(232,116,12,.12);color:var(--brand);border-color:rgba(232,116,12,.2)}
+.xbar button{background:rgba(0,0,0,.04);border:1px solid var(--cell-border);color:var(--ink-2);padding:6px 14px;border-radius:100px;font-size:.72rem;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit}
+.xbar button:hover{background:rgba(232,116,12,.1);color:var(--brand);border-color:rgba(232,116,12,.2)}
 .xbar .xbar-main{background:linear-gradient(135deg,var(--brand),var(--brand-h));color:#fff;border-color:transparent}
 .xbar .xbar-main:hover{box-shadow:0 4px 20px rgba(232,116,12,.3)}
 </style>
@@ -461,6 +502,100 @@ body{font-family:'Instrument Sans',-apple-system,BlinkMacSystemFont,sans-serif;b
 
 </div>
 
+<!-- ═══ BRAND ICON EXPORT ═══ -->
+<div class="bento" style="grid-template-columns:1fr">
+  <div class="cell" style="padding:32px">
+    <h3 style="font-size:.82rem;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:20px">Brand Assets</h3>
+
+    <!-- Accent picker -->
+    <div class="bi-accents" id="biAccents">
+      <button class="bi-acc active" data-color="#e8740c" data-hover="#f58a22" data-name="orange" style="--ac:#e8740c" title="Orange"></button>
+      <button class="bi-acc" data-color="#3b82f6" data-hover="#60a5fa" data-name="blue" style="--ac:#3b82f6" title="Blue"></button>
+      <button class="bi-acc" data-color="#10b981" data-hover="#34d399" data-name="emerald" style="--ac:#10b981" title="Emerald"></button>
+      <button class="bi-acc" data-color="#8b5cf6" data-hover="#a78bfa" data-name="violet" style="--ac:#8b5cf6" title="Violet"></button>
+      <button class="bi-acc" data-color="#f43f5e" data-hover="#fb7185" data-name="rose" style="--ac:#f43f5e" title="Rose"></button>
+    </div>
+
+    <!-- Preview + export grid -->
+    <div class="bi-grid" id="biGrid">
+      <!-- Icon transparent -->
+      <div class="bi-card">
+        <div class="bi-preview bi-preview-checker">
+          <div class="bi-icon-box" id="biPreviewIcon"></div>
+        </div>
+        <div class="bi-info">
+          <span class="bi-label">Icon</span>
+          <span class="bi-meta">Transparent &middot; 512px</span>
+        </div>
+        <button class="bi-dl" onclick="dlIcon('icon',null)">Download PNG</button>
+      </div>
+
+      <!-- Icon on dark -->
+      <div class="bi-card">
+        <div class="bi-preview" style="background:#0c0c14">
+          <div class="bi-icon-box" id="biPreviewDark"></div>
+        </div>
+        <div class="bi-info">
+          <span class="bi-label">Icon on Dark</span>
+          <span class="bi-meta">Dark background &middot; 512px</span>
+        </div>
+        <button class="bi-dl" onclick="dlIcon('icon','#0c0c14')">Download PNG</button>
+      </div>
+
+      <!-- Icon on white -->
+      <div class="bi-card">
+        <div class="bi-preview" style="background:#ffffff">
+          <div class="bi-icon-box" id="biPreviewLight"></div>
+        </div>
+        <div class="bi-info">
+          <span class="bi-label">Icon on White</span>
+          <span class="bi-meta">White background &middot; 512px</span>
+        </div>
+        <button class="bi-dl" onclick="dlIcon('icon','#ffffff')">Download PNG</button>
+      </div>
+
+      <!-- Wordmark transparent -->
+      <div class="bi-card bi-card-wide">
+        <div class="bi-preview bi-preview-checker bi-preview-wide">
+          <div class="bi-icon-box bi-icon-sm" id="biPreviewWmIcon"></div>
+          <span class="bi-wm-text" id="biPreviewWm">Data<em>Brew</em></span>
+        </div>
+        <div class="bi-info">
+          <span class="bi-label">Wordmark</span>
+          <span class="bi-meta">Transparent &middot; 1280&times;512</span>
+        </div>
+        <button class="bi-dl" onclick="dlIcon('wordmark',null)">Download PNG</button>
+      </div>
+
+      <!-- Wordmark on dark -->
+      <div class="bi-card bi-card-wide">
+        <div class="bi-preview bi-preview-wide" style="background:#0c0c14">
+          <div class="bi-icon-box bi-icon-sm"></div>
+          <span class="bi-wm-text" style="color:#f0f0f8">Data<em>Brew</em></span>
+        </div>
+        <div class="bi-info">
+          <span class="bi-label">Wordmark on Dark</span>
+          <span class="bi-meta">Dark background &middot; 1280&times;512</span>
+        </div>
+        <button class="bi-dl" onclick="dlIcon('wordmark','#0c0c14')">Download PNG</button>
+      </div>
+
+      <!-- Wordmark on white -->
+      <div class="bi-card bi-card-wide">
+        <div class="bi-preview bi-preview-wide" style="background:#ffffff">
+          <div class="bi-icon-box bi-icon-sm"></div>
+          <span class="bi-wm-text" style="color:#18181b">Data<em>Brew</em></span>
+        </div>
+        <div class="bi-info">
+          <span class="bi-label">Wordmark on White</span>
+          <span class="bi-meta">White background &middot; 1280&times;512</span>
+        </div>
+        <button class="bi-dl" onclick="dlIcon('wordmark','#ffffff')">Download PNG</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ═══ FOOTER ═══ -->
 <footer class="foot">
   <div class="foot-left">
@@ -530,10 +665,111 @@ body{font-family:'Instrument Sans',-apple-system,BlinkMacSystemFont,sans-serif;b
 function xport(id, name) {
   var el = document.getElementById(id);
   if (!el || typeof html2canvas === 'undefined') return;
-  html2canvas(el, { scale: 2, useCORS: true, backgroundColor: '#06060a' }).then(function(c) {
+  html2canvas(el, { scale: 2, useCORS: true, backgroundColor: '#f5f5f5' }).then(function(c) {
     var a = document.createElement('a'); a.download = name + '.png'; a.href = c.toDataURL('image/png'); a.click();
   });
 }
+/* ── Brand accent state ── */
+var _biAccent = {color:'#e8740c', hover:'#f58a22', name:'orange'};
+
+(function(){
+  var cupSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>';
+
+  // Insert cup SVG into all icon boxes
+  document.querySelectorAll('.bi-icon-box').forEach(function(box) {
+    box.innerHTML = cupSvg;
+  });
+
+  // Accent picker
+  document.getElementById('biAccents').addEventListener('click', function(e) {
+    var btn = e.target.closest('.bi-acc');
+    if (!btn) return;
+    document.querySelectorAll('.bi-acc').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    _biAccent = {color: btn.dataset.color, hover: btn.dataset.hover, name: btn.dataset.name};
+
+    // Update all icon box gradients
+    document.querySelectorAll('.bi-icon-box').forEach(function(box) {
+      box.style.background = 'linear-gradient(135deg,' + _biAccent.color + ',' + _biAccent.hover + ')';
+      box.style.boxShadow = '0 4px 20px ' + _biAccent.color + '4d';
+    });
+    // Update wordmark accent
+    document.querySelectorAll('.bi-wm-text em').forEach(function(em) {
+      em.style.color = _biAccent.color;
+    });
+  });
+})();
+
+function dlIcon(type, bg) {
+  var isWordmark = type === 'wordmark';
+  var sz = 512;
+  var w = isWordmark ? 1280 : sz;
+  var h = sz;
+  var ac = _biAccent.color;
+  var acH = _biAccent.hover;
+  var acName = _biAccent.name;
+
+  var iconSz = isWordmark ? 200 : 340;
+  var iconR = isWordmark ? 50 : 84;
+  var iconX = isWordmark ? 140 : (sz - iconSz) / 2;
+  var iconY = (h - iconSz) / 2;
+
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '">';
+  svg += '<defs>';
+  svg += '<linearGradient id="ig" x1="0" y1="0" x2="1" y2="1">';
+  svg += '<stop offset="0%" stop-color="' + ac + '"/>';
+  svg += '<stop offset="100%" stop-color="' + acH + '"/>';
+  svg += '</linearGradient>';
+  svg += '<filter id="ds"><feDropShadow dx="0" dy="6" stdDeviation="14" flood-color="' + ac + '" flood-opacity="0.3"/></filter>';
+  svg += '</defs>';
+
+  // Background (omit for transparent)
+  if (bg) {
+    svg += '<rect width="' + w + '" height="' + h + '" fill="' + bg + '"/>';
+  }
+
+  // Icon rounded rect
+  svg += '<rect x="' + iconX + '" y="' + iconY + '" width="' + iconSz + '" height="' + iconSz + '" rx="' + iconR + '" fill="url(#ig)" filter="url(#ds)"/>';
+
+  // Cup
+  var pad = iconSz * 0.22;
+  var sc = (iconSz - pad * 2) / 24;
+  svg += '<g transform="translate(' + (iconX + pad) + ',' + (iconY + pad) + ') scale(' + sc + ')" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
+  svg += '<path d="M18 8h1a4 4 0 0 1 0 8h-1"/>';
+  svg += '<path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>';
+  svg += '<line x1="6" y1="1" x2="6" y2="4"/>';
+  svg += '<line x1="10" y1="1" x2="10" y2="4"/>';
+  svg += '<line x1="14" y1="1" x2="14" y2="4"/>';
+  svg += '</g>';
+
+  // Wordmark text
+  if (isWordmark) {
+    var txtC = (bg === '#ffffff') ? '#18181b' : (bg ? '#f0f0f8' : '#f0f0f8');
+    var tx = iconX + iconSz + 48;
+    svg += '<text x="' + tx + '" y="' + (h / 2) + '" dominant-baseline="central" font-family="Instrument Sans,-apple-system,sans-serif" font-size="96" font-weight="800" letter-spacing="-1">';
+    svg += '<tspan fill="' + txtC + '">Data</tspan><tspan fill="' + ac + '">Brew</tspan>';
+    svg += '</text>';
+  }
+
+  svg += '</svg>';
+
+  var fname = 'DataBrew-' + (isWordmark ? 'Wordmark' : 'Icon') + '-' + acName + (bg === '#ffffff' ? '-white' : bg ? '-dark' : '') + '.png';
+
+  var img = new Image();
+  img.onload = function() {
+    var c = document.createElement('canvas');
+    c.width = w * 2; c.height = h * 2;
+    var ctx = c.getContext('2d');
+    ctx.scale(2, 2);
+    ctx.drawImage(img, 0, 0, w, h);
+    var a = document.createElement('a');
+    a.download = fname;
+    a.href = c.toDataURL('image/png');
+    a.click();
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
 function xportAll() {
   var items = [{id:'heroCell',name:'DataBrew-Hero'},{id:'dashCell',name:'DataBrew-Dashboard'}];
   var i = 0;

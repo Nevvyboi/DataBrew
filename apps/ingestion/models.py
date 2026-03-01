@@ -32,7 +32,7 @@ class DataSource(models.Model):
     #Email config (email sources only)
     connection_config = models.JSONField(
         default = dict, blank = True,
-        help_text = 'Email sources: {"inbox": "imports@databrew.works", "subject_filter": "..."}'
+        help_text = 'Email sources: {"inbox": "data@databrew.works", "subject_filter": "..."}'
     )
 
     #What type of business
