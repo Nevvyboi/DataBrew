@@ -27,6 +27,9 @@ class TrafficLogMiddleware(MiddlewareMixin):
         '/favicon.ico',
         '/__debug__/',
         '/jsi18n/',
+        '/notifications/api/',
+        '/media/',
+        '/img/',
     )
 
     _lock = threading.Lock()
