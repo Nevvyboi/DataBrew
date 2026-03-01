@@ -39,7 +39,8 @@ RUN mkdir -p /app/staticfiles /app/media /app/logs && \
 RUN SECRET_KEY=build-only-not-real-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \
     DB_NAME=x DB_USER=x DB_PASSWORD=x \
     LOG_FILE=/dev/null \
-    python manage.py collectstatic --noinput
+    python manage.py collectstatic --noinput && \
+    cp -r /app/static/video /app/staticfiles/video 2>/dev/null || true
 
 # Health check endpoint
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
