@@ -407,6 +407,7 @@
 {% endblock %}
 
 {% block extra_js %}
+<script id="geo-data" type="application/json">{{ geo_json }}</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7" integrity="sha384-JpSFDs6kSMNPBKAwNhJHCLNJFmfFziKCAeVXjF3YSyPGEGTO3P2Dfr0TaIpBLI0" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv7JXGnFR1XFkA3cVSyUQ5sFxWsn1ItyKRKkdN" crossorigin="anonymous"></script>
 <script>
@@ -495,7 +496,9 @@
   });
 
   /* ── Leaflet World Map ── */
-  var geoData = {{ geo_json|safe }};
+  var geoData = JSON.parse(document.getElementById('geo-data').textContent);
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
   var map = L.map('trafficMap', {
     center: [20, 10], zoom: 2,
     scrollWheelZoom: false, attributionControl: false,
@@ -519,7 +522,7 @@
         opacity: 0.8,
       })
       .bindPopup(
-        '<strong>' + g.country + '</strong><br>' +
+        '<strong>' + esc(g.country) + '</strong><br>' +
         g.hits.toLocaleString() + ' visitor' + (g.hits !== 1 ? 's' : ''),
         { className: 'leaflet-dark-tip', direction: 'top', offset: [0, -8] }
       )

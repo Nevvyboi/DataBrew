@@ -1,3 +1,4 @@
+import logging
 import time
 import threading
 from datetime import date
@@ -5,6 +6,10 @@ from pathlib import Path
 
 from django.conf import settings
 from django.utils.deprecation import MiddlewareMixin
+
+logger = logging.getLogger('analytics')
+
+MAX_LOG_SIZE = 50 * 1024 * 1024  # 50 MB per daily log file
 
 
 class TrafficLogMiddleware(MiddlewareMixin):
@@ -25,6 +30,7 @@ class TrafficLogMiddleware(MiddlewareMixin):
     )
 
     _lock = threading.Lock()
+    _dir_exists = False
 
     def process_request(self, request):
         request._traffic_start = time.monotonic()
@@ -39,10 +45,11 @@ class TrafficLogMiddleware(MiddlewareMixin):
         elapsed_ms = round((time.monotonic() - start) * 1000) if start else 0
 
         forwarded = request.META.get('HTTP_X_FORWARDED_FOR')
-        ip = forwarded.split(',')[0].strip() if forwarded else request.META.get('REMOTE_ADDR', '')
+        ip = forwarded.split(',')[0].strip()[:45] if forwarded else request.META.get('REMOTE_ADDR', '')[:45]
 
         method = request.method
         status = response.status_code
+        path = path[:500]  # cap path length
         user_agent = request.META.get('HTTP_USER_AGENT', '')[:500].replace('|', ' ')
         user_id = ''
         if hasattr(request, 'user') and request.user.is_authenticated:
@@ -56,11 +63,19 @@ class TrafficLogMiddleware(MiddlewareMixin):
         log_file = log_dir / f"{today}.log"
 
         try:
+            if not self.__class__._dir_exists:
+                with self._lock:
+                    log_dir.mkdir(parents=True, exist_ok=True)
+                    self.__class__._dir_exists = True
+
+            # Skip writing if log file exceeds size cap (prevents disk fill)
+            if log_file.exists() and log_file.stat().st_size > MAX_LOG_SIZE:
+                return response
+
             with self._lock:
-                log_dir.mkdir(parents=True, exist_ok=True)
                 with open(log_file, 'a', encoding='utf-8') as f:
                     f.write(line)
         except OSError:
-            pass
+            logger.warning('Traffic log write failed', exc_info=False)
 
         return response

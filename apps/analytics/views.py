@@ -7,6 +7,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from django.conf import settings
+from django.core.cache import cache as django_cache
 from django.views.generic import TemplateView
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
@@ -338,7 +339,11 @@ class TrafficDashboardView(LoginRequiredMixin, TemplateView):
 
     @staticmethod
     def _parse_today_log():
-        """Read today's log file for live stats."""
+        """Read today's log file for live stats (cached 30s)."""
+        cached = django_cache.get('traffic:today_live')
+        if cached is not None:
+            return cached
+
         log_file = Path(settings.BASE_DIR) / 'logs' / 'traffic' / f"{date.today().isoformat()}.log"
         if not log_file.exists():
             return {'today_hits': 0, 'today_unique': 0}
@@ -354,4 +359,6 @@ class TrafficDashboardView(LoginRequiredMixin, TemplateView):
                         ips.add(parts[1])
         except OSError:
             pass
-        return {'today_hits': count, 'today_unique': len(ips)}
+        result = {'today_hits': count, 'today_unique': len(ips)}
+        django_cache.set('traffic:today_live', result, 30)
+        return result

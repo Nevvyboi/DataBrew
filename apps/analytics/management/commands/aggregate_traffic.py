@@ -7,6 +7,7 @@ Usage:
     python manage.py aggregate_traffic --keep-days 14     # retain 14 days of logs
 """
 
+import ipaddress
 import json
 import re
 import statistics
@@ -78,35 +79,9 @@ class Command(BaseCommand):
 
         self.stdout.write(f"Processing {log_file}...")
 
-        # ── Parse ──
-        hits = []
-        with open(log_file, 'r', encoding='utf-8', errors='replace') as f:
-            for line in f:
-                line = line.strip()
-                if not line:
-                    continue
-                parts = line.split('|', 7)
-                if len(parts) < 8:
-                    continue
-                hits.append({
-                    'ip': parts[1],
-                    'method': parts[2],
-                    'path': parts[3],
-                    'status': parts[4],
-                    'user_agent': parts[5],
-                    'user_id': parts[6],
-                    'response_ms': int(parts[7]) if parts[7].isdigit() else 0,
-                })
-
-        if not hits:
-            self.stdout.write(self.style.WARNING("No valid entries"))
-            return
-
-        self.stdout.write(f"  {len(hits)} entries parsed")
-
-        # ── Aggregate ──
+        # ── Stream-parse and aggregate in one pass (memory-efficient) ──
         unique_ips = set()
-        auth_hits = anon_hits = bot_count = 0
+        total_hits = auth_hits = anon_hits = bot_count = 0
         method_counter = Counter()
         status_counter = Counter()
         path_counter = Counter()
@@ -116,23 +91,46 @@ class Command(BaseCommand):
         ua_counter = Counter()
         response_times = []
 
-        for h in hits:
-            unique_ips.add(h['ip'])
-            if h['user_id']:
-                auth_hits += 1
-            else:
-                anon_hits += 1
-            method_counter[h['method']] += 1
-            status_counter[h['status']] += 1
-            path_counter[h['path']] += 1
-            ip_counter[h['ip']] += 1
-            ip_statuses[h['ip']].append(h['status'])
-            ip_paths[h['ip']].add(h['path'])
-            ua_counter[h['user_agent']] += 1
-            if h['response_ms'] > 0:
-                response_times.append(h['response_ms'])
-            if BOT_PATTERNS.search(h['user_agent']):
-                bot_count += 1
+        with open(log_file, 'r', encoding='utf-8', errors='replace') as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                parts = line.split('|', 7)
+                if len(parts) < 8:
+                    continue
+
+                ip = parts[1]
+                method = parts[2]
+                path = parts[3]
+                status = parts[4]
+                user_agent = parts[5]
+                user_id = parts[6]
+                response_ms = int(parts[7]) if parts[7].isdigit() else 0
+
+                total_hits += 1
+                unique_ips.add(ip)
+                if user_id:
+                    auth_hits += 1
+                else:
+                    anon_hits += 1
+                method_counter[method] += 1
+                status_counter[status] += 1
+                path_counter[path] += 1
+                ip_counter[ip] += 1
+                ip_statuses[ip].append(status)
+                ip_paths[ip].add(path)
+                ua_counter[user_agent] += 1
+                if response_ms > 0:
+                    response_times.append(response_ms)
+                if BOT_PATTERNS.search(user_agent):
+                    bot_count += 1
+
+        if total_hits == 0:
+            self.stdout.write(self.style.WARNING("No valid entries"))
+            return
+
+        self.stdout.write(f"  {total_hits} entries parsed")
 
         top_pages = [{'path': p, 'hits': c} for p, c in path_counter.most_common(20)]
 
@@ -178,7 +176,7 @@ class Command(BaseCommand):
         TrafficDay.objects.update_or_create(
             date=target,
             defaults={
-                'total_hits': len(hits),
+                'total_hits': total_hits,
                 'unique_ips': len(unique_ips),
                 'authenticated_hits': auth_hits,
                 'anonymous_hits': anon_hits,
@@ -195,7 +193,7 @@ class Command(BaseCommand):
         )
 
         self.stdout.write(self.style.SUCCESS(
-            f"  TrafficDay {target}: {len(hits)} hits, "
+            f"  TrafficDay {target}: {total_hits} hits, "
             f"{len(unique_ips)} IPs, {bot_count} bots, "
             f"{len(suspicious)} suspicious"
         ))
@@ -214,6 +212,14 @@ class Command(BaseCommand):
         if cleaned:
             self.stdout.write(f"  Cleaned {cleaned} old log file(s)")
 
+    @staticmethod
+    def _is_private(ip_str):
+        """Check if an IP is private/reserved (skip GeoIP lookup)."""
+        try:
+            return ipaddress.ip_address(ip_str).is_private
+        except ValueError:
+            return True
+
     def _resolve_geo(self, ips):
         """Batch resolve IPs via ip-api.com (free, no key, 100/batch).
         Results cached in Redis for 30 days.
@@ -223,6 +229,8 @@ class Command(BaseCommand):
         ip_to_geo = {}
 
         for ip in ips:
+            if self._is_private(ip):
+                continue
             cached = cache.get(f'geo:{ip}')
             if cached is not None:
                 ip_to_geo[ip] = cached
@@ -257,11 +265,11 @@ class Command(BaseCommand):
                     ip_addr = result.get('query', '')
                     if result.get('status') == 'success':
                         geo = {
-                            'country': result.get('country', 'Unknown'),
-                            'country_code': result.get('countryCode', '??'),
-                            'lat': result.get('lat', 0),
-                            'lon': result.get('lon', 0),
-                            'isp': result.get('isp', ''),
+                            'country': str(result.get('country', 'Unknown'))[:100],
+                            'country_code': str(result.get('countryCode', '??'))[:2],
+                            'lat': float(result.get('lat', 0)),
+                            'lon': float(result.get('lon', 0)),
+                            'isp': str(result.get('isp', ''))[:200],
                         }
                         ip_to_geo[ip_addr] = geo
                         cache.set(f'geo:{ip_addr}', geo, 30 * 86400)
