@@ -893,111 +893,17 @@ to { opacity: 1; transform: translateY(0); }
   color: var(--ink-3);
   font-family: 'IBM Plex Mono',monospace;
 }
-.preview-body {
-  padding: 2rem;
-  display: grid;
-  grid-template-columns: 200px 1fr;
-  gap: 1.5rem;
-  min-height: 380px;
-}
-.preview-sidebar {
-  border-right: 1px solid var(--edge-0);
-  padding-right: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: .35rem;
-}
-.preview-sidebar-item {
-  padding: .55rem .75rem;
-  border-radius: var(--r1);
-  font-size: .75rem;
-  font-weight: 500;
-  color: var(--ink-2);
-  cursor: default;
-}
-.preview-sidebar-item.active {
-  background: var(--brand-soft);
-  color: var(--brand);
-  font-weight: 600;
-}
-.preview-content {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-.preview-kpis {
-  display: grid;
-  grid-template-columns: repeat(3,1fr);
-  gap: 1rem;
-}
-.preview-kpi {
-  padding: 1rem;
-  border-radius: var(--r2);
-  background: var(--bg-1);
-  border: 1px solid var(--edge-0);
-}
-.preview-kpi-label {
-  font-size: .65rem;
-  color: var(--ink-3);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: .04em;
-}
-.preview-kpi-val {
-  font-family: 'Newsreader',serif;
-  font-size: 1.5rem;
-  font-weight: 600;
-  margin-top: .25rem;
-}
-.preview-kpi-change {
-  font-size: .68rem;
-  font-weight: 600;
-  color: var(--accent);
-  margin-top: .15rem;
-}
-.preview-chart {
-  flex: 1;
-  border-radius: var(--r2);
-  background: var(--bg-1);
-  border: 1px solid var(--edge-0);
-  padding: 1.25rem;
+.preview-video-wrap {
+  position: relative;
+  background: #0a0a0f;
   overflow: hidden;
 }
-.preview-chart-title {
-  font-size: .72rem;
-  font-weight: 600;
-  color: var(--ink-2);
-  margin-bottom: 1rem;
+.preview-video {
+  display: block;
+  width: 100%;
+  height: auto;
 }
-.chart-bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  height: 120px;
-}
-.chart-bar {
-  flex: 1;
-  border-radius: 3px 3px 0 0;
-  background: linear-gradient(to top,var(--brand),var(--brand-hover));
-  opacity: .7;
-  transition: opacity .3s;
-  animation: barGrow .8s ease both;
-}
-.chart-bar:hover { opacity: 1; }
-@keyframes barGrow { from{height: 0 !important; }
-}
-.chart-bar:nth-child(1) { height: 45%; }
-.chart-bar:nth-child(2) { height: 68%; }
-.chart-bar:nth-child(3) { height: 82%; }
-.chart-bar:nth-child(4) { height: 55%; }
-.chart-bar:nth-child(5) { height: 91%; }
-.chart-bar:nth-child(6) { height: 73%; }
-.chart-bar:nth-child(7) { height: 60%; }
-.chart-bar:nth-child(8) { height: 95%; }
-.chart-bar:nth-child(9) { height: 78%; }
-.chart-bar:nth-child(10) { height: 64%; }
-.chart-bar:nth-child(11) { height: 85%; }
-.chart-bar:nth-child(12) { height: 70%; }
+.preview-video-wrap { position: relative; background: #0a0a0f; }
 
 
 /* FAQ */
@@ -1348,9 +1254,6 @@ to { opacity: 1; transform: translateY(0); }
 .pipeline-steps { grid-template-columns: repeat(2,1fr); }
 .pipeline-steps::before { display: none; }
 .metrics-grid { grid-template-columns: repeat(2,1fr); }
-.preview-body { grid-template-columns: 1fr; }
-.preview-sidebar { display: none; }
-.preview-kpis { grid-template-columns: 1fr; }
 .footer-inner {
   flex-direction: column;
   gap: 1.5rem;
@@ -1460,17 +1363,11 @@ to { opacity: 1; transform: translateY(0); }
     <h2 class = "section-title reveal">{% trans "See your data" %} <em>{% trans "come alive" %}</em></h2>
     <p class = "section-desc reveal">{% trans "Every client gets their own branded analytics portal." %}</p>
     <div class = "preview-window reveal">
-      <div class = "preview-toolbar"><div class = "preview-dot"></div><div class = "preview-dot"></div><div class = "preview-dot"></div><div class = "preview-url">app.databrew.works/dashboard/overview</div></div>
-      <div class = "preview-body">
-        <div class = "preview-sidebar"><div class = "preview-sidebar-item active">☕ {% trans "Overview" %}</div><div class = "preview-sidebar-item">📈 {% trans "Sales Trends" %}</div><div class = "preview-sidebar-item">🏷️ {% trans "Product Mix" %}</div><div class = "preview-sidebar-item">📍 {% trans "Locations" %}</div><div class = "preview-sidebar-item">📋 {% trans "Reports" %}</div><div class = "preview-sidebar-item">⚙️ {% trans "Settings" %}</div></div>
-        <div class = "preview-content">
-          <div class = "preview-kpis">
-            <div class = "preview-kpi"><div class = "preview-kpi-label">{% trans "Total Revenue" %}</div><div class = "preview-kpi-val">R 2.4M</div><div class = "preview-kpi-change">{% trans "↑ 12.3% vs last month" %}</div></div>
-            <div class = "preview-kpi"><div class = "preview-kpi-label">{% trans "Transactions" %}</div><div class = "preview-kpi-val">14,832</div><div class = "preview-kpi-change">{% trans "↑ 8.1% vs last month" %}</div></div>
-            <div class = "preview-kpi"><div class = "preview-kpi-label">{% trans "Avg Basket" %}</div><div class = "preview-kpi-val">R 162</div><div class = "preview-kpi-change">{% trans "↑ 3.7% vs last month" %}</div></div>
-          </div>
-          <div class = "preview-chart"><div class = "preview-chart-title">{% trans "Monthly Revenue — Last 12 Months" %}</div><div class = "chart-bars"><div class = "chart-bar" style = "animation-delay: .05s"></div><div class = "chart-bar" style = "animation-delay: .1s"></div><div class = "chart-bar" style = "animation-delay: .15s"></div><div class = "chart-bar" style = "animation-delay: .2s"></div><div class = "chart-bar" style = "animation-delay: .25s"></div><div class = "chart-bar" style = "animation-delay: .3s"></div><div class = "chart-bar" style = "animation-delay: .35s"></div><div class = "chart-bar" style = "animation-delay: .4s"></div><div class = "chart-bar" style = "animation-delay: .45s"></div><div class = "chart-bar" style = "animation-delay: .5s"></div><div class = "chart-bar" style = "animation-delay: .55s"></div><div class = "chart-bar" style = "animation-delay: .6s"></div></div></div>
-        </div>
+      <div class = "preview-toolbar"><div class = "preview-dot"></div><div class = "preview-dot"></div><div class = "preview-dot"></div></div>
+      <div class = "preview-video-wrap">
+        <video class = "preview-video" id = "demoVideo" muted loop playsinline preload = "metadata">
+          <source src = "{% static 'video/dashboard-demo-hq.mp4' %}" type = "video/mp4">
+        </video>
       </div>
     </div>
   </div>
@@ -1638,6 +1535,18 @@ window.addEventListener('scroll',function(){var heroRect=heroEl.getBoundingClien
 // FAQ ACCORDION
 function toggleFaq(el){var item=el.parentElement;item.classList.toggle('open');}
 
+
+// DEMO VIDEO — play/pause on scroll into view
+(function(){
+  var vid=document.getElementById('demoVideo');
+  if(!vid)return;
+  var observer=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){vid.play();}else{vid.pause();}
+    });
+  },{threshold:0.3});
+  observer.observe(vid);
+})();
 
 // HERO CAROUSEL
 var _heroSlideIdx=0,_heroSlides=document.querySelectorAll('.hero-slide'),_heroDots=document.querySelectorAll('.hero-dot'),_heroTimer;

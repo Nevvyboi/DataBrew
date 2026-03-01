@@ -21,3 +21,4 @@ backups/
 htmlcov/
 .coverage
 .pytest_cache/
+deploy*.py
