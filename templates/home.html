@@ -897,13 +897,54 @@ to { opacity: 1; transform: translateY(0); }
   position: relative;
   background: #0a0a0f;
   overflow: hidden;
+  cursor: pointer;
 }
 .preview-video {
   display: block;
   width: 100%;
   height: auto;
 }
-.preview-video-wrap { position: relative; background: #0a0a0f; }
+/* Play overlay — shown until video starts */
+.video-play-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,.35);
+  z-index: 3;
+  transition: opacity .3s;
+}
+.video-play-overlay.hidden { opacity: 0; pointer-events: none; }
+.video-play-btn {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.15);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: 2px solid rgba(255,255,255,.3);
+  display: flex; align-items: center; justify-content: center;
+  transition: transform .2s, background .2s;
+}
+.video-play-btn:hover { transform: scale(1.1); background: rgba(255,255,255,.25); }
+.video-play-btn svg { width: 32px; height: 32px; fill: #fff; margin-left: 4px; }
+/* Fullscreen button */
+.video-fs-btn {
+  position: absolute;
+  bottom: 12px; right: 12px;
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  background: rgba(0,0,0,.5);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255,255,255,.15);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  z-index: 4;
+  opacity: 0;
+  transition: opacity .3s, background .2s;
+}
+.preview-video-wrap:hover .video-fs-btn { opacity: 1; }
+.video-fs-btn:hover { background: rgba(0,0,0,.7); }
+.video-fs-btn svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2; }
 
 
 /* FAQ */
@@ -1364,10 +1405,20 @@ to { opacity: 1; transform: translateY(0); }
     <p class = "section-desc reveal">{% trans "Every client gets their own branded analytics portal." %}</p>
     <div class = "preview-window reveal">
       <div class = "preview-toolbar"><div class = "preview-dot"></div><div class = "preview-dot"></div><div class = "preview-dot"></div></div>
-      <div class = "preview-video-wrap">
-        <video class = "preview-video" id = "demoVideo" muted loop playsinline preload = "metadata">
+      <div class = "preview-video-wrap" id = "videoWrap">
+        <video class = "preview-video" id = "demoVideo" muted loop playsinline autoplay preload = "auto">
           <source src = "/static/video/dashboard-demo-hq.mp4" type = "video/mp4">
         </video>
+        <!-- Play overlay — tap to start on mobile -->
+        <div class = "video-play-overlay" id = "videoPlayOverlay">
+          <div class = "video-play-btn">
+            <svg viewBox = "0 0 24 24"><polygon points = "5,3 19,12 5,21"/></svg>
+          </div>
+        </div>
+        <!-- Fullscreen button -->
+        <div class = "video-fs-btn" id = "videoFsBtn" title = "Fullscreen">
+          <svg viewBox = "0 0 24 24" stroke-linecap = "round" stroke-linejoin = "round"><polyline points = "15 3 21 3 21 9"/><polyline points = "9 21 3 21 3 15"/><line x1 = "21" y1 = "3" x2 = "14" y2 = "10"/><line x1 = "3" y1 = "21" x2 = "10" y2 = "14"/></svg>
+        </div>
       </div>
     </div>
   </div>
@@ -1536,16 +1587,51 @@ window.addEventListener('scroll',function(){var heroRect=heroEl.getBoundingClien
 function toggleFaq(el){var item=el.parentElement;item.classList.toggle('open');}
 
 
-// DEMO VIDEO — play/pause on scroll into view
+// DEMO VIDEO — autoplay on scroll, play overlay for mobile, fullscreen
 (function(){
   var vid=document.getElementById('demoVideo');
   if(!vid)return;
+  var overlay=document.getElementById('videoPlayOverlay');
+  var fsBtn=document.getElementById('videoFsBtn');
+  var wrap=document.getElementById('videoWrap');
+  var started=false;
+
+  function hideOverlay(){if(overlay)overlay.classList.add('hidden');started=true;}
+
+  // When video actually starts playing, hide overlay
+  vid.addEventListener('playing',hideOverlay);
+
+  // IntersectionObserver — play/pause on scroll
   var observer=new IntersectionObserver(function(entries){
     entries.forEach(function(e){
-      if(e.isIntersecting){vid.play();}else{vid.pause();}
+      if(e.isIntersecting){
+        var p=vid.play();
+        // If play() is blocked (mobile), keep overlay visible
+        if(p&&p.catch)p.catch(function(){});
+      }else{vid.pause();}
     });
-  },{threshold:0.3});
+  },{threshold:0.25});
   observer.observe(vid);
+
+  // Tap overlay or video wrap to play (mobile fallback)
+  function tapToPlay(){
+    if(!started){vid.play().then(hideOverlay).catch(function(){});}
+  }
+  if(overlay)overlay.addEventListener('click',tapToPlay);
+  wrap.addEventListener('click',function(e){
+    if(e.target===vid||e.target===wrap)tapToPlay();
+  });
+
+  // Fullscreen button
+  if(fsBtn){
+    fsBtn.addEventListener('click',function(e){
+      e.stopPropagation();
+      if(vid.requestFullscreen)vid.requestFullscreen();
+      else if(vid.webkitEnterFullscreen)vid.webkitEnterFullscreen();
+      else if(vid.webkitRequestFullscreen)vid.webkitRequestFullscreen();
+      else if(vid.msRequestFullscreen)vid.msRequestFullscreen();
+    });
+  }
 })();
 
 // HERO CAROUSEL
