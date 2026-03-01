@@ -95,7 +95,7 @@ function savePreference(key, value) {
     method: 'PATCH',
     headers: {
       'Content-Type': 'application/json',
-      'X-CSRFToken': getCookie('__db_csrf') || getCookie('csrftoken'),
+      'X-CSRFToken': getCookie('csrftoken'),
     },
     body: JSON.stringify({ [key]: value }),
   }).then(function(r) {

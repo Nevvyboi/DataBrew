@@ -50,7 +50,7 @@ SESSION_SAVE_EVERY_REQUEST = True
 CSRF_COOKIE_SECURE = True
 CSRF_COOKIE_HTTPONLY = False  # Must be False so HTMX/JS can read the CSRF token
 CSRF_COOKIE_SAMESITE = 'Strict'
-CSRF_COOKIE_NAME = '__db_csrf'
+CSRF_COOKIE_NAME = 'csrftoken'  # Keep default — custom names break JS cookie lookups
 
 # ── CORS ──
 CORS_ALLOW_ALL_ORIGINS = False
