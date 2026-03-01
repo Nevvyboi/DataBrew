@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% load humanize %}
+{% load humanize static %}
 
 {% block title %}Traffic Analytics — DataBrew{% endblock %}
 {% block toolbar_title %}Analytics{% endblock %}
 {% block toolbar_crumb %}/ Traffic{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="{% static 'css/leaflet.css' %}" />
 <style>
 /* ══════════════════════════════════════════════════════════════
    TRAFFIC DASHBOARD — reuses analytics design tokens
@@ -423,8 +423,8 @@
 
 {% block extra_js %}
 <script id="geo-data" type="application/json">{{ geo_json|safe }}</script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7" integrity="sha384-JpSFDs6kSMNPBKAwNhJHCLNJFmfFziKCAeVXjF3YSyPGEGTO3P2Dfr0TaIpBLI0" crossorigin="anonymous"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv7JXGnFR1XFkA3cVSyUQ5sFxWsn1ItyKRKkdN" crossorigin="anonymous"></script>
+<script src="{% static 'js/chart.min.js' %}"></script>
+<script src="{% static 'js/leaflet.js' %}"></script>
 <script>
 (function() {
   /* ── Animated number counters ── */
