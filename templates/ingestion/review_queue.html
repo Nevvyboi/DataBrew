@@ -258,7 +258,7 @@
 {% block extra_js %}
 <script>
 function getCsrf() {
-  var c = document.cookie.match(/csrftoken=([^;]+)/);
+  var c = document.cookie.match(/__db_csrf=([^;]+)/) || document.cookie.match(/csrftoken=([^;]+)/);
   return c ? c[1] : '';
 }
 

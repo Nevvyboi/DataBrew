@@ -599,7 +599,7 @@ function submitSupport(){
   if(!name||!email||!message)return;
   fetch('/api/contact/',{
     method:'POST',
-    headers:{'Content-Type':'application/json','X-CSRFToken':(document.cookie.match(/csrftoken=([^;]+)/)||['',''])[1]},
+    headers:{'Content-Type':'application/json','X-CSRFToken':(document.cookie.match(/__db_csrf=([^;]+)/)||document.cookie.match(/csrftoken=([^;]+)/)||['',''])[1]},
     body:JSON.stringify({name:name,email:email,company:'Support: '+(category||'general'),message:message,accent:(function(){try{return localStorage.getItem('databrew-accent')||'orange';}catch(e){return 'orange';}})()})
   }).then(function(r){
     return r.json().then(function(d){
