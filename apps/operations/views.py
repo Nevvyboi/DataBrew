@@ -312,6 +312,32 @@ def system_health(request):
     except Exception as e:
         health['disk'] = {'status': 'error', 'error': str(e)}
 
+    # ── Uptime ──
+    try:
+        with open('/proc/uptime', 'r') as f:
+            uptime_seconds = int(float(f.read().split()[0]))
+        days, rem = divmod(uptime_seconds, 86400)
+        hours, rem = divmod(rem, 3600)
+        minutes, secs = divmod(rem, 60)
+        parts = []
+        if days:
+            parts.append(f'{days}d')
+        if hours:
+            parts.append(f'{hours}h')
+        if minutes:
+            parts.append(f'{minutes}m')
+        parts.append(f'{secs}s')
+        health['uptime'] = {
+            'status': 'ok',
+            'seconds': uptime_seconds,
+            'display': ' '.join(parts),
+            'days': days,
+            'hours': hours,
+            'minutes': minutes,
+        }
+    except Exception:
+        health['uptime'] = {'status': 'error', 'display': 'Unavailable'}
+
     # ── Application ──
     health['app'] = {
         'django_version': django.get_version(),

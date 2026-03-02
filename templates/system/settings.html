@@ -783,6 +783,39 @@ function stVerifyMsg(msg, isErr) {
     }
     html += '</div>';
 
+    // Uptime card
+    var up = data.uptime || {};
+    html += '<div class="st-health-card">';
+    html += '<div class="st-health-card-hd">' + statusDot(up.status || 'error') + 'Uptime</div>';
+    if (up.status === 'ok') {
+      html += '<div style="font-size:1.4rem;font-weight:800;color:var(--brand,#e8740c);letter-spacing:-.02em;margin:.2rem 0 .35rem;">' + up.display + '</div>';
+      html += metric('Days', up.days);
+      html += metric('Hours', up.hours);
+      html += metric('Minutes', up.minutes);
+      // Live ticker
+      window._uptimeSec = up.seconds;
+      if (!window._uptimeTicker) {
+        window._uptimeTicker = setInterval(function() {
+          window._uptimeSec++;
+          var s = window._uptimeSec;
+          var d = Math.floor(s / 86400); s %= 86400;
+          var h = Math.floor(s / 3600); s %= 3600;
+          var m = Math.floor(s / 60); s %= 60;
+          var parts = [];
+          if (d) parts.push(d + 'd');
+          if (h) parts.push(h + 'h');
+          if (m) parts.push(m + 'm');
+          parts.push(s + 's');
+          var el = document.getElementById('uptimeLive');
+          if (el) el.textContent = parts.join(' ');
+        }, 1000);
+      }
+      html = html.replace(up.display, '<span id="uptimeLive">' + up.display + '</span>');
+    } else {
+      html += metric('Status', 'Unavailable');
+    }
+    html += '</div>';
+
     // App card
     var a = data.app || {};
     html += '<div class="st-health-card">';
