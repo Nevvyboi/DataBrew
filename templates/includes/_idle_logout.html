@@ -1,0 +1,150 @@
+{# ── Idle Auto-Logout — warns user before session expires ── #}
+<style>
+.idle-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.5);
+  backdrop-filter: blur(4px); z-index: 1200;
+  opacity: 0; pointer-events: none; transition: opacity .25s;
+  display: flex; align-items: center; justify-content: center;
+}
+.idle-overlay.open { opacity: 1; pointer-events: auto; }
+.idle-modal {
+  background: var(--bg-2); border: 1px solid var(--e0);
+  border-radius: var(--r3); width: min(380px, 90vw);
+  box-shadow: 0 24px 80px rgba(0,0,0,.45);
+  transform: translateY(12px) scale(.97); transition: transform .25s;
+  text-align: center; padding: 2rem 1.5rem;
+}
+.idle-overlay.open .idle-modal { transform: translateY(0) scale(1); }
+.idle-icon {
+  width: 48px; height: 48px; margin: 0 auto 1rem;
+  border-radius: var(--r2); background: rgba(229,167,0,.12);
+  display: flex; align-items: center; justify-content: center;
+}
+.idle-icon svg {
+  width: 24px; height: 24px; stroke: #e5a700; stroke-width: 2;
+  fill: none; stroke-linecap: round; stroke-linejoin: round;
+}
+.idle-title {
+  font-family: var(--serif); font-size: 1.1rem; font-weight: 600;
+  color: var(--i0); margin-bottom: .5rem;
+}
+.idle-desc { font-size: .8rem; color: var(--i2); line-height: 1.5; margin-bottom: 1.25rem; }
+.idle-countdown {
+  font-family: var(--mono); font-size: 1.6rem; font-weight: 700;
+  color: #e5534b; margin-bottom: 1.25rem; letter-spacing: .05em;
+}
+.idle-actions { display: flex; gap: .5rem; justify-content: center; }
+.idle-btn {
+  padding: .55rem 1.25rem; border-radius: var(--r2); font-size: .78rem;
+  font-weight: 600; cursor: pointer; border: 1px solid var(--e0);
+  transition: all .2s; background: var(--bg-1); color: var(--i1);
+}
+.idle-btn:hover { border-color: var(--i3); }
+.idle-btn-primary {
+  background: var(--brand); color: #fff; border-color: var(--brand);
+}
+.idle-btn-primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
+</style>
+
+<div class="idle-overlay" id="idleOverlay">
+  <div class="idle-modal">
+    <div class="idle-icon">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    </div>
+    <div class="idle-title">Session Expiring</div>
+    <div class="idle-desc">You've been inactive for a while. Your session will end soon for security.</div>
+    <div class="idle-countdown" id="idleCountdown">2:00</div>
+    <div class="idle-actions">
+      <button class="idle-btn" onclick="idleLogoutNow()">Log Out</button>
+      <button class="idle-btn idle-btn-primary" onclick="idleStayLoggedIn()">Stay Logged In</button>
+    </div>
+  </div>
+</div>
+
+<form id="idleLogoutForm" method="post" action="{% url 'accounts:logout' %}" style="display:none;">
+  {% csrf_token %}
+</form>
+
+<script>
+(function() {
+  var IDLE_LIMIT   = 23 * 60 * 1000;   // 23 min — auto logout
+  var WARN_AT      = 21 * 60 * 1000;   // 21 min — show warning (2 min before logout)
+  var THROTTLE     = 30 * 1000;         // throttle activity resets to every 30s
+
+  var idleTimer, warnTimer, countdownInterval;
+  var lastActivity = Date.now();
+  var warned = false;
+
+  var overlay  = document.getElementById('idleOverlay');
+  var countEl  = document.getElementById('idleCountdown');
+  var logoutForm = document.getElementById('idleLogoutForm');
+
+  function formatTime(ms) {
+    var s = Math.max(0, Math.ceil(ms / 1000));
+    var m = Math.floor(s / 60);
+    s = s % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function showWarning() {
+    warned = true;
+    overlay.classList.add('open');
+    var remaining = IDLE_LIMIT - (Date.now() - lastActivity);
+    countEl.textContent = formatTime(remaining);
+
+    countdownInterval = setInterval(function() {
+      remaining = IDLE_LIMIT - (Date.now() - lastActivity);
+      if (remaining <= 0) {
+        clearInterval(countdownInterval);
+        idleLogoutNow();
+        return;
+      }
+      countEl.textContent = formatTime(remaining);
+    }, 1000);
+  }
+
+  function resetTimers() {
+    lastActivity = Date.now();
+    warned = false;
+    overlay.classList.remove('open');
+    clearTimeout(idleTimer);
+    clearTimeout(warnTimer);
+    clearInterval(countdownInterval);
+
+    warnTimer = setTimeout(showWarning, WARN_AT);
+    idleTimer = setTimeout(function() { idleLogoutNow(); }, IDLE_LIMIT);
+  }
+
+  // Throttled activity handler
+  var lastReset = 0;
+  function onActivity() {
+    if (warned) return; // don't reset while warning is showing
+    var now = Date.now();
+    if (now - lastReset < THROTTLE) return;
+    lastReset = now;
+    resetTimers();
+  }
+
+  ['mousemove','keydown','click','scroll','touchstart'].forEach(function(evt) {
+    document.addEventListener(evt, onActivity, { passive: true });
+  });
+
+  // Public functions
+  window.idleLogoutNow = function() {
+    clearTimeout(idleTimer);
+    clearTimeout(warnTimer);
+    clearInterval(countdownInterval);
+    logoutForm.submit();
+  };
+
+  window.idleStayLoggedIn = function() {
+    // Ping server to reset SESSION_COOKIE_AGE
+    fetch(window.location.href, { method: 'HEAD', credentials: 'same-origin' })
+      .catch(function() {});
+    resetTimers();
+  };
+
+  // Start
+  resetTimers();
+})();
+</script>
