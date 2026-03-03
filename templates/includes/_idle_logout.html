@@ -67,9 +67,9 @@
 
 <script>
 (function() {
-  var IDLE_LIMIT   = 30 * 1000;         // TEST: 30s auto logout
-  var WARN_AT      = 10 * 1000;         // TEST: 10s show warning
-  var THROTTLE     = 2 * 1000;          // TEST: 2s throttle
+  var IDLE_LIMIT   = 23 * 60 * 1000;   // 23 min — auto logout
+  var WARN_AT      = 21 * 60 * 1000;   // 21 min — show warning (2 min before logout)
+  var THROTTLE     = 30 * 1000;         // throttle activity resets to every 30s
 
   var idleTimer, warnTimer, countdownInterval;
   var lastActivity = Date.now();
