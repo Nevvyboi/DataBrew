@@ -70,26 +70,6 @@ def generate_og(accent_name, accent_info):
     draw.text((text_x, 360), "AI-powered analytics for restaurants,", fill=TEXT_DIM, font=font_sub)
     draw.text((text_x, 392), "hotels & retail across South Africa", fill=TEXT_DIM, font=font_sub)
 
-    # Accent dots row — shows available colors
-    dot_y = 450
-    dot_x_start = text_x
-    dot_radius = 8
-    dot_gap = 28
-    for i, (name, info) in enumerate(ACCENTS.items()):
-        cx = dot_x_start + i * dot_gap + dot_radius
-        cy = dot_y + dot_radius
-        draw.ellipse(
-            [(cx - dot_radius, cy - dot_radius), (cx + dot_radius, cy + dot_radius)],
-            fill=info["hex"],
-        )
-        # Highlight current accent with a white ring
-        if name == accent_name:
-            draw.ellipse(
-                [(cx - dot_radius - 3, cy - dot_radius - 3),
-                 (cx + dot_radius + 3, cy + dot_radius + 3)],
-                outline="#ffffff", width=2,
-            )
-
     # Bottom bar
     draw.rectangle([(0, HEIGHT - 4), (WIDTH, HEIGHT)], fill=brand_hex)
 
