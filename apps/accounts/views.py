@@ -112,15 +112,12 @@ class HomeView(View):
     def get(self, request) -> redirect:
         if not request.user.is_authenticated:
             from apps.accounts.models import User as U
-            import random
             hide_stats = U.objects.filter(
                 role='superadmin',
                 preferences__hide_homepage_stats=True,
             ).exists()
-            og_accent = random.choice(['orange', 'blue', 'emerald', 'violet', 'rose'])
             return render(request, "home.html", {
                 'hide_homepage_stats': hide_stats,
-                'og_accent': og_accent,
             })
         return redirect(get_home_url(request.user))
 
