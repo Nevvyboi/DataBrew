@@ -13,3 +13,4 @@ Disallow: /shared/
 Disallow: /notifications/
 Disallow: /analytics/
 
+Sitemap: https://databrew.works/sitemap.xml

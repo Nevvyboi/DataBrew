@@ -5,11 +5,13 @@ from django.shortcuts import redirect
 from django.http import JsonResponse
 from django.views.generic import TemplateView
 from django.views.i18n import JavaScriptCatalog
+from django.contrib.sitemaps.views import sitemap
 from apps.accounts.views import HomeView, update_preferences
 from apps.dashboards.sharing import view_shared
 from apps.core.views import health_check, serve_image
 from django.views.generic import RedirectView as _RedirectView
 from .views import contact_submit, legal, legal_documents, legal_nda_download, legal_dpa_download, legal_msa_download
+from .sitemaps import StaticSitemap
 
 from django.views.decorators.http import require_POST as _require_POST
 
@@ -78,6 +80,7 @@ urlpatterns = [
     path('api/v1/', include('apps.api.urls')),
     path('marketing/', TemplateView.as_view(template_name='marketing_images.html'), name='marketing'),
     path('robots.txt', TemplateView.as_view(template_name='robots.txt', content_type='text/plain'), name='robots_txt'),
+    path('sitemap.xml', sitemap, {'sitemaps': {'static': StaticSitemap}}, name='sitemap'),
 ]
 
 # Serve media files in development
