@@ -219,12 +219,7 @@ class TrafficDashboardView(LoginRequiredMixin, TemplateView):
         ctx = super().get_context_data(**kwargs)
         today = date.today()
 
-        # Date range from query param (default 30 days)
-        try:
-            days = int(self.request.GET.get('days', 30))
-        except (TypeError, ValueError):
-            days = 30
-        days = max(7, min(days, 90))
+        days = 30
 
         start_date = today - timedelta(days=days - 1)
         ctx['days'] = days

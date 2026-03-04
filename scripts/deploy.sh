@@ -389,10 +389,14 @@ SSL_CRON="0 3,15 * * * docker run --rm -v /etc/letsencrypt:/etc/letsencrypt -v /
 # Docker prune weekly (clean old images)
 PRUNE_CRON="0 4 * * 0 docker system prune -af --filter 'until=168h' ${CRON_TAG}"
 
+# Daily traffic aggregation at 02:30 (after DB backup)
+TRAFFIC_CRON="30 2 * * * /opt/DataBrew/scripts/aggregate_traffic.sh ${CRON_TAG}"
+
 # Install cron jobs (idempotent — remove old ones first)
-(crontab -l 2>/dev/null | grep -v "${CRON_TAG}"; echo "${BACKUP_CRON}"; echo "${SSL_CRON}"; echo "${PRUNE_CRON}") | crontab -
+(crontab -l 2>/dev/null | grep -v "${CRON_TAG}"; echo "${BACKUP_CRON}"; echo "${SSL_CRON}"; echo "${PRUNE_CRON}"; echo "${TRAFFIC_CRON}") | crontab -
 ok "Cron jobs installed:"
 ok "  - Daily DB backup at 02:00 (30-day retention)"
+ok "  - Daily traffic aggregation at 02:30"
 ok "  - SSL renewal check at 03:00 & 15:00"
 ok "  - Docker cleanup weekly on Sunday 04:00"
 
