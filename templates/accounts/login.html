@@ -133,6 +133,7 @@
       </div>
     </div>
 
+    {% if not hide_homepage_stats %}
     <div class = "showcase-stats" style = "position: relative; z-index: 2; width: 100%; ">
       <div class = "sstat">
         <div class = "sstat-val">40+</div>
@@ -147,6 +148,13 @@
         <div class = "sstat-label">{% trans "Avg load time" %}</div>
       </div>
     </div>
+    {% else %}
+    <div class = "showcase-stats" style = "position: relative; z-index: 2; width: 100%; ">
+      <div class = "sstat" style = "grid-column: 1 / -1; ">
+        <div class = "sstat-label" style = "font-size: .85rem; opacity: .8; ">{% trans "Trusted by 120+ South African venues" %}</div>
+      </div>
+    </div>
+    {% endif %}
   </div>
 
   <!-- ========== RIGHT — LOGIN FORM ========== -->

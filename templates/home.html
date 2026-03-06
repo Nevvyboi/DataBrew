@@ -1464,7 +1464,7 @@ to { opacity: 1; transform: translateY(0); }
   <!-- Hero Carousel -->
   <div class = "hero-carousel" id = "heroCarousel">
     <div class = "hero-slide active">
-      <div class = "hero-badge"><div class = "dot"></div>{% trans "Trusted by 120+ South African venues" %}</div>
+      <div class = "hero-badge"><div class = "dot"></div>{% if not hide_homepage_stats %}{% trans "Trusted by 120+ South African venues" %}{% else %}{% trans "Smarter decisions, faster" %}{% endif %}</div>
       <h1>{% trans "Turn raw data into" %}<br><em>{% trans "strategic foresight" %}</em></h1>
       <p class = "hero-sub">{% trans "DataBrew ingests messy PDFs, spreadsheets, and POS exports from your venues — and transforms them into clean, actionable dashboards. Automatically." %}</p>
     </div>

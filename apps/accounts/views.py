@@ -38,6 +38,15 @@ class DataBrewLoginView(LoginView):
     template_name = "accounts/login.html"
     redirect_authenticated_user = True #Skip login page if already logged in
 
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        from apps.accounts.models import User as U
+        ctx['hide_homepage_stats'] = U.objects.filter(
+            role='superadmin',
+            preferences__hide_homepage_stats=True,
+        ).exists()
+        return ctx
+
     def post(self, request, *args, **kwargs):
         #Honeypot check — bots auto-fill the hidden "website" field
         if request.POST.get('website'):
