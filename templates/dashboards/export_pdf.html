@@ -101,7 +101,8 @@
     .rpt-logo svg { width: 15px; height: 15px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .rpt-brand-text { font-size: .8rem; font-weight: 700; }
     .rpt-brand-text span { color: var(--brand); }
-    .rpt-title { font-size: 1.4rem; font-weight: 800; letter-spacing: -.02em; color: var(--ink-0); }
+    .rpt-title { font-size: 1.4rem; font-weight: 800; letter-spacing: -.02em; color: var(--ink-0); display: flex; align-items: center; gap: .45rem; }
+    .rpt-tenant-logo { width: 30px; height: 30px; border-radius: 7px; object-fit: contain; flex-shrink: 0; }
     .rpt-subtitle { font-size: .72rem; color: var(--ink-2); margin-top: .15rem; }
     .rpt-meta { text-align: right; }
     .rpt-meta-badge {
@@ -334,7 +335,10 @@
             </div>
             <div class="rpt-brand-text">Data<span>Brew</span></div>
           </div>
-          <div class="rpt-title">{{ tenant.name }}</div>
+          <div class="rpt-title">
+            {% if tenant.logo_url %}<img src="{{ tenant.logo_url }}" class="rpt-tenant-logo" alt="{{ tenant.name }}">{% endif %}
+            {{ tenant.name }}
+          </div>
           <div class="rpt-subtitle">
             Data Summary Report{% if location_filter %} &mdash; {{ location_filter }}{% endif %}{% if source_filter_display %} &mdash; {{ source_filter_display }}{% endif %}
           </div>
