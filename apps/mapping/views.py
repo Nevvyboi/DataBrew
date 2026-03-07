@@ -50,6 +50,8 @@ def mapping_root(request):
         first = Tenant.objects.filter(is_active=True).order_by('name').first()
         if first:
             return redirect('mapping:products', tenant_slug=first.slug)
+        # No tenants at all — show empty state
+        return render(request, 'mapping/empty.html')
     return redirect('/')  # No tenant available
 
 logger = logging.getLogger(__name__)
