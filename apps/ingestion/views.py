@@ -45,8 +45,10 @@ def source_list(request):
     from django.db.models import Avg
 
     sources = DataSource.objects.select_related('tenant').filter(is_active = True)
-    if not (request.user.is_internal or request.user.role in ('superadmin', 'delivery')):
-        sources = sources.filter(tenant=request.user.tenant)
+    is_privileged = request.user.is_internal or request.user.role in ('superadmin', 'delivery')
+    tenant = None if is_privileged else request.user.tenant
+    if tenant:
+        sources = sources.filter(tenant=tenant)
 
     source_data = []
     for source in sources:
