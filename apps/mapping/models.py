@@ -120,11 +120,14 @@ UNIT_CHOICES = [
 
 
 class MasterProduct(models.Model):
-    #The canonical product catalog.
-    #Each real-world product appears exactly ONCE.
-    #All raw product names from all clients get mapped here.
+    #Per-tenant product catalog.
+    #Each tenant has their own master list that can be customized independently.
 
     id = models.UUIDField(primary_key = True, default = uuid.uuid4, editable = False)
+    tenant = models.ForeignKey(
+        Tenant, on_delete = models.CASCADE, related_name = 'master_products',
+        db_index = True,
+    )
 
     name = models.CharField(max_length = 300, help_text = "Castle Lager 330ml")
     short_name = models.CharField(
@@ -186,13 +189,18 @@ class MasterProduct(models.Model):
     created_at = models.DateTimeField(auto_now_add = True)
     updated_at = models.DateTimeField(auto_now = True)
 
+    objects = TenantManager()
+
     class Meta:
         ordering = ['category__path', 'brand', 'name']
         constraints = [
             models.UniqueConstraint(
-                fields=['brand', 'name', 'unit_size', 'unit_measure'],
-                name='unique_brand_product_unit',
+                fields=['tenant', 'brand', 'name', 'unit_size', 'unit_measure'],
+                name='unique_tenant_brand_product_unit',
             ),
+        ]
+        indexes = [
+            models.Index(fields=['tenant', 'is_active']),
         ]
 
     def __str__(self):

@@ -50,8 +50,9 @@ def generate_mapping_suggestions(tenant_id):
         if existing:
             continue
 
-        # ── Strategy 1: Barcode match (instant, definitive) ──
+        # ── Strategy 1: Barcode match within tenant (instant, definitive) ──
         product = MasterProduct.objects.filter(
+            tenant = tenant,
             is_active = True,
             barcode__iexact = raw_val,
         ).exclude(barcode = '').first()
@@ -74,6 +75,8 @@ def generate_mapping_suggestions(tenant_id):
             continue
 
         # ── Strategy 2: Cross-tenant exact name reuse ──
+        # Find an approved mapping in another tenant, then look for a
+        # matching MasterProduct in the current tenant (products are per-tenant).
         cross_rule = MappingRule.objects.filter(
             raw_name__iexact = raw_val,
             status = 'approved',
@@ -83,21 +86,31 @@ def generate_mapping_suggestions(tenant_id):
         ).select_related('master_product').first()
 
         if cross_rule:
-            rule.master_product = cross_rule.master_product
-            rule.confidence = 0.98
-            rule.status = 'approved'
-            rule.save()
-
-            MappingSuggestion.objects.create(
+            # Find equivalent product in this tenant by name + brand
+            cross_mp = cross_rule.master_product
+            local_mp = MasterProduct.objects.filter(
                 tenant = tenant,
-                raw_name = rule.raw_name,
-                suggested_product = cross_rule.master_product,
-                confidence = 0.98,
-                explanation = 'Cross-tenant exact match',
-                status = 'auto_approved',
-            )
-            auto_approved += 1
-            continue
+                name__iexact = cross_mp.name,
+                brand__iexact = cross_mp.brand,
+                is_active = True,
+            ).first()
+
+            if local_mp:
+                rule.master_product = local_mp
+                rule.confidence = 0.98
+                rule.status = 'approved'
+                rule.save()
+
+                MappingSuggestion.objects.create(
+                    tenant = tenant,
+                    raw_name = rule.raw_name,
+                    suggested_product = local_mp,
+                    confidence = 0.98,
+                    explanation = 'Cross-tenant exact match (local product)',
+                    status = 'auto_approved',
+                )
+                auto_approved += 1
+                continue
 
         # ── Strategy 3: ML fuzzy scoring ──
         results = score_suggestions(raw_val, str(tenant.id), top_n=3)

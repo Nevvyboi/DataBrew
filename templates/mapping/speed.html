@@ -448,7 +448,7 @@
 {% block content %}
 <div class="sm-wrap">
 
-  <a href="{% url 'mapping:products' %}" class="sm-back">
+  <a href="{% url 'mapping:products' tenant_slug %}" class="sm-back">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
     Back to Mapping
   </a>
@@ -640,9 +640,9 @@
 <script>
 (function(){
   const CSRF = document.querySelector('[name=csrfmiddlewaretoken]').value;
-  const NEXT_URL = '{% url "mapping:speed_next" %}';
-  const ACTION_URL = '{% url "mapping:speed_action" %}';
-  const SEARCH_URL = '{% url "mapping:search_products" %}';
+  const NEXT_URL = '{% url "mapping:speed_next" tenant_slug %}';
+  const ACTION_URL = '{% url "mapping:speed_action" tenant_slug %}';
+  const SEARCH_URL = '{% url "mapping:search_products" tenant_slug %}';
 
   let current = null;       // Current item data
   let selectedIdx = 0;      // Which suggestion is selected (0 = top)

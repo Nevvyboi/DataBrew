@@ -21,7 +21,7 @@ from django.db.models.fields.json import KeyTextTransform
 from django.db.models.functions import TruncMonth
 from django.contrib.auth.mixins import LoginRequiredMixin
 
-from apps.accounts.models import AuditLog
+from apps.accounts.models import AuditLog, Tenant
 from apps.accounts.audit import log_action
 
 from apps.ingestion.models import DataSource, ImportJob, RawRecord
@@ -29,6 +29,28 @@ from apps.mapping.models import (
     MasterProduct, MappingRule, MappingSuggestion, MappingSession, Category,
     MappedLocation, LocationAlias, ComboComponent, Company,
 )
+
+
+def _resolve_tenant_from_slug(request, tenant_slug):
+    """Resolve tenant from URL slug and verify access."""
+    tenant = get_object_or_404(Tenant, slug=tenant_slug, is_active=True)
+    if not _verify_tenant_access(request.user, tenant):
+        raise PermissionDenied
+    return tenant
+
+
+@login_required
+def mapping_root(request):
+    """Redirect to the user's own tenant mapping page."""
+    user = request.user
+    if user.tenant and user.tenant.slug:
+        return redirect('mapping:products', tenant_slug=user.tenant.slug)
+    # Privileged users without a tenant — redirect to first active tenant
+    if user.is_internal or user.role in ('superadmin', 'delivery'):
+        first = Tenant.objects.filter(is_active=True).order_by('name').first()
+        if first:
+            return redirect('mapping:products', tenant_slug=first.slug)
+    return redirect('/')  # No tenant available
 
 logger = logging.getLogger(__name__)
 
@@ -45,7 +67,6 @@ def _verify_tenant_access(user, tenant):
 def _get_authorized_tenant(user, tenant_id):
     """Fetch a tenant by ID and verify user has access to it.
     Returns (tenant, error_response) — error_response is None on success."""
-    from apps.accounts.models import Tenant
     if not tenant_id:
         return None, JsonResponse({'errors': ['Tenant is required.']}, status=400)
     try:
@@ -69,6 +90,124 @@ def _check_tenant_obj(request, obj):
         raise PermissionDenied
 
 
+def _build_master_list_context(tenant):
+    """Build the category tree, companies, and related context for a tenant's master list.
+    Shared between ProductMappingView and SourceDetailView."""
+    tenant_products = MasterProduct.objects.filter(tenant=tenant, is_active=True)
+
+    cat_ids_in_use = set(
+        tenant_products.values_list('category_id', flat=True).distinct()
+    )
+    parent_cat_ids = set(
+        Category.objects.filter(
+            id__in=cat_ids_in_use
+        ).exclude(parent__isnull=True).values_list('parent_id', flat=True)
+    )
+    relevant_cat_ids = cat_ids_in_use | parent_cat_ids
+
+    categories = Category.objects.filter(
+        depth=0, is_active=True, id__in=relevant_cat_ids
+    ).order_by('sort_order', 'name')
+
+    cat_tree = []
+    for cat in categories:
+        subcats = Category.objects.filter(
+            parent=cat, is_active=True, id__in=relevant_cat_ids
+        ).order_by('sort_order', 'name')
+
+        subs = []
+        for sub in subcats:
+            products = tenant_products.filter(
+                category=sub,
+            ).select_related('category', 'company').annotate(
+                linked_count=Count('mappings', filter=Q(mappings__status='approved')),
+                combo_component_count=Count('combo_components'),
+            ).order_by('brand', 'name')
+
+            prod_list = []
+            for p in products:
+                prod_list.append({
+                    'product': p,
+                    'linked': p.linked_count,
+                    'is_combo': p.is_combo,
+                    'component_count': p.combo_component_count,
+                })
+            subs.append({
+                'category': sub,
+                'products': prod_list,
+                'count': len(prod_list),
+            })
+
+        direct_products = tenant_products.filter(
+            category=cat,
+        ).select_related('category', 'company').annotate(
+            linked_count=Count('mappings', filter=Q(mappings__status='approved')),
+            combo_component_count=Count('combo_components'),
+        ).order_by('brand', 'name')
+        direct_list = []
+        for p in direct_products:
+            direct_list.append({
+                'product': p,
+                'linked': p.linked_count,
+                'is_combo': p.is_combo,
+                'component_count': p.combo_component_count,
+            })
+
+        total_count = sum(s['count'] for s in subs) + len(direct_list)
+        cat_tree.append({
+            'category': cat,
+            'subcategories': subs,
+            'direct_products': direct_list,
+            'total_count': total_count,
+        })
+
+    total_products = tenant_products.count()
+    total_categories = Category.objects.filter(is_active=True).count()
+    total_combos = tenant_products.filter(is_combo=True).count()
+
+    combo_products = tenant_products.filter(
+        is_combo=True,
+    ).prefetch_related('combo_components__component_product__category')
+    combo_data = {}
+    for cp in combo_products:
+        combo_data[str(cp.id)] = {
+            'name': cp.name,
+            'components': [
+                {
+                    'id': str(c.id),
+                    'name': c.component_product.name,
+                    'brand': c.component_product.brand,
+                    'category': c.component_product.category.name if c.component_product.category else '',
+                    'unit': c.component_product.display_unit,
+                    'quantity': float(c.quantity),
+                    'revenue_split_pct': float(c.revenue_split_pct),
+                }
+                for c in cp.combo_components.all()
+            ],
+        }
+
+    all_categories = Category.objects.filter(is_active=True).order_by('path')
+
+    all_companies = Company.objects.filter(
+        is_active=True
+    ).annotate(
+        product_count=Count('products', filter=Q(products__is_active=True))
+    ).order_by('name')
+    total_companies = all_companies.count()
+
+    return {
+        'cat_tree': cat_tree,
+        'total_master_products': total_products,
+        'total_categories': total_categories,
+        'total_combos': total_combos,
+        'combo_data': combo_data,
+        'all_categories': all_categories,
+        'all_companies': all_companies,
+        'total_companies': total_companies,
+        'unit_choices': MasterProduct._meta.get_field('unit_measure').choices,
+    }
+
+
 class ProductMappingView(LoginRequiredMixin, TemplateView):
     #Product mapping grouped by data source.
     #Shows coverage cards per source, unmapped rules with suggestions,
@@ -79,14 +218,17 @@ class ProductMappingView(LoginRequiredMixin, TemplateView):
         ctx = super().get_context_data(**kwargs)
         user = self.request.user
         is_privileged = user.is_internal or user.role in ('superadmin', 'delivery')
+        active_tenant = _resolve_tenant_from_slug(self.request, self.kwargs['tenant_slug'])
 
-        sources = DataSource.objects.filter(
-            is_active = True
-        ).select_related('tenant').order_by('tenant__name', 'name')
-
-        # Non-privileged users can only see their own tenant's sources
-        if not is_privileged:
-            sources = sources.filter(tenant = user.tenant)
+        # Privileged users see sources from ALL tenants; others only their own
+        if is_privileged:
+            sources = DataSource.objects.filter(
+                is_active = True,
+            ).select_related('tenant').order_by('tenant__name', 'name')
+        else:
+            sources = DataSource.objects.filter(
+                is_active = True, tenant = active_tenant,
+            ).select_related('tenant').order_by('name')
 
         #Gather per-tenant mapping stats (rules are tenant-scoped)
         tenant_stats = {}
@@ -134,15 +276,12 @@ class ProductMappingView(LoginRequiredMixin, TemplateView):
         #Get unmapped rules with best suggestion for the detail table (paginated)
         unmapped_rules_qs = (
             MappingRule.objects.filter(
-                Q(master_product__isnull = True) | Q(status = 'pending')
+                Q(master_product__isnull = True) | Q(status = 'pending'),
+                tenant = active_tenant,
             )
             .select_related('tenant')
-            .order_by('tenant__name', 'raw_name')
+            .order_by('raw_name')
         )
-
-        # Non-privileged users can only see their own tenant's rules
-        if not is_privileged:
-            unmapped_rules_qs = unmapped_rules_qs.filter(tenant = user.tenant)
 
         paginator = Paginator(unmapped_rules_qs, 50)
         page = self.request.GET.get('page')
@@ -173,116 +312,18 @@ class ProductMappingView(LoginRequiredMixin, TemplateView):
 
         #Pending suggestion count
         pending_suggestions = MappingSuggestion.objects.filter(
-            status = 'pending'
+            tenant = active_tenant, status = 'pending'
         ).count()
 
-        #Master product tree: categories -> subcategories -> products
-        categories = Category.objects.filter(
-            depth = 0, is_active = True
-        ).order_by('sort_order', 'name')
-
-        cat_tree = []
-        for cat in categories:
-            subcats = Category.objects.filter(
-                parent = cat, is_active = True
-            ).order_by('sort_order', 'name')
-
-            subs = []
-            for sub in subcats:
-                products = MasterProduct.objects.filter(
-                    category = sub, is_active = True
-                ).select_related('category', 'company').annotate(
-                    linked_count = Count('mappings', filter = Q(mappings__status = 'approved')),
-                    combo_component_count = Count('combo_components'),
-                ).order_by('brand', 'name')
-
-                prod_list = []
-                for p in products:
-                    prod_list.append({
-                        'product': p,
-                        'linked': p.linked_count,
-                        'is_combo': p.is_combo,
-                        'component_count': p.combo_component_count,
-                    })
-                subs.append({
-                    'category': sub,
-                    'products': prod_list,
-                    'count': len(prod_list),
-                })
-
-            #Also include products directly in the top-level category
-            direct_products = MasterProduct.objects.filter(
-                category = cat, is_active = True
-            ).select_related('category', 'company').annotate(
-                linked_count = Count('mappings', filter = Q(mappings__status = 'approved')),
-                combo_component_count = Count('combo_components'),
-            ).order_by('brand', 'name')
-            direct_list = []
-            for p in direct_products:
-                direct_list.append({
-                    'product': p,
-                    'linked': p.linked_count,
-                    'is_combo': p.is_combo,
-                    'component_count': p.combo_component_count,
-                })
-
-            total_count = sum(s['count'] for s in subs) + len(direct_list)
-            cat_tree.append({
-                'category': cat,
-                'subcategories': subs,
-                'direct_products': direct_list,
-                'total_count': total_count,
-            })
-
-        total_products = MasterProduct.objects.filter(is_active = True).count()
-        total_categories = Category.objects.filter(is_active = True).count()
-        total_combos = MasterProduct.objects.filter(is_active = True, is_combo = True).count()
-
-        # Build combo_data JSON for inline expand (product_id → components)
-        combo_products = MasterProduct.objects.filter(
-            is_active = True, is_combo = True
-        ).prefetch_related('combo_components__component_product__category')
-        combo_data = {}
-        for cp in combo_products:
-            combo_data[str(cp.id)] = {
-                'name': cp.name,
-                'components': [
-                    {
-                        'id': str(c.id),
-                        'name': c.component_product.name,
-                        'brand': c.component_product.brand,
-                        'category': c.component_product.category.name if c.component_product.category else '',
-                        'unit': c.component_product.display_unit,
-                        'quantity': float(c.quantity),
-                        'revenue_split_pct': float(c.revenue_split_pct),
-                    }
-                    for c in cp.combo_components.all()
-                ],
-            }
-
-        # All categories for the create product form dropdown
-        all_categories = Category.objects.filter(
-            is_active = True
-        ).order_by('path')
-
-        # All companies for the create product form dropdown + company grid
-        all_companies = Company.objects.filter(
-            is_active = True
-        ).annotate(
-            product_count = Count('products', filter = Q(products__is_active = True))
-        ).order_by('name')
-        total_companies = all_companies.count()
+        # Master list context (cat tree, companies, combos, etc.)
+        master_ctx = _build_master_list_context(active_tenant)
 
         # ── All mapped locations for the Locations tab / map ──
         all_locations = MappedLocation.objects.filter(
-            is_active = True,
+            tenant = active_tenant, is_active = True,
         ).select_related('tenant').annotate(
             alias_count = Count('aliases'),
-        ).order_by('tenant__name', 'name')
-
-        # Non-privileged users can only see their own tenant's locations
-        if not is_privileged:
-            all_locations = all_locations.filter(tenant = user.tenant)
+        ).order_by('name')
 
         locations_json = [
             {
@@ -306,6 +347,17 @@ class ProductMappingView(LoginRequiredMixin, TemplateView):
             for loc in all_locations
         ]
 
+        # Tenant list for privileged users — annotate with source count
+        all_tenants = []
+        if is_privileged:
+            all_tenants = Tenant.objects.filter(
+                is_active=True,
+            ).annotate(
+                source_count=Count('data_sources', filter=Q(data_sources__is_active=True)),
+            ).order_by('name')
+
+        tenant_slug = active_tenant.slug
+
         ctx.update({
             'source_groups': source_groups,
             'total_mapped': total_mapped,
@@ -314,19 +366,14 @@ class ProductMappingView(LoginRequiredMixin, TemplateView):
             'rules_with_suggestions': rules_with_suggestions,
             'page_obj': page_obj,
             'pending_suggestions': pending_suggestions,
-            'cat_tree': cat_tree,
-            'total_products': total_products,
-            'total_categories': total_categories,
-            'total_combos': total_combos,
-            'combo_data': combo_data,
-            'all_categories': all_categories,
-            'all_companies': all_companies,
-            'total_companies': total_companies,
-            'unit_choices': MasterProduct._meta.get_field('unit_measure').choices,
             'all_locations': all_locations,
             'locations_json': locations_json,
             'total_locations': all_locations.count(),
+            'active_tenant': active_tenant,
+            'tenant_slug': tenant_slug,
+            'all_tenants': all_tenants,
         })
+        ctx.update(master_ctx)
         return ctx
 
 
@@ -335,9 +382,9 @@ class ApproveSuggestionView(LoginRequiredMixin, View):
     #Updates suggestion status, creates/updates the MappingRule,
     #and updates session stats.
 
-    def post(self, request, suggestion_id):
-        suggestion = get_object_or_404(MappingSuggestion, id = suggestion_id)
-        _check_tenant_obj(request, suggestion)
+    def post(self, request, tenant_slug, suggestion_id):
+        tenant = _resolve_tenant_from_slug(request, tenant_slug)
+        suggestion = get_object_or_404(MappingSuggestion, id = suggestion_id, tenant = tenant)
 
         suggestion.status = 'accepted'
         suggestion.reviewed_by = request.user
@@ -346,7 +393,7 @@ class ApproveSuggestionView(LoginRequiredMixin, View):
 
         #Update or create the mapping rule
         rule, _ = MappingRule.objects.get_or_create(
-            tenant = suggestion.tenant,
+            tenant = tenant,
             raw_name = suggestion.raw_name,
         )
         rule.master_product = suggestion.suggested_product
@@ -358,7 +405,7 @@ class ApproveSuggestionView(LoginRequiredMixin, View):
 
         #Update session stats
         MappingSession.objects.filter(
-            tenant = suggestion.tenant,
+            tenant = tenant,
             user = request.user,
             ended_at__isnull = True,
         ).update(
@@ -372,15 +419,15 @@ class ApproveSuggestionView(LoginRequiredMixin, View):
                 'raw_name': suggestion.raw_name,
                 'product': str(suggestion.suggested_product),
             })
-        return redirect('mapping:products')
+        return redirect('mapping:products', tenant_slug=tenant_slug)
 
 
 class RejectSuggestionView(LoginRequiredMixin, View):
     #Reject a mapping suggestion.
 
-    def post(self, request, suggestion_id):
-        suggestion = get_object_or_404(MappingSuggestion, id = suggestion_id)
-        _check_tenant_obj(request, suggestion)
+    def post(self, request, tenant_slug, suggestion_id):
+        tenant = _resolve_tenant_from_slug(request, tenant_slug)
+        suggestion = get_object_or_404(MappingSuggestion, id = suggestion_id, tenant = tenant)
 
         suggestion.status = 'rejected'
         suggestion.reviewed_by = request.user
@@ -401,7 +448,7 @@ class RejectSuggestionView(LoginRequiredMixin, View):
                 'status': 'rejected',
                 'raw_name': suggestion.raw_name,
             })
-        return redirect('mapping:products')
+        return redirect('mapping:products', tenant_slug=tenant_slug)
 
 
 class ManualMapView(LoginRequiredMixin, View):
@@ -409,14 +456,14 @@ class ManualMapView(LoginRequiredMixin, View):
     #For items where there's no auto-suggestion, the user searches
     #the master catalog and picks one.
 
-    def post(self, request):
+    def post(self, request, tenant_slug):
         tenant_id = request.POST.get('tenant_id')
         raw_name = request.POST.get('raw_name')
         product_id = request.POST.get('product_id')
         tenant, err = _get_authorized_tenant(request.user, tenant_id)
         if err:
             return err
-        product = get_object_or_404(MasterProduct, id = product_id)
+        product = get_object_or_404(MasterProduct, id = product_id, tenant = tenant)
 
         rule, _ = MappingRule.objects.get_or_create(
             tenant = tenant,
@@ -447,23 +494,25 @@ class ManualMapView(LoginRequiredMixin, View):
                 'raw_name': raw_name,
                 'product': str(product),
             })
-        return redirect('mapping:products')
+        return redirect('mapping:products', tenant_slug=tenant_slug)
 
 
 class MasterProductSearchView(LoginRequiredMixin, View):
-    #Search the master product catalog.
+    #Search the master product catalog (scoped to active tenant).
     #Returns matching products as JSON for the manual mapping modal.
 
-    def get(self, request):
+    def get(self, request, tenant_slug):
         q = request.GET.get('q', '').strip()
         if len(q) < 2:
             return JsonResponse({'results': []})
 
+        tenant = _resolve_tenant_from_slug(request, tenant_slug)
         products = MasterProduct.objects.filter(
             Q(name__icontains = q) |
             Q(brand__icontains = q) |
             Q(barcode__icontains = q) |
             Q(company__name__icontains = q),
+            tenant = tenant,
             is_active = True,
         ).select_related('category', 'company')[:15]
 
@@ -490,9 +539,9 @@ class ApproveMappingHTMX(LoginRequiredMixin, View):
     #HTMX endpoint: approve a mapping rule directly.
     #Returns an updated table row as an HTML fragment.
 
-    def post(self, request, rule_id):
-        rule = get_object_or_404(MappingRule, id = rule_id)
-        _check_tenant_obj(request, rule)
+    def post(self, request, tenant_slug, rule_id):
+        tenant = _resolve_tenant_from_slug(request, tenant_slug)
+        rule = get_object_or_404(MappingRule, id = rule_id, tenant = tenant)
 
         rule.status = 'approved'
         rule.approved_by = request.user
@@ -501,7 +550,7 @@ class ApproveMappingHTMX(LoginRequiredMixin, View):
 
         AuditLog.objects.create(
             user = request.user,
-            tenant = rule.tenant,
+            tenant = tenant,
             action = 'approve_mapping',
             resource = f'rule:{rule.id}',
             details = {'raw_name': rule.raw_name, 'product': str(rule.master_product)},
@@ -514,9 +563,9 @@ class RejectMappingHTMX(LoginRequiredMixin, View):
     #HTMX endpoint: reject a mapping rule.
     #Returns a fade-out row fragment.
 
-    def post(self, request, rule_id):
-        rule = get_object_or_404(MappingRule, id = rule_id)
-        _check_tenant_obj(request, rule)
+    def post(self, request, tenant_slug, rule_id):
+        tenant = _resolve_tenant_from_slug(request, tenant_slug)
+        rule = get_object_or_404(MappingRule, id = rule_id, tenant = tenant)
 
         rule.status = 'rejected'
         rule.save()
@@ -539,12 +588,11 @@ class RejectMappingHTMX(LoginRequiredMixin, View):
 @login_required
 @require_POST
 @transaction.atomic
-def create_master_product(request):
-    """Create a new master product (and optionally a category)."""
+def create_master_product(request, tenant_slug):
+    """Create a new master product (and optionally a category) for the active tenant."""
     from decimal import Decimal, InvalidOperation
 
-    if not request.user.is_internal:
-        raise PermissionDenied
+    tenant = _resolve_tenant_from_slug(request, tenant_slug)
 
     name = request.POST.get('name', '').strip()
     brand = request.POST.get('brand', '').strip()
@@ -614,7 +662,7 @@ def create_master_product(request):
     if errors:
         if request.headers.get('HX-Request') or request.headers.get('Accept') == 'application/json':
             return JsonResponse({'errors': errors}, status = 400)
-        return redirect('mapping:products')
+        return redirect('mapping:products', tenant_slug=tenant_slug)
 
     # Parse numeric fields safely
     try:
@@ -630,6 +678,7 @@ def create_master_product(request):
     image_file = request.FILES.get('image')
 
     product = MasterProduct.objects.create(
+        tenant = tenant,
         name = name,
         short_name = short_name or name[:100],
         brand = brand,
@@ -653,7 +702,7 @@ def create_master_product(request):
         except (ValueError, TypeError):
             comp_list = []
         for comp in comp_list:
-            comp_prod = MasterProduct.objects.filter(id = comp.get('component_product_id')).first()
+            comp_prod = MasterProduct.objects.filter(id = comp.get('component_product_id'), tenant = tenant).first()
             if comp_prod and str(comp_prod.id) != str(product.id):
                 try:
                     qty = Decimal(str(comp.get('quantity', 1)))
@@ -689,14 +738,16 @@ def create_master_product(request):
             'brand': product.brand,
             'category': category.name if category else '',
         })
-    return redirect('mapping:products')
+    return redirect('mapping:products', tenant_slug=tenant_slug)
 
 
 @login_required
-def get_product_detail(request, product_id):
+def get_product_detail(request, tenant_slug, product_id):
     """Return a master product's full details as JSON for the edit modal."""
+    tenant = _resolve_tenant_from_slug(request, tenant_slug)
     product = get_object_or_404(
-        MasterProduct.objects.select_related('company', 'category'), id = product_id
+        MasterProduct.objects.select_related('company', 'category'),
+        id = product_id, tenant = tenant,
     )
     components = ComboComponent.objects.filter(
         combo_product = product,
@@ -717,7 +768,7 @@ def get_product_detail(request, product_id):
         'barcode': product.barcode,
         'sku': product.sku,
         'is_combo': product.is_combo,
-        'image_url': product.image.url if product.image else '',
+        'image_url': product.image_url or '',
         'components': [
             {
                 'id': str(c.id),
@@ -735,14 +786,12 @@ def get_product_detail(request, product_id):
 
 @login_required
 @require_POST
-def update_master_product(request, product_id):
+def update_master_product(request, tenant_slug, product_id):
     """Update an existing master product."""
     from decimal import Decimal, InvalidOperation
 
-    if not request.user.is_internal:
-        raise PermissionDenied
-
-    product = get_object_or_404(MasterProduct, id = product_id)
+    tenant = _resolve_tenant_from_slug(request, tenant_slug)
+    product = get_object_or_404(MasterProduct, id = product_id, tenant = tenant)
 
     name = request.POST.get('name', '').strip()
     brand = request.POST.get('brand', '').strip()
@@ -818,7 +867,7 @@ def update_master_product(request, product_id):
 
 @login_required
 @require_POST
-def create_category(request):
+def create_category(request, tenant_slug):
     """Create a new category."""
     if not request.user.is_internal:
         raise PermissionDenied
@@ -829,7 +878,7 @@ def create_category(request):
     if not name:
         if request.headers.get('Accept') == 'application/json':
             return JsonResponse({'errors': ['Category name is required.']}, status = 400)
-        return redirect('mapping:products')
+        return redirect('mapping:products', tenant_slug=tenant_slug)
 
     parent = None
     if parent_id:
@@ -859,7 +908,7 @@ def create_category(request):
             'id': str(category.id),
             'name': category.name,
         })
-    return redirect('mapping:products')
+    return redirect('mapping:products', tenant_slug=tenant_slug)
 
 
 # ─────────────────────────────────────────────────────────────
@@ -873,15 +922,13 @@ class SourceDetailView(LoginRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
+        url_tenant = _resolve_tenant_from_slug(self.request, self.kwargs['tenant_slug'])
         source = get_object_or_404(
             DataSource.objects.select_related('tenant'),
             id = self.kwargs['source_id'],
+            tenant = url_tenant,
         )
         tenant = source.tenant
-
-        # Verify the user has access to this data source's tenant
-        if not _verify_tenant_access(self.request.user, tenant):
-            raise PermissionDenied
 
         # Available months from import jobs
         months = list(
@@ -1015,9 +1062,13 @@ class SourceDetailView(LoginRequiredMixin, TemplateView):
 
         loc_type_choices = MappedLocation._meta.get_field('location_type').choices
 
+        # Master list context (cat tree, companies, combos, etc.)
+        master_ctx = _build_master_list_context(tenant)
+
         ctx.update({
             'source': source,
             'tenant': tenant,
+            'tenant_slug': tenant.slug,
             'months': months,
             'selected_month': selected_month,
             'products': prod_page,
@@ -1037,16 +1088,15 @@ class SourceDetailView(LoginRequiredMixin, TemplateView):
             'master_locations': master_locations,
             'loc_type_choices': loc_type_choices,
         })
+        ctx.update(master_ctx)
         return ctx
 
 
 class SkipProductView(LoginRequiredMixin, View):
     """Mark a raw product name as excluded/skipped."""
 
-    def post(self, request):
-        tenant, err = _get_authorized_tenant(request.user, request.POST.get('tenant_id'))
-        if err:
-            return err
+    def post(self, request, tenant_slug):
+        tenant = _resolve_tenant_from_slug(request, tenant_slug)
         raw_name = request.POST.get('raw_name', '').strip()
         reason = request.POST.get('reason', 'other')
         rule, _ = MappingRule.objects.get_or_create(tenant = tenant, raw_name = raw_name)
@@ -1065,10 +1115,8 @@ class SkipProductView(LoginRequiredMixin, View):
 class UnskipProductView(LoginRequiredMixin, View):
     """Revert a skipped product back to pending."""
 
-    def post(self, request):
-        tenant, err = _get_authorized_tenant(request.user, request.POST.get('tenant_id'))
-        if err:
-            return err
+    def post(self, request, tenant_slug):
+        tenant = _resolve_tenant_from_slug(request, tenant_slug)
         raw_name = request.POST.get('raw_name', '').strip()
         rule = MappingRule.objects.filter(tenant = tenant, raw_name = raw_name).first()
         if rule:
@@ -1087,7 +1135,7 @@ class UnskipProductView(LoginRequiredMixin, View):
 
 @login_required
 @require_POST
-def create_location(request):
+def create_location(request, tenant_slug):
     """Create a new MappedLocation with address + coordinates."""
     from decimal import Decimal, InvalidOperation
 
@@ -1162,7 +1210,7 @@ def create_location(request):
 
 @login_required
 @require_POST
-def map_location(request):
+def map_location(request, tenant_slug):
     """Map a raw location name to a MappedLocation."""
 
     tenant_id = request.POST.get('tenant_id', '').strip()
@@ -1209,28 +1257,20 @@ def map_location(request):
 class SearchLocationsView(LoginRequiredMixin, View):
     """Search mapped locations for manual-map modal."""
 
-    def get(self, request):
+    def get(self, request, tenant_slug):
         q = request.GET.get('q', '').strip()
-        tenant_id = request.GET.get('tenant_id', '')
         if len(q) < 2:
             return JsonResponse({'results': []})
 
+        tenant = _resolve_tenant_from_slug(request, tenant_slug)
         qs = MappedLocation.objects.filter(
             Q(name__icontains = q) |
             Q(city__icontains = q) |
             Q(suburb__icontains = q) |
             Q(short_code__icontains = q),
+            tenant = tenant,
             is_active = True,
         )
-        if tenant_id:
-            # Verify user has access to the requested tenant
-            tenant, err = _get_authorized_tenant(request.user, tenant_id)
-            if err:
-                return err
-            qs = qs.filter(tenant = tenant)
-        elif not (request.user.role in ('superadmin', 'delivery') or request.user.is_internal):
-            # Non-privileged users can only see their own tenant's locations
-            qs = qs.filter(tenant = request.user.tenant)
 
         return JsonResponse({
             'results': [
@@ -1254,9 +1294,10 @@ class SearchLocationsView(LoginRequiredMixin, View):
 # ─────────────────────────────────────────────────────────────
 
 @login_required
-def get_combo_components(request, product_id):
+def get_combo_components(request, tenant_slug, product_id):
     """Return combo components as JSON for inline expand / editor."""
-    product = get_object_or_404(MasterProduct, id = product_id)
+    tenant = _resolve_tenant_from_slug(request, tenant_slug)
+    product = get_object_or_404(MasterProduct, id = product_id, tenant = tenant)
     components = ComboComponent.objects.filter(
         combo_product = product,
     ).select_related('component_product', 'component_product__category')
@@ -1284,16 +1325,17 @@ def get_combo_components(request, product_id):
 
 @login_required
 @require_POST
-def add_combo_component(request, product_id):
+def add_combo_component(request, tenant_slug, product_id):
     """Add or update a component on a combo product."""
     from decimal import Decimal, InvalidOperation
 
-    product = get_object_or_404(MasterProduct, id = product_id, is_combo = True)
+    tenant = _resolve_tenant_from_slug(request, tenant_slug)
+    product = get_object_or_404(MasterProduct, id = product_id, tenant = tenant, is_combo = True)
     component_product_id = request.POST.get('component_product_id', '').strip()
     quantity = request.POST.get('quantity', '1').strip()
     revenue_split_pct = request.POST.get('revenue_split_pct', '0').strip()
 
-    component_product = get_object_or_404(MasterProduct, id = component_product_id)
+    component_product = get_object_or_404(MasterProduct, id = component_product_id, tenant = tenant)
 
     if str(component_product.id) == str(product.id):
         return JsonResponse({'errors': ['A combo cannot contain itself.']}, status = 400)
@@ -1334,9 +1376,10 @@ def add_combo_component(request, product_id):
 
 @login_required
 @require_POST
-def remove_combo_component(request, product_id):
+def remove_combo_component(request, tenant_slug, product_id):
     """Remove a component from a combo product."""
-    product = get_object_or_404(MasterProduct, id = product_id, is_combo = True)
+    tenant = _resolve_tenant_from_slug(request, tenant_slug)
+    product = get_object_or_404(MasterProduct, id = product_id, tenant = tenant, is_combo = True)
     component_id = request.POST.get('component_id', '').strip()
 
     comp = get_object_or_404(ComboComponent, id = component_id, combo_product = product)
@@ -1361,16 +1404,13 @@ def remove_combo_component(request, product_id):
 @login_required
 @require_POST
 @transaction.atomic
-def bulk_map(request):
+def bulk_map(request, tenant_slug):
     """Map multiple raw names to the same master product in one action."""
     import json as _json
-    from apps.accounts.models import Tenant
 
     product_id = request.POST.get('product_id', '').strip()
     mapping_type = request.POST.get('mapping_type', 'single').strip()
     items_json = request.POST.get('items', '').strip()
-
-    product = get_object_or_404(MasterProduct, id = product_id)
 
     try:
         items = _json.loads(items_json)
@@ -1389,6 +1429,12 @@ def bulk_map(request):
             return err
         allowed_tenants[str(tenant.id)] = tenant
 
+    # Verify product belongs to one of the authorized tenants
+    product = get_object_or_404(
+        MasterProduct, id = product_id,
+        tenant__in = [t for t in allowed_tenants.values()],
+    )
+
     mapped_count = 0
     errors = []
 
@@ -1401,6 +1447,11 @@ def bulk_map(request):
         tenant = allowed_tenants.get(str(tenant_id))
         if not tenant:
             errors.append(f'Tenant not found for: {raw_name}')
+            continue
+
+        # Ensure product belongs to this tenant
+        if product.tenant_id != tenant.id:
+            errors.append(f'Product does not belong to tenant for: {raw_name}')
             continue
 
         rule, _ = MappingRule.objects.get_or_create(
@@ -1435,7 +1486,7 @@ def bulk_map(request):
 
 @login_required
 @require_POST
-def create_company(request):
+def create_company(request, tenant_slug):
     """Create a new company (brand owner)."""
     if not request.user.is_internal:
         raise PermissionDenied
@@ -1475,7 +1526,7 @@ def create_company(request):
 
 @login_required
 @require_POST
-def update_company(request, company_id):
+def update_company(request, tenant_slug, company_id):
     """Update an existing company."""
     if not request.user.is_internal:
         raise PermissionDenied
@@ -1516,7 +1567,7 @@ def update_company(request, company_id):
 
 
 @login_required
-def get_company_detail(request, company_id):
+def get_company_detail(request, tenant_slug, company_id):
     """Return company data as JSON for the edit modal."""
     company = get_object_or_404(Company, id = company_id)
     product_count = company.products.filter(is_active = True).count()
@@ -1532,7 +1583,7 @@ def get_company_detail(request, company_id):
 
 
 @login_required
-def list_companies(request):
+def list_companies(request, tenant_slug):
     """Return all companies as JSON."""
     companies = Company.objects.annotate(
         product_count = Count('products', filter = Q(products__is_active = True))
@@ -1600,32 +1651,32 @@ class SpeedMapperView(LoginRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
+        active_tenant = _resolve_tenant_from_slug(self.request, self.kwargs['tenant_slug'])
 
-        # Total counts for progress
+        # Total counts for progress (scoped to tenant)
         total_rules = MappingRule.objects.filter(
             Q(master_product__isnull = True) | Q(status = 'pending'),
+            tenant = active_tenant,
             mapping_type__in = ['single', 'combo'],
         ).count()
 
         total_mapped = MappingRule.objects.filter(
+            tenant = active_tenant,
             status = 'approved',
             master_product__isnull = False,
         ).count()
 
         # Create / reuse active mapping session
-        first_tenant_id = MappingRule.objects.filter(
-            status = 'pending',
-        ).values_list('tenant_id', flat = True).first()
-
         session = MappingSession.objects.filter(
             user = self.request.user,
+            tenant = active_tenant,
             ended_at__isnull = True,
         ).first()
 
-        if not session and first_tenant_id:
+        if not session:
             session = MappingSession.objects.create(
                 user = self.request.user,
-                tenant_id = first_tenant_id,
+                tenant = active_tenant,
             )
 
         # Categories + companies for inline create
@@ -1645,33 +1696,31 @@ class SpeedMapperView(LoginRequiredMixin, TemplateView):
             'all_categories': all_categories,
             'all_companies': all_companies,
             'unit_choices': MasterProduct._meta.get_field('unit_measure').choices,
+            'active_tenant': active_tenant,
+            'tenant_slug': active_tenant.slug,
         })
         return ctx
 
 
 @login_required
-def speed_next(request):
+def speed_next(request, tenant_slug):
     """AJAX: return the next unmapped item + ML suggestions as JSON."""
+    tenant = _resolve_tenant_from_slug(request, tenant_slug)
     after = request.GET.get('after', '')
 
     unmapped_qs = MappingRule.objects.filter(
         Q(master_product__isnull = True) | Q(status = 'pending'),
+        tenant = tenant,
         mapping_type__in = ['single', 'combo'],
-    ).select_related('tenant').order_by('tenant__name', 'raw_name')
-
-    # Non-internal users can only see their own tenant's rules
-    user = request.user
-    if not (user.is_internal or user.role in ('superadmin', 'delivery')):
-        unmapped_qs = unmapped_qs.filter(tenant = user.tenant)
+    ).select_related('tenant').order_by('raw_name')
 
     # If 'after' is provided, skip past that rule
     if after:
         try:
             anchor = MappingRule.objects.get(id = after)
             unmapped_qs = unmapped_qs.filter(
-                Q(tenant__name__gt = anchor.tenant.name) |
-                Q(tenant__name = anchor.tenant.name, raw_name__gt = anchor.raw_name) |
-                Q(tenant__name = anchor.tenant.name, raw_name = anchor.raw_name, id__gt = anchor.id)
+                Q(raw_name__gt = anchor.raw_name) |
+                Q(raw_name = anchor.raw_name, id__gt = anchor.id)
             )
         except MappingRule.DoesNotExist:
             pass
@@ -1721,7 +1770,7 @@ def speed_next(request):
 @login_required
 @require_POST
 @transaction.atomic
-def speed_action(request):
+def speed_action(request, tenant_slug):
     """AJAX: process a speed mapper action (approve/reject/skip/map/create)."""
     from decimal import Decimal, InvalidOperation
 
@@ -1735,8 +1784,8 @@ def speed_action(request):
     _check_tenant_obj(request, rule)
 
     if action == 'approve' and suggestion_id:
-        # Approve the top suggestion
-        suggestion = get_object_or_404(MappingSuggestion, id = suggestion_id)
+        # Approve the top suggestion (scoped to rule's tenant)
+        suggestion = get_object_or_404(MappingSuggestion, id = suggestion_id, tenant = rule.tenant)
         suggestion.status = 'accepted'
         suggestion.reviewed_by = request.user
         suggestion.reviewed_at = timezone.now()
@@ -1761,8 +1810,8 @@ def speed_action(request):
         return JsonResponse({'status': 'approved', 'raw_name': rule.raw_name})
 
     elif action == 'reject' and suggestion_id:
-        # Reject the suggestion
-        suggestion = get_object_or_404(MappingSuggestion, id = suggestion_id)
+        # Reject the suggestion (scoped to rule's tenant)
+        suggestion = get_object_or_404(MappingSuggestion, id = suggestion_id, tenant = rule.tenant)
         suggestion.status = 'rejected'
         suggestion.reviewed_by = request.user
         suggestion.reviewed_at = timezone.now()
@@ -1783,8 +1832,8 @@ def speed_action(request):
         return JsonResponse({'status': 'skipped', 'raw_name': rule.raw_name})
 
     elif action == 'map' and product_id:
-        # Manual map to a specific product
-        product = get_object_or_404(MasterProduct, id = product_id)
+        # Manual map to a specific product (must belong to same tenant)
+        product = get_object_or_404(MasterProduct, id = product_id, tenant = rule.tenant)
         rule.master_product = product
         rule.mapping_type = 'single'
         rule.exclusion_reason = ''
@@ -1838,6 +1887,7 @@ def speed_action(request):
             pack_size_val = 1
 
         product = MasterProduct.objects.create(
+            tenant = rule.tenant,
             name = name,
             short_name = name[:100],
             brand = brand,
@@ -1881,3 +1931,21 @@ def speed_action(request):
         })
 
     return JsonResponse({'errors': ['Invalid action.']}, status = 400)
+
+
+@login_required
+@require_POST
+def trigger_auto_map(request, tenant_slug):
+    """AJAX: trigger the auto-mapping task for a tenant."""
+    tenant = _resolve_tenant_from_slug(request, tenant_slug)
+
+    from apps.mapping.tasks import generate_mapping_suggestions
+    try:
+        generate_mapping_suggestions.delay(str(tenant.id))
+        queued = True
+    except Exception:
+        # Celery not running — run synchronously
+        generate_mapping_suggestions(str(tenant.id))
+        queued = False
+
+    return JsonResponse({'status': 'ok', 'queued': queued})

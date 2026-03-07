@@ -39,15 +39,15 @@ class ComboComponentInline(admin.TabularInline):
 
 @admin.register(MasterProduct)
 class MasterProductAdmin(admin.ModelAdmin):
-    list_display = ['name', 'brand', 'company', 'category', 'display_unit_col',
+    list_display = ['name', 'tenant', 'brand', 'company', 'category', 'display_unit_col',
                     'pack_size', 'is_combo', 'is_active']
-    list_filter = ['company', 'category', 'is_combo', 'is_active', 'unit_measure']
+    list_filter = ['tenant', 'company', 'category', 'is_combo', 'is_active', 'unit_measure']
     search_fields = ['name', 'short_name', 'brand', 'barcode', 'sku']
-    autocomplete_fields = ['category', 'company']
+    autocomplete_fields = ['tenant', 'category', 'company']
     inlines = [ComboComponentInline]
 
     fieldsets = (
-        (None, {'fields': ('name', 'short_name', 'brand', 'company', 'category')}),
+        (None, {'fields': ('tenant', 'name', 'short_name', 'brand', 'company', 'category')}),
         ('Unit', {'fields': ('unit_size', 'unit_measure', 'pack_size')}),
         ('Identification', {'fields': ('barcode', 'sku', 'supplier_code'),
                            'classes': ('collapse',)}),

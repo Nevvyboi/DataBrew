@@ -89,11 +89,15 @@ def _shared_fact_base(data_source, access):
         qs = qs.filter(mapped_category__in=access.allowed_categories)
     if access.allowed_brands:
         from apps.mapping.models import MasterProduct as _MP
-        br_ids = list(_MP.objects.filter(brand__in=access.allowed_brands).values_list('id', flat=True))
+        br_ids = list(_MP.objects.filter(
+            tenant=data_source.tenant, brand__in=access.allowed_brands
+        ).values_list('id', flat=True))
         qs = qs.filter(mapped_product_id__in=br_ids)
     if access.allowed_companies:
         from apps.mapping.models import MasterProduct as _MP
-        co_ids = list(_MP.objects.filter(company__name__in=access.allowed_companies).values_list('id', flat=True))
+        co_ids = list(_MP.objects.filter(
+            tenant=data_source.tenant, company__name__in=access.allowed_companies
+        ).values_list('id', flat=True))
         qs = qs.filter(mapped_product_id__in=co_ids)
     return qs
 
@@ -4657,12 +4661,12 @@ def shared_source_detail(request, tenant_slug, source_id):
     from apps.mapping.models import MasterProduct
     if access.allowed_companies:
         co_ids = MasterProduct.objects.filter(
-            company__name__in = access.allowed_companies
+            tenant=source.tenant, company__name__in = access.allowed_companies
         ).values_list('id', flat = True)
         ar_qs = ar_qs.filter(mapped_product_id__in = co_ids)
     if access.allowed_brands:
         br_ids = MasterProduct.objects.filter(
-            brand__in = access.allowed_brands
+            tenant=source.tenant, brand__in = access.allowed_brands
         ).values_list('id', flat = True)
         ar_qs = ar_qs.filter(mapped_product_id__in = br_ids)
     if access.allowed_categories:

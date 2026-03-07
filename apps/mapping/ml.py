@@ -97,9 +97,9 @@ def score_suggestions(raw_name, tenant_id, top_n=3):
     raw_clean = _clean(raw_name)
     raw_size, raw_unit, raw_pack = _parse_size(raw_name)
 
-    # ── Load reference data ──────────────────────────────────
+    # ── Load reference data (scoped to tenant) ──────────────
     products = list(
-        MasterProduct.objects.filter(is_active=True)
+        MasterProduct.objects.filter(tenant_id=tenant_id, is_active=True)
         .select_related('company', 'category')
     )
     if not products:

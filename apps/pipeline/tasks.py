@@ -32,7 +32,7 @@ def auto_map_staging(self, tenant_id, import_job_id):
     this handles the remaining via exact rule match, then barcode lookup.
     Also auto-maps locations against MappedLocation names.
     """
-    from apps.mapping.models import MappingRule, MappingLedger, MasterProduct, MappedLocation
+    from apps.mapping.models import MappingRule, MappingLedger, MasterProduct, MappedLocation, LocationAlias
     from apps.ingestion.models import ImportJob
     from apps.pipeline.models import StagingRecord
 
@@ -40,9 +40,12 @@ def auto_map_staging(self, tenant_id, import_job_id):
     tenant = job.tenant
 
     # Pre-load location lookup (case-insensitive name -> MappedLocation)
+    # Includes both canonical names and aliases
     location_lookup = {}
     for ml in MappedLocation.objects.filter(tenant=tenant, is_active=True):
         location_lookup[ml.name.lower()] = ml
+    for alias in LocationAlias.objects.filter(tenant=tenant).select_related('location'):
+        location_lookup[alias.raw_name.lower()] = alias.location
 
     # Pre-load approved rules into a case-insensitive dict to avoid N+1 queries
     rule_lookup = {}
@@ -52,10 +55,10 @@ def auto_map_staging(self, tenant_id, import_job_id):
         if rule.master_product:
             rule_lookup[rule.raw_name.lower()] = rule
 
-    # Pre-load barcode lookup (case-insensitive)
+    # Pre-load barcode lookup (case-insensitive, scoped to tenant)
     barcode_lookup = {}
     for mp in MasterProduct.objects.filter(
-        is_active=True,
+        tenant=tenant, is_active=True,
     ).exclude(barcode='').select_related('category'):
         barcode_lookup[mp.barcode.lower()] = mp
 

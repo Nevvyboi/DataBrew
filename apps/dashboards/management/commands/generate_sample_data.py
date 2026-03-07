@@ -220,7 +220,7 @@ class Command(BaseCommand):
         tenant = self._create_tenant()
         user = self._create_user(tenant)
         categories = self._create_categories()
-        products = self._create_products(categories)
+        products = self._create_products(tenant, categories)
 
         self._create_mapping_rules(tenant, products)
 
@@ -363,13 +363,14 @@ class Command(BaseCommand):
         self.stdout.write(f'Categories: {len(cat_map)}')
         return cat_map
 
-    def _create_products(self, categories):
-        """Create MasterProduct records with proper FK to Category."""
+    def _create_products(self, tenant, categories):
+        """Create MasterProduct records with proper FK to Category and Tenant."""
         products = []
         for cat_name, cat_info in CATEGORIES.items():
             cat_obj = categories[cat_name]
             for pname, brand, size, measure in cat_info['products']:
                 prod, _ = MasterProduct.objects.get_or_create(
+                    tenant = tenant,
                     brand = brand,
                     name = pname,
                     unit_size = Decimal(str(size)),
