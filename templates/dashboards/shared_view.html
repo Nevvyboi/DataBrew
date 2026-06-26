@@ -7,7 +7,7 @@
   <title>{{ title }} — DataBrew</title>
   <link rel="icon" type="image/png" href="{% static 'img/brand-icon.png' %}">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="{% static 'css/leaflet.css' %}" />
   <style>
     *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
 
@@ -739,8 +739,8 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7" integrity="sha384-JpSFDs6kSMNPBKAwNhJHCLNJFmfFziKCAeVXjF3YSyPGEGTO3P2Dfr0TaIpBLI0" crossorigin="anonymous"></script>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv7JXGnFR1XFkA3cVSyUQ5sFxWsn1ItyKRKkdN" crossorigin="anonymous"></script>
+  <script src="{% static 'js/chart.min.js' %}"></script>
+  <script src="{% static 'js/leaflet.js' %}"></script>
   <script>
   // ── Filter navigation (global — called from onchange/onclick) ──
   function applyFilter(key, value) {

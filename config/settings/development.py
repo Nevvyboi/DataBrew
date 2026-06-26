@@ -7,10 +7,11 @@ from .base import *  # noqa
 
 DEBUG = True
 
-# Debug toolbar
-INSTALLED_APPS += ['debug_toolbar']  # noqa: F405
-MIDDLEWARE.insert(0, 'debug_toolbar.middleware.DebugToolbarMiddleware')  # noqa: F405
-INTERNAL_IPS = ['127.0.0.1']
+# Debug toolbar (set DEBUG_TOOLBAR=0 to disable, e.g. for clean screenshots)
+if os.environ.get('DEBUG_TOOLBAR', '1') == '1':
+    INSTALLED_APPS += ['debug_toolbar']  # noqa: F405
+    MIDDLEWARE.insert(0, 'debug_toolbar.middleware.DebugToolbarMiddleware')  # noqa: F405
+    INTERNAL_IPS = ['127.0.0.1']
 
 # Disable WhiteNoise compression for local static serving
 STATICFILES_STORAGE = 'django.contrib.staticfiles.storage.StaticFilesStorage'

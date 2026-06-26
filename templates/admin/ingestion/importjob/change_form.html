@@ -1,9 +1,10 @@
 {% extends "admin/change_form.html" %}
+{% load static %}
 {% load i18n %}
 
 {% block extrahead %}
 {{ block.super }}
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" integrity="sha384-JpSFDs6kSMNPBKAwNhJHCLNJFmfFziKCAeVXjF3YSyPGEGTO3P2Dfr0TaIpBLI0" crossorigin="anonymous"></script>
+<script src="{% static 'js/chart.min.js' %}"></script>
 <style>
     /* ── Import Snapshot Panel ── */
     .db-snapshot {
