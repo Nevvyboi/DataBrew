@@ -55,9 +55,9 @@ def sidebar_counts(request) -> dict:
     if getattr(request, 'htmx', False) or request.path.startswith('/api/'):
         return {}
 
-    from apps.notifications.models import Notification
-    from apps.mapping.models import MappingRule
     from apps.ingestion.models import ImportJob
+    from apps.mapping.models import MappingRule
+    from apps.notifications.models import Notification
 
     counts = {
         'unread_count': Notification.objects.filter(

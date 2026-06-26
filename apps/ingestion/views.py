@@ -6,21 +6,20 @@
 
 import hashlib
 import re as _re
-from django.shortcuts import render, get_object_or_404, redirect
+
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.http import JsonResponse
-from django.utils import timezone
-from django.db.models import Sum, Count, Q, Max
+from django.db.models import Sum
 from django.db.models.functions import TruncMonth
-
-from decimal import Decimal
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
 from apps.accounts.audit import log_action
-from apps.ingestion.models import ImportJob, RawRecord, DataSource, ColumnMap
-from apps.ingestion.validation import check_duplicate_file
+from apps.ingestion.models import ColumnMap, DataSource, ImportJob, RawRecord
 from apps.ingestion.processing import process_import
+from apps.ingestion.validation import check_duplicate_file
 from apps.pipeline.models import ImportSnapshot
 
 
@@ -42,6 +41,7 @@ def _is_write_privileged(user):
 def source_list(request):
     """All data sources — the imports home page with source cards."""
     from datetime import date
+
     from django.db.models import Avg
 
     sources = DataSource.objects.select_related('tenant').filter(is_active = True)
@@ -180,7 +180,7 @@ def source_detail(request, source_id):
                                        products, current_by_location)
 
         # Mapping readiness — new vs existing products/locations
-        from apps.mapping.models import MappingRule, MappedLocation
+        from apps.mapping.models import MappedLocation, MappingRule
         known_products_lower = set(
             MappingRule.objects.filter(tenant=source.tenant, status='approved')
             .values_list('raw_name', flat=True)
@@ -324,7 +324,7 @@ def upload_file(request, source_id):
         detected_mime = content_type
     if detected_mime not in ALLOWED_MIMES and content_type not in ALLOWED_MIMES:
         return JsonResponse({
-            'error': f'File content does not match an allowed type.'
+            'error': 'File content does not match an allowed type.'
         }, status=400)
 
     # ── Pre-processing checks ──
@@ -526,7 +526,6 @@ def delete_import(request, job_id):
     """Delete an import and all associated data (records, analytics, snapshots)."""
     if not (request.user.is_internal or request.user.role in ('superadmin', 'delivery')):
         raise PermissionDenied
-    from django.views.decorators.http import require_POST
     if request.method != 'POST':
         return redirect('ingestion:import_review', job_id=job_id)
 
@@ -553,6 +552,7 @@ def delete_import(request, job_id):
 def download_errors(request, job_id):
     """Download error rows as CSV for external fixing."""
     import csv
+
     from django.http import HttpResponse as _HttpResponse
 
     job = get_object_or_404(ImportJob, id = job_id)
@@ -782,7 +782,7 @@ def _sniff_sample_rows(file_content, ext, col_map, max_rows=5):
 def preview_columns(request, source_id):
     """Preview file headers + sample rows and suggest column mapping."""
     import os
-    import json as _json
+
     from apps.ingestion.models import ColumnMap
     from apps.ingestion.processing import _get_column_mapping
 
@@ -848,6 +848,7 @@ def save_column_map(request, source_id):
     if not _is_write_privileged(request.user):
         raise PermissionDenied
     import json as _json
+
     from apps.ingestion.models import ColumnMap
 
     source = get_object_or_404(DataSource, id=source_id)
@@ -936,6 +937,7 @@ def _sniff_headers(file_content, ext, col_map):
     """Read just the header row from file bytes to check columns before full processing."""
     import csv
     import io
+
     from apps.ingestion.processing import _detect_delimiter
 
     skip_rows = col_map.skip_rows if col_map else 0
@@ -1031,7 +1033,6 @@ def _build_comparison(job, snapshot, current_locations, current_products,
     prev_quality = snapshot.quality_score or 0
     prev_products = snapshot.unique_products or 0
     prev_locations = snapshot.unique_locations or 0
-    prev_cost = float(snapshot.total_cost or 0)
 
     cur_rev = float(job.total_revenue or 0)
     cur_qty = float(job.total_quantity or 0)

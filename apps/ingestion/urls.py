@@ -1,4 +1,5 @@
 from django.urls import path
+
 from apps.ingestion import views
 
 app_name = 'ingestion'

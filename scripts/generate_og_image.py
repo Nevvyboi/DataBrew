@@ -1,6 +1,7 @@
 """Generate OG share images (1200x630) for DataBrew — one per accent color."""
-from PIL import Image, ImageDraw, ImageFont
 import os
+
+from PIL import Image, ImageDraw, ImageFont
 
 WIDTH, HEIGHT = 1200, 630
 BG_DARK = "#1a1a1a"

@@ -7,13 +7,13 @@
 #AnalyticsRecord: Final clean data for dashboards.
 #ImportSnapshot: Pre-computed period totals for fast comparison.
 
-import uuid
 import hashlib
-from decimal import Decimal
+import uuid
+
 from django.db import models
-from django.utils import timezone
-from apps.accounts.models import Tenant
+
 from apps.accounts.managers import TenantManager
+from apps.accounts.models import Tenant
 
 
 def generate_seed_token(raw_product_name):

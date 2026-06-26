@@ -1,7 +1,8 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
-from . import views
+
 from . import onboarding as views_onboarding
+from . import views
 
 app_name = 'accounts'
 

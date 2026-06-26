@@ -3,12 +3,12 @@
 #Called during the import pipeline after raw records are created.
 #Returns a quality score and list of issues found.
 
-import re
 import hashlib
+import re
 from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
 
-from apps.ingestion.models import ValidationRule, FileFingerprint, ImportJob, RawRecord
+from apps.ingestion.models import FileFingerprint, RawRecord, ValidationRule
 
 
 def validate_import(import_job):

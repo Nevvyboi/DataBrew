@@ -1,11 +1,20 @@
 from django.contrib import admin
-from apps.mapping.models import (
-    Category, MasterProduct, ComboComponent, MappingRule,
-    ExclusionPattern, MappingHistory, MappedLocation,
-    LocationAlias, BulkMappingImport, MappingLedger,
-    MappingSession, MappingSuggestion, Company,
-)
 
+from apps.mapping.models import (
+    BulkMappingImport,
+    Category,
+    ComboComponent,
+    Company,
+    ExclusionPattern,
+    LocationAlias,
+    MappedLocation,
+    MappingHistory,
+    MappingLedger,
+    MappingRule,
+    MappingSession,
+    MappingSuggestion,
+    MasterProduct,
+)
 
 # ── Category ──
 

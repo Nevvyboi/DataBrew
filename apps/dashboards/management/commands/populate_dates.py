@@ -1,8 +1,10 @@
 #Populate the DimDate table for 2020-2030.
 #Run once after initial migration: python manage.py populate_dates
 
-from django.core.management.base import BaseCommand
 from datetime import date, timedelta
+
+from django.core.management.base import BaseCommand
+
 from apps.dashboards.models import DimDate
 
 

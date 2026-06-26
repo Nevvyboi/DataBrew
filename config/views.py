@@ -4,17 +4,18 @@ import json
 import logging
 import os
 from email.mime.image import MIMEImage
-from django.core.validators import validate_email
+
+from django.conf import settings
+from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
-from django.http import JsonResponse
+from django.core.mail import EmailMultiAlternatives
+from django.core.validators import validate_email
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.utils.html import escape
-from django.contrib.auth.decorators import login_required
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
-from django.core.mail import EmailMultiAlternatives
-from django.conf import settings
-from django.http import HttpResponse
+
 from apps.accounts.models import ContactRequest
 
 logger = logging.getLogger(__name__)
@@ -218,8 +219,9 @@ def contact_submit(request):
         return JsonResponse({'error': 'Invalid email address'}, status = 400)
 
     # Spam protection: block duplicate submissions from same email + source within 24 hours
-    from django.utils import timezone
     from datetime import timedelta
+
+    from django.utils import timezone
     recent_cutoff = timezone.now() - timedelta(hours = 24)
     is_support = company.startswith('Support:')
     dupes = ContactRequest.objects.filter(email__iexact = email, created_at__gte = recent_cutoff)

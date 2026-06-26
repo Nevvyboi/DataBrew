@@ -12,8 +12,9 @@
 # - Data quality alerts
 
 from datetime import date, timedelta
-from django.db.models import Sum, Count, Avg, F, Q, StdDev, Max, Min, ExpressionWrapper, DecimalField
-from django.db.models.functions import TruncMonth, TruncWeek, TruncDay
+
+from django.db.models import Avg, Count, DecimalField, ExpressionWrapper, F, Sum
+from django.db.models.functions import TruncDay, TruncMonth, TruncWeek
 
 from apps.dashboards.models import FactSale
 

@@ -3,8 +3,9 @@
 #Usage: python manage.py sync_dimensions
 
 from django.core.management.base import BaseCommand
-from apps.mapping.models import MasterProduct, MappedLocation
+
 from apps.dashboards.models import DimProduct, DimStore
+from apps.mapping.models import MappedLocation, MasterProduct
 
 
 class Command(BaseCommand):

@@ -1,19 +1,19 @@
 import json
 import os
-import time
-import shutil
 import platform
-import sys
+import shutil
+import time
+from collections import OrderedDict
 from pathlib import Path
 
 import django
-from django.contrib.auth.decorators import login_required
+from django.apps import apps as django_apps
 from django.conf import settings as django_settings
+from django.contrib.auth.decorators import login_required
+from django.db import connection
+from django.db import models as django_models
 from django.http import HttpResponseForbidden, JsonResponse
 from django.shortcuts import render
-from django.apps import apps as django_apps
-from django.db import connection, models as django_models
-from collections import OrderedDict
 
 # ── App color palette ──────────────────────────────────────────────
 APP_COLORS = {
@@ -364,14 +364,24 @@ def ml_models(request):
     if not request.user.is_internal:
         return HttpResponseForbidden('Access denied')
 
-    from django.db.models import Count, Q, Avg, Sum
-    from apps.mapping.models import (
-        MasterProduct, MappingRule, MappingSuggestion,
-        MappingSession, MappingLedger, Company, Category,
-    )
+    from django.db.models import Avg, Count, Sum
+
     from apps.mapping.ml import (
-        W_NAME, W_SIZE, W_BRAND, W_CROSS,
-        AUTO_APPROVE_THRESHOLD, MIN_SUGGESTION_SCORE,
+        AUTO_APPROVE_THRESHOLD,
+        MIN_SUGGESTION_SCORE,
+        W_BRAND,
+        W_CROSS,
+        W_NAME,
+        W_SIZE,
+    )
+    from apps.mapping.models import (
+        Category,
+        Company,
+        MappingLedger,
+        MappingRule,
+        MappingSession,
+        MappingSuggestion,
+        MasterProduct,
     )
 
     # ── Catalog stats ──
@@ -476,15 +486,17 @@ def contact_email_save(request):
     if not email:
         return JsonResponse({'error': 'Email is required'}, status=400)
 
-    from django.core.validators import validate_email
     from django.core.exceptions import ValidationError
+    from django.core.validators import validate_email
     try:
         validate_email(email)
     except ValidationError:
         return JsonResponse({'error': 'Invalid email address'}, status=400)
 
     import secrets
+
     from django.utils import timezone
+
     from apps.operations.models import SiteConfig
 
     code = f'{secrets.randbelow(1000000):06d}'
@@ -536,8 +548,10 @@ def contact_email_verify(request):
     if not code:
         return JsonResponse({'error': 'Code is required'}, status=400)
 
-    from django.utils import timezone
     from datetime import timedelta
+
+    from django.utils import timezone
+
     from apps.operations.models import SiteConfig
 
     cfg = SiteConfig.get()
@@ -604,9 +618,10 @@ def compose_email_send(request):
     except json.JSONDecodeError:
         return JsonResponse({'error': 'invalid json'}, status=400)
 
-    from django.core.validators import validate_email
     from django.core.exceptions import ValidationError
     from django.core.mail import EmailMultiAlternatives
+    from django.core.validators import validate_email
+
     from apps.operations.email_templates import build_branded_email
     from config.views import ACCENT_COLORS
 

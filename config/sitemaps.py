@@ -4,8 +4,6 @@ from django.urls import reverse
 
 class StaticSitemap(Sitemap):
     protocol = 'https'
-    changefreq = 'weekly'
-    priority = 0.8
 
     def get_urls(self, **kwargs):
         kwargs['site'] = type('Site', (), {

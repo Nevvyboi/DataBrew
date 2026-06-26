@@ -15,11 +15,12 @@
 #    })
 
 import logging
+
 from django.core.mail import send_mail
 from django.db.models import Q
 
 from apps.accounts.models import User
-from apps.notifications.models import Notification, AlertRule, NotificationPreference
+from apps.notifications.models import AlertRule, Notification, NotificationPreference
 
 logger = logging.getLogger(__name__)
 

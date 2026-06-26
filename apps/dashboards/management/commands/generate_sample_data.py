@@ -9,18 +9,15 @@ import random
 from datetime import date, timedelta
 from decimal import Decimal
 
+from django.core.management import call_command
 from django.core.management.base import BaseCommand
-from django.utils import timezone
 from django.utils.text import slugify
 
-from django.core.management import call_command
-
 from apps.accounts.models import Tenant, User
-from apps.ingestion.models import DataSource, ImportJob
-from apps.pipeline.models import AnalyticsRecord, ImportSnapshot
-from apps.mapping.models import Category, MasterProduct, MappedLocation, MappingRule
 from apps.dashboards.models import DimDate, DimProduct, DimStore, FactSale, SharedSourceAccess
-
+from apps.ingestion.models import DataSource, ImportJob
+from apps.mapping.models import Category, MappedLocation, MappingRule, MasterProduct
+from apps.pipeline.models import AnalyticsRecord, ImportSnapshot
 
 # ── Source definitions: name, months_back, locations ──
 # (name, region, type, latitude, longitude)
@@ -218,7 +215,7 @@ class Command(BaseCommand):
             self._clear()
 
         tenant = self._create_tenant()
-        user = self._create_user(tenant)
+        self._create_user(tenant)
         categories = self._create_categories()
         products = self._create_products(tenant, categories)
 
@@ -226,7 +223,6 @@ class Command(BaseCommand):
 
         # Own sources with different locations and month ranges
         all_sources = []
-        all_locations = {}
         for src_def in SOURCES:
             locations = self._ensure_locations(tenant, src_def['locations'])
             ds = self._create_datasource(

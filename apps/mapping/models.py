@@ -13,10 +13,11 @@
 # - MappingLedger: Seed token memory for instant auto-mapping
 
 import uuid
+
 from django.db import models
-from django.utils import timezone
-from apps.accounts.models import Tenant
+
 from apps.accounts.managers import TenantManager
+from apps.accounts.models import Tenant
 
 
 class Category(models.Model):

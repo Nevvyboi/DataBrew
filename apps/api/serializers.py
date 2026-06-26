@@ -1,7 +1,8 @@
 from rest_framework import serializers
-from apps.pipeline.models import ImportSnapshot, AnalyticsRecord
-from apps.mapping.models import MappedLocation, MasterProduct
+
 from apps.ingestion.models import DataSource, ImportJob
+from apps.mapping.models import MappedLocation, MasterProduct
+from apps.pipeline.models import ImportSnapshot
 
 
 class DataSourceSerializer(serializers.ModelSerializer):

@@ -5,24 +5,23 @@
 #employees receive their credentials from their administrator.
 
 import json
+import logging
 from io import BytesIO
 
-import logging
-
-from django.contrib.auth import login, update_session_auth_hash
+from django.contrib import messages
+from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.views import LoginView, LogoutView, PasswordResetView
-from django.contrib import messages
 from django.core.cache import cache as _cache
 from django.core.exceptions import ValidationError
-from django.http import JsonResponse
 from django.db.models import Q
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
-from django.views import View
 from django.utils.decorators import method_decorator
+from django.views import View
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_http_methods
 
@@ -61,8 +60,9 @@ class DataBrewLoginView(LoginView):
         return response
 
     def form_invalid(self, form):
-        from apps.accounts.audit import log_action
         from django.contrib.auth.hashers import check_password
+
+        from apps.accounts.audit import log_action
         email = form.data.get('username', '')
         # Constant-time: always do a password check to prevent timing-based
         # user enumeration. Log generic reason — don't reveal whether email exists.
@@ -204,10 +204,11 @@ def update_preferences(request):
 def tenant_settings(request, tenant_slug):
     #Edit branding/settings for a tenant.
     #Access: superadmin, delivery managers, or the tenant's own client_admin.
-    from apps.accounts.models import Tenant
-    from apps.accounts.forms import TenantForm
-    from django.shortcuts import get_object_or_404
     from django.contrib import messages
+    from django.shortcuts import get_object_or_404
+
+    from apps.accounts.forms import TenantForm
+    from apps.accounts.models import Tenant
 
     tenant = get_object_or_404(Tenant, slug = tenant_slug)
 
@@ -237,8 +238,8 @@ def tenant_settings(request, tenant_slug):
             form = TenantForm(instance = tenant)
 
     #Sharing context
-    from apps.ingestion.models import DataSource
     from apps.dashboards.models import SharedSourceAccess
+    from apps.ingestion.models import DataSource
     own_sources = DataSource.objects.filter(tenant=tenant, is_active=True)
     shared_out = []
     for src in own_sources:
@@ -395,7 +396,7 @@ def user_create(request):
     else:
         form = UserCreateForm()
 
-    from apps.accounts.models import User, Tenant
+    from apps.accounts.models import Tenant, User
     return render(request, 'accounts/user_form.html', {
         'form': form,
         'mode': 'create',
@@ -412,9 +413,10 @@ def user_edit(request, user_id):
         from django.http import HttpResponseForbidden
         return HttpResponseForbidden('Access denied')
 
-    from apps.accounts.models import User, Tenant
-    from apps.accounts.forms import UserEditForm
     from django.shortcuts import get_object_or_404
+
+    from apps.accounts.forms import UserEditForm
+    from apps.accounts.models import Tenant, User
 
     target_user = get_object_or_404(User, pk = user_id)
 
@@ -434,7 +436,6 @@ def user_edit(request, user_id):
 
         form = UserEditForm(request.POST, instance = target_user)
         if form.is_valid():
-            changed = form.changed_data
             was_active = before.get('is_active') == 'True'
             form.save()
             target_user.refresh_from_db()

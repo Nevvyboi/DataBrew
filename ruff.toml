@@ -1,0 +1,32 @@
+# Ruff configuration for DataBrew
+# Run:  ruff check .        (lint)
+#       ruff check --fix .  (auto-fix)
+#       ruff format .       (format)
+
+target-version = "py312"
+line-length = 120
+
+exclude = [
+    "migrations",
+    "venv",
+    ".venv",
+    "static",
+    "locale",
+    "node_modules",
+]
+
+[lint]
+# Pyflakes (F) catches real bugs (undefined names, unused imports/vars).
+# A curated set of pycodestyle/import rules; the project uses an intentional
+# spaced-kwarg style (foo = bar), so E251/E202-style whitespace rules are off.
+select = ["F", "E9", "W6", "I", "UP032", "B006"]
+ignore = [
+    "E501",  # line length handled by `line-length` / formatter, not enforced hard
+]
+
+[lint.per-file-ignores]
+"__init__.py" = ["F401"]   # re-exports
+"config/settings/*.py" = ["F403", "F405"]  # settings use star-imports by design
+
+[format]
+quote-style = "preserve"

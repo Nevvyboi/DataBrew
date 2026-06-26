@@ -1,7 +1,13 @@
 from django.contrib import admin
+
 from apps.dashboards.models import (
-    DimDate, DimProduct, DimStore, FactSale,
-    SharedDashboard, ShareInvite, ShareAccessLog,
+    DimDate,
+    DimProduct,
+    DimStore,
+    FactSale,
+    ShareAccessLog,
+    SharedDashboard,
+    ShareInvite,
 )
 
 

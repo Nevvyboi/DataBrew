@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
-from apps.accounts.models import User, Tenant, ContactRequest, AuditLog, OnboardingSession
+
+from apps.accounts.models import AuditLog, ContactRequest, OnboardingSession, Tenant, User
 
 
 @admin.register(Tenant)

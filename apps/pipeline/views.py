@@ -6,6 +6,7 @@
 
 from datetime import date
 from decimal import Decimal, InvalidOperation
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -26,9 +27,7 @@ def _check_tenant(request, job):
     if user.tenant != job.tenant:
         raise PermissionDenied
 from apps.mapping.models import MappingLedger
-from apps.pipeline.models import (
-    StagingRecord, AnalyticsRecord, ImportSnapshot, generate_seed_token
-)
+from apps.pipeline.models import AnalyticsRecord, ImportSnapshot, StagingRecord, generate_seed_token
 
 
 @login_required
@@ -43,7 +42,7 @@ def commit_page(request, job_id):
     existing_staging = StagingRecord.objects.filter(import_job = job).count()
 
     # Analyse new vs existing products/locations
-    from apps.mapping.models import MappingRule, MappedLocation
+    from apps.mapping.models import MappedLocation, MappingRule
     tenant = job.tenant
     valid_raws = raw_records.filter(is_valid = True)
 
@@ -268,7 +267,7 @@ def _create_snapshot(job):
     if not staging.exists():
         return
 
-    from django.db.models import Sum, Count, Min, Max, Q
+    from django.db.models import Count, Max, Min, Q, Sum
 
     error_rows = RawRecord.objects.filter(import_job = job, is_valid = False).count()
 

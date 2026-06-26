@@ -12,11 +12,10 @@
 #   # → [(MasterProduct, 0.92, "Fuzzy 89% · size 330ml ✓ · brand: Castle"), ...]
 
 import re
-from decimal import Decimal
 
 from rapidfuzz import fuzz
 
-from apps.mapping.models import MasterProduct, MappingRule
+from apps.mapping.models import MappingRule, MasterProduct
 from apps.mapping.units import normalize_unit
 
 # ── Weight configuration ────────────────────────────────────────

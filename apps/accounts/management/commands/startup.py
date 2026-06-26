@@ -1,12 +1,12 @@
 import os
 import sys
-from django.core.management.base import BaseCommand
-from django.core.management import call_command
-from django.conf import settings
-from django.db import connections
-from django.db.migrations.executor import MigrationExecutor
 from io import StringIO
 
+from django.conf import settings
+from django.core.management import call_command
+from django.core.management.base import BaseCommand
+from django.db import connections
+from django.db.migrations.executor import MigrationExecutor
 
 # ANSI colour codes
 ORANGE = '\033[38;5;208m'
@@ -277,7 +277,7 @@ class Command(BaseCommand):
             if superadmins > 0:
                 self.branch(self.ok(f'{superadmins} {label}'))
             else:
-                self.branch(self.fail(f'0 superadmins', 'run: python manage.py createsuperuser'))
+                self.branch(self.fail('0 superadmins', 'run: python manage.py createsuperuser'))
 
             if User.USERNAME_FIELD == 'email':
                 self.branch(self.ok('Email-based login'), last = True)

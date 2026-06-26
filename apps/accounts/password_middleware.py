@@ -7,7 +7,6 @@
 from django.shortcuts import redirect
 from django.utils.deprecation import MiddlewareMixin
 
-
 EXEMPT_PATHS = (
     '/accounts/change-password/',
     '/accounts/logout/',

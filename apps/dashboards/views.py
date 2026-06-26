@@ -12,27 +12,27 @@
 #  Shared: read-only sources from other tenants
 #  Settings: profile + appearance + portal toggles
 
-import json
 import csv
+import json
 import math
 from datetime import date, timedelta
 from decimal import Decimal
 
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, get_object_or_404, redirect
-from django.http import JsonResponse, HttpResponse
+from django.db.models import Avg, Case, Count, DecimalField, F, Q, Sum, Value, When
+from django.db.models import Max as models_Max
+from django.db.models import Min as models_Min
+from django.db.models.functions import TruncDay, TruncMonth, TruncWeek
+from django.http import HttpResponse, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
-from django.db.models import Sum, Count, Avg, Q, F, Min as models_Min, Max as models_Max, ExpressionWrapper, DecimalField, Case, When, Value
-from django.db.models.functions import TruncDay, TruncWeek, TruncMonth
-from django.utils import timezone
 
-from apps.accounts.models import Tenant
 from apps.accounts.decorators import tenant_required
-from apps.pipeline.models import ImportSnapshot
+from apps.dashboards.insights import generate_insights
 from apps.dashboards.models import FactSale
 from apps.ingestion.models import DataSource, ImportJob
 from apps.mapping.models import MappedLocation, MappingRule
-from apps.dashboards.insights import generate_insights
+from apps.pipeline.models import ImportSnapshot
 
 
 def _fact_base(tenant, **extra_filters):
@@ -779,8 +779,6 @@ def client_dashboard(request, tenant_slug):
     if not period or period != 'months':
         if selected_months:
             sorted_sel = sorted(selected_months)
-            period_start = sorted_sel[0]
-            period_end = _period_end(sorted_sel[-1], freq)
             if len(sorted_sel) == 1:
                 period_label = _format_period_label(sorted_sel[0], freq)
             else:
@@ -1586,7 +1584,7 @@ def tab_catalog(request, tenant_slug):
     page = int(request.GET.get('cpage', 1))
     per_page = 24
 
-    from apps.mapping.models import MasterProduct, Category, Company
+    from apps.mapping.models import Category, Company, MasterProduct
 
     #Products linked to this tenant via approved mapping rules
     #Build map of master_product_id -> set of names (raw_name + master_product.name)
@@ -1810,8 +1808,6 @@ def tab_locations(request, tenant_slug):
         monthly_by_loc[name].append(m)
 
     #Top products for ALL locations in 1 query (was N+1)
-    from django.db.models import Window
-    from django.db.models.functions import RowNumber
     all_top_prods = list(
         qs.values('mapped_location_name', 'mapped_product_name')
         .annotate(rev=Sum(rev_field), vol=Sum('quantity'))
@@ -2074,8 +2070,7 @@ def tab_pipeline(request, tenant_slug):
         sources = sources.filter(pk__in=active_source_ids)
 
     # Annotate sources with job stats in a single query to avoid N+1
-    from django.db.models import Subquery, OuterRef, IntegerField
-    from django.db.models.functions import Coalesce
+    from django.db.models import OuterRef, Subquery
 
     source_ids = list(sources.values_list('pk', flat=True))
 
@@ -2099,7 +2094,7 @@ def tab_pipeline(request, tenant_slug):
     # Fetch latest job per source in 1 query (avoid N+1)
     latest_jobs = {}
     if source_ids:
-        from django.db.models import Subquery, OuterRef
+        from django.db.models import OuterRef, Subquery
         latest_sub = (
             ImportJob.objects.filter(data_source_id=OuterRef('data_source_id'))
             .order_by('-created_at')
@@ -3763,7 +3758,6 @@ def client_locations(request, tenant_slug):
 
     #Build JSON for JS map + sidebar
     locations_json = []
-    max_rev = max((l['revenue'] or 0) for l in loc_data) if loc_data else 1
     for loc in loc_data:
         meta = loc_meta_by_name.get(loc['mapped_location_name'], {})
         loc_name = loc['mapped_location_name'] or 'Unknown'
@@ -4011,11 +4005,12 @@ def client_export_download(request, tenant_slug):
     if fmt == 'xlsx':
       try:
         import io
+
         import openpyxl
-        from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
-        from openpyxl.chart import LineChart, PieChart, Reference
-        from openpyxl.utils import get_column_letter
         from django.utils.text import slugify
+        from openpyxl.chart import LineChart, PieChart, Reference
+        from openpyxl.styles import Alignment, Font, PatternFill
+        from openpyxl.utils import get_column_letter
 
         MAX_XLSX_ROWS = 100_000
 
@@ -4794,7 +4789,7 @@ def client_settings(request, tenant_slug):
 
     # Available periods and data sources for share form dropdowns
     import json as _json
-    from django.db.models.functions import TruncMonth as _TruncMonth
+
 
     own_sources = DataSource.objects.filter(tenant=tenant, is_active=True)
     ctx['share_sources'] = own_sources

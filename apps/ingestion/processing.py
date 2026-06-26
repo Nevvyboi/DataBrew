@@ -6,15 +6,14 @@
 
 import csv
 import io
-from decimal import Decimal, InvalidOperation
-from datetime import date, datetime
-
 import logging
+from datetime import date, datetime
+from decimal import Decimal, InvalidOperation
 
 from django.db import transaction
 from django.utils import timezone
 
-from apps.ingestion.models import ImportJob, RawRecord, ColumnMap
+from apps.ingestion.models import ColumnMap, RawRecord
 
 logger = logging.getLogger(__name__)
 

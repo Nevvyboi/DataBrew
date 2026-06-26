@@ -1,8 +1,8 @@
 #Error monitoring middleware — catches unhandled exceptions and
 #logs them to AuditLog (visible in DataBrew's audit log page).
 
-import traceback
 import logging
+import traceback
 
 logger = logging.getLogger('databrew.errors')
 

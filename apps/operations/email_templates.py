@@ -1,8 +1,9 @@
 # Branded email wrapper for the Email Composer.
 # Wraps user-written body text in a professional DataBrew layout.
 
-from django.utils.html import escape
 import re
+
+from django.utils.html import escape
 
 # ── Light-mode color tokens (inline — no CSS vars in email) ──────────
 L = {

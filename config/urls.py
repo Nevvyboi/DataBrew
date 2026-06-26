@@ -1,19 +1,21 @@
-from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
-from django.shortcuts import redirect
+from django.contrib.sitemaps.views import sitemap
 from django.http import JsonResponse
+from django.shortcuts import redirect
+from django.urls import include, path
+from django.views.decorators.http import require_POST as _require_POST
+from django.views.generic import RedirectView as _RedirectView
 from django.views.generic import TemplateView
 from django.views.i18n import JavaScriptCatalog
-from django.contrib.sitemaps.views import sitemap
-from apps.accounts.views import HomeView, update_preferences
-from apps.dashboards.sharing import view_shared
-from apps.core.views import health_check, serve_image
-from django.views.generic import RedirectView as _RedirectView
-from .views import contact_submit, legal, legal_documents, legal_nda_download, legal_dpa_download, legal_msa_download
-from .sitemaps import StaticSitemap
 
-from django.views.decorators.http import require_POST as _require_POST
+from apps.accounts.views import HomeView, update_preferences
+from apps.core.views import health_check, serve_image
+from apps.dashboards.sharing import view_shared
+
+from .sitemaps import StaticSitemap
+from .views import contact_submit, legal, legal_documents, legal_dpa_download, legal_msa_download, legal_nda_download
+
 
 @_require_POST
 def _check_email(request):
@@ -21,7 +23,9 @@ def _check_email(request):
     Uses POST to prevent email enumeration via browser history/logs.
     Rate-limited per IP to prevent brute-force enumeration."""
     import json as _json
+
     from django.core.cache import cache as _cache
+
     from apps.accounts.models import User
 
     # Rate limit: 10 checks per minute per IP

@@ -1,5 +1,6 @@
 from django.contrib import admin
-from apps.pipeline.models import StagingRecord, AnalyticsRecord, ImportSnapshot
+
+from apps.pipeline.models import AnalyticsRecord, ImportSnapshot, StagingRecord
 
 
 @admin.register(StagingRecord)

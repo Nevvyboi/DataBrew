@@ -11,12 +11,13 @@
 #  - Import records stay in ingestion app (messy, raw, for debugging)
 #  - Star schema enables simple GROUP BY queries for any drill-down
 
-import uuid
 import secrets
+import uuid
 from datetime import timedelta
 
 from django.db import models
 from django.utils import timezone
+
 from apps.accounts.models import Tenant, User
 
 

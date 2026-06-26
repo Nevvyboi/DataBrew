@@ -6,10 +6,11 @@
 #Flow: Delete old FactSale rows → curate_import() per job → snapshots → done.
 #No AnalyticsRecord involved — FactSale is built directly from StagingRecord.
 
-import time
 import logging
 import threading
+import time
 from datetime import timedelta
+
 from django.db import close_old_connections
 from django.utils import timezone as tz
 
@@ -58,14 +59,14 @@ def run_client_refresh(task_id, tenant_id, user_id):
 
 
 def _do_client_refresh(task_id, tenant_id, user_id):
-    from apps.delivery.models import RefreshTask
+    from apps.accounts.audit import log_action
     from apps.accounts.models import Tenant
+    from apps.dashboards.models import FactSale
+    from apps.dashboards.tasks import curate_import
+    from apps.delivery.models import RefreshTask
     from apps.ingestion.models import ImportJob
     from apps.pipeline.models import StagingRecord
     from apps.pipeline.views import _create_snapshot
-    from apps.dashboards.models import FactSale
-    from apps.dashboards.tasks import curate_import
-    from apps.accounts.audit import log_action
 
     task = RefreshTask.objects.get(pk = task_id)
     tenant = Tenant.objects.get(pk = tenant_id)
@@ -233,14 +234,14 @@ def run_source_refresh(task_id, tenant_id, source_id, user_id):
 
 
 def _do_source_refresh(task_id, tenant_id, source_id, user_id):
-    from apps.delivery.models import RefreshTask
+    from apps.accounts.audit import log_action
     from apps.accounts.models import Tenant
+    from apps.dashboards.models import FactSale
+    from apps.dashboards.tasks import curate_import
+    from apps.delivery.models import RefreshTask
     from apps.ingestion.models import DataSource, ImportJob
     from apps.pipeline.models import StagingRecord
     from apps.pipeline.views import _create_snapshot
-    from apps.dashboards.models import FactSale
-    from apps.dashboards.tasks import curate_import
-    from apps.accounts.audit import log_action
 
     task = RefreshTask.objects.get(pk = task_id)
     tenant = Tenant.objects.get(pk = tenant_id)
@@ -410,8 +411,9 @@ def is_refresh_active(tenant_id, source_id = None):
 
     Returns the active RefreshTask if blocked, or None if clear.
     """
-    from apps.delivery.models import RefreshTask
     from django.db.models import Q
+
+    from apps.delivery.models import RefreshTask
 
     cutoff = tz.now() - timedelta(minutes = 30)
     active = RefreshTask.objects.filter(

@@ -1,5 +1,6 @@
 from django.urls import path
-from apps.dashboards import views, sharing
+
+from apps.dashboards import sharing, views
 
 app_name = 'portal'
 

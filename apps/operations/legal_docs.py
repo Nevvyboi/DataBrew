@@ -2,12 +2,13 @@
 # Each function returns a python-docx Document ready for HttpResponse.
 
 from datetime import date
+
 from docx import Document
-from docx.shared import Pt, Inches, Cm, RGBColor, Emu
-from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT
-from docx.oxml.ns import qn, nsdecls
+from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import parse_xml
+from docx.oxml.ns import nsdecls
+from docx.shared import Cm, Inches, Pt, RGBColor
 
 BRAND = RGBColor(0xE8, 0x74, 0x0C)  # #e8740c
 DARK = RGBColor(0x1A, 0x1A, 0x1A)

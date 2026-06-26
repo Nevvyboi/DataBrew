@@ -281,5 +281,6 @@ CONTACT_NOTIFY_EMAILS = env('CONTACT_NOTIFY_EMAILS')
 
 # ─── TEST SETTINGS ──────────────────────────────────
 import sys
+
 if 'test' in sys.argv:
     PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']

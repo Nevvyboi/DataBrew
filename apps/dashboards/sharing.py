@@ -6,21 +6,19 @@
 import json
 
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, get_object_or_404
-from django.http import JsonResponse, HttpResponse
-from django.views.decorators.http import require_POST
-from django.utils import timezone
 from django.core.mail import send_mail
-from django.template.loader import render_to_string
-from django.db.models import Sum, Count, Avg, F
+from django.db.models import Count, F, Sum
 from django.db.models.functions import TruncMonth
+from django.http import HttpResponse, JsonResponse
+from django.shortcuts import get_object_or_404, render
+from django.template.loader import render_to_string
+from django.utils import timezone
+from django.views.decorators.http import require_POST
 
-from apps.accounts.models import Tenant
 from apps.accounts.decorators import tenant_required
-from apps.dashboards.models import SharedDashboard, ShareInvite, ShareAccessLog
-from apps.dashboards.models import FactSale
-from apps.mapping.models import MappedLocation
+from apps.dashboards.models import FactSale, ShareAccessLog, SharedDashboard, ShareInvite
 from apps.ingestion.models import DataSource
+from apps.mapping.models import MappedLocation
 
 
 @login_required
@@ -35,7 +33,6 @@ def create_share(request, tenant_slug):
     data = json.loads(request.body) if request.content_type == 'application/json' else request.POST
 
     # Resolve optional data source filter
-    from apps.ingestion.models import DataSource
     ds_id = data.get('data_source_id') or None
     data_source = None
     if ds_id:
@@ -88,8 +85,8 @@ def send_invite(request, tenant_slug):
 
     if not email:
         return JsonResponse({'error': 'Email is required.'}, status = 400)
-    from django.core.validators import validate_email
     from django.core.exceptions import ValidationError
+    from django.core.validators import validate_email
     try:
         validate_email(email)
     except ValidationError:

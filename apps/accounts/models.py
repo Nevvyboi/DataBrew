@@ -3,9 +3,11 @@
 #Key Concept -> Every model in the system that contains client data has a "tenant" foreign key. This is how data is kept seperated
 
 import uuid
+
 from django.contrib.auth.models import AbstractUser, BaseUserManager
-from django.core.validators import MinValueValidator, MaxValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+
 
 class Tenant(models.Model):
     #A tenant is a client/company using DataBrew

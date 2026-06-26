@@ -32,8 +32,8 @@ def auto_map_staging(self, tenant_id, import_job_id):
     this handles the remaining via exact rule match, then barcode lookup.
     Also auto-maps locations against MappedLocation names.
     """
-    from apps.mapping.models import MappingRule, MappingLedger, MasterProduct, MappedLocation, LocationAlias
     from apps.ingestion.models import ImportJob
+    from apps.mapping.models import LocationAlias, MappedLocation, MappingLedger, MappingRule, MasterProduct
     from apps.pipeline.models import StagingRecord
 
     job = ImportJob.objects.select_related('data_source', 'tenant').get(id = import_job_id)
@@ -230,9 +230,9 @@ def refresh_analytics_task(self, tenant_id, import_job_id = None, user_id = None
     If import_job_id is given, refresh only that job.
     Otherwise refresh all committed/published jobs for the tenant.
     """
-    from apps.ingestion.models import ImportJob
     from apps.dashboards.models import FactSale
     from apps.dashboards.tasks import curate_import
+    from apps.ingestion.models import ImportJob
 
     if import_job_id:
         job_ids = [import_job_id]

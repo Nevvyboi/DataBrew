@@ -1,5 +1,6 @@
 from django.contrib import admin
-from apps.notifications.models import Notification, AlertRule, NotificationPreference
+
+from apps.notifications.models import AlertRule, Notification, NotificationPreference
 
 
 @admin.register(Notification)

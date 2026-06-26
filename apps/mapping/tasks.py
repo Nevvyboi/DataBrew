@@ -14,7 +14,7 @@ except ImportError:
         return func
 
 from apps.accounts.models import Tenant
-from apps.mapping.models import MasterProduct, MappingRule, MappingSuggestion
+from apps.mapping.models import MappingRule, MappingSuggestion, MasterProduct
 
 
 @shared_task
@@ -164,7 +164,7 @@ def map_raw_records(tenant_id, import_job_id):
     """After raw records are imported, apply existing mapping rules
     and generate suggestions for new product names."""
 
-    from apps.ingestion.models import RawRecord, ImportJob
+    from apps.ingestion.models import ImportJob, RawRecord
 
     tenant = Tenant.objects.get(id = tenant_id)
     job = ImportJob.objects.get(id = import_job_id)

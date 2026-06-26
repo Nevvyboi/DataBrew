@@ -7,16 +7,16 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from django.conf import settings
-from django.core.cache import cache as django_cache
-from django.views.generic import TemplateView
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.cache import cache as django_cache
 from django.core.exceptions import PermissionDenied
-from django.db.models import Sum, Avg, Count, Q, F, Max
-from django.db.models.functions import TruncMonth, TruncDate, Coalesce
+from django.db.models import Avg, Count, Max, Q, Sum
+from django.db.models.functions import Coalesce, TruncDate, TruncMonth
+from django.views.generic import TemplateView
 
 from apps.accounts.models import Tenant
 from apps.analytics.models import TrafficDay
-from apps.ingestion.models import ImportJob, DataSource
+from apps.ingestion.models import DataSource, ImportJob
 from apps.mapping.models import MappingRule
 
 

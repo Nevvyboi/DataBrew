@@ -22,7 +22,6 @@ from django.core.management.base import BaseCommand
 
 from apps.analytics.models import TrafficDay
 
-
 BOT_PATTERNS = re.compile(
     r'(bot|crawl|spider|slurp|mediapartners|bingpreview|'
     r'facebookexternalhit|twitterbot|linkedinbot|'

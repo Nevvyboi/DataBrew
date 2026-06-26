@@ -5,29 +5,35 @@ import json as _json
 import logging
 import uuid as _uuid
 
-from django.views.generic import TemplateView, View
-from django.views.decorators.http import require_POST
-from django.http import JsonResponse, HttpResponse
-from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
+from django.db import transaction
+from django.db.models import Count, F, Q, Sum
+from django.db.models.fields.json import KeyTextTransform
+from django.db.models.functions import TruncMonth
+from django.http import HttpResponse, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.html import escape
 from django.utils.text import slugify
-from django.core.paginator import Paginator
-from django.db import transaction
-from django.db.models import Count, Q, F, Sum
-from django.db.models.fields.json import KeyTextTransform
-from django.db.models.functions import TruncMonth
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.views.decorators.http import require_POST
+from django.views.generic import TemplateView, View
 
-from apps.accounts.models import AuditLog, Tenant
 from apps.accounts.audit import log_action
-
+from apps.accounts.models import AuditLog, Tenant
 from apps.ingestion.models import DataSource, ImportJob, RawRecord
 from apps.mapping.models import (
-    MasterProduct, MappingRule, MappingSuggestion, MappingSession, Category,
-    MappedLocation, LocationAlias, ComboComponent, Company,
+    Category,
+    ComboComponent,
+    Company,
+    LocationAlias,
+    MappedLocation,
+    MappingRule,
+    MappingSession,
+    MappingSuggestion,
+    MasterProduct,
 )
 
 

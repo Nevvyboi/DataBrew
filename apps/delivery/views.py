@@ -4,18 +4,19 @@
 #summary cards, and per-client drill-down.
 
 from datetime import date, timedelta
-from django.views.generic import TemplateView
-from django.views.decorators.http import require_POST
+
 from django.contrib.auth.decorators import login_required
-from django.core.paginator import Paginator
-from django.db.models import Count, Q, Sum, Avg, Max, F
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.shortcuts import render, redirect, get_object_or_404
 from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
+from django.db.models import Avg, Count, Max, Q, Sum
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+from django.views.generic import TemplateView
 
 from apps.accounts.models import Tenant
-from apps.ingestion.models import ImportJob, DataSource
 from apps.delivery.models import RefreshTask
+from apps.ingestion.models import DataSource, ImportJob
 
 
 class DeliveryDashboardView(LoginRequiredMixin, TemplateView):
@@ -68,10 +69,11 @@ class DeliveryDashboardView(LoginRequiredMixin, TemplateView):
         ).select_related('analytics_refreshed_by').distinct().order_by('name')
 
         # ── Import stats per tenant per month ──
-        from django.db.models.functions import TruncMonth, Coalesce
-        from django.db.models import DecimalField, Value
-        from django.utils import timezone as tz
         from decimal import Decimal
+
+        from django.db.models import DecimalField, Value
+        from django.db.models.functions import Coalesce, TruncMonth
+        from django.utils import timezone as tz
 
         imports_by_month = (
             ImportJob.objects
@@ -205,8 +207,9 @@ class ClientDeliveryDetailView(LoginRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         from decimal import Decimal
-        from django.db.models.functions import TruncMonth, Coalesce
+
         from django.db.models import DecimalField, Value
+        from django.db.models.functions import Coalesce, TruncMonth
         from django.utils import timezone as tz
 
         ctx = super().get_context_data(**kwargs)
@@ -220,9 +223,8 @@ class ClientDeliveryDetailView(LoginRequiredMixin, TemplateView):
         ctx['source_count'] = sources.count()
 
         # ── Active refresh tasks (for resuming modal / blocking UI) ──
-        from apps.delivery.models import RefreshTask
-        from apps.pipeline.models import StagingRecord
         from apps.dashboards.models import FactSale
+        from apps.pipeline.models import StagingRecord
         cutoff = tz.now() - timedelta(minutes = 30)
         active_tasks = RefreshTask.objects.filter(
             tenant = tenant,
@@ -450,11 +452,13 @@ class ClientDeliveryDetailView(LoginRequiredMixin, TemplateView):
 @require_POST
 def refresh_client_analytics(request, tenant_slug):
     """Kick off an async full-tenant analytics refresh."""
-    from django.http import JsonResponse, HttpResponseForbidden
     from django.contrib import messages
-    from apps.delivery.models import RefreshTask
+    from django.http import HttpResponseForbidden, JsonResponse
+
     from apps.delivery.refresh_worker import (
-        is_refresh_active, spawn_refresh_thread, run_client_refresh,
+        is_refresh_active,
+        run_client_refresh,
+        spawn_refresh_thread,
     )
 
     if request.user.role not in ('superadmin', 'delivery') and not request.user.is_internal:
@@ -496,11 +500,13 @@ def refresh_client_analytics(request, tenant_slug):
 @require_POST
 def refresh_source_analytics(request, tenant_slug, source_id):
     """Kick off an async single-source analytics refresh."""
-    from django.http import JsonResponse
     from django.contrib import messages
-    from apps.delivery.models import RefreshTask
+    from django.http import JsonResponse
+
     from apps.delivery.refresh_worker import (
-        is_refresh_active, spawn_refresh_thread, run_source_refresh,
+        is_refresh_active,
+        run_source_refresh,
+        spawn_refresh_thread,
     )
 
     if request.user.role not in ('superadmin', 'delivery') and not request.user.is_internal:
@@ -542,7 +548,6 @@ def refresh_source_analytics(request, tenant_slug, source_id):
 def refresh_status(request, task_id):
     """Poll endpoint for refresh progress. Returns JSON."""
     from django.http import JsonResponse
-    from apps.delivery.models import RefreshTask
 
     task = get_object_or_404(RefreshTask, pk = task_id)
 
@@ -586,8 +591,9 @@ def _calc_sla(tenant_id, frequency, today):
     Weekly  → % of last 4 weeks that had at least one import
     Daily   → % of last 7 days that had at least one import
     """
-    from apps.ingestion.models import ImportJob
     from django.db.models.functions import TruncDate, TruncWeek
+
+    from apps.ingestion.models import ImportJob
 
     base_qs = ImportJob.objects.filter(
         tenant_id = tenant_id,
@@ -714,7 +720,6 @@ def tracker_sources_api(request):
     """
     from django.http import JsonResponse
     from django.utils import timezone as tz
-    from apps.delivery.models import RefreshTask
     from django.utils.timesince import timesince
 
     if not request.user.is_internal:
@@ -770,6 +775,7 @@ def tracker_sources_api(request):
 def _tracker_tenant_detail(tenant_slug, refresh_map):
     """Return per-source stats for a single tenant. Fast because scoped."""
     from django.http import JsonResponse
+
     from apps.pipeline.models import StagingRecord
 
     try:
@@ -1010,7 +1016,9 @@ def audit_log(request):
 def sharing_add(request, tenant_slug):
     #Add a data source to a target tenant's shared_sources.
     import json as _j
+
     from django.http import JsonResponse
+
     from apps.dashboards.models import SharedSourceAccess
     if request.user.role not in ('superadmin', 'delivery'):
         return JsonResponse({'error': 'Access denied'}, status=403)
@@ -1062,7 +1070,9 @@ def sharing_add(request, tenant_slug):
 def sharing_remove(request, tenant_slug):
     #Remove a data source from a target tenant's shared_sources.
     import json as _j
+
     from django.http import JsonResponse
+
     from apps.dashboards.models import SharedSourceAccess
     if request.user.role not in ('superadmin', 'delivery'):
         return JsonResponse({'error': 'Access denied'}, status=403)
@@ -1082,6 +1092,7 @@ def sharing_remove(request, tenant_slug):
 def sharing_data(request, tenant_slug):
     #Get sharing data for a tenant (JSON).
     from django.http import JsonResponse
+
     from apps.dashboards.models import SharedSourceAccess
     if request.user.role not in ('superadmin', 'delivery'):
         return JsonResponse({'error': 'Access denied'}, status=403)
@@ -1152,6 +1163,7 @@ def sharing_source_options(request, tenant_slug, source_id):
     #Returns distinct categories, brands, and companies for a data source.
     #Used to populate multi-select dropdowns in the sharing UI.
     from django.http import JsonResponse
+
     from apps.dashboards.models import FactSale as _FactSale
     from apps.mapping.models import MasterProduct
     if request.user.role not in ('superadmin', 'delivery'):

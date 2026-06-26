@@ -1,8 +1,10 @@
 #Decorators for tenant-scoped and role-based access control.
 
 from functools import wraps
-from django.shortcuts import get_object_or_404, redirect
+
 from django.http import HttpResponseForbidden
+from django.shortcuts import get_object_or_404, redirect
+
 from apps.accounts.models import Tenant
 
 

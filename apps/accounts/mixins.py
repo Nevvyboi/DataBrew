@@ -10,7 +10,9 @@
 
 from django.http import Http404, HttpResponse
 from django.shortcuts import render
+
 from apps.accounts.context_processors import navigation_visibility
+
 
 class NavigationVisibilityMixin:
     nav_page_id = None
@@ -32,8 +34,9 @@ class NavigationVisibilityMixin:
                 })                            
         return response    
     
-from django.core.exceptions import PermissionDenied
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.exceptions import PermissionDenied
+
 
 #View mixin that checks role-based permissions for the current page before allowing access
 #If a user's role doesnt include the action, return a  403 warning with friendly message

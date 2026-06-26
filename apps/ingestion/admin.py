@@ -1,9 +1,6 @@
 from django.contrib import admin
-from django.db.models import Sum, Count, Avg
-from django.utils.html import format_html
-from apps.ingestion.models import (
-    DataSource, ColumnMap, ImportJob, RawRecord, ValidationRule, FileFingerprint
-)
+
+from apps.ingestion.models import ColumnMap, DataSource, FileFingerprint, ImportJob, RawRecord, ValidationRule
 
 
 class ColumnMapInline(admin.StackedInline):

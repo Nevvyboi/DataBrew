@@ -3,9 +3,11 @@
 #Flow: File → DataSource → ColumnMap → ImportJob → RawRecord(s)
 
 import uuid
+
 from django.db import models
-from apps.accounts.models import Tenant
+
 from apps.accounts.managers import TenantManager
+from apps.accounts.models import Tenant
 
 
 class DataSource(models.Model):

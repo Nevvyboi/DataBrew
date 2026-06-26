@@ -19,7 +19,7 @@ except ImportError:
 
 from django.db.models import Sum
 
-from apps.dashboards.models import FactSale, DimProduct, DimStore, DimDate
+from apps.dashboards.models import DimDate, DimProduct, DimStore, FactSale
 from apps.ingestion.models import ImportJob
 from apps.pipeline.models import StagingRecord
 
@@ -74,13 +74,6 @@ def curate_import(import_job_id, progress_callback=None):
             total_cost = Sum('cost_price'),
         )
     )
-
-    # Count total staging for progress reporting
-    staging_total = StagingRecord.objects.filter(
-        import_job = job,
-        status = 'mapped',
-        mapped_product_id__isnull = False,
-    ).count()
 
     # Count aggregated rows first for progress estimation
     agg_total = staging_qs.count()

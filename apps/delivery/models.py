@@ -1,9 +1,10 @@
 #Delivery models — tracking analytics refresh and data freshness.
 
 import uuid
+
 from django.db import models
 from django.utils import timezone
-from datetime import timedelta
+
 from apps.accounts.models import Tenant
 
 

@@ -9,10 +9,10 @@
 
 import re
 from decimal import Decimal
+
 from django.db.models import Q
-from apps.mapping.models import (
-    MappingRule, ExclusionPattern, MasterProduct, ComboComponent
-)
+
+from apps.mapping.models import ComboComponent, ExclusionPattern, MappingRule
 
 
 class MappingResult:

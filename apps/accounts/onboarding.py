@@ -13,14 +13,13 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.http import JsonResponse
-from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.text import slugify
 from django.views.decorators.http import require_POST
 
-from apps.accounts.models import Tenant, User, OnboardingSession
-from apps.ingestion.models import DataSource, ColumnMap
+from apps.accounts.models import OnboardingSession, Tenant
+from apps.ingestion.models import ColumnMap, DataSource
 from apps.ingestion.standard_csv import STANDARD_HEADERS
-
 
 #Column auto-detection aliases
 ALIASES = {

@@ -4,8 +4,9 @@
 #  {{ revenue|currency_short:"R" }}   ->  R287.4K
 #  {{ revenue|currency_full:"R" }}    ->  R287,400.00
 
-from django import template
 from decimal import Decimal
+
+from django import template
 
 register = template.Library()
 
