@@ -93,12 +93,12 @@ class Command(BaseCommand):
             from django.contrib.auth import get_user_model
             User = get_user_model()
             if User.objects.filter(is_superuser = True).count() == 0:
-                self.branch(self.info('No superuser found — creating one now'))
+                self.branch(self.info('No superuser found -> creating one now'))
                 self.stdout.write('')
                 try:
                     call_command('createsuperuser')
                 except (KeyboardInterrupt, EOFError):
-                    self.stdout.write(f'\n    {DIM}Skipped — you can create one later with:{RESET}')
+                    self.stdout.write(f'\n    {DIM}Skipped -> you can create one later with:{RESET}')
                     self.stdout.write(f'    {WHITE}python manage.py createsuperuser{RESET}\n')
             else:
                 self.branch(self.ok('Superuser already exists'), last = True)
@@ -138,7 +138,7 @@ class Command(BaseCommand):
             plan = executor.migration_plan(executor.loader.graph.leaf_nodes())
             if plan:
                 count = len(plan)
-                self.branch(self.info(f'{count} unapplied migration{"s" if count != 1 else ""} — applying...'))
+                self.branch(self.info(f'{count} unapplied migration{"s" if count != 1 else ""} -> applying...'))
                 out = StringIO()
                 call_command('migrate', stdout = out, verbosity = 0)
                 self.branch(self.ok('Migrations applied'), last = True)
@@ -257,7 +257,7 @@ class Command(BaseCommand):
             if app in installed:
                 self.branch(self.ok(app), last = last)
             else:
-                self.branch(self.dim(f'{app} —'), last = last)
+                self.branch(self.dim(f'{app} ->'), last = last)
 
     # ─── Authentication ──────────────────────────────────
 

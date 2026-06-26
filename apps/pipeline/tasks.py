@@ -1,22 +1,22 @@
-#Pipeline tasks — auto-mapping and refresh.
+#Pipeline tasks -> auto-mapping and refresh.
 #
 #These are designed to work with or without Celery.
 #If Celery is available, they run as async tasks.
 #Otherwise, call them directly as regular functions.
 #
 #Auto-mapping uses barcode matching (raw product name/code
-#matched against MasterProduct.barcode) — no fuzzy matching.
+#matched against MasterProduct.barcode) -> no fuzzy matching.
 
 from django.utils import timezone
 
 try:
     from celery import shared_task
 except ImportError:
-    #Celery not installed — make a no-op decorator
+    #Celery not installed -> make a no-op decorator
     def shared_task(bind = False, max_retries = 0):
         def decorator(func):
             if bind:
-                # bind=True means first arg is self — inject None when calling directly
+                # bind=True means first arg is self -> inject None when calling directly
                 func.delay = lambda *a, **kw: func(None, *a, **kw)
             else:
                 func.delay = lambda *a, **kw: func(*a, **kw)
@@ -84,7 +84,7 @@ def auto_map_staging(self, tenant_id, import_job_id):
                 loc_mapped_count += 1
 
         # ── Product mapping ──
-        #Try exact match first (fastest) — uses pre-loaded dict
+        #Try exact match first (fastest) -> uses pre-loaded dict
         rule = rule_lookup.get(record.raw_product_name.lower())
 
         if rule and rule.master_product:
@@ -127,7 +127,7 @@ def auto_map_staging(self, tenant_id, import_job_id):
                 product_mapped_batch = []
             continue
 
-        #Try barcode match — uses pre-loaded dict
+        #Try barcode match -> uses pre-loaded dict
         raw_val = record.raw_product_name.strip()
         if raw_val:
             barcode_hit = barcode_lookup.get(raw_val.lower())
@@ -174,7 +174,7 @@ def auto_map_staging(self, tenant_id, import_job_id):
                     product_mapped_batch = []
                 continue
 
-        # Product not matched but location may have been — batch it
+        # Product not matched but location may have been -> batch it
         if record.mapped_location_id:
             loc_only_batch.append(record)
             if len(loc_only_batch) >= 500:

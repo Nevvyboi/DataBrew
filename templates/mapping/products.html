@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Product Mapping — DataBrew{% endblock %}
+{% block title %}Product Mapping -> DataBrew{% endblock %}
 
 {% block toolbar_title %}Mapping{% endblock %}
 {% block toolbar_crumb %}/ Products{% endblock %}
@@ -391,7 +391,7 @@
 </div>
 
 {# ══════════════════════════════════════════════════════ #}
-{# TAB 0: By Source — Cards + Tenant Sidebar             #}
+{# TAB 0: By Source -> Cards + Tenant Sidebar             #}
 {# ══════════════════════════════════════════════════════ #}
 <div class="map-panel active" id="mapP0">
   {% if all_tenants %}
@@ -542,7 +542,7 @@
                             <span class="confidence-label">{{ item.suggestion.confidence|floatformat:0 }}%</span>
                         </div>
                         {% else %}
-                        <span class="ts">&mdash;</span>
+                        <span class="ts">-></span>
                         {% endif %}
                     </td>
                     <td>
@@ -589,7 +589,7 @@
 </div>
 
 {# ══════════════════════════════════════════════════════ #}
-{# TAB 2: Locations — Map + List                         #}
+{# TAB 2: Locations -> Map + List                         #}
 {# ══════════════════════════════════════════════════════ #}
 <div class="map-panel" id="mapP2">
   <div id="locFsWrap">
@@ -944,7 +944,7 @@ function executeBulkMap(productId) {
 
 
 /* ═══════════════════════════════════════ */
-/* Locations Tab — Map                     */
+/* Locations Tab -> Map                     */
 /* ═══════════════════════════════════════ */
 
 var TYPE_COLORS = {
@@ -956,7 +956,7 @@ var TYPE_COLORS = {
 
 function initLocMap() {
     if (locMap) {
-        /* Already initialised — just resize + re-fit */
+        /* Already initialised -> just resize + re-fit */
         locMap.invalidateSize();
         if (locMarkers.length) {
             setTimeout(function() {
@@ -967,7 +967,7 @@ function initLocMap() {
         return;
     }
 
-    /* Create the map — don't set a view yet, we'll fitBounds after adding markers */
+    /* Create the map -> don't set a view yet, we'll fitBounds after adding markers */
     locMap = L.map('locMap', { zoomControl: true, attributionControl: false });
     L.control.attribution({ prefix: false }).addTo(locMap);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -1132,7 +1132,7 @@ function exportLocMap() {
         link.click();
         showToast('Map exported as image', 'success');
     }).catch(function() {
-        showToast('Could not export — try a screenshot instead', 'warning');
+        showToast('Could not export -> try a screenshot instead', 'warning');
     });
 }
 </script>

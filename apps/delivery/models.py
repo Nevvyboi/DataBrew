@@ -1,4 +1,4 @@
-#Delivery models — tracking analytics refresh and data freshness.
+#Delivery models -> tracking analytics refresh and data freshness.
 
 import uuid
 
@@ -67,7 +67,7 @@ class RefreshTask(models.Model):
 
     def __str__(self):
         scope = self.data_source.name if self.data_source else 'Full'
-        return f"Refresh {self.tenant.name} [{scope}] — {self.status}"
+        return f"Refresh {self.tenant.name} [{scope}] -> {self.status}"
 
     @property
     def progress_pct(self):

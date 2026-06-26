@@ -1,1 +1,1 @@
-# API — REST endpoints, serializers, permissions
+# API -> REST endpoints, serializers, permissions

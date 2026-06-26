@@ -6,7 +6,7 @@
     <div class="prod-info">
       <div class="prod-name-row">
         <span class="prod-name">{{ p.mapped_product_name }}</span>
-        <span class="prod-cat">{{ p.mapped_category|default:"—" }}</span>
+        <span class="prod-cat">{{ p.mapped_category|default:"->" }}</span>
       </div>
       <div class="prod-bar-wrap">
         <div class="prod-bar" style="width:{{ p.revenue_pct }}%"></div>

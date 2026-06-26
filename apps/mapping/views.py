@@ -1,4 +1,4 @@
-#Mapping views — product mapping grouped by data source,
+#Mapping views -> product mapping grouped by data source,
 #suggestion approve/reject, manual mapping, and master product search.
 
 import json as _json
@@ -51,12 +51,12 @@ def mapping_root(request):
     user = request.user
     if user.tenant and user.tenant.slug:
         return redirect('mapping:products', tenant_slug=user.tenant.slug)
-    # Privileged users without a tenant — redirect to first active tenant
+    # Privileged users without a tenant -> redirect to first active tenant
     if user.is_internal or user.role in ('superadmin', 'delivery'):
         first = Tenant.objects.filter(is_active=True).order_by('name').first()
         if first:
             return redirect('mapping:products', tenant_slug=first.slug)
-        # No tenants at all — show empty state
+        # No tenants at all -> show empty state
         return render(request, 'mapping/empty.html')
     return redirect('/')  # No tenant available
 
@@ -74,7 +74,7 @@ def _verify_tenant_access(user, tenant):
 
 def _get_authorized_tenant(user, tenant_id):
     """Fetch a tenant by ID and verify user has access to it.
-    Returns (tenant, error_response) — error_response is None on success."""
+    Returns (tenant, error_response) -> error_response is None on success."""
     if not tenant_id:
         return None, JsonResponse({'errors': ['Tenant is required.']}, status=400)
     try:
@@ -355,7 +355,7 @@ class ProductMappingView(LoginRequiredMixin, TemplateView):
             for loc in all_locations
         ]
 
-        # Tenant list for privileged users — annotate with source count
+        # Tenant list for privileged users -> annotate with source count
         all_tenants = []
         if is_privileged:
             all_tenants = Tenant.objects.filter(
@@ -623,7 +623,7 @@ def create_master_product(request, tenant_slug):
     if not name:
         errors.append('Product name is required.')
 
-    # Resolve category — create new if specified
+    # Resolve category -> create new if specified
     category = None
     if new_category:
         parent = None
@@ -650,7 +650,7 @@ def create_master_product(request, tenant_slug):
     if not category and not new_category:
         errors.append('Category is required.')
 
-    # Resolve company — create new if specified
+    # Resolve company -> create new if specified
     company = None
     if new_company_name:
         slug = slugify(new_company_name)
@@ -920,7 +920,7 @@ def create_category(request, tenant_slug):
 
 
 # ─────────────────────────────────────────────────────────────
-# Source Detail — drill into a single data source's raw items
+# Source Detail -> drill into a single data source's raw items
 # ─────────────────────────────────────────────────────────────
 
 class SourceDetailView(LoginRequiredMixin, TemplateView):
@@ -1138,7 +1138,7 @@ class UnskipProductView(LoginRequiredMixin, View):
 
 
 # ─────────────────────────────────────────────────────────────
-# Location management — create + map + search
+# Location management -> create + map + search
 # ─────────────────────────────────────────────────────────────
 
 @login_required
@@ -1406,7 +1406,7 @@ def remove_combo_component(request, tenant_slug, product_id):
 
 
 # ─────────────────────────────────────────────────────────────
-# Bulk mapping — map multiple raw names to same product
+# Bulk mapping -> map multiple raw names to same product
 # ─────────────────────────────────────────────────────────────
 
 @login_required
@@ -1614,7 +1614,7 @@ def list_companies(request, tenant_slug):
 
 
 # ─────────────────────────────────────────────────────────────
-# Speed Mapper — keyboard-first triage UI
+# Speed Mapper -> keyboard-first triage UI
 # ─────────────────────────────────────────────────────────────
 
 def _serialize_rule_with_suggestions(rule):
@@ -1654,7 +1654,7 @@ def _serialize_rule_with_suggestions(rule):
 
 
 class SpeedMapperView(LoginRequiredMixin, TemplateView):
-    """Speed Mapper — immersive keyboard-first mapping triage."""
+    """Speed Mapper -> immersive keyboard-first mapping triage."""
     template_name = 'mapping/speed.html'
 
     def get_context_data(self, **kwargs):
@@ -1836,7 +1836,7 @@ def speed_action(request, tenant_slug):
         return JsonResponse({'status': 'rejected', 'raw_name': rule.raw_name})
 
     elif action == 'skip':
-        # Just skip — don't change anything, move to next
+        # Just skip -> don't change anything, move to next
         return JsonResponse({'status': 'skipped', 'raw_name': rule.raw_name})
 
     elif action == 'map' and product_id:
@@ -1952,7 +1952,7 @@ def trigger_auto_map(request, tenant_slug):
         generate_mapping_suggestions.delay(str(tenant.id))
         queued = True
     except Exception:
-        # Celery not running — run synchronously
+        # Celery not running -> run synchronously
         generate_mapping_suggestions(str(tenant.id))
         queued = False
 

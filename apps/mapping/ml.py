@@ -1,4 +1,4 @@
-#ML fuzzy matching engine — multi-signal product matching.
+#ML fuzzy matching engine -> multi-signal product matching.
 #
 #Replaces the barcode-only auto-mapper with intelligent scoring:
 #  1. Fuzzy name match  (rapidfuzz token_set_ratio)

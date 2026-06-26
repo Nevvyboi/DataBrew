@@ -1,4 +1,4 @@
-#Ingestion models — the raw data layer.
+#Ingestion models -> the raw data layer.
 #All data enters the system through these models.
 #Flow: File → DataSource → ColumnMap → ImportJob → RawRecord(s)
 
@@ -53,15 +53,15 @@ class DataSource(models.Model):
     #These control how the single "revenue" column is interpreted.
     vat_rate = models.DecimalField(
         max_digits = 5, decimal_places = 2, default = 15.00,
-        help_text = "VAT % — South Africa is 15%. Set to 0 for VAT-exempt."
+        help_text = "VAT % -> South Africa is 15%. Set to 0 for VAT-exempt."
     )
     data_is_vat_inclusive = models.BooleanField(
         default = True,
         help_text = "Is the revenue column VAT-inclusive? Most SA POS systems are."
     )
     SALES_MODES = [
-        ('incl', 'Revenue included — file has price/total columns'),
-        ('excl', 'Volume only — no monetary values in file'),
+        ('incl', 'Revenue included -> file has price/total columns'),
+        ('excl', 'Volume only -> no monetary values in file'),
     ]
     sales_mode = models.CharField(max_length = 4, choices = SALES_MODES, default = 'incl')
 
@@ -97,7 +97,7 @@ class DataSource(models.Model):
     objects = TenantManager()
 
     def __str__(self):
-        return f"{self.tenant.name} — {self.name}"
+        return f"{self.tenant.name} -> {self.name}"
 
     def get_vat_breakdown(self, revenue_amount):
         #Compute VAT incl/excl from the raw revenue value.
@@ -160,7 +160,7 @@ class ColumnMap(models.Model):
         help_text = "File encoding. Most files: utf-8-sig. Some legacy: latin-1."
     )
 
-    #Filter rules — rows to skip
+    #Filter rules -> rows to skip
     skip_row_if = models.JSONField(
         default = list, blank = True,
         help_text = 'Rows to skip. e.g. [{"column": "product_raw", "startswith": "TOTAL"}]'
@@ -236,7 +236,7 @@ class ImportJob(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.data_source.name} — {self.file_name} ({self.status})"
+        return f"{self.data_source.name} -> {self.file_name} ({self.status})"
 
 
 class RawRecord(models.Model):
@@ -299,14 +299,14 @@ class ValidationRule(models.Model):
     name = models.CharField(max_length = 200, help_text = "'Quantity must be positive'")
 
     LEVEL_CHOICES = [
-        ('row', 'Row-level — checks each record individually'),
-        ('file', 'File-level — checks the import as a whole'),
+        ('row', 'Row-level -> checks each record individually'),
+        ('file', 'File-level -> checks the import as a whole'),
     ]
     level = models.CharField(max_length = 10, choices = LEVEL_CHOICES)
 
     SEVERITY_CHOICES = [
-        ('error', 'Error — row is invalid, skip it'),
-        ('warning', 'Warning — flag but still import'),
+        ('error', 'Error -> row is invalid, skip it'),
+        ('warning', 'Warning -> flag but still import'),
     ]
     severity = models.CharField(max_length = 10, choices = SEVERITY_CHOICES, default = 'error')
 

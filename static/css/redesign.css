@@ -2,7 +2,7 @@
  * DataBrew Redesign CSS
  * ─────────────────────
  * New layout + component styles for the v2 dashboard shell.
- * Supplements tokens.css and components.css — does NOT replace them.
+ * Supplements tokens.css and components.css -> does NOT replace them.
  *
  * Variable aliases: maps compact reference names → existing tokens.
  */
@@ -957,7 +957,7 @@
 
 
 /* ══════════════════════════════════════════════
-   FORM FIELDS (fld — simpler variant)
+   FORM FIELDS (fld -> simpler variant)
    ══════════════════════════════════════════════ */
 .fld { margin-bottom: .7rem; }
 .fld label { display: block; font-size: .72rem; font-weight: 600; color: var(--i2); margin-bottom: .25rem; }

@@ -1,14 +1,14 @@
 {% extends 'base.html' %}
 {% load humanize %}
 
-{% block title %}Review Queue — DataBrew{% endblock %}
+{% block title %}Review Queue -> DataBrew{% endblock %}
 {% block toolbar_title %}Imports{% endblock %}
 {% block toolbar_crumb %}/ Review Queue{% endblock %}
 
 {% block extra_css %}
 <style>
 /* ══════════════════════════════════════════════════════════════
-   REVIEW QUEUE — bulk approve/reject
+   REVIEW QUEUE -> bulk approve/reject
    ══════════════════════════════════════════════════════════════ */
 
 /* ── Animated dot-grid background ── */
@@ -203,7 +203,7 @@
             <span style="font-weight:700;color:{% if job.quality_score >= 90 %}var(--accent){% elif job.quality_score >= 70 %}var(--warning){% else %}var(--danger){% endif %};">
               {{ job.quality_score|floatformat:0 }}%
             </span>
-            {% else %}&mdash;{% endif %}
+            {% else %}->{% endif %}
           </td>
           <td style="text-align:right;font-variant-numeric:tabular-nums;">
             R{{ job.total_revenue|floatformat:0|default:"0"|intcomma }}

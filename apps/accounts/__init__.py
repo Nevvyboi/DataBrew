@@ -1,1 +1,1 @@
-# Accounts — Users, Tenants, Roles, Audit, Onboarding
+# Accounts -> Users, Tenants, Roles, Audit, Onboarding

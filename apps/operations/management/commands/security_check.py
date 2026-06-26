@@ -12,10 +12,10 @@ class Command(BaseCommand):
         issues = []
 
         if settings.DEBUG:
-            issues.append('DEBUG is True — must be False in production')
+            issues.append('DEBUG is True -> must be False in production')
 
         if 'change-this' in settings.SECRET_KEY.lower():
-            issues.append('SECRET_KEY is still the placeholder — generate a real one')
+            issues.append('SECRET_KEY is still the placeholder -> generate a real one')
 
         if '*' in settings.ALLOWED_HOSTS or not settings.ALLOWED_HOSTS:
             issues.append('ALLOWED_HOSTS is wildcard or empty')
@@ -33,13 +33,13 @@ class Command(BaseCommand):
             issues.append('SECURE_HSTS_SECONDS is less than 1 year')
 
         if 'debug_toolbar' in settings.INSTALLED_APPS:
-            issues.append('debug_toolbar is in INSTALLED_APPS — remove for production')
+            issues.append('debug_toolbar is in INSTALLED_APPS -> remove for production')
 
         from django.urls import reverse
         try:
             admin_url = reverse('admin:index')
             if admin_url == '/admin/':
-                issues.append('Admin URL is still /admin/ — consider changing')
+                issues.append('Admin URL is still /admin/ -> consider changing')
         except Exception:
             pass
 

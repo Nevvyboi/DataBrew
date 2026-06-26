@@ -1,1 +1,1 @@
-# Dashboards — star schema, client portal, shared dashboards
+# Dashboards -> star schema, client portal, shared dashboards

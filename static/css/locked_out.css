@@ -1,9 +1,9 @@
 /* ==========================================================
-   LOCKED OUT PAGE — Account lockout after failed login attempts
+   LOCKED OUT PAGE -> Account lockout after failed login attempts
    ========================================================== */
 
 /* ==========================================================
-   LAYOUT — Full viewport centered
+   LAYOUT -> Full viewport centered
    ========================================================== */
 .lockout-shell {
   min-height: 100vh;
@@ -29,7 +29,7 @@
 }
 
 /* ==========================================================
-   FLOATING ORBS — Same as login page
+   FLOATING ORBS -> Same as login page
    ========================================================== */
 .orb {
   position: absolute;
@@ -72,7 +72,7 @@
 }
 
 /* ==========================================================
-   SETTINGS PANEL — Gear icon + dropdown (same as login)
+   SETTINGS PANEL -> Gear icon + dropdown (same as login)
    ========================================================== */
 .settings-trigger {
   position: absolute;
@@ -234,7 +234,7 @@
 }
 
 /* ==========================================================
-   LOCKOUT CARD — Centered content
+   LOCKOUT CARD -> Centered content
    ========================================================== */
 .lockout-card {
   position: relative;
@@ -375,7 +375,7 @@
 }
 
 /* ==========================================================
-   ACTIONS — Button + help link
+   ACTIONS -> Button + help link
    ========================================================== */
 .lockout-btn {
   display: block;

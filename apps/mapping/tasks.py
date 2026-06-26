@@ -1,4 +1,4 @@
-#Auto-mapping task — ML-powered fuzzy matching + barcode matching.
+#Auto-mapping task -> ML-powered fuzzy matching + barcode matching.
 #
 #When new raw records arrive with product names we haven't seen before,
 #this task:

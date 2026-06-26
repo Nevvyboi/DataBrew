@@ -54,7 +54,7 @@ SOURCES = [
     {
         'name': 'Flamebird Catering',
         'months_back': 6,
-        'sales_mode': 'excl',            # Volume only — no revenue data
+        'sales_mode': 'excl',            # Volume only -> no revenue data
         'data_is_vat_inclusive': True,
         'refresh_frequency': 'monthly',
         'locations': [
@@ -66,7 +66,7 @@ SOURCES = [
     },
 ]
 
-# Shared source — belongs to a different tenant, shared to Flamebird
+# Shared source -> belongs to a different tenant, shared to Flamebird
 SHARED_SOURCE = {
     'tenant_name': 'Vinora Wine Co',
     'tenant_slug': 'vinora-wine-co',
@@ -735,7 +735,7 @@ class Command(BaseCommand):
                         qty_d = Decimal(str(qty))
 
                         if sales_mode == 'excl':
-                            # Volume only — no monetary values
+                            # Volume only -> no monetary values
                             revenue = Decimal('0')
                             revenue_excl = Decimal('0')
                             cost = Decimal('0')

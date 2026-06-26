@@ -1,9 +1,9 @@
 /* ==========================================================
-   LOGIN PAGE — Styles specific to the login/auth pages
+   LOGIN PAGE -> Styles specific to the login/auth pages
    ========================================================== */
 
 /* ==========================================================
-   LAYOUT — Split Screen
+   LAYOUT -> Split Screen
    ========================================================== */
 .login-shell {
   display: grid;
@@ -13,7 +13,7 @@
 }
 
 /* ==========================================================
-   LEFT PANEL — Brand Showcase
+   LEFT PANEL -> Brand Showcase
    ========================================================== */
 .showcase{
   background: var(--showcase-bg);
@@ -382,7 +382,7 @@
 }
 
 /* ==========================================================
-   RIGHT PANEL — Login Form
+   RIGHT PANEL -> Login Form
    ========================================================== */
 .form-panel{
   display: flex;
@@ -395,7 +395,7 @@
   transition: background var(--transition);
 }
 
-/* Theme toggle — now inside settings panel (see .theme-switch-*) */
+/* Theme toggle -> now inside settings panel (see .theme-switch-*) */
 
 /* Form container */
 .form-box{
@@ -447,7 +447,7 @@
 }
 .form-header p a:hover { color: var(--brand-hover); }
 
-/* Settings panel — single gear icon → dropdown with theme + accents */
+/* Settings panel -> single gear icon → dropdown with theme + accents */
 .settings-trigger{
   position: absolute;
   top: 1.5rem;

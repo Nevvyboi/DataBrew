@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Delivery Dashboard — DataBrew{% endblock %}
+{% block title %}Delivery Dashboard -> DataBrew{% endblock %}
 
 {% block toolbar_title %}Dashboard{% endblock %}
 {% block toolbar_crumb %}/ Delivery{% endblock %}
@@ -68,7 +68,7 @@
 <div class="ph">
     <div>
         <h1>Delivery Dashboard</h1>
-        <p>Data received per client &mdash; {{ months|length }}-month overview</p>
+        <p>Data received per client -> {{ months|length }}-month overview</p>
     </div>
     <div class="refreshed">
         <span class="dot"></span>
@@ -110,7 +110,7 @@
         <div style="display:flex; gap:.75rem; font-size:.66rem; color:var(--i2); align-items:center;">
             <span><span style="display:inline-block;width:8px;height:8px;border-radius:3px;background:var(--accent-soft);border:1px solid var(--accent);margin-right:.2rem;vertical-align:middle;"></span> Received</span>
             <span><span style="display:inline-block;width:8px;height:8px;border-radius:3px;background:var(--danger-soft);border:1px solid var(--danger);margin-right:.2rem;vertical-align:middle;"></span> Failed</span>
-            <span style="color:var(--i3);">&mdash; None</span>
+            <span style="color:var(--i3);">-> None</span>
         </div>
     </div>
     {% if client_rows %}
@@ -141,7 +141,7 @@
                         <span class="mo-cell has-data" title="{{ cell.imports }} imports &middot; {{ cell.rows }} rows">{{ cell.imports }}</span>
                         {% endif %}
                     {% else %}
-                        <span class="mo-cell no-data">&mdash;</span>
+                        <span class="mo-cell no-data">-></span>
                     {% endif %}
                 </td>
                 {% endfor %}
@@ -188,7 +188,7 @@
                 {% if job.status == 'committed' or job.status == 'published' %}&#10003;{% elif job.status == 'failed' %}!{% elif job.status == 'review' %}&#9889;{% else %}&#8599;{% endif %}
             </div>
             <div>
-                <div class="fi-tx"><strong>{{ job.data_source.name }}</strong> &mdash; {{ job.total_rows|default:"0" }} rows {{ job.get_status_display|lower }}</div>
+                <div class="fi-tx"><strong>{{ job.data_source.name }}</strong> -> {{ job.total_rows|default:"0" }} rows {{ job.get_status_display|lower }}</div>
                 <div class="fi-tm">{{ job.created_at|date:"M j, H:i" }} &middot; {{ job.tenant.name }}</div>
             </div>
         </div>

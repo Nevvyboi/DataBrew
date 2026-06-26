@@ -5,7 +5,7 @@
     {% if rule.master_product %}
     <span style="font-size:.82rem; color:var(--accent);">{{ rule.master_product.name }}</span>
     {% else %}
-    <span style="font-size:.82rem; color:var(--ink-3);">—</span>
+    <span style="font-size:.82rem; color:var(--ink-3);">-></span>
     {% endif %}
   </td>
   <td>
@@ -18,6 +18,6 @@
   <td>
     <span class="badge badge-success" style="font-size:.7rem;">{{ rule.get_status_display }}</span>
   </td>
-  <td>{{ rule.approved_at|date:"Y-m-d H:i"|default:"—" }}</td>
+  <td>{{ rule.approved_at|date:"Y-m-d H:i"|default:"->" }}</td>
   <td></td>
 </tr>

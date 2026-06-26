@@ -1,1 +1,1 @@
-# Sharing views — functionality lives in apps.dashboards.sharing
+# Sharing views -> functionality lives in apps.dashboards.sharing

@@ -1,15 +1,15 @@
-#Dispatch engine — sends notifications via configured channels.
+#Dispatch engine -> sends notifications via configured channels.
 #
 #Two layers of control:
-#  1. AlertRule — org-wide rules (e.g. "notify data_engineers if import fails")
-#  2. NotificationPreference — per-user toggles (channels, events, quiet hours)
+#  1. AlertRule -> org-wide rules (e.g. "notify data_engineers if import fails")
+#  2. NotificationPreference -> per-user toggles (channels, events, quiet hours)
 #
 #Usage:
 #    from apps.notifications.dispatch import fire_event
 #
 #    fire_event('import_failed', tenant = flamebird, context = {
 #        'level': 'error',
-#        'title': 'Daily Sales — import FAILED',
+#        'title': 'Daily Sales -> import FAILED',
 #        'body': 'Connection refused',
 #        'link': '/delivery/flamebird/',
 #    })
@@ -169,7 +169,7 @@ def _send_notification_email(user, context):
 
 
 def _send_slack_notification(webhook_url, context):
-    #Send a Slack webhook message. Best-effort — failures are logged.
+    #Send a Slack webhook message. Best-effort -> failures are logged.
     try:
         import requests
         level_emoji = {
@@ -185,7 +185,7 @@ def _send_slack_notification(webhook_url, context):
 
 
 def _send_teams_notification(context):
-    #Send a Microsoft Teams webhook. Best-effort — failures are silent.
+    #Send a Microsoft Teams webhook. Best-effort -> failures are silent.
     from django.conf import settings
     webhook_url = getattr(settings, 'TEAMS_WEBHOOK_URL', '')
     if not webhook_url:

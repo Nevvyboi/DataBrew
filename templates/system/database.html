@@ -1,14 +1,14 @@
 {% extends 'base.html' %}
 {% load humanize %}
 
-{% block title %}Database Schema — DataBrew{% endblock %}
+{% block title %}Database Schema -> DataBrew{% endblock %}
 {% block toolbar_title %}Database Schema{% endblock %}
 {% block toolbar_crumb %}/ System{% endblock %}
 
 {% block extra_css %}
 <style>
 /* ══════════════════════════════════════════════════════════════
-   DATABASE SCHEMA VIEWER — immersive dark-glass design
+   DATABASE SCHEMA VIEWER -> immersive dark-glass design
    ══════════════════════════════════════════════════════════════ */
 
 /* ── Animated dot-grid background ── */
@@ -376,7 +376,7 @@
       <h1>Database <span>Schema</span></h1>
       <div class="db-hero-sub">
         Live introspection of <strong>{{ total_tables }}</strong> models across <strong>{{ total_apps }}</strong> apps.
-        Click any card to inspect fields — click FK fields to navigate relationships.
+        Click any card to inspect fields -> click FK fields to navigate relationships.
       </div>
     </div>
     <div class="db-orbit">
@@ -482,7 +482,7 @@
         </div>
         <div class="db-card-rowcol">
           <div class="db-card-rows" style="color: {{ group.color.text }};">
-            {% if m.row_count >= 0 %}{{ m.row_count|intcomma }}{% else %}&mdash;{% endif %}
+            {% if m.row_count >= 0 %}{{ m.row_count|intcomma }}{% else %}->{% endif %}
           </div>
           <div class="db-card-bar">
             <div class="db-card-bar-fill" style="background: {{ group.color.text }}; width: 0%;" data-pct="{% widthratio m.row_count max_rows 100 %}"></div>
@@ -522,7 +522,7 @@
 {% block extra_js %}
 <script>
 /* ══════════════════════════════════════════════════════════════
-   DATABASE SCHEMA VIEWER — interactive JS
+   DATABASE SCHEMA VIEWER -> interactive JS
    ══════════════════════════════════════════════════════════════ */
 
 /* ── Animated number counters ── */

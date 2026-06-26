@@ -1,4 +1,4 @@
-"""Unit normalization is pure, deterministic logic — ideal for assertion."""
+"""Unit normalization is pure, deterministic logic -> ideal for assertion."""
 from decimal import Decimal
 
 from django.test import SimpleTestCase

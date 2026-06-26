@@ -1,1 +1,1 @@
-# Notifications — alerts, dispatch, preferences
+# Notifications -> alerts, dispatch, preferences

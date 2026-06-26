@@ -1,4 +1,4 @@
-#Sentry error monitoring — catches unhandled exceptions.
+#Sentry error monitoring -> catches unhandled exceptions.
 #Free tier: 5,000 errors/month at sentry.io
 
 import logging
@@ -12,7 +12,7 @@ def init_sentry():
     if not dsn:
         if os.environ.get('DJANGO_ENVIRONMENT') == 'production':
             logger.warning(
-                'SENTRY_DSN is not configured in production — '
+                'SENTRY_DSN is not configured in production -> '
                 'errors will not be tracked in Sentry.'
             )
         return
@@ -20,7 +20,7 @@ def init_sentry():
     try:
         import sentry_sdk
     except ImportError:
-        logger.warning('sentry-sdk is not installed — Sentry monitoring disabled.')
+        logger.warning('sentry-sdk is not installed -> Sentry monitoring disabled.')
         return
 
     sentry_sdk.init(

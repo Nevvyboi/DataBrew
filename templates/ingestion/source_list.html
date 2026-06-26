@@ -1,14 +1,14 @@
 {% extends 'base.html' %}
 {% load humanize %}
 
-{% block title %}Data Imports — DataBrew{% endblock %}
+{% block title %}Data Imports -> DataBrew{% endblock %}
 {% block toolbar_title %}Imports{% endblock %}
 {% block toolbar_crumb %}/ Sources{% endblock %}
 
 {% block extra_css %}
 <style>
 /* ══════════════════════════════════════════════════════════════
-   DATA IMPORTS — immersive source list
+   DATA IMPORTS -> immersive source list
    ══════════════════════════════════════════════════════════════ */
 
 /* ── Animated dot-grid background ── */
@@ -359,7 +359,7 @@
             <div style="font-size:.76rem;">{{ item.latest_job.created_at|date:"M j, Y" }}</div>
             <div style="font-size:.64rem;color:var(--ink-3);">{{ item.latest_job.created_at|timesince }} ago{% if item.latest_job.uploaded_by %} &middot; {{ item.latest_job.uploaded_by.get_full_name|default:item.latest_job.uploaded_by.email }}{% endif %}</div>
             {% else %}
-            <span style="color:var(--ink-3);">&mdash;</span>
+            <span style="color:var(--ink-3);">-></span>
             {% endif %}
           </td>
           <td style="text-align:right;font-variant-numeric:tabular-nums;font-weight:600;">{{ item.job_count }}</td>
@@ -368,7 +368,7 @@
             <span style="font-weight:700;color:{% if item.latest_job.quality_score >= 90 %}var(--accent){% elif item.latest_job.quality_score >= 70 %}var(--warning){% else %}var(--danger){% endif %};">
               {{ item.latest_job.quality_score|floatformat:0 }}%
             </span>
-            {% else %}&mdash;{% endif %}
+            {% else %}->{% endif %}
           </td>
         </tr>
         {% endfor %}

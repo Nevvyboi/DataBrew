@@ -5,7 +5,7 @@ import re
 
 from django.utils.html import escape
 
-# ── Light-mode color tokens (inline — no CSS vars in email) ──────────
+# ── Light-mode color tokens (inline -> no CSS vars in email) ──────────
 L = {
     'bg0':   '#f5f4f0',
     'bg1':   '#ffffff',

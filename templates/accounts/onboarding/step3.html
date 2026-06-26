@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Onboard — Step 3: Map Columns{% endblock %}
+{% block title %}Onboard -> Step 3: Map Columns{% endblock %}
 {% block toolbar_title %}Onboarding{% endblock %}
 {% block toolbar_crumb %}/ Map Columns{% endblock %}
 
@@ -231,7 +231,7 @@
                 </div>
                 <div class="map-select-wrap">
                     <select name="map_{{ m.standard }}" class="map-select" data-std="{{ m.standard }}" onchange="onMapChange(this)">
-                        <option value="—">— skip —</option>
+                        <option value="->">-> skip -></option>
                         {% for col in m.source_columns %}
                         <option value="{{ col }}" {% if col == m.matched %}selected{% endif %}>{{ col }}</option>
                         {% endfor %}
@@ -240,7 +240,7 @@
                         {% if m.samples %}
                             {% for s in m.samples %}<span>{{ s }}</span>{% if not forloop.last %}, {% endif %}{% endfor %}
                         {% else %}
-                            <em>—</em>
+                            <em>-></em>
                         {% endif %}
                     </div>
                 </div>
@@ -264,7 +264,7 @@
                 </div>
                 <div class="map-select-wrap">
                     <select name="map_{{ m.standard }}" class="map-select" data-std="{{ m.standard }}" onchange="onMapChange(this)">
-                        <option value="—">— skip —</option>
+                        <option value="->">-> skip -></option>
                         {% for col in m.source_columns %}
                         <option value="{{ col }}" {% if col == m.matched %}selected{% endif %}>{{ col }}</option>
                         {% endfor %}
@@ -273,7 +273,7 @@
                         {% if m.samples %}
                             {% for s in m.samples %}<span>{{ s }}</span>{% if not forloop.last %}, {% endif %}{% endfor %}
                         {% else %}
-                            <em>—</em>
+                            <em>-></em>
                         {% endif %}
                     </div>
                 </div>
@@ -306,7 +306,7 @@
             {% if preview %}
             <div class="map-preview" id="previewPanel">
                 <div class="map-preview-hd">
-                    <span>Live Preview — {{ preview|length }} sample row{{ preview|length|pluralize }}</span>
+                    <span>Live Preview -> {{ preview|length }} sample row{{ preview|length|pluralize }}</span>
                     <button type="button" class="map-preview-toggle" onclick="togglePreview()">Hide</button>
                 </div>
                 <div class="map-preview-body" id="previewBody">

@@ -1,4 +1,4 @@
-#Dashboard sharing — public links, email invites, access tracking.
+#Dashboard sharing -> public links, email invites, access tracking.
 #
 #Public viewers see a read-only dashboard with no login required.
 #The share link owner controls what data is visible and when it expires.
@@ -128,7 +128,7 @@ def send_invite(request, tenant_slug):
 
 
 def view_shared(request, token):
-    #Public view — anyone with the token can see the dashboard.
+    #Public view -> anyone with the token can see the dashboard.
     #No login required. Read-only. Respects visibility settings.
     share = get_object_or_404(SharedDashboard, token = token, is_active = True)
 
@@ -220,7 +220,7 @@ def view_shared(request, token):
     context = {
         'share': share,
         'tenant': tenant,
-        'title': share.title or f'{tenant.name} — Dashboard',
+        'title': share.title or f'{tenant.name} -> Dashboard',
         'currency': sym,
         'total_records': total_records,
         # Filter options

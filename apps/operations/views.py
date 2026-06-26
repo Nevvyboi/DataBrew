@@ -177,7 +177,7 @@ def database_schema(request):
 
 @login_required
 def system_settings(request):
-    """System settings page — per-user preferences saved via API."""
+    """System settings page -> per-user preferences saved via API."""
     if not request.user.is_internal:
         return HttpResponseForbidden('Access denied')
     from apps.operations.models import SiteConfig
@@ -223,7 +223,7 @@ def _latest_backup(backup_dir):
 
 @login_required
 def system_health(request):
-    """JSON endpoint — system health for the settings page."""
+    """JSON endpoint -> system health for the settings page."""
     if not request.user.is_internal:
         return JsonResponse({'error': 'forbidden'}, status=403)
 
@@ -360,7 +360,7 @@ def system_health(request):
 
 @login_required
 def ml_models(request):
-    """ML Models page — fuzzy matching engine stats & configuration."""
+    """ML Models page -> fuzzy matching engine stats & configuration."""
     if not request.user.is_internal:
         return HttpResponseForbidden('Access denied')
 
@@ -512,7 +512,7 @@ def contact_email_save(request):
     from django.core.mail import send_mail
     try:
         send_mail(
-            subject=f'DataBrew — Verify your contact email ({code})',
+            subject=f'DataBrew -> Verify your contact email ({code})',
             message=(
                 f'Your verification code is: {code}\n\n'
                 f'Enter this code in the DataBrew settings page to confirm '
@@ -575,7 +575,7 @@ def contact_email_verify(request):
 
 
 # ═════════════════════════════════════════════════════════════════════
-# Email Composer — Preview & Send
+# Email Composer -> Preview & Send
 # ═════════════════════════════════════════════════════════════════════
 
 @login_required
@@ -701,7 +701,7 @@ def compose_email_send(request):
         backend_path = getattr(django_settings, 'EMAIL_BACKEND', '')
 
         if 'smtp' in backend_path.lower() and (not smtp_user or not smtp_pass):
-            # No SMTP creds — send via console backend so the email is visible in logs
+            # No SMTP creds -> send via console backend so the email is visible in logs
             from django.core.mail.backends.console import EmailBackend as ConsoleBackend
             connection = ConsoleBackend()
             msg.connection = connection

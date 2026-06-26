@@ -1,4 +1,4 @@
-#Data migration — add AlertRule so delivery team gets notified when imports
+#Data migration -> add AlertRule so delivery team gets notified when imports
 #are committed and need refreshing.
 
 from django.db import migrations
@@ -7,7 +7,7 @@ from django.db import migrations
 def add_rule(apps, schema_editor):
     AlertRule = apps.get_model('notifications', 'AlertRule')
     AlertRule.objects.create(
-        name = 'Import committed — notify delivery to refresh',
+        name = 'Import committed -> notify delivery to refresh',
         event = 'import_done',
         audience = 'role',
         audience_role = 'delivery',
@@ -20,7 +20,7 @@ def add_rule(apps, schema_editor):
 def remove_rule(apps, schema_editor):
     AlertRule = apps.get_model('notifications', 'AlertRule')
     AlertRule.objects.filter(
-        name = 'Import committed — notify delivery to refresh'
+        name = 'Import committed -> notify delivery to refresh'
     ).delete()
 
 

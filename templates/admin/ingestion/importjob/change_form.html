@@ -183,7 +183,7 @@
 {% if import_current %}
 <div class="db-snapshot">
     <div class="db-snapshot-header">
-        <h2>Import Snapshot &mdash; {{ data_source_name }}</h2>
+        <h2>Import Snapshot -> {{ data_source_name }}</h2>
         {% with status=import_current.status %}
         <span class="badge
             {% if status == 'review' %}badge-review

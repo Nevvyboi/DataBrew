@@ -1,5 +1,5 @@
 # ===============================================
-# DataBrew — requirements.txt
+# DataBrew -> requirements.txt
 # pip install -r requirements.txt
 # ===============================================
 

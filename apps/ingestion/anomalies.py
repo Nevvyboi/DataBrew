@@ -39,7 +39,7 @@ def detect_anomalies(import_job):
             'severity': 'warning',
             'detail': (
                 f"Only {import_job.total_rows} rows vs "
-                f"{avg_rows:.0f} average — possible partial file"
+                f"{avg_rows:.0f} average -> possible partial file"
             ),
         })
     elif avg_rows > 0 and import_job.total_rows > avg_rows * 3:
@@ -48,7 +48,7 @@ def detect_anomalies(import_job):
             'severity': 'info',
             'detail': (
                 f"{import_job.total_rows} rows vs "
-                f"{avg_rows:.0f} average — unusually large file"
+                f"{avg_rows:.0f} average -> unusually large file"
             ),
         })
 
@@ -87,11 +87,11 @@ def detect_anomalies(import_job):
                     'severity': 'info',
                     'detail': (
                         f"Revenue R{today_revenue:,.0f} is {change_pct:.0f}% "
-                        f"above average R{avg_revenue:,.0f} — verify"
+                        f"above average R{avg_revenue:,.0f} -> verify"
                     ),
                 })
 
-    #Location check — new or missing locations
+    #Location check -> new or missing locations
     current_locations = set(
         records.values_list('data__location_name', flat = True).distinct()
     )

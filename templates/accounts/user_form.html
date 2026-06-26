@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}{% if mode == 'create' %}New User{% else %}Edit {{ target_user.get_full_name|default:target_user.email }}{% endif %} — DataBrew{% endblock %}
+{% block title %}{% if mode == 'create' %}New User{% else %}Edit {{ target_user.get_full_name|default:target_user.email }}{% endif %} -> DataBrew{% endblock %}
 {% block toolbar_title %}Users{% endblock %}
 {% block toolbar_crumb %}/ {% if mode == 'create' %}New{% else %}Edit{% endif %}{% endblock %}
 
@@ -81,7 +81,7 @@
                 <div class="sf-fld" id="tenantField">
                     <label for="id_tenant">Client / Tenant</label>
                     <select name="tenant" id="id_tenant">
-                        <option value="">— None (Internal) —</option>
+                        <option value="">-> None (Internal) -></option>
                         {% for t in tenants %}
                         <option value="{{ t.pk }}"{% if form.tenant.value|stringformat:"s" == t.pk|stringformat:"s" %} selected{% endif %}>{{ t.name }}</option>
                         {% endfor %}
@@ -92,7 +92,7 @@
                 <div class="sf-fld">
                     <label for="id_line_manager">Line Manager</label>
                     <select name="line_manager" id="id_line_manager">
-                        <option value="">— None —</option>
+                        <option value="">-> None -></option>
                         {% for m in managers %}
                         <option value="{{ m.pk }}"{% if form.line_manager.value|stringformat:"s" == m.pk|stringformat:"s" %} selected{% endif %}>{{ m.get_full_name }} ({{ m.get_role_display }})</option>
                         {% endfor %}

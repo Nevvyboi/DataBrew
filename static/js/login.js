@@ -1,5 +1,5 @@
 // ==========================================================
-//   LOGIN PAGE — Password toggle, form switching, carousel
+//   LOGIN PAGE -> Password toggle, form switching, carousel
 // ==========================================================
 
 // ===== PASSWORD TOGGLE =====

@@ -47,7 +47,7 @@ class DataBrewLoginView(LoginView):
         return ctx
 
     def post(self, request, *args, **kwargs):
-        #Honeypot check — bots auto-fill the hidden "website" field
+        #Honeypot check -> bots auto-fill the hidden "website" field
         if request.POST.get('website'):
             form = self.get_form()
             return self.form_invalid(form)
@@ -65,7 +65,7 @@ class DataBrewLoginView(LoginView):
         from apps.accounts.audit import log_action
         email = form.data.get('username', '')
         # Constant-time: always do a password check to prevent timing-based
-        # user enumeration. Log generic reason — don't reveal whether email exists.
+        # user enumeration. Log generic reason -> don't reveal whether email exists.
         check_password('dummy-password', 'argon2$argon2id$v=19$m=65536,t=3,p=4$dummy$dummy')
         log_action('user_login_failed', request = self.request,
                    details = {'reason': 'invalid_credentials', 'email': email})
@@ -138,7 +138,7 @@ class DataBrewPasswordResetView(PasswordResetView):
     """Custom password reset with honeypot, rate limiting, and audit logging."""
 
     def post(self, request, *args, **kwargs):
-        # Honeypot — bots auto-fill the hidden "website" field
+        # Honeypot -> bots auto-fill the hidden "website" field
         if request.POST.get('website'):
             return redirect('accounts:password_reset_done')
 
@@ -148,7 +148,7 @@ class DataBrewPasswordResetView(PasswordResetView):
         attempts = _cache.get(rl_key, 0)
         if attempts >= 5:
             logger.warning('Password reset rate limit hit for IP %s', ip)
-            # Still redirect to done page — don't reveal the block
+            # Still redirect to done page -> don't reveal the block
             return redirect('accounts:password_reset_done')
         _cache.set(rl_key, attempts + 1, 3600)
 
@@ -164,7 +164,7 @@ class DataBrewPasswordResetView(PasswordResetView):
 @login_required
 @require_http_methods(["PATCH"])
 def update_preferences(request):
-    """PATCH /api/preferences/ — save accent and other prefs to user.preferences JSON."""
+    """PATCH /api/preferences/ -> save accent and other prefs to user.preferences JSON."""
     try:
         data = json.loads(request.body)
     except (json.JSONDecodeError, ValueError):
@@ -332,7 +332,7 @@ def profile_view(request):
 
 @login_required
 def user_list(request):
-    #User management page — superadmin, delivery managers, and client_admins (own tenant).
+    #User management page -> superadmin, delivery managers, and client_admins (own tenant).
     if not (request.user.role in ('superadmin', 'delivery') or
             (request.user.role == 'client_admin' and request.user.tenant)):
         from django.http import HttpResponseForbidden
@@ -371,7 +371,7 @@ def user_list(request):
 
 @login_required
 def user_create(request):
-    #Create a new user — superadmin, delivery managers, and client_admins (own tenant).
+    #Create a new user -> superadmin, delivery managers, and client_admins (own tenant).
     if not (request.user.role in ('superadmin', 'delivery') or
             (request.user.role == 'client_admin' and request.user.tenant)):
         from django.http import HttpResponseForbidden
@@ -407,7 +407,7 @@ def user_create(request):
 
 @login_required
 def user_edit(request, user_id):
-    #Edit an existing user — superadmin, delivery managers, and client_admins (own tenant).
+    #Edit an existing user -> superadmin, delivery managers, and client_admins (own tenant).
     if not (request.user.role in ('superadmin', 'delivery') or
             (request.user.role == 'client_admin' and request.user.tenant)):
         from django.http import HttpResponseForbidden
@@ -503,7 +503,7 @@ def profile_update(request):
                 except Exception:
                     import logging
                     logging.getLogger(__name__).exception("Failed to process avatar upload for user %s", user.pk)
-                    messages.warning(request, 'Avatar upload failed — please try a different image.')
+                    messages.warning(request, 'Avatar upload failed -> please try a different image.')
 
         user.save(update_fields = update_fields)
         messages.success(request, 'Profile updated.')

@@ -38,9 +38,9 @@ msgstr "Toutes les données"
 msgid "All Locations"
 msgstr "Tous les emplacements"
 
-msgid "All data sources are quantity-only — no revenue data available."
+msgid "All data sources are quantity-only -> no revenue data available."
 msgstr ""
-"Toutes les sources de données sont en quantité uniquement — aucune donnée de"
+"Toutes les sources de données sont en quantité uniquement -> aucune donnée de"
 " chiffre d'affaires disponible."
 
 msgid "Biggest Gainers"
@@ -255,9 +255,9 @@ msgstr "Lien de partage créé !"
 msgid "Share link revoked."
 msgstr "Lien de partage révoqué."
 
-msgid "This data source has quantity only — no revenue data available."
+msgid "This data source has quantity only -> no revenue data available."
 msgstr ""
-"Cette source de données ne contient que des quantités — aucune donnée de "
+"Cette source de données ne contient que des quantités -> aucune donnée de "
 "chiffre d'affaires disponible."
 
 msgid "Top Locations"

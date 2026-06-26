@@ -1,4 +1,4 @@
-#Pipeline models — staging, analytics, and import snapshots.
+#Pipeline models -> staging, analytics, and import snapshots.
 #
 #Data flows through three layers:
 #  RawRecord (ingestion) -> StagingRecord (pipeline) -> AnalyticsRecord (pipeline)
@@ -20,7 +20,7 @@ def generate_seed_token(raw_product_name):
     """
     Deterministic fingerprint from raw product name.
     SHA-256[:16] of lowercased, stripped product name.
-    Tenant-scoped but location-independent — mapping
+    Tenant-scoped but location-independent -> mapping
     "Castle Lager 340ml" for JHB auto-covers Durban, CPT, etc.
     """
     normalised = (raw_product_name or '').strip().lower()
@@ -101,7 +101,7 @@ class StagingRecord(models.Model):
 class AnalyticsRecord(models.Model):
     #Final clean data for dashboards. Read-only once created.
     #Created by the refresh task (StagingRecord -> AnalyticsRecord).
-    #Both mapped and unmapped rows are included — dashboards show
+    #Both mapped and unmapped rows are included -> dashboards show
     #unmapped rows with a visual indicator.
 
     id = models.BigAutoField(primary_key = True)
@@ -164,7 +164,7 @@ class AnalyticsRecord(models.Model):
 
 class ImportSnapshot(models.Model):
     #Pre-computed period totals for fast comparison.
-    #Created after a commit — captures total qty, revenue, product/location counts
+    #Created after a commit -> captures total qty, revenue, product/location counts
     #for quick dashboard rendering without scanning every row.
 
     id = models.UUIDField(primary_key = True, default = uuid.uuid4, editable = False)

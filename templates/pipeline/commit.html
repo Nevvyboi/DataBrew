@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Commit — {{ job.file_name }}{% endblock %}
+{% block title %}Commit -> {{ job.file_name }}{% endblock %}
 {% block toolbar_title %}Pipeline{% endblock %}
 {% block toolbar_crumb %}/ Commit{% endblock %}
 
@@ -10,7 +10,7 @@
 <div class="ph">
     <div>
         <h1>Commit Pipeline</h1>
-        <p>{{ job.data_source.name }} — {{ job.file_name }}
+        <p>{{ job.data_source.name }} -> {{ job.file_name }}
           <span class="st st-{% if job.status == 'published' or job.status == 'committed' %}ok{% elif job.status == 'failed' %}d{% elif job.status == 'review' %}w{% else %}i{% endif %}" style="margin-left:.35rem;">
             <span class="sd"></span>{{ job.get_status_display }}
           </span>
@@ -76,7 +76,7 @@
         <div class="commit-stat-l">Errors</div>
     </div>
     <div class="commit-stat">
-        <div class="commit-stat-v">{{ job.quality_score|floatformat:0|default:"—" }}{% if job.quality_score %}%{% endif %}</div>
+        <div class="commit-stat-v">{{ job.quality_score|floatformat:0|default:"->" }}{% if job.quality_score %}%{% endif %}</div>
         <div class="commit-stat-l">Quality Score</div>
     </div>
     {% if existing_staging %}
@@ -93,7 +93,7 @@
     <div class="cd-h">
         <div class="cd-t">Mapping Readiness</div>
         {% if not new_products and not new_locations %}
-        <span style="font-size:.72rem;color:var(--accent);font-weight:600;">All mapped — ready to go</span>
+        <span style="font-size:.72rem;color:var(--accent);font-weight:600;">All mapped -> ready to go</span>
         {% else %}
         <span style="font-size:.72rem;color:var(--brand);font-weight:600;">{{ new_products|length }} new product{{ new_products|length|pluralize }} · {{ new_locations|length }} new location{{ new_locations|length|pluralize }}</span>
         {% endif %}
@@ -185,7 +185,7 @@
         {% for r in error_records %}
             <tr>
                 <td class="tm">{{ r.row_number }}</td>
-                <td>{{ r.data.product_raw|default:"—" }}</td>
+                <td>{{ r.data.product_raw|default:"->" }}</td>
                 <td style="color:var(--danger);">{{ r.validation_errors|join:", " }}</td>
             </tr>
         {% endfor %}
@@ -219,13 +219,13 @@
         {% for r in preview_rows %}
             <tr>
                 <td class="tm">{{ r.row_number }}</td>
-                <td class="tm">{{ r.data.transaction_date|default:"—" }}</td>
-                <td>{{ r.data.location_name|default:"—" }}</td>
-                <td>{{ r.data.product_raw|default:"—" }}</td>
+                <td class="tm">{{ r.data.transaction_date|default:"->" }}</td>
+                <td>{{ r.data.location_name|default:"->" }}</td>
+                <td>{{ r.data.product_raw|default:"->" }}</td>
                 <td class="tm" style="text-align:right;">{{ r.data.quantity|default:"0" }}</td>
                 <td class="tm" style="text-align:right;">R{{ r.data.revenue|floatformat:2 }}</td>
                 <td class="tm" style="text-align:right;">R{{ r.data.cost_price|floatformat:2 }}</td>
-                <td>{{ r.data.category_hint|default:"—" }}</td>
+                <td>{{ r.data.category_hint|default:"->" }}</td>
             </tr>
         {% endfor %}
         </tbody>
@@ -240,7 +240,7 @@
         {% if can_commit and not existing_staging %}
             Ready to commit {{ job.valid_rows|default:0 }} valid rows to staging
         {% elif existing_staging and job.status == 'committed' %}
-            {{ existing_staging }} records in staging — refresh from Delivery
+            {{ existing_staging }} records in staging -> refresh from Delivery
         {% elif job.status == 'published' %}
             Published
         {% endif %}

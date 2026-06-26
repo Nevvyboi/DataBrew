@@ -1,4 +1,4 @@
-#Notification system — in-app alerts, email digests, and webhooks.
+#Notification system -> in-app alerts, email digests, and webhooks.
 #
 #Notifications are created by the pipeline when events happen:
 # - Import completed / failed
@@ -114,7 +114,7 @@ class NotificationPreference(models.Model):
     teams_enabled = models.BooleanField(default = True)
     in_app_enabled = models.BooleanField(default = True)
 
-    #Event toggles — which events to receive
+    #Event toggles -> which events to receive
     on_import_complete = models.BooleanField(default = True)
     on_import_failed = models.BooleanField(default = True)
     on_mapping_needed = models.BooleanField(default = True)

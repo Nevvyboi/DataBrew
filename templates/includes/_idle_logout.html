@@ -1,4 +1,4 @@
-{# ── Idle Auto-Logout — warns user before session expires ── #}
+{# ── Idle Auto-Logout -> warns user before session expires ── #}
 <style>
 .idle-overlay {
   position: fixed; inset: 0; background: rgba(0,0,0,.5);
@@ -67,8 +67,8 @@
 
 <script>
 (function() {
-  var IDLE_LIMIT   = 23 * 60 * 1000;   // 23 min — auto logout
-  var WARN_AT      = 21 * 60 * 1000;   // 21 min — show warning (2 min before logout)
+  var IDLE_LIMIT   = 23 * 60 * 1000;   // 23 min -> auto logout
+  var WARN_AT      = 21 * 60 * 1000;   // 21 min -> show warning (2 min before logout)
   var THROTTLE     = 30 * 1000;         // throttle activity resets to every 30s
 
   var idleTimer, warnTimer, countdownInterval;

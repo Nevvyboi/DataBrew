@@ -1,4 +1,4 @@
-#Audit log helper — call from anywhere to record actions.
+#Audit log helper -> call from anywhere to record actions.
 #
 #Usage:
 #    from apps.accounts.audit import log_action

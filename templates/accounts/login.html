@@ -5,7 +5,7 @@
 <meta charset = "UTF-8">
 <meta name = "viewport" content = "width=device-width, initial-scale=1.0">
 <meta name = "robots" content = "noindex, nofollow">
-<title>{% trans "DataBrew — Log In" %}</title>
+<title>{% trans "DataBrew -> Log In" %}</title>
 <link rel="icon" id="dynFavicon" type="image/png" href="{% static 'img/brand-icon.png' %}">
 <link rel = "preconnect" href = "https://fonts.googleapis.com">
 <link rel = "preconnect" href = "https://fonts.gstatic.com" crossorigin>
@@ -16,7 +16,7 @@
 <body>
 
 <div class = "login-shell">
-  <!-- ========== LEFT — SHOWCASE ========== -->
+  <!-- ========== LEFT -> SHOWCASE ========== -->
   <div class = "showcase">
     <div class = "orb orb-1"></div>
     <div class = "orb orb-2"></div>
@@ -101,7 +101,7 @@
         <!-- SLIDE 4: Data Quality -->
         <div class = "carousel-slide">
           <h1>{% trans "Know your data" %}<br>{% trans "is" %} <em>{% trans "trustworthy" %}</em>.</h1>
-          <p>{% trans "Every import scored on mapping, freshness, completeness, and consistency — anomalies flagged automatically." %}</p>
+          <p>{% trans "Every import scored on mapping, freshness, completeness, and consistency -> anomalies flagged automatically." %}</p>
           <div class = "slide-visual">
             <div class = "slide-visual-head"><span>{% trans "Data Quality Score" %}</span><div class = "slide-visual-dot"></div></div>
             <div class = "dq-row">
@@ -157,7 +157,7 @@
     {% endif %}
   </div>
 
-  <!-- ========== RIGHT — LOGIN FORM ========== -->
+  <!-- ========== RIGHT -> LOGIN FORM ========== -->
   <div class = "form-panel">
     <!-- Settings: gear icon → dropdown panel -->
     <div class = "settings-trigger" id = "settingsTrigger" role = "button" aria-label = "Appearance settings" onclick = "toggleSettings()" title = "Appearance settings">
@@ -199,7 +199,7 @@
       <!-- Login form -->
       <form id = "loginForm" method = "post" action = "{% url 'accounts:login' %}">
         {% csrf_token %}
-        <!-- Honeypot — hidden from real users, bots auto-fill it -->
+        <!-- Honeypot -> hidden from real users, bots auto-fill it -->
         <div style="position:absolute;left:-9999px;" aria-hidden="true">
           <input type="text" name="website" tabindex="-1" autocomplete="off">
         </div>

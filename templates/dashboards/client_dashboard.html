@@ -1,6 +1,6 @@
 {% extends 'base_client.html' %}
 {% load static humanize currency_tags i18n %}
-{% block title %}{{ tenant.name }} — {% if shared_mode %}{% trans "Shared" %}: {{ shared_source.name }}{% else %}{% trans "Dashboard" %}{% endif %}{% endblock %}
+{% block title %}{{ tenant.name }} -> {% if shared_mode %}{% trans "Shared" %}: {{ shared_source.name }}{% else %}{% trans "Dashboard" %}{% endif %}{% endblock %}
 
 {% block toolbar_actions %}
 <button class="btn-v2 btn-sm" onclick="toggleFullscreen()" title="{% trans "Fullscreen (F)" %}" style="display:flex;align-items:center;gap:.3rem;">
@@ -53,7 +53,7 @@
     </svg>
     {% trans "DataBrew" %}
   </div>
-  <span class="fs-bar-tenant">{{ tenant.name }} &mdash; <span id="fsPeriod">{{ period_label }}</span></span>
+  <span class="fs-bar-tenant">{{ tenant.name }} -> <span id="fsPeriod">{{ period_label }}</span></span>
   <button class="fs-bar-exit" onclick="toggleFullscreen()">
     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
     {% trans "Exit Fullscreen" %} <kbd>Esc</kbd>
@@ -118,7 +118,7 @@
   </div>
 </div>
 {% elif shared_mode %}
-{# ── Shared Mode Header (no hero — show enhanced shared banner) ── #}
+{# ── Shared Mode Header (no hero -> show enhanced shared banner) ── #}
 <div style="display:flex;align-items:center;gap:.85rem;padding:.85rem 1.1rem;margin-bottom:.6rem;background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.15);border-radius:12px;">
   {% if shared_source.tenant.logo_url %}
   <img src="{{ shared_source.tenant.logo_url }}" alt="{{ shared_owner }}"
@@ -497,15 +497,15 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 });
 
-//Tab activation — delegates to dashboard.js activateTab which also updates URL
+//Tab activation -> delegates to dashboard.js activateTab which also updates URL
 
-//Location modal — delegates to dashboard.js openLocationModal for data fetching
+//Location modal -> delegates to dashboard.js openLocationModal for data fetching
 //closeLocationModal is also in dashboard.js
 document.getElementById('locationModal').addEventListener('click', function(e) {
   if (e.target === this) closeLocationModal();
 });
 
-//Volume modal — click outside to close
+//Volume modal -> click outside to close
 document.getElementById('volumeModal').addEventListener('click', function(e) {
   if (e.target === this) closeVolumeModal();
 });
@@ -612,7 +612,7 @@ function deleteSavedView(id) {
     .catch(function() {});
 }
 
-//Fullscreen mode — native browser fullscreen + CSS focus mode
+//Fullscreen mode -> native browser fullscreen + CSS focus mode
 function toggleFullscreen() {
   if (document.fullscreenElement) {
     document.exitFullscreen();
@@ -643,7 +643,7 @@ document.addEventListener('keydown', function(e) {
     closeVolumeModal();
     closeSavedViewsSidebar();
   }
-  //F key — toggle fullscreen (only when not typing in an input)
+  //F key -> toggle fullscreen (only when not typing in an input)
   if (e.key === 'f' && !e.ctrlKey && !e.metaKey && !e.altKey) {
     var tag = document.activeElement.tagName;
     if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {

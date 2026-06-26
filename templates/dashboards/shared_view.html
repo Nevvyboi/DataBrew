@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ title }} — DataBrew</title>
+  <title>{{ title }} -> DataBrew</title>
   <link rel="icon" type="image/png" href="{% static 'img/brand-icon.png' %}">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/leaflet.css' %}" />
@@ -451,7 +451,7 @@
         </div>
         <h1 class="hdr-title">{{ title }}</h1>
         <div class="hdr-subtitle">
-          {{ tenant.name }}{% if share.date_from and share.date_to %} &middot; {{ share.date_from|date:"d M Y" }} &mdash; {{ share.date_to|date:"d M Y" }}{% endif %}
+          {{ tenant.name }}{% if share.date_from and share.date_to %} &middot; {{ share.date_from|date:"d M Y" }} -> {{ share.date_to|date:"d M Y" }}{% endif %}
         </div>
       </div>
       <div class="hdr-right">
@@ -742,7 +742,7 @@
   <script src="{% static 'js/chart.min.js' %}"></script>
   <script src="{% static 'js/leaflet.js' %}"></script>
   <script>
-  // ── Filter navigation (global — called from onchange/onclick) ──
+  // ── Filter navigation (global -> called from onchange/onclick) ──
   function applyFilter(key, value) {
     var url = new URL(window.location);
     if (value) {

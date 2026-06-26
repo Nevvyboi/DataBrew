@@ -15,7 +15,7 @@
     </h2>
 
     <p style="color:#666;text-align:center;font-size:.92rem;line-height:1.6;">
-      {{ tenant.name }}{% if share.title %} — {{ share.title }}{% endif %}
+      {{ tenant.name }}{% if share.title %} -> {{ share.title }}{% endif %}
     </p>
 
     {% if invite.message %}
@@ -32,7 +32,7 @@
 
     <p style="font-size:.75rem;color:#999;text-align:center;">
       This link {% if share.expires_at %}expires {{ share.expires_at|date:"d M Y, H:i" }}{% else %}does not expire{% endif %}.
-      This is a read-only view — no login required.
+      This is a read-only view -> no login required.
     </p>
   </div>
 </body>

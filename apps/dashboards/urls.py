@@ -5,7 +5,7 @@ from apps.dashboards import sharing, views
 app_name = 'portal'
 
 urlpatterns = [
-    #Client portal — all under /c/<slug>/
+    #Client portal -> all under /c/<slug>/
     path('<slug:tenant_slug>/', views.client_home, name = 'home'),
     path('<slug:tenant_slug>/dashboard/', views.client_dashboard, name = 'dashboard'),
     path('<slug:tenant_slug>/sources/', views.client_sources, name = 'sources'),

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # ═══════════════════════════════════════════════════════════════
-# DataBrew — Quick Update Script
+# DataBrew -> Quick Update Script
 # ═══════════════════════════════════════════════════════════════
 #
 # Use this after the initial deploy.sh to push code updates.
-# Does NOT reinstall Docker or re-obtain SSL — just rebuilds
+# Does NOT reinstall Docker or re-obtain SSL -> just rebuilds
 # the app, runs migrations, and restarts.
 #
 # Usage:
@@ -41,7 +41,7 @@ export REDIS_PASSWORD
 REDIS_PASSWORD=$(grep '^REDIS_PASSWORD=' "${APP_DIR}/.env.prod" | cut -d= -f2)
 
 echo ""
-echo -e "${BOLD}☕ DataBrew — Updating...${NC}"
+echo -e "${BOLD}☕ DataBrew -> Updating...${NC}"
 echo ""
 
 # 1. Rebuild

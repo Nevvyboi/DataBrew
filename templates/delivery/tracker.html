@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Delivery — DataBrew{% endblock %}
+{% block title %}Delivery -> DataBrew{% endblock %}
 {% block toolbar_title %}Delivery{% endblock %}
 {% block toolbar_crumb %}/ {{ today|date:"D, M j" }}{% endblock %}
 
@@ -17,11 +17,11 @@
 <div class="sg">
     <div class="sc">
         <div class="sc-l">Clients</div>
-        <div class="sc-v" id="card-clients">—</div>
+        <div class="sc-v" id="card-clients">-></div>
     </div>
     <div class="sc">
         <div class="sc-l">Total Sources</div>
-        <div class="sc-v" id="card-sources">—</div>
+        <div class="sc-v" id="card-sources">-></div>
     </div>
     <div class="sc">
         <div class="sc-l">Imports Today</div>
@@ -29,7 +29,7 @@
     </div>
     <div class="sc">
         <div class="sc-l">Needs Refresh</div>
-        <div class="sc-v" id="card-needs-refresh" style="color:var(--i3);">—</div>
+        <div class="sc-v" id="card-needs-refresh" style="color:var(--i3);">-></div>
         <div class="sc-c" id="card-needs-refresh-sub" style="font-size:.68rem;color:var(--i3);display:none;"></div>
     </div>
 </div>
@@ -59,7 +59,7 @@ function updateRefreshCard() {
     var el = document.getElementById('card-needs-refresh');
     var sub = document.getElementById('card-needs-refresh-sub');
     if (loadedClientsCount === 0) {
-        el.textContent = '—';
+        el.textContent = '->';
         el.style.color = 'var(--i3)';
         sub.style.display = 'none';
         return;
@@ -75,7 +75,7 @@ function updateRefreshCard() {
     }
 }
 
-/* ── Load client list (instant — no heavy queries) ── */
+/* ── Load client list (instant -> no heavy queries) ── */
 function loadClients() {
     var loading = document.getElementById('clientsLoading');
     var content = document.getElementById('clientsContent');
@@ -108,7 +108,7 @@ function renderClientList(clients, container) {
     clients.forEach(function(c) {
         clientData[c.slug] = { loaded: false, sources: [] };
         html += '<div class="cd" style="margin-bottom:.75rem;" id="client-' + c.slug + '">';
-        /* Header — clickable to expand */
+        /* Header -> clickable to expand */
         html += '<div class="cd-h" style="cursor:pointer;" onclick="toggleClient(\'' + c.slug + '\')">';
         html += '<div style="display:flex;align-items:center;gap:.65rem;">';
         html += '<svg id="arrow-' + c.slug + '" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--i3)" stroke-width="2.5" style="transition:transform .2s;transform:rotate(0deg);flex-shrink:0;"><polyline points="9 6 15 12 9 18"/></svg>';
@@ -118,7 +118,7 @@ function renderClientList(clients, container) {
         html += '</div></div>';
         html += '<a href="/delivery/' + c.slug + '/" class="btn-v2 btn-xs" onclick="event.stopPropagation();" style="text-decoration:none;">View &rarr;</a>';
         html += '</div>';
-        /* Body — hidden until expanded */
+        /* Body -> hidden until expanded */
         html += '<div id="body-' + c.slug + '" style="display:none;">';
         html += '<div id="loading-' + c.slug + '" style="padding:1.25rem;text-align:center;font-size:.78rem;color:var(--i3);">Loading source stats&hellip;</div>';
         html += '<div id="sources-' + c.slug + '"></div>';
@@ -192,7 +192,7 @@ function renderSources(slug, sources) {
             html += '<span style="font-family:var(--mono);font-size:.76rem;font-weight:600;color:' + pColor + ';">' + s.mapped_products + '/' + s.total_products + '</span>';
             if (s.unmapped_products > 0) html += '<div style="font-size:.62rem;color:var(--warning);font-weight:600;">' + s.unmapped_products + ' unmapped</div>';
             else html += '<div style="font-size:.62rem;color:var(--accent);">all mapped</div>';
-        } else { html += '<span style="font-size:.72rem;color:var(--i3);">&mdash;</span>'; }
+        } else { html += '<span style="font-size:.72rem;color:var(--i3);">-></span>'; }
         html += '</td>';
         /* Locations */
         html += '<td style="padding:.5rem .75rem;border-bottom:1px solid var(--e0);text-align:center;">';
@@ -201,7 +201,7 @@ function renderSources(slug, sources) {
             html += '<span style="font-family:var(--mono);font-size:.76rem;font-weight:600;color:' + lColor + ';">' + s.mapped_locations + '/' + s.total_locations + '</span>';
             if (s.unmapped_locations > 0) html += '<div style="font-size:.62rem;color:var(--warning);font-weight:600;">' + s.unmapped_locations + ' unmapped</div>';
             else html += '<div style="font-size:.62rem;color:var(--accent);">all mapped</div>';
-        } else { html += '<span style="font-size:.72rem;color:var(--i3);">&mdash;</span>'; }
+        } else { html += '<span style="font-size:.72rem;color:var(--i3);">-></span>'; }
         html += '</td>';
         /* Status */
         html += '<td id="' + rowId + '-status" style="padding:.5rem .75rem;border-bottom:1px solid var(--e0);text-align:center;">';

@@ -1,7 +1,7 @@
-#Pipeline views — Commit and Rollback workflows.
+#Pipeline views -> Commit and Rollback workflows.
 #
 #Commit: user reviews import -> clicks Commit -> RawRecords copied to StagingRecords
-#Rollback: undo a commit — delete staging records and reset job to review.
+#Rollback: undo a commit -> delete staging records and reset job to review.
 #Refresh has moved to apps/delivery/views.py (per-source and tenant-wide).
 
 from datetime import date
@@ -94,7 +94,7 @@ def commit_page(request, job_id):
 @require_POST
 @transaction.atomic
 def commit_import(request, job_id):
-    """Commit an import — copy RawRecords to StagingRecords."""
+    """Commit an import -> copy RawRecords to StagingRecords."""
     job = get_object_or_404(
         ImportJob.objects.select_for_update().select_related('data_source', 'tenant'),
         id = job_id,
@@ -102,7 +102,7 @@ def commit_import(request, job_id):
     _check_tenant(request, job)
 
     if job.status not in ('review', 'validating'):
-        messages.info(request, f'Already {job.get_status_display().lower()} — nothing to commit.')
+        messages.info(request, f'Already {job.get_status_display().lower()} -> nothing to commit.')
         return redirect('ingestion:source_detail', source_id = job.data_source_id)
 
     tenant = job.tenant
@@ -214,11 +214,11 @@ def commit_import(request, job_id):
 
     transaction.on_commit(_post_commit_automap)
 
-    # Notify — import committed, needs mapping before refresh
+    # Notify -> import committed, needs mapping before refresh
     from apps.notifications.dispatch import fire_event
     fire_event('import_done', tenant = job.tenant, context = {
         'level': 'info',
-        'title': f'New data — {job.data_source.name}',
+        'title': f'New data -> {job.data_source.name}',
         'body': f'{job.file_name}: {total_committed} records committed. '
                 f'{seed_mapped} auto-mapped, {pending_count} need mapping.',
         'link': f'/delivery/{job.tenant.slug}/',
@@ -235,7 +235,7 @@ def commit_import(request, job_id):
 @require_POST
 @transaction.atomic
 def rollback_commit(request, job_id):
-    """Rollback a commit — delete staging records and reset job status."""
+    """Rollback a commit -> delete staging records and reset job status."""
     job = get_object_or_404(
         ImportJob.objects.select_for_update().select_related('tenant'),
         id = job_id,

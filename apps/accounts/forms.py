@@ -1,4 +1,4 @@
-#Account forms — tenant branding, settings, and user management.
+#Account forms -> tenant branding, settings, and user management.
 
 from django import forms
 from django.contrib.auth.password_validation import validate_password
@@ -56,7 +56,7 @@ class TenantForm(forms.ModelForm):
 
 
 class ClientTenantForm(forms.ModelForm):
-    #Restricted form for client users — only safe branding fields.
+    #Restricted form for client users -> only safe branding fields.
     logo = forms.ImageField(required=False, label='Logo')
     background_image = forms.ImageField(required=False, label='Background image')
 

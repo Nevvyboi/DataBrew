@@ -1,4 +1,4 @@
-#Add tenant FK to MasterProduct — per-tenant master product lists.
+#Add tenant FK to MasterProduct -> per-tenant master product lists.
 #
 #Three-step migration:
 # 1. Add nullable tenant FK
@@ -34,7 +34,7 @@ def backfill_tenant(apps, schema_editor):
         elif fallback_tenant:
             product.tenant_id = fallback_tenant.id
         else:
-            # No tenants exist at all — skip (shouldn't happen in practice)
+            # No tenants exist at all -> skip (shouldn't happen in practice)
             continue
         product.save(update_fields=['tenant_id'])
 

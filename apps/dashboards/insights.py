@@ -151,7 +151,7 @@ def generate_insights(tenant, period_start=None, period_end=None, limit=20, freq
                 insights.append({
                     'type': 'value_erosion', 'icon': 'alert-triangle',
                     'title': 'Value Erosion',
-                    'body': f'Volume up {qty_chg:.1f}% but revenue down {abs(rev_chg):.1f}%. Average selling price is falling — check for excessive discounting or mix shift to lower-value items.',
+                    'body': f'Volume up {qty_chg:.1f}% but revenue down {abs(rev_chg):.1f}%. Average selling price is falling -> check for excessive discounting or mix shift to lower-value items.',
                     'severity': 'd', 'metric': 'divergence',
                     'value': None, 'priority': 8,
                 })
@@ -184,7 +184,7 @@ def generate_insights(tenant, period_start=None, period_end=None, limit=20, freq
                         insights.append({
                             'type': 'anomaly_spike', 'icon': 'zap',
                             'title': f'Revenue Spike in {plabel}',
-                            'body': f'{plabel} revenue ({_fmt_rev(r, cs)}) was {z:.1f} standard deviations above normal. Investigate what drove this — promotion, seasonal demand, or one-off event.',
+                            'body': f'{plabel} revenue ({_fmt_rev(r, cs)}) was {z:.1f} standard deviations above normal. Investigate what drove this -> promotion, seasonal demand, or one-off event.',
                             'severity': 'w', 'metric': 'anomaly_z',
                             'value': f'{z:.1f}\u03c3', 'priority': 7,
                         })
@@ -246,7 +246,7 @@ def generate_insights(tenant, period_start=None, period_end=None, limit=20, freq
             insights.append({
                 'type': 'fastest_grower', 'icon': 'trending-up',
                 'title': 'Fastest Growing Product',
-                'body': f'"{g["name"]}" surged {g["growth"]:.0f}% in revenue. Currently {g["share"]:.1f}% of total — a rising star worth watching.',
+                'body': f'"{g["name"]}" surged {g["growth"]:.0f}% in revenue. Currently {g["share"]:.1f}% of total -> a rising star worth watching.',
                 'severity': 'ok', 'metric': 'product_growth',
                 'value': f'+{g["growth"]:.0f}%', 'priority': 7,
             })
@@ -258,7 +258,7 @@ def generate_insights(tenant, period_start=None, period_end=None, limit=20, freq
             insights.append({
                 'type': 'at_risk_product', 'icon': 'alert-triangle',
                 'title': 'Key Product Declining',
-                'body': f'"{ar["name"]}" holds {ar["share"]:.1f}% revenue share but dropped {abs(ar["growth"]):.0f}%. This product needs attention — investigate causes.',
+                'body': f'"{ar["name"]}" holds {ar["share"]:.1f}% revenue share but dropped {abs(ar["growth"]):.0f}%. This product needs attention -> investigate causes.',
                 'severity': 'd', 'metric': 'product_decline',
                 'value': f'{ar["growth"]:.0f}%', 'priority': 9,
             })
@@ -287,7 +287,7 @@ def generate_insights(tenant, period_start=None, period_end=None, limit=20, freq
             insights.append({
                 'type': 'top_location', 'icon': 'map-pin',
                 'title': 'Top Location',
-                'body': f'"{best["mapped_location_name"]}" leads with {_fmt_rev(best_rev, cs)} — {above_avg:.0f}% above average ({_fmt_rev(avg_rev, cs)}).',
+                'body': f'"{best["mapped_location_name"]}" leads with {_fmt_rev(best_rev, cs)} -> {above_avg:.0f}% above average ({_fmt_rev(avg_rev, cs)}).',
                 'severity': 'ok', 'metric': 'loc_benchmark',
                 'value': _fmt_rev(best_rev, cs), 'priority': 6,
             })

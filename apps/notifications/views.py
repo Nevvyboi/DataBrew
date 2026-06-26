@@ -1,4 +1,4 @@
-#Notification views — list, mark-read, unread count API.
+#Notification views -> list, mark-read, unread count API.
 
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator

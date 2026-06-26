@@ -2,14 +2,14 @@
 {% load static %}
 {% load humanize %}
 
-{% block title %}Analytics — DataBrew{% endblock %}
+{% block title %}Analytics -> DataBrew{% endblock %}
 {% block toolbar_title %}Analytics{% endblock %}
 {% block toolbar_crumb %}/ Overview{% endblock %}
 
 {% block extra_css %}
 <style>
 /* ══════════════════════════════════════════════════════════════
-   ANALYTICS DASHBOARD — immersive design
+   ANALYTICS DASHBOARD -> immersive design
    ══════════════════════════════════════════════════════════════ */
 
 /* ── Animated dot-grid background ── */
@@ -389,7 +389,7 @@
               {% if job.status == 'published' or job.status == 'committed' %}&#10003;{% elif job.status == 'failed' %}!{% else %}&#8631;{% endif %}
             </div>
             <div class="an-feed-body">
-              <div class="an-feed-name">{{ job.tenant.name }} &mdash; {{ job.data_source.name|truncatechars:28 }}</div>
+              <div class="an-feed-name">{{ job.tenant.name }} -> {{ job.data_source.name|truncatechars:28 }}</div>
               <div class="an-feed-meta">{{ job.total_rows|floatformat:0 }} rows &middot; {{ job.get_status_display }} &middot; {{ job.created_at|timesince }} ago</div>
             </div>
           </li>

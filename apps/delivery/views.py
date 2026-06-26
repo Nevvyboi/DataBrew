@@ -1,4 +1,4 @@
-#Delivery dashboard views — the daily operations control room.
+#Delivery dashboard views -> the daily operations control room.
 #
 #Shows: data freshness grid, import queue, mapping completeness,
 #summary cards, and per-client drill-down.
@@ -21,7 +21,7 @@ from apps.ingestion.models import DataSource, ImportJob
 
 class DeliveryDashboardView(LoginRequiredMixin, TemplateView):
     """
-    The main delivery dashboard — your morning check-in.
+    The main delivery dashboard -> your morning check-in.
 
     Shows monthly data-received summary per client, going backwards,
     plus activity feed and quality overview.
@@ -260,7 +260,7 @@ class ClientDeliveryDetailView(LoginRequiredMixin, TemplateView):
 
             analytics_qs = FactSale.objects.filter(data_source = src)
 
-            # Mapping stats — unique products & locations
+            # Mapping stats -> unique products & locations
             total_products = staging_qs.values('raw_product_name').distinct().count()
             mapped_products = staging_qs.filter(
                 mapped_product_id__isnull = False,
@@ -273,11 +273,11 @@ class ClientDeliveryDetailView(LoginRequiredMixin, TemplateView):
                 mapped_location_id__isnull = False,
             ).values('raw_location').distinct().count()
 
-            # Changes pending — staging mapped after last refresh
+            # Changes pending -> staging mapped after last refresh
             analytics_count = analytics_qs.count()
             has_changes = False
             if staging_count > 0 and analytics_count == 0:
-                # FactSale empty but staging has data — needs rebuild
+                # FactSale empty but staging has data -> needs rebuild
                 has_changes = True
             elif last_refresh and staging_count > 0:
                 has_changes = staging_qs.filter(
@@ -405,7 +405,7 @@ class ClientDeliveryDetailView(LoginRequiredMixin, TemplateView):
                 })
         ctx['month_data'] = month_data
 
-        # ── Chart data (for json_script in template) — reversed so oldest first ──
+        # ── Chart data (for json_script in template) -> reversed so oldest first ──
         ctx['chart_data'] = {
             'labels': [m['label'] for m in reversed(month_data)],
             'revenue': [m['revenue'] for m in reversed(month_data)],
@@ -425,7 +425,7 @@ class ClientDeliveryDetailView(LoginRequiredMixin, TemplateView):
         last_job = all_imports.order_by('-created_at').first()
         ctx['last_import'] = last_job.created_at if last_job else None
 
-        # ── Unmapped products & locations (from staging — consistent with source table) ──
+        # ── Unmapped products & locations (from staging -> consistent with source table) ──
         total_unmapped_products = sum(
             r['unmapped_products'] for r in source_rows
         )
@@ -626,7 +626,7 @@ def _calc_sla(tenant_id, frequency, today):
 
 @login_required
 def clients_list(request):
-    #Clients list — all tenants with status and source counts.
+    #Clients list -> all tenants with status and source counts.
     if request.user.role not in ('superadmin', 'delivery'):
         from django.http import HttpResponseForbidden
         return HttpResponseForbidden('Access denied')
@@ -690,7 +690,7 @@ def clients_list(request):
 
 @login_required
 def tracker_view(request):
-    #Delivery overview — per-source mapping stats across all clients.
+    #Delivery overview -> per-source mapping stats across all clients.
     if not request.user.is_internal:
         from django.http import HttpResponseForbidden
         return HttpResponseForbidden('Access denied')
@@ -710,7 +710,7 @@ def tracker_view(request):
 
 @login_required
 def tracker_sources_api(request):
-    """JSON endpoint for the Clients tab — per-source mapping stats.
+    """JSON endpoint for the Clients tab -> per-source mapping stats.
 
     Two modes:
       GET /tracker/sources/           → client list only (instant, no heavy queries)
@@ -869,7 +869,7 @@ def _tracker_tenant_detail(tenant_slug, refresh_map):
         if pj > 0:
             changed_source_ids.add(src.pk)
         elif sc > 0 and fc == 0:
-            # Staging has data but FactSale is empty — needs rebuild
+            # Staging has data but FactSale is empty -> needs rebuild
             changed_source_ids.add(src.pk)
         elif sc > 0 and not last_refresh:
             changed_source_ids.add(src.pk)
@@ -920,7 +920,7 @@ def _tracker_tenant_detail(tenant_slug, refresh_map):
 
 @login_required
 def audit_log(request):
-    #Audit log — full history of system actions.
+    #Audit log -> full history of system actions.
     if not request.user.is_internal:
         from django.http import HttpResponseForbidden
         return HttpResponseForbidden('Access denied')

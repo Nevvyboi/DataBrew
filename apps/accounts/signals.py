@@ -1,4 +1,4 @@
-#Signals — auto-create related objects when models are saved.
+#Signals -> auto-create related objects when models are saved.
 
 from django.db.models.signals import post_save
 from django.dispatch import receiver
@@ -15,7 +15,7 @@ def create_tenant_defaults(sender, instance, created, **kwargs):
         from apps.ingestion.models import DataSource
         DataSource.objects.create(
             tenant = instance,
-            name = f'{instance.name} — File Upload',
+            name = f'{instance.name} -> File Upload',
             source_type = 'upload',
             business_type = instance.industry or 'restaurant',
         )

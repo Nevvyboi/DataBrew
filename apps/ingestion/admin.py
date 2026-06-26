@@ -117,7 +117,7 @@ class ImportJobAdmin(admin.ModelAdmin):
                         'direction': 'up' if diff > 0 else ('down' if diff < 0 else 'flat'),
                     }
 
-            #Chart data — reverse so oldest is first (left-to-right chronologically)
+            #Chart data -> reverse so oldest is first (left-to-right chronologically)
             chart_history = list(reversed(history))
             chart_labels = [h['created_at'] for h in chart_history] + [current['created_at']]
             chart_qty = [h['total_quantity'] for h in chart_history] + [current['total_quantity']]

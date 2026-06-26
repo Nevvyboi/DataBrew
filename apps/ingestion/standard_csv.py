@@ -1,4 +1,4 @@
-#Standard CSV format — constants, reader, writer.
+#Standard CSV format -> constants, reader, writer.
 #Every uploaded file gets preprocessed into this pipe-delimited format.
 #The importer reads it; the preprocessor writes it.
 

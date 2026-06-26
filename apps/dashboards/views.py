@@ -1,4 +1,4 @@
-#Client portal views — branded portal + tabbed HTMX dashboard.
+#Client portal views -> branded portal + tabbed HTMX dashboard.
 #
 #All views use @tenant_required to resolve and verify tenant access.
 #Data comes from ImportSnapshot and FactSale (star schema).
@@ -620,7 +620,7 @@ def _dashboard_flags(tenant, active_source_id=None, active_source_ids=None):
 @login_required
 @tenant_required
 def client_dashboard(request, tenant_slug):
-    #Dashboard shell — tabbed layout. Content loaded via HTMX partials.
+    #Dashboard shell -> tabbed layout. Content loaded via HTMX partials.
     tenant = request.tenant
 
     # ── Shared source mode ──
@@ -813,7 +813,7 @@ def client_dashboard(request, tenant_slug):
 
     active_vol_unit = request.GET.get('vol_unit', 'units')
 
-    # Categories for filter dropdown — dynamic based on selected location
+    # Categories for filter dropdown -> dynamic based on selected location
     if shared_mode:
         cat_qs = FactSale.objects.filter(data_source=shared_source)
     else:
@@ -962,7 +962,7 @@ def tab_overview(request, tenant_slug):
         total_margin = Sum('margin', output_field=DecimalField(max_digits=14, decimal_places=2)),
     )
 
-    #Sparkline data — uses selected period, granularity adapts to source frequency
+    #Sparkline data -> uses selected period, granularity adapts to source frequency
     sparkline_data = list(
         qs.annotate(period = TruncPeriod('transaction_date'))
         .values('period')
@@ -977,7 +977,7 @@ def tab_overview(request, tenant_slug):
         base_qs
     )))
     if freq in ('daily', 'weekly'):
-        # Cap relative to the latest data point, not today — data may be historical
+        # Cap relative to the latest data point, not today -> data may be historical
         _latest = trend_qs.aggregate(_ld=models_Max('transaction_date'))['_ld']
         if _latest:
             lookback = timedelta(days=90) if freq == 'daily' else timedelta(weeks=26)
@@ -993,7 +993,7 @@ def tab_overview(request, tenant_slug):
     unique_products = qs.values('mapped_product_name').distinct().count()
     unique_locations = qs.values('mapped_location_name').distinct().count()
 
-    #Chart data: revenue + volume — full range for trend visibility
+    #Chart data: revenue + volume -> full range for trend visibility
     chart_labels = [_format_period_label(m['period'], freq) for m in trend_data]
     chart_revenue = [float(m['rev'] or 0) for m in trend_data]
     chart_volume = [float(m['qty'] or 0) for m in trend_data]
@@ -1012,7 +1012,7 @@ def tab_overview(request, tenant_slug):
         .order_by('-revenue')[:10]
     )
 
-    #Mapping coverage — FactSale only contains mapped records
+    #Mapping coverage -> FactSale only contains mapped records
     total_rows = qs.count()
     mapped_pct = 100 if total_rows > 0 else 0
 
@@ -1021,13 +1021,13 @@ def tab_overview(request, tenant_slug):
     total_cost = float(totals['total_cost'] or 0)
     margin_pct = round(((total_rev - total_cost) / total_rev * 100) if total_rev > 0 else 0, 1)
 
-    #Volume / Weight KPIs — liquids (L) and solids (kg) separately
+    #Volume / Weight KPIs -> liquids (L) and solids (kg) separately
     volume_kpis = _compute_volume_kpis(
         qs.values('mapped_product_name').annotate(total_qty=Sum('quantity')),
         data_tenant,
     )
 
-    #Top 10 products for bar chart — with growth rates
+    #Top 10 products for bar chart -> with growth rates
     top_products = list(
         qs.values('mapped_product_name')
         .annotate(revenue = Sum(rev_field), qty = Sum('quantity'))
@@ -1051,7 +1051,7 @@ def tab_overview(request, tenant_slug):
         _mover_prev_end = _period_end(trend_data[-_bucket - 1]['period'], freq)
         _mover_prev_start = trend_data[-_bucket * 2]['period']
     elif len(trend_data) >= 2:
-        # Not enough for full buckets — split in half
+        # Not enough for full buckets -> split in half
         mid = len(trend_data) // 2
         _mover_cur_start = trend_data[mid]['period']
         _mover_cur_end = _period_end(trend_data[-1]['period'], freq)
@@ -1089,7 +1089,7 @@ def tab_overview(request, tenant_slug):
         for row in prev_br_qs.values('mapped_location_name').annotate(rev=Sum(rev_field)):
             prev_branches_map[row['mapped_location_name']] = float(row['rev'] or 0)
 
-    #Branch sparklines — full range, granularity adapts to source frequency
+    #Branch sparklines -> full range, granularity adapts to source frequency
     branch_sparklines = {}
     if branch_data:
         location_names = [b['mapped_location_name'] for b in branch_data]
@@ -1121,7 +1121,7 @@ def tab_overview(request, tenant_slug):
             'growth': growth,
         })
 
-    # ── Period-over-Period Growth — uses full range for meaningful trends ──
+    # ── Period-over-Period Growth -> uses full range for meaningful trends ──
     pop_labels = []
     pop_revenue_pct = []
     pop_units_pct = []
@@ -1134,7 +1134,7 @@ def tab_overview(request, tenant_slug):
         pop_revenue_pct.append(round(((cur_rev - prev_rev) / prev_rev) * 100, 1) if prev_rev > 0 else 0)
         pop_units_pct.append(round(((cur_qty - prev_qty) / prev_qty) * 100, 1) if prev_qty > 0 else 0)
 
-    # ── Category Trends (stacked bar) — full range ──
+    # ── Category Trends (stacked bar) -> full range ──
     top_cat_names = [c['mapped_category'] for c in categories[:5] if c['mapped_category']]
     cat_trend_raw = list(
         trend_qs.filter(mapped_category__in = top_cat_names)
@@ -1158,7 +1158,7 @@ def tab_overview(request, tenant_slug):
             'data': [cat_trend_pivot.get(m, {}).get(cat_name, 0) for m in chart_labels],
         })
 
-    # ── Top Movers (biggest revenue change — current bucket vs previous bucket) ──
+    # ── Top Movers (biggest revenue change -> current bucket vs previous bucket) ──
     top_movers_up = []
     top_movers_down = []
     if prev_products_map and _mover_cur_start and _mover_cur_end:
@@ -1903,7 +1903,7 @@ def tab_trends(request, tenant_slug):
 
     insights = generate_insights(data_tenant, period_start, period_end, frequency=freq)
 
-    #Quality metrics (merged from tab_quality) — skip in shared mode
+    #Quality metrics (merged from tab_quality) -> skip in shared mode
     if shared_mode:
         total_rows = 0
         error_rows = 0
@@ -2799,7 +2799,7 @@ def location_detail_api(request, tenant_slug, location_id):
 @login_required
 @tenant_required
 def location_detail_by_name_api(request, tenant_slug):
-    """JSON API for location deep-dive modal — lookup by mapped_location_name."""
+    """JSON API for location deep-dive modal -> lookup by mapped_location_name."""
     tenant = request.tenant
     shared_access, shared_source = _resolve_shared(request, tenant)
     shared_mode = shared_access is not None
@@ -3445,7 +3445,7 @@ def client_home(request, tenant_slug):
 @login_required
 @tenant_required
 def client_sources(request, tenant_slug):
-    #Data Sources page — own sources + shared.
+    #Data Sources page -> own sources + shared.
     tenant = request.tenant
     ctx = _portal_context(request, 'sources')
 
@@ -3460,7 +3460,7 @@ def client_sources(request, tenant_slug):
         shared_with_tenants = tenant, is_active = True
     ).select_related('tenant')
 
-    #Enrich shared sources with latest import info (unfiltered — data belongs to source owner)
+    #Enrich shared sources with latest import info (unfiltered -> data belongs to source owner)
     shared_data = []
     for source in shared_sources:
         latest = ImportSnapshot.objects.unfiltered().filter(
@@ -3482,7 +3482,7 @@ def client_sources(request, tenant_slug):
 @login_required
 @tenant_required
 def client_locations(request, tenant_slug):
-    #Locations page — map + sidebar with region filters + drill-down.
+    #Locations page -> map + sidebar with region filters + drill-down.
     #Shows ALL locations across own + shared data sources.
     tenant = request.tenant
     ctx = _portal_context(request, 'locations')
@@ -3573,7 +3573,7 @@ def client_locations(request, tenant_slug):
     else:
         shared_qs = FactSale.objects.none()
 
-    #Aggregate per location — own + shared separately, then merge
+    #Aggregate per location -> own + shared separately, then merge
     def _agg_locs(a_qs):
         return list(
             a_qs.values('mapped_location_name', 'mapped_location_id')
@@ -3808,7 +3808,7 @@ def client_locations(request, tenant_slug):
 @login_required
 @tenant_required
 def client_exports(request, tenant_slug):
-    #Exports page — format/range picker with location + month filters.
+    #Exports page -> format/range picker with location + month filters.
     tenant = request.tenant
     ctx = _portal_context(request, 'exports')
 
@@ -4100,10 +4100,10 @@ def client_export_download(request, tenant_slug):
         ws.title = 'Summary'
         ws.sheet_properties.tabColor = brand_hex
 
-        ws['A1'] = f'{tenant.name} — Data Report'
+        ws['A1'] = f'{tenant.name} -> Data Report'
         ws['A1'].font = Font(name = 'Calibri', bold = True, size = 16, color = brand_hex)
         ws.merge_cells('A1:D1')
-        ws['A2'] = f'Period: {start_date.strftime("%d %b %Y")} — {end_date.strftime("%d %b %Y")}'
+        ws['A2'] = f'Period: {start_date.strftime("%d %b %Y")} -> {end_date.strftime("%d %b %Y")}'
         ws['A2'].font = Font(name = 'Calibri', size = 10, color = '888888')
         if location:
             ws['A3'] = f'Location: {location}'
@@ -4339,7 +4339,7 @@ def client_export_download(request, tenant_slug):
         return HttpResponse('Export failed. Please try CSV format.', status = 500)
 
     if fmt == 'pdf':
-        #Printable HTML summary — multi-page comprehensive report.
+        #Printable HTML summary -> multi-page comprehensive report.
 
         # ── Resolve source info ──
         source_param = request.GET.get('source', '')
@@ -4528,7 +4528,7 @@ def client_export_download(request, tenant_slug):
 @login_required
 @tenant_required
 def client_shared(request, tenant_slug):
-    #Shared Data page — read-only sources from other tenants.
+    #Shared Data page -> read-only sources from other tenants.
     tenant = request.tenant
     ctx = _portal_context(request, 'shared')
 
@@ -4547,7 +4547,7 @@ def client_shared(request, tenant_slug):
             data_source = source
         ).order_by('-period_start').first()
 
-        #Snapshot summary (bypass TenantManager — data belongs to source owner)
+        #Snapshot summary (bypass TenantManager -> data belongs to source owner)
         snapshots = ImportSnapshot.objects.unfiltered().filter(data_source = source)
         total_snapshots = snapshots.count()
         total_rows = 0
@@ -4594,7 +4594,7 @@ def remove_shared_source(request, tenant_slug, source_id):
     from apps.accounts.audit import log_action
     log_action('share_removed', request = request,
                details = {'source_id': str(source_id), 'tenant': tenant.name})
-    return HttpResponse('')  #200 empty — HTMX removes the card
+    return HttpResponse('')  #200 empty -> HTMX removes the card
 
 
 @login_required
@@ -4602,7 +4602,7 @@ def remove_shared_source(request, tenant_slug, source_id):
 def shared_source_detail(request, tenant_slug, source_id):
     #API: returns JSON drill-in data for a shared source the tenant has access to.
     tenant = request.tenant
-    # Use unfiltered manager — shared sources belong to other tenants
+    # Use unfiltered manager -> shared sources belong to other tenants
     try:
         source = DataSource.objects.unfiltered().get(id=source_id)
     except DataSource.DoesNotExist:
@@ -4618,7 +4618,7 @@ def shared_source_detail(request, tenant_slug, source_id):
     owner = source.tenant
     twelve_months = date.today() - timedelta(days=365)
 
-    # KPIs from snapshots (unfiltered — data belongs to source owner)
+    # KPIs from snapshots (unfiltered -> data belongs to source owner)
     snapshots = ImportSnapshot.objects.unfiltered().filter(
         data_source = source, period_start__gte = twelve_months
     ).order_by('period_start')
@@ -4638,7 +4638,7 @@ def shared_source_detail(request, tenant_slug, source_id):
             'rows': snap.total_rows or 0,
         })
 
-    # FactSale records (cross-tenant — data belongs to source owner)
+    # FactSale records (cross-tenant -> data belongs to source owner)
     ar_qs = FactSale.objects.filter(
         data_source = source,
         date__date__gte = twelve_months,
@@ -4764,7 +4764,7 @@ def shared_source_detail(request, tenant_slug, source_id):
 @login_required
 @tenant_required
 def client_settings(request, tenant_slug):
-    #Sharing & Links page — share links, portal toggles.
+    #Sharing & Links page -> share links, portal toggles.
     tenant = request.tenant
     ctx = _portal_context(request, 'settings')
 

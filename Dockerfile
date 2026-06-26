@@ -35,7 +35,7 @@ RUN mkdir -p /app/staticfiles /app/media /app/logs && \
     chown -R databrew:databrew /app/staticfiles /app/media /app/logs
 
 # Collect static files at build time (WhiteNoise pre-compression)
-# Dummy env vars — collectstatic doesn't need DB/secrets, just settings to load
+# Dummy env vars -> collectstatic doesn't need DB/secrets, just settings to load
 RUN SECRET_KEY=build-only-not-real-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \
     DB_NAME=x DB_USER=x DB_PASSWORD=x \
     LOG_FILE=/dev/null \

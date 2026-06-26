@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
-{% block title %}Settings — DataBrew{% endblock %}
+{% block title %}Settings -> DataBrew{% endblock %}
 {% block toolbar_title %}Settings{% endblock %}
 {% block toolbar_crumb %}/ System{% endblock %}
 
 {% block extra_css %}
 <style>
 /* ══════════════════════════════════════════════════════════════
-   SYSTEM SETTINGS — immersive design
+   SYSTEM SETTINGS -> immersive design
    ══════════════════════════════════════════════════════════════ */
 
 /* ── Animated dot-grid background ── */
@@ -469,7 +469,7 @@
           </div>
           <div id="contactEmailMsg"></div>
 
-          {# Verification code input — shown after sending #}
+          {# Verification code input -> shown after sending #}
           <div id="contactVerifyWrap" style="display:{% if contact_email and not contact_email_verified %}flex{% else %}none{% endif %};align-items:center;gap:.5rem;margin-top:.2rem;">
             <input type="text" class="st-code-input" id="contactCodeInput"
                    maxlength="6" placeholder="000000" autocomplete="off">
@@ -657,7 +657,7 @@ window.stSendVerification = function() {
   .catch(function() {
     btn.disabled = false;
     btn.textContent = 'Set email';
-    stEmailMsg('Network error — please try again', true);
+    stEmailMsg('Network error -> please try again', true);
   });
 };
 
@@ -688,7 +688,7 @@ window.stVerifyCode = function() {
     }
   })
   .catch(function() {
-    stVerifyMsg('Network error — please try again', true);
+    stVerifyMsg('Network error -> please try again', true);
   });
 };
 
@@ -836,7 +836,7 @@ function stVerifyMsg(msg, isErr) {
       badge.textContent = 'All systems operational';
       badge.style.color = '#10b981';
     } else {
-      badge.textContent = 'Degraded — check details';
+      badge.textContent = 'Degraded -> check details';
       badge.style.color = '#ef4444';
     }
   }
@@ -996,27 +996,27 @@ function stVerifyMsg(msg, isErr) {
   var EC_TEMPLATES = [
     {
       subject: "Turning your POS data into decisions",
-      body: "Hi there,\n\nI came across your business and wanted to reach out — I think there's a real opportunity to unlock more value from the data you're already collecting.\n\n# What we do\n\nAt DataBrew, we take raw point-of-sale and operational data and transform it into clear, actionable insights.\n\n- Automated daily data ingestion from your existing systems\n- Clean dashboards showing sales trends, product performance, and store comparisons\n- Monthly reports delivered straight to your inbox\n\nWe handle all the heavy lifting — no spreadsheets, no manual work on your end.\n\nIf this sounds interesting, simply reply to this email and we can set up a quick 15-minute call.\n\nLooking forward to hearing from you."
+      body: "Hi there,\n\nI came across your business and wanted to reach out -> I think there's a real opportunity to unlock more value from the data you're already collecting.\n\n# What we do\n\nAt DataBrew, we take raw point-of-sale and operational data and transform it into clear, actionable insights.\n\n- Automated daily data ingestion from your existing systems\n- Clean dashboards showing sales trends, product performance, and store comparisons\n- Monthly reports delivered straight to your inbox\n\nWe handle all the heavy lifting -> no spreadsheets, no manual work on your end.\n\nIf this sounds interesting, simply reply to this email and we can set up a quick 15-minute call.\n\nLooking forward to hearing from you."
     },
     {
-      subject: "Your data is sitting there — let's put it to work",
-      body: "Hi,\n\nMost businesses collect mountains of data every day but barely scratch the surface of what it can tell them.\n\n# The problem\n\nSpreadsheeting through POS exports, inconsistent formats across branches, and no single source of truth — sound familiar?\n\n# How DataBrew helps\n\n- We connect to your existing data sources automatically\n- Our pipeline cleans, maps, and standardises everything\n- You get a live dashboard with the metrics that actually matter\n\nNo IT team required. No software to install. We plug in and you start seeing results within days.\n\nInterested? Just reply to this email — I'd love to walk you through a quick demo."
+      subject: "Your data is sitting there -> let's put it to work",
+      body: "Hi,\n\nMost businesses collect mountains of data every day but barely scratch the surface of what it can tell them.\n\n# The problem\n\nSpreadsheeting through POS exports, inconsistent formats across branches, and no single source of truth -> sound familiar?\n\n# How DataBrew helps\n\n- We connect to your existing data sources automatically\n- Our pipeline cleans, maps, and standardises everything\n- You get a live dashboard with the metrics that actually matter\n\nNo IT team required. No software to install. We plug in and you start seeing results within days.\n\nInterested? Just reply to this email -> I'd love to walk you through a quick demo."
     },
     {
       subject: "Quick question about your reporting setup",
-      body: "Hi,\n\nI'll keep this short — I'm curious how you're currently handling reporting across your locations.\n\nWe work with multi-branch businesses in South Africa to automate their data pipeline. Instead of chasing spreadsheets from each store, our clients get:\n\n- A single dashboard covering all branches\n- Automated daily data pulls — no manual uploads\n- Product-level insights and trend analysis\n\n# The best part\n\nWe handle the entire setup. You don't need to change any of your existing systems.\n\nWould a 15-minute call be worth your time? Reply here and we'll find a slot.\n\nCheers."
+      body: "Hi,\n\nI'll keep this short -> I'm curious how you're currently handling reporting across your locations.\n\nWe work with multi-branch businesses in South Africa to automate their data pipeline. Instead of chasing spreadsheets from each store, our clients get:\n\n- A single dashboard covering all branches\n- Automated daily data pulls -> no manual uploads\n- Product-level insights and trend analysis\n\n# The best part\n\nWe handle the entire setup. You don't need to change any of your existing systems.\n\nWould a 15-minute call be worth your time? Reply here and we'll find a slot.\n\nCheers."
     },
     {
       subject: "See what your top-selling products actually look like across branches",
-      body: "Hi,\n\nHere's a question most multi-branch operators can't answer quickly: which products are performing best at which locations — and why?\n\n# That's where DataBrew comes in\n\nWe built a platform specifically for businesses like yours. We take the raw data from your POS systems and turn it into insights you can act on.\n\n- Compare store performance side by side\n- Spot underperforming products before they become a problem\n- Track trends week over week with zero manual effort\n\n# Getting started is simple\n\nWe connect to your systems, clean the data, and deliver your first dashboard within a week.\n\nCurious? Reply to this email and I'll share a sample dashboard so you can see exactly what to expect."
+      body: "Hi,\n\nHere's a question most multi-branch operators can't answer quickly: which products are performing best at which locations -> and why?\n\n# That's where DataBrew comes in\n\nWe built a platform specifically for businesses like yours. We take the raw data from your POS systems and turn it into insights you can act on.\n\n- Compare store performance side by side\n- Spot underperforming products before they become a problem\n- Track trends week over week with zero manual effort\n\n# Getting started is simple\n\nWe connect to your systems, clean the data, and deliver your first dashboard within a week.\n\nCurious? Reply to this email and I'll share a sample dashboard so you can see exactly what to expect."
     },
     {
-      subject: "Stop guessing, start knowing — a better way to use your data",
-      body: "Hi,\n\nAre you making decisions based on gut feel when the answers are already sitting in your POS system?\n\nWe help businesses across South Africa move from guesswork to data-driven decisions.\n\n# What you get with DataBrew\n\n- Automated data collection from all your branches\n- Clean, consistent reporting you can trust\n- Insights into sales patterns, product mix, and store performance\n\n# What our clients say\n\nOne of our restaurant group clients reduced their reporting time from 3 days to zero — they just open their dashboard.\n\nI'd love to show you how it works. Reply to this email and we can set up a quick demo.\n\nBest regards."
+      subject: "Stop guessing, start knowing -> a better way to use your data",
+      body: "Hi,\n\nAre you making decisions based on gut feel when the answers are already sitting in your POS system?\n\nWe help businesses across South Africa move from guesswork to data-driven decisions.\n\n# What you get with DataBrew\n\n- Automated data collection from all your branches\n- Clean, consistent reporting you can trust\n- Insights into sales patterns, product mix, and store performance\n\n# What our clients say\n\nOne of our restaurant group clients reduced their reporting time from 3 days to zero -> they just open their dashboard.\n\nI'd love to show you how it works. Reply to this email and we can set up a quick demo.\n\nBest regards."
     },
     {
       subject: "Data-driven growth starts here",
-      body: "Hi,\n\nI wanted to introduce DataBrew — we're a South African data analytics company helping multi-branch businesses make sense of their numbers.\n\n# The challenge\n\nYou're collecting data every single day. Transactions, products, locations — it's all there. But turning that into something useful usually means hours of spreadsheet work.\n\n# Our approach\n\n- We pull data directly from your existing systems\n- Everything gets cleaned, standardised, and mapped automatically\n- You log into a dashboard that tells the story your data is trying to tell\n\nNo long contracts. No complicated setup. Just clear insights, delivered consistently.\n\nWant to see it in action? Reply here and I'll set up a walkthrough.\n\nWarm regards."
+      body: "Hi,\n\nI wanted to introduce DataBrew -> we're a South African data analytics company helping multi-branch businesses make sense of their numbers.\n\n# The challenge\n\nYou're collecting data every single day. Transactions, products, locations -> it's all there. But turning that into something useful usually means hours of spreadsheet work.\n\n# Our approach\n\n- We pull data directly from your existing systems\n- Everything gets cleaned, standardised, and mapped automatically\n- You log into a dashboard that tells the story your data is trying to tell\n\nNo long contracts. No complicated setup. Just clear insights, delivered consistently.\n\nWant to see it in action? Reply here and I'll set up a walkthrough.\n\nWarm regards."
     }
   ];
 

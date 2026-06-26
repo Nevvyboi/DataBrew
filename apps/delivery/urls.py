@@ -5,17 +5,17 @@ from apps.delivery import views
 app_name = 'delivery'
 
 urlpatterns = [
-    #Main dashboard — the morning check-in
+    #Main dashboard -> the morning check-in
     path('', views.DeliveryDashboardView.as_view(), name = 'dashboard'),
     #Clients list
     path('clients/', views.clients_list, name = 'clients'),
-    #Delivery overview — per-source mapping stats
+    #Delivery overview -> per-source mapping stats
     path('overview/', views.tracker_view, name = 'tracker'),
     #Audit log
     path('audit/', views.audit_log, name = 'audit'),
-    #API — source stats (AJAX, lazy-loaded per client)
+    #API -> source stats (AJAX, lazy-loaded per client)
     path('overview/sources/', views.tracker_sources_api, name = 'tracker_sources_api'),
-    #Refresh analytics for a client (POST only) — async background task
+    #Refresh analytics for a client (POST only) -> async background task
     path('<slug:tenant_slug>/refresh/', views.refresh_client_analytics, name = 'refresh_analytics'),
     #Refresh analytics for a single data source (POST only)
     path('<slug:tenant_slug>/refresh/<uuid:source_id>/', views.refresh_source_analytics, name = 'refresh_source'),

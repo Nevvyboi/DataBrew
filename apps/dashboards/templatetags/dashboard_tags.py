@@ -1,4 +1,4 @@
-#Dashboard template tags — sparklines, trend arrows, unit badges, adaptive display.
+#Dashboard template tags -> sparklines, trend arrows, unit badges, adaptive display.
 
 
 from django import template
@@ -48,12 +48,12 @@ def trend_arrow(current, previous, symbol=''):
         cur = float(current or 0)
         prev = float(previous or 0)
     except (ValueError, TypeError):
-        return mark_safe('<span class="trend-neutral">—</span>')
+        return mark_safe('<span class="trend-neutral">-></span>')
 
     if prev == 0:
         if cur > 0:
             return mark_safe('<span class="trend-up">New</span>')
-        return mark_safe('<span class="trend-neutral">—</span>')
+        return mark_safe('<span class="trend-neutral">-></span>')
 
     pct = ((cur - prev) / abs(prev)) * 100
 

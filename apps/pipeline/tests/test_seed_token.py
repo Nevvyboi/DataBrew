@@ -1,4 +1,4 @@
-"""Seed token generation — deterministic, location-independent fingerprint."""
+"""Seed token generation -> deterministic, location-independent fingerprint."""
 import hashlib
 
 from django.test import SimpleTestCase

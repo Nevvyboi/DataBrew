@@ -34,8 +34,8 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
                 ('name', models.CharField(help_text="'Quantity must be positive'", max_length=200)),
-                ('level', models.CharField(choices=[('row', 'Row-level — checks each record individually'), ('file', 'File-level — checks the import as a whole')], max_length=10)),
-                ('severity', models.CharField(choices=[('error', 'Error — row is invalid, skip it'), ('warning', 'Warning — flag but still import')], default='error', max_length=10)),
+                ('level', models.CharField(choices=[('row', 'Row-level -> checks each record individually'), ('file', 'File-level -> checks the import as a whole')], max_length=10)),
+                ('severity', models.CharField(choices=[('error', 'Error -> row is invalid, skip it'), ('warning', 'Warning -> flag but still import')], default='error', max_length=10)),
                 ('check_type', models.CharField(choices=[('field_range', 'Field value in range'), ('field_not_null', 'Field is not null/empty'), ('field_in_list', 'Field value in allowed list'), ('field_regex', 'Field matches regex pattern'), ('field_type', 'Field is correct type (number/date)'), ('date_range', 'Date within acceptable range'), ('row_count_min', 'File has minimum row count'), ('total_match', 'Sum of rows matches file total'), ('no_duplicates', 'No duplicate rows'), ('custom', 'Custom Python expression')], max_length=20)),
                 ('config', models.JSONField(default=dict, help_text='e.g. {"field": "quantity", "min": 0, "max": 100000}')),
                 ('is_active', models.BooleanField(default=True)),

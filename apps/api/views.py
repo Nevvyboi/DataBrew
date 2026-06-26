@@ -19,7 +19,7 @@ from .throttling import TenantRateThrottle
 
 
 class SnapshotViewSet(viewsets.ReadOnlyModelViewSet):
-    """GET /api/v1/snapshots/ — list snapshots for user's tenant."""
+    """GET /api/v1/snapshots/ -> list snapshots for user's tenant."""
     serializer_class = SnapshotSerializer
     permission_classes = [IsAuthenticated, IsTenantMember]
     throttle_classes = [TenantRateThrottle]
@@ -36,7 +36,7 @@ class SnapshotViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class LocationViewSet(viewsets.ReadOnlyModelViewSet):
-    """GET /api/v1/locations/ — list locations for user's tenant."""
+    """GET /api/v1/locations/ -> list locations for user's tenant."""
     serializer_class = LocationSerializer
     permission_classes = [IsAuthenticated, IsTenantMember]
     throttle_classes = [TenantRateThrottle]
@@ -51,7 +51,7 @@ class LocationViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class ProductViewSet(viewsets.ReadOnlyModelViewSet):
-    """GET /api/v1/products/ — master product catalog."""
+    """GET /api/v1/products/ -> master product catalog."""
     serializer_class = ProductSerializer
     permission_classes = [IsAuthenticated, IsTenantMember]
     throttle_classes = [TenantRateThrottle]
@@ -73,7 +73,7 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class DataSourceViewSet(viewsets.ReadOnlyModelViewSet):
-    """GET /api/v1/sources/ — list data sources."""
+    """GET /api/v1/sources/ -> list data sources."""
     serializer_class = DataSourceSerializer
     permission_classes = [IsAuthenticated, IsTenantMember]
     throttle_classes = [TenantRateThrottle]

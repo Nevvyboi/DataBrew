@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% load humanize %}
 
-{% block title %}Speed Mapper — DataBrew{% endblock %}
+{% block title %}Speed Mapper -> DataBrew{% endblock %}
 {% block toolbar_title %}Speed Mapper{% endblock %}
 {% block toolbar_crumb %}/ Mapping{% endblock %}
 
 {% block extra_css %}
 <style>
 /* ══════════════════════════════════════════════════════════════
-   SPEED MAPPER — immersive keyboard-first triage
+   SPEED MAPPER -> immersive keyboard-first triage
    ══════════════════════════════════════════════════════════════ */
 
 /* ── Animated dot-grid background ── */
@@ -542,7 +542,7 @@
         <div class="sm-feed-title">Recent Actions</div>
         <div class="sm-feed-list" id="smFeed">
           <div style="font-size:.72rem;color:var(--ink-3);padding:.5rem 0;text-align:center;">
-            No actions yet — start mapping!
+            No actions yet -> start mapping!
           </div>
         </div>
       </div>
@@ -826,7 +826,7 @@
     .catch(() => {
       loading = false;
       card.classList.remove('slide-out');
-      smToast('Action failed — please try again', '#f43f5e');
+      smToast('Action failed -> please try again', '#f43f5e');
     });
   }
 
@@ -835,7 +835,7 @@
     const sugs = current.suggestions || [];
     const sel = sugs[selectedIdx];
     if (!sel) {
-      smToast('No suggestion to approve — use Manual or New Product', '#f59e0b');
+      smToast('No suggestion to approve -> use Manual or New Product', '#f59e0b');
       return;
     }
     doAction({

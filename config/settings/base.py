@@ -1,5 +1,5 @@
 """
-DataBrew — Base settings shared across all environments.
+DataBrew -> Base settings shared across all environments.
 Loads configuration from environment variables (.env file or system env).
 """
 from pathlib import Path
@@ -206,7 +206,7 @@ if redis_url:
         }
     }
 else:
-    # Windows fallback — use database cache
+    # Windows fallback -> use database cache
     CACHES = {
         'default': {
             'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
@@ -255,7 +255,7 @@ REST_FRAMEWORK = {
 }
 
 # ─── FILE UPLOAD LIMITS ─────────────────────────────
-# No hard size cap — large client files are normal.
+# No hard size cap -> large client files are normal.
 # Files over 2.5MB stream to disk (Django default), so memory stays safe.
 FILE_UPLOAD_MAX_MEMORY_SIZE = 2621440              # 2.5MB in-memory threshold (default)
 DATA_UPLOAD_MAX_MEMORY_SIZE = 104857600             # 100MB cap (generous for large CSVs)

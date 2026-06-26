@@ -1,4 +1,4 @@
-# Branded legal document generators — NDA, DPA, MSA.
+# Branded legal document generators -> NDA, DPA, MSA.
 # Each function returns a python-docx Document ready for HttpResponse.
 
 from datetime import date
@@ -97,7 +97,7 @@ def _doc_header(doc, title, subtitle=None):
     p.paragraph_format.space_after = Pt(4)
 
     # Subtitle / version
-    sub = subtitle or f"Version 1.0 — Effective {_today().strftime('%d %B %Y')}"
+    sub = subtitle or f"Version 1.0 -> Effective {_today().strftime('%d %B %Y')}"
     p = doc.add_paragraph()
     run = p.add_run(sub)
     run.font.size = Pt(10)
@@ -236,19 +236,19 @@ def _footer(doc):
     footer = section.footer
     p = footer.paragraphs[0] if footer.paragraphs else footer.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = p.add_run(f"Confidential — {COMPANY} — {ADDRESS}")
+    run = p.add_run(f"Confidential -> {COMPANY} -> {ADDRESS}")
     run.font.size = Pt(8)
     run.font.color.rgb = LIGHT
 
 
 # ═══════════════════════════════════════════════════════════════
-#  NDA — Non-Disclosure Agreement
+#  NDA -> Non-Disclosure Agreement
 # ═══════════════════════════════════════════════════════════════
 
 def build_nda():
     """Generate a branded Mutual Non-Disclosure Agreement."""
     doc = _setup_doc()
-    _doc_header(doc, "Non-Disclosure Agreement", f"Mutual NDA — Version 1.0 — {_today().strftime('%d %B %Y')}")
+    _doc_header(doc, "Non-Disclosure Agreement", f"Mutual NDA -> Version 1.0 -> {_today().strftime('%d %B %Y')}")
     _footer(doc)
 
     # ── Parties ──
@@ -261,7 +261,7 @@ def build_nda():
 
     # ── Definitions ──
     _section_heading(doc, 2, "Definitions")
-    _summary_box(doc, "Here we define what counts as confidential information — essentially, any business or technical information shared between us.")
+    _summary_box(doc, "Here we define what counts as confidential information -> essentially, any business or technical information shared between us.")
     _body(doc, "\"Confidential Information\" means any and all non-public information disclosed by one Party (the \"Disclosing Party\") to the other Party (the \"Receiving Party\"), whether orally, in writing, electronically, or by any other means, including but not limited to:")
     _bullet(doc, "Business information: client lists, pricing, financial data, business plans, strategies, and marketing materials;")
     _bullet(doc, "Technical information: software, algorithms, data models, system architecture, source code, APIs, and databases;")
@@ -280,14 +280,14 @@ def build_nda():
 
     # ── Permitted Disclosures ──
     _section_heading(doc, 4, "Permitted Disclosures")
-    _summary_box(doc, "There are limited situations where disclosure is allowed — like when the law requires it, or to your team members who need the information to do their jobs.")
+    _summary_box(doc, "There are limited situations where disclosure is allowed -> like when the law requires it, or to your team members who need the information to do their jobs.")
     _body(doc, "The Receiving Party may disclose Confidential Information:")
     _bullet(doc, "To its employees, directors, officers, and professional advisers who need access to perform their duties, provided they are bound by equivalent confidentiality obligations;")
     _bullet(doc, "Where required by law, regulation, or court order, provided the Receiving Party gives prompt written notice to the Disclosing Party (where legally permitted) and cooperates to limit the scope of disclosure.")
 
     # ── Exclusions ──
     _section_heading(doc, 5, "Exclusions")
-    _summary_box(doc, "Some information doesn't count as confidential — for example, if it's already public knowledge or you already knew it before we told you.")
+    _summary_box(doc, "Some information doesn't count as confidential -> for example, if it's already public knowledge or you already knew it before we told you.")
     _body(doc, "Confidential Information does not include information that:")
     _bullet(doc, "Is or becomes publicly available through no fault of the Receiving Party;")
     _bullet(doc, "Was already known to the Receiving Party prior to disclosure, as evidenced by written records;")
@@ -322,7 +322,7 @@ def build_nda():
 
     # ── General ──
     _section_heading(doc, 10, "General Provisions")
-    _summary_box(doc, "Standard legal housekeeping — this is the complete agreement, changes must be in writing, and neither party can transfer their obligations without consent.")
+    _summary_box(doc, "Standard legal housekeeping -> this is the complete agreement, changes must be in writing, and neither party can transfer their obligations without consent.")
     _bullet(doc, "Entire Agreement: This Agreement constitutes the entire agreement between the Parties with respect to its subject matter and supersedes all prior agreements, understandings, and negotiations.")
     _bullet(doc, "Amendments: No amendment or modification shall be effective unless made in writing and signed by both Parties.")
     _bullet(doc, "Waiver: No failure or delay in exercising any right under this Agreement shall operate as a waiver thereof.")
@@ -335,13 +335,13 @@ def build_nda():
 
 
 # ═══════════════════════════════════════════════════════════════
-#  DPA — Data Processing Agreement (POPIA)
+#  DPA -> Data Processing Agreement (POPIA)
 # ═══════════════════════════════════════════════════════════════
 
 def build_dpa():
     """Generate a branded POPIA-compliant Data Processing Agreement."""
     doc = _setup_doc()
-    _doc_header(doc, "Data Processing Agreement", f"POPIA Compliant — Version 1.0 — {_today().strftime('%d %B %Y')}")
+    _doc_header(doc, "Data Processing Agreement", f"POPIA Compliant -> Version 1.0 -> {_today().strftime('%d %B %Y')}")
     _footer(doc)
 
     # ── Parties ──
@@ -354,7 +354,7 @@ def build_dpa():
 
     # ── Definitions ──
     _section_heading(doc, 2, "Definitions")
-    _summary_box(doc, "We use the same definitions as POPIA — South Africa's data protection law. Here are the key terms.")
+    _summary_box(doc, "We use the same definitions as POPIA -> South Africa's data protection law. Here are the key terms.")
     _bullet(doc, "\"Personal Information\" has the meaning ascribed to it in Section 1 of POPIA and includes any information relating to an identifiable, living, natural person or an identifiable, existing juristic person.")
     _bullet(doc, "\"Processing\" has the meaning ascribed to it in Section 1 of POPIA and includes any operation or activity concerning personal information, including collection, receipt, recording, organisation, storage, updating, retrieval, consultation, use, dissemination, or destruction.")
     _bullet(doc, "\"Responsible Party\" means the Client, being the party that determines the purpose of and means for processing personal information (per POPIA Section 1).")
@@ -395,7 +395,7 @@ def build_dpa():
 
     # ── Security ──
     _section_heading(doc, 5, "Security Measures")
-    _summary_box(doc, "We take data security seriously. Here's what we do to keep your data safe — from encryption to access controls to regular monitoring.")
+    _summary_box(doc, "We take data security seriously. Here's what we do to keep your data safe -> from encryption to access controls to regular monitoring.")
     _body(doc, "In accordance with Section 19 of POPIA, DataBrew implements and maintains the following security measures:")
     _sub_heading(doc, "Technical measures:")
     _bullet(doc, "Encryption of data in transit (TLS 1.2+) and at rest (AES-256)")
@@ -476,18 +476,18 @@ def build_dpa():
 
 
 # ═══════════════════════════════════════════════════════════════
-#  MSA — Master Service Agreement
+#  MSA -> Master Service Agreement
 # ═══════════════════════════════════════════════════════════════
 
 def build_msa():
     """Generate a branded Master Service Agreement."""
     doc = _setup_doc()
-    _doc_header(doc, "Master Service Agreement", f"Version 1.0 — {_today().strftime('%d %B %Y')}")
+    _doc_header(doc, "Master Service Agreement", f"Version 1.0 -> {_today().strftime('%d %B %Y')}")
     _footer(doc)
 
     # ── Parties ──
     _section_heading(doc, 1, "Parties")
-    _summary_box(doc, "This is the main contract between DataBrew and your company, covering everything about our service — what we do, what it costs, and what happens if something goes wrong.")
+    _summary_box(doc, "This is the main contract between DataBrew and your company, covering everything about our service -> what we do, what it costs, and what happens if something goes wrong.")
     _body(doc, "This Master Service Agreement (\"MSA\" or \"Agreement\") is entered into as of [Effective Date] between:")
     _bullet(doc, f"{COMPANY}, a company registered in the Republic of South Africa, with its principal place of business at {ADDRESS} (\"DataBrew\"); and")
     _bullet(doc, "[Client Name], a company registered in [Country], with its principal place of business at [Client Address] (the \"Client\").")
@@ -504,7 +504,7 @@ def build_msa():
 
     # ── Services ──
     _section_heading(doc, 3, "Services")
-    _summary_box(doc, "Here's what DataBrew does for you — we take your raw data, clean it up, and give you dashboards and insights you can act on.")
+    _summary_box(doc, "Here's what DataBrew does for you -> we take your raw data, clean it up, and give you dashboards and insights you can act on.")
     _body(doc, "DataBrew shall provide the following services to the Client:")
     _bullet(doc, "Data ingestion: automated collection and import of Client Data from agreed data sources (POS systems, spreadsheets, or direct uploads);")
     _bullet(doc, "Data processing: cleaning, standardisation, mapping, and categorisation of raw data into a structured analytics-ready format;")
@@ -514,7 +514,7 @@ def build_msa():
 
     # ── Client Obligations ──
     _section_heading(doc, 4, "Client Obligations")
-    _summary_box(doc, "For us to do our job well, we need a few things from you — mainly accurate data delivered on time.")
+    _summary_box(doc, "For us to do our job well, we need a few things from you -> mainly accurate data delivered on time.")
     _body(doc, "The Client agrees to:")
     _bullet(doc, "Provide complete and accurate data files in the agreed format and frequency;")
     _bullet(doc, "Designate at least one primary contact person for communication with DataBrew;")
@@ -568,7 +568,7 @@ def build_msa():
 
     # ── Limitation of Liability ──
     _section_heading(doc, 9, "Limitation of Liability")
-    _summary_box(doc, "Our liability is capped at 12 months' worth of fees. We're not liable for indirect losses like lost profits — this is standard for B2B service agreements.")
+    _summary_box(doc, "Our liability is capped at 12 months' worth of fees. We're not liable for indirect losses like lost profits -> this is standard for B2B service agreements.")
     _body(doc, "To the maximum extent permitted by law:")
     _bullet(doc, "DataBrew's total aggregate liability under or in connection with this Agreement shall not exceed the total fees paid by the Client to DataBrew in the twelve (12) months immediately preceding the event giving rise to the claim;")
     _bullet(doc, "Neither Party shall be liable to the other for any indirect, incidental, special, consequential, or punitive damages, including but not limited to loss of profits, loss of business, loss of data, or loss of goodwill, regardless of whether such damages were foreseeable;")
@@ -584,7 +584,7 @@ def build_msa():
 
     # ── Term and Termination ──
     _section_heading(doc, 11, "Term and Termination")
-    _summary_box(doc, "The contract runs for 12 months and renews automatically. Either party can end it with written notice — 30 days if there's a problem, 90 days if you just want to stop.")
+    _summary_box(doc, "The contract runs for 12 months and renews automatically. Either party can end it with written notice -> 30 days if there's a problem, 90 days if you just want to stop.")
     _sub_heading(doc, "Initial term:")
     _body(doc, "This Agreement shall commence on [Effective Date] and continue for an initial period of twelve (12) months (the \"Initial Term\").")
     _sub_heading(doc, "Renewal:")
@@ -606,7 +606,7 @@ def build_msa():
 
     # ── Force Majeure ──
     _section_heading(doc, 13, "Force Majeure")
-    _summary_box(doc, "Neither party is liable for delays caused by events beyond their control — including natural disasters, government actions, and (relevant to South Africa) load-shedding.")
+    _summary_box(doc, "Neither party is liable for delays caused by events beyond their control -> including natural disasters, government actions, and (relevant to South Africa) load-shedding.")
     _body(doc, "Neither Party shall be liable for any failure or delay in performing its obligations under this Agreement to the extent that such failure or delay is caused by a Force Majeure Event.")
     _body(doc, "\"Force Majeure Event\" means any event beyond the reasonable control of the affected Party, including but not limited to:")
     _bullet(doc, "Natural disasters, epidemics, or pandemics;")
@@ -618,7 +618,7 @@ def build_msa():
 
     # ── Dispute Resolution ──
     _section_heading(doc, 14, "Dispute Resolution")
-    _summary_box(doc, "If we disagree about something, we'll try to sort it out between ourselves first. If that doesn't work, we'll go to mediation, then arbitration, then court — in that order.")
+    _summary_box(doc, "If we disagree about something, we'll try to sort it out between ourselves first. If that doesn't work, we'll go to mediation, then arbitration, then court -> in that order.")
     _body(doc, "The Parties agree to resolve any disputes arising out of or in connection with this Agreement in the following manner:")
     _bullet(doc, "Negotiation: The Parties shall first attempt to resolve the dispute through good-faith negotiation between senior representatives within fourteen (14) days;")
     _bullet(doc, "Mediation: If negotiation fails, the Parties shall submit the dispute to mediation in Johannesburg, South Africa;")

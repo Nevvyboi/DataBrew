@@ -1,4 +1,4 @@
-"""DataSource.get_vat_breakdown — VAT incl/excl computation."""
+"""DataSource.get_vat_breakdown -> VAT incl/excl computation."""
 from decimal import Decimal
 
 from django.test import TestCase

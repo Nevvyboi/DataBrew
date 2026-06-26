@@ -1,6 +1,6 @@
 {% extends 'base_client.html' %}
 {% load i18n %}
-{% block title %}{{ tenant.name }} — {% trans "Sharing & Links" %}{% endblock %}
+{% block title %}{{ tenant.name }} -> {% trans "Sharing & Links" %}{% endblock %}
 {% block toolbar_title %}{% trans "Sharing & Links" %}{% endblock %}
 {% block toolbar_crumb %}/ {{ tenant.name }}{% endblock %}
 
@@ -272,7 +272,7 @@ function onSourceChange() {
       revCb.disabled = true;
       revToggle.classList.add('disabled');
       hint.style.display = 'block';
-      hint.innerHTML = gettext('This data source has quantity only — no revenue data available.');
+      hint.innerHTML = gettext('This data source has quantity only -> no revenue data available.');
     } else {
       revCb.disabled = false;
       revCb.checked = true;
@@ -280,7 +280,7 @@ function onSourceChange() {
       hint.style.display = 'none';
     }
   } else {
-    // "All Sources" selected — check if mixed
+    // "All Sources" selected -> check if mixed
     var opts = sel.querySelectorAll('option[data-sales]');
     var inclSources = [];
     var exclSources = [];
@@ -302,17 +302,17 @@ function onSourceChange() {
       revCb.disabled = true;
       revToggle.classList.add('disabled');
       hint.style.display = 'block';
-      hint.innerHTML = gettext('All data sources are quantity-only — no revenue data available.');
+      hint.innerHTML = gettext('All data sources are quantity-only -> no revenue data available.');
     } else {
-      // Mixed — show which have revenue and which don't
+      // Mixed -> show which have revenue and which don't
       revCb.checked = true;
       hint.style.display = 'block';
       var tags = '';
       inclSources.forEach(function(n) {
-        tags += '<span class="rev-src-tag has-rev">' + n + ' — ' + gettext('has revenue') + '</span> ';
+        tags += '<span class="rev-src-tag has-rev">' + n + ' -> ' + gettext('has revenue') + '</span> ';
       });
       exclSources.forEach(function(n) {
-        tags += '<span class="rev-src-tag no-rev">' + n + ' — ' + gettext('qty only') + '</span> ';
+        tags += '<span class="rev-src-tag no-rev">' + n + ' -> ' + gettext('qty only') + '</span> ';
       });
       hint.innerHTML = tags;
     }

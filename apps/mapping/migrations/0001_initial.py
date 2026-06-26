@@ -143,7 +143,7 @@ class Migration(migrations.Migration):
                 ('raw_name', models.CharField(help_text='Exactly as it appears in raw data', max_length=500)),
                 ('mapping_type', models.CharField(choices=[('single', 'Single Product'), ('combo', 'Combo/Bundle'), ('exclude', 'Exclude (skip this row)'), ('alias', 'Alias of another rule')], default='single', max_length=10)),
                 ('exclusion_reason', models.CharField(blank=True, choices=[('total_row', 'Total/subtotal row'), ('header', 'Column header caught in data'), ('note', 'Free-text note or comment'), ('duplicate', 'Duplicate entry'), ('test', 'Test/dummy data'), ('other', 'Other garbage')], max_length=20)),
-                ('confidence', models.FloatField(default=0.0, help_text='0.0 to 1.0 — how confident the auto-mapper is')),
+                ('confidence', models.FloatField(default=0.0, help_text='0.0 to 1.0 -> how confident the auto-mapper is')),
                 ('status', models.CharField(choices=[('pending', 'Pending Review'), ('approved', 'Approved'), ('rejected', 'Rejected')], default='pending', max_length=20)),
                 ('approved_at', models.DateTimeField(blank=True, null=True)),
                 ('qty_divisor', models.DecimalField(decimal_places=2, default=1, help_text='Divide raw quantity by this to get actual product units', max_digits=8)),

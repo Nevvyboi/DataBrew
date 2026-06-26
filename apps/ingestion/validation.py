@@ -1,4 +1,4 @@
-#Data validation engine — runs configurable checks on imported data.
+#Data validation engine -> runs configurable checks on imported data.
 #
 #Called during the import pipeline after raw records are created.
 #Returns a quality score and list of issues found.

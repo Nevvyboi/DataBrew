@@ -2,7 +2,7 @@ from django.db import models
 
 
 class SiteConfig(models.Model):
-    """Singleton site-wide configuration — one row only."""
+    """Singleton site-wide configuration -> one row only."""
 
     # Contact email for website form submissions
     contact_email = models.EmailField(blank=True, default='')
@@ -24,7 +24,7 @@ class SiteConfig(models.Model):
         return 'Site Configuration'
 
     def save(self, *args, **kwargs):
-        # Enforce singleton — always use pk=1
+        # Enforce singleton -> always use pk=1
         self.pk = 1
         super().save(*args, **kwargs)
 

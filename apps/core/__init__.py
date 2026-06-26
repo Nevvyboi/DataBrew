@@ -1,1 +1,1 @@
-# Core — shared utilities, image serving, middleware
+# Core -> shared utilities, image serving, middleware

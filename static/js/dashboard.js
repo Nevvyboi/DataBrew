@@ -143,7 +143,7 @@ function initMonthDropdown() {
     if (item.dataset.value !== 'all') _lastClicked = item;
     _updateMonthState();
 
-    // Debounced refresh — wait for user to finish clicking
+    // Debounced refresh -> wait for user to finish clicking
     clearTimeout(_monthDebounce);
     _monthDebounce = setTimeout(function() {
       updateDashboard();
@@ -336,7 +336,7 @@ function _collectParams(overrides) {
   var vatActive = document.querySelector('.sub-tab.on');
   var vat = overrides.vat || (vatActive ? (vatActive.textContent.trim().startsWith('Excl') ? 'excl' : 'incl') : 'incl');
 
-  //Source filter — controlled by sidebar navigation (URL param)
+  //Source filter -> controlled by sidebar navigation (URL param)
   var sourceId = new URLSearchParams(window.location.search).get('source') || '';
 
   //Location filter (custom dropdown)
@@ -377,7 +377,7 @@ function _collectParams(overrides) {
     if (monthVal !== 'all') {
       params.set('months', monthVal);
     } else {
-      //All months — collect from list items
+      //All months -> collect from list items
       var allMonths = [];
       var items = monthWrap ? monthWrap.querySelectorAll('.md-item[data-value]:not([data-value="all"]):not([data-value="custom"])') : [];
       items.forEach(function(el) { allMonths.push(el.dataset.value); });

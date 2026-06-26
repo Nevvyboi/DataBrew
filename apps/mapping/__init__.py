@@ -1,1 +1,1 @@
-# Mapping — MasterProduct catalog, ML fuzzy matching, categories
+# Mapping -> MasterProduct catalog, ML fuzzy matching, categories

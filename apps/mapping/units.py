@@ -1,4 +1,4 @@
-#Unit normalization — converts messy size strings into standard values.
+#Unit normalization -> converts messy size strings into standard values.
 #
 #Clients report sizes in every format:
 #   "330ml", "330ML", ".33L", "0.33l", "75cl", "1L", "6x330ml"

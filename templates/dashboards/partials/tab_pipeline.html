@@ -75,7 +75,7 @@
         </div>
         <div style="text-align:center;padding:.35rem;background:var(--bg-3,rgba(0,0,0,.03));border-radius:6px;">
           <div style="font-size:.88rem;font-weight:700;font-family:var(--font-mono,monospace);color:var(--brand);">
-            {% if item.total_revenue %}{{ currency_symbol }}{{ item.total_revenue|floatformat:0|intcomma }}{% else %}&mdash;{% endif %}
+            {% if item.total_revenue %}{{ currency_symbol }}{{ item.total_revenue|floatformat:0|intcomma }}{% else %}->{% endif %}
           </div>
           <div style="font-size:.45rem;font-weight:600;text-transform:uppercase;color:var(--i3);">{% trans "Revenue" %}</div>
         </div>
@@ -179,7 +179,7 @@
         {# Revenue #}
         <div style="text-align:right;min-width:75px;">
           <div style="font-size:.78rem;font-weight:700;font-family:var(--font-mono,monospace);color:var(--brand);">
-            {% if job.total_revenue %}{{ currency_symbol }}{{ job.total_revenue|floatformat:0|intcomma }}{% else %}&mdash;{% endif %}
+            {% if job.total_revenue %}{{ currency_symbol }}{{ job.total_revenue|floatformat:0|intcomma }}{% else %}->{% endif %}
           </div>
           <div style="font-size:.48rem;font-weight:600;text-transform:uppercase;color:var(--i3);">{% trans "Revenue" %}</div>
         </div>
@@ -195,7 +195,7 @@
           </div>
           <div style="font-size:.48rem;font-weight:600;text-transform:uppercase;color:var(--i3);">{% trans "Quality" %}</div>
           {% else %}
-          <div style="font-size:.7rem;color:var(--i3);">&mdash;</div>
+          <div style="font-size:.7rem;color:var(--i3);">-></div>
           <div style="font-size:.48rem;font-weight:600;text-transform:uppercase;color:var(--i3);">{% trans "Quality" %}</div>
           {% endif %}
         </div>

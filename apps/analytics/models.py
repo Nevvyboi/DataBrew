@@ -5,7 +5,7 @@ class TrafficDay(models.Model):
     """Aggregated visitor traffic for a single day.
 
     Created by the aggregate_traffic management command.
-    One row per day — lightweight and query-friendly.
+    One row per day -> lightweight and query-friendly.
     """
     date = models.DateField(primary_key=True)
 

@@ -1,1 +1,1 @@
-# Delivery — internal dashboard, refresh worker, client management
+# Delivery -> internal dashboard, refresh worker, client management

@@ -3,7 +3,7 @@
 <html lang="en" data-theme="light"{% if pdf_accent and pdf_accent != 'orange' %} data-accent="{{ pdf_accent }}"{% endif %}>
 <head>
   <meta charset="UTF-8">
-  <title>{{ tenant.name }} — Data Report</title>
+  <title>{{ tenant.name }} -> Data Report</title>
   <link rel="icon" id="dynFavicon" type="image/png" href="{% static 'img/brand-icon.png' %}">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -299,7 +299,7 @@
 <body>
   <!-- Print Bar -->
   <div class="print-bar">
-    <div class="print-bar-info">{{ tenant.name }} &mdash; Data Summary Report</div>
+    <div class="print-bar-info">{{ tenant.name }} -> Data Summary Report</div>
     <div class="print-bar-actions">
       <button class="print-btn" onclick="window.print()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
@@ -340,12 +340,12 @@
             {{ tenant.name }}
           </div>
           <div class="rpt-subtitle">
-            Data Summary Report{% if location_filter %} &mdash; {{ location_filter }}{% endif %}{% if source_filter_display %} &mdash; {{ source_filter_display }}{% endif %}
+            Data Summary Report{% if location_filter %} -> {{ location_filter }}{% endif %}{% if source_filter_display %} -> {{ source_filter_display }}{% endif %}
           </div>
         </div>
         <div class="rpt-meta">
           <div class="rpt-meta-badge">Confidential</div>
-          <div class="rpt-meta-line">{{ start_date|date:"d M Y" }} &mdash; {{ end_date|date:"d M Y" }}</div>
+          <div class="rpt-meta-line">{{ start_date|date:"d M Y" }} -> {{ end_date|date:"d M Y" }}</div>
           <div class="rpt-meta-line">Generated {{ export_date|date:"d M Y" }}</div>
         </div>
       </div>
@@ -353,7 +353,7 @@
       <!-- Executive Summary -->
       {% if executive_summary %}
       <div class="exec-summary">
-        <strong>Executive Summary</strong> &mdash; {{ executive_summary }}
+        <strong>Executive Summary</strong> -> {{ executive_summary }}
       </div>
       {% endif %}
 
@@ -457,7 +457,7 @@
         <div>Powered by Data<span>Brew</span></div>
       </div>
       <div class="rpt-footer-info">
-        {{ tenant.name }} &middot; {{ start_date|date:"d M Y" }} &mdash; {{ end_date|date:"d M Y" }} &middot; Page 1
+        {{ tenant.name }} &middot; {{ start_date|date:"d M Y" }} -> {{ end_date|date:"d M Y" }} &middot; Page 1
       </div>
     </div>
   </div>
@@ -487,9 +487,9 @@
               <line x1="14" y1="2" x2="14" y2="4"/>
             </svg>
           </div>
-          <div class="rpt-mini-text">Data<span>Brew</span> &mdash; {{ tenant.name }}</div>
+          <div class="rpt-mini-text">Data<span>Brew</span> -> {{ tenant.name }}</div>
         </div>
-        <div class="rpt-mini-right">{{ start_date|date:"d M Y" }} &mdash; {{ end_date|date:"d M Y" }}</div>
+        <div class="rpt-mini-right">{{ start_date|date:"d M Y" }} -> {{ end_date|date:"d M Y" }}</div>
       </div>
 
       <!-- Products table -->
@@ -515,7 +515,7 @@
           <tr>
             <td><span class="rank{% if forloop.counter == 1 %} rank-1{% elif forloop.counter == 2 %} rank-2{% elif forloop.counter == 3 %} rank-3{% endif %}">{{ forloop.counter }}</span></td>
             <td style="font-weight:500; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ p.mapped_product_name }}</td>
-            <td style="font-size:.65rem; color:var(--ink-2);">{{ p.mapped_category|default:"—" }}</td>
+            <td style="font-size:.65rem; color:var(--ink-2);">{{ p.mapped_category|default:"->" }}</td>
             {% if show_revenue %}<td class="r">{{ currency_symbol }}{{ p.revenue|floatformat:0|intcomma }}</td>{% endif %}
             <td class="r" style="color:var(--ink-2);">{{ p.qty|floatformat:0|intcomma }}</td>
             {% if show_cost %}<td class="r" style="font-size:.65rem;">{{ p.margin_pct }}%</td>{% endif %}
@@ -535,7 +535,7 @@
         <div>Powered by Data<span>Brew</span></div>
       </div>
       <div class="rpt-footer-info">
-        {{ tenant.name }} &middot; {{ start_date|date:"d M Y" }} &mdash; {{ end_date|date:"d M Y" }} &middot; Page 2
+        {{ tenant.name }} &middot; {{ start_date|date:"d M Y" }} -> {{ end_date|date:"d M Y" }} &middot; Page 2
       </div>
     </div>
   </div>
@@ -566,9 +566,9 @@
               <line x1="14" y1="2" x2="14" y2="4"/>
             </svg>
           </div>
-          <div class="rpt-mini-text">Data<span>Brew</span> &mdash; {{ tenant.name }}</div>
+          <div class="rpt-mini-text">Data<span>Brew</span> -> {{ tenant.name }}</div>
         </div>
-        <div class="rpt-mini-right">{{ start_date|date:"d M Y" }} &mdash; {{ end_date|date:"d M Y" }}</div>
+        <div class="rpt-mini-right">{{ start_date|date:"d M Y" }} -> {{ end_date|date:"d M Y" }}</div>
       </div>
 
       <!-- Locations table -->
@@ -614,14 +614,14 @@
         <div>Powered by Data<span>Brew</span></div>
       </div>
       <div class="rpt-footer-info">
-        {{ tenant.name }} &middot; {{ start_date|date:"d M Y" }} &mdash; {{ end_date|date:"d M Y" }} &middot; Page 3
+        {{ tenant.name }} &middot; {{ start_date|date:"d M Y" }} -> {{ end_date|date:"d M Y" }} &middot; Page 3
       </div>
     </div>
   </div>
   {% endif %}
 
   <script>
-  /* Dynamic favicon — same coffee cup icon as rest of app */
+  /* Dynamic favicon -> same coffee cup icon as rest of app */
   var _faviconColors = {blue:'#3b82f6',emerald:'#10b981',violet:'#8b5cf6',rose:'#f43f5e'};
   function updateFavicon() {
     var accent = document.documentElement.getAttribute('data-accent');

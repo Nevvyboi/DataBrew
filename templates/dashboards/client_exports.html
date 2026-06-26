@@ -1,6 +1,6 @@
 {% extends 'base_client.html' %}
 {% load humanize %}
-{% block title %}{{ tenant.name }} — Exports{% endblock %}
+{% block title %}{{ tenant.name }} -> Exports{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -322,7 +322,7 @@
         </div>
       </div>
       <div class="ex-data-info" id="dataInfo">
-        <span>Your data: <strong id="dataInfoRange">—</strong></span>
+        <span>Your data: <strong id="dataInfoRange">-></strong></span>
         <span class="sep">&middot;</span>
         <span id="dataInfoFreq">Monthly</span>
         <span class="sep">&middot;</span>
@@ -587,7 +587,7 @@
   var currentDataRange = dataRange; /* { min, max } */
 
   function fmtDate(iso) {
-    if (!iso) return '—';
+    if (!iso) return '->';
     var d = new Date(iso + 'T00:00:00');
     var mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     return mo[d.getMonth()] + ' ' + d.getFullYear();
@@ -602,7 +602,7 @@
     if (dr && dr.min && dr.max) {
       dataInfoRange.textContent = fmtDate(dr.min) + ' \u2014 ' + fmtDate(dr.max);
       dataInfoFreq.textContent = freqLabel(freq || 'monthly');
-      dataInfoMonths.textContent = periodCount || '—';
+      dataInfoMonths.textContent = periodCount || '->';
       dataInfoEl.classList.add('show');
     } else {
       dataInfoEl.classList.remove('show');

@@ -1,5 +1,5 @@
 """
-DataBrew — Development settings.
+DataBrew -> Development settings.
 Usage: set DJANGO_SETTINGS_MODULE=config.settings.development
 """
 import os

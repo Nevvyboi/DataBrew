@@ -1,1 +1,1 @@
-# Analytics — overview and reporting
+# Analytics -> overview and reporting

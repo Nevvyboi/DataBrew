@@ -1,4 +1,4 @@
-#Analytics views — system-wide metrics dashboard.
+#Analytics views -> system-wide metrics dashboard.
 #Cross-client overview with KPIs, charts, breakdowns, and trends.
 
 import json
@@ -21,7 +21,7 @@ from apps.mapping.models import MappingRule
 
 
 class OverviewView(LoginRequiredMixin, TemplateView):
-    #System-wide analytics dashboard — cross-client overview.
+    #System-wide analytics dashboard -> cross-client overview.
     template_name = 'analytics/overview.html'
 
     def dispatch(self, request, *args, **kwargs):
@@ -207,7 +207,7 @@ class OverviewView(LoginRequiredMixin, TemplateView):
 
 
 class TrafficDashboardView(LoginRequiredMixin, TemplateView):
-    """Traffic analytics dashboard — superadmin only."""
+    """Traffic analytics dashboard -> superadmin only."""
     template_name = 'analytics/traffic.html'
 
     def dispatch(self, request, *args, **kwargs):

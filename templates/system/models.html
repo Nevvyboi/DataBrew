@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
-{% block title %}Models — DataBrew{% endblock %}
+{% block title %}Models -> DataBrew{% endblock %}
 {% block toolbar_title %}Models{% endblock %}
 {% block toolbar_crumb %}/ System{% endblock %}
 
 {% block extra_css %}
 <style>
 /* ══════════════════════════════════════════════════════════════
-   ML MODELS — immersive design
+   ML MODELS -> immersive design
    ══════════════════════════════════════════════════════════════ */
 
 /* ── Animated dot-grid background ── */
@@ -296,7 +296,7 @@
       <div class="ml-kpi-glow" style="background:var(--info);"></div>
     </div>
     <div class="ml-kpi">
-      <div class="ml-kpi-val">{% if ml.avg_confidence %}{{ ml.avg_confidence }}{% else %}&mdash;{% endif %}</div>
+      <div class="ml-kpi-val">{% if ml.avg_confidence %}{{ ml.avg_confidence }}{% else %}->{% endif %}</div>
       <div class="ml-kpi-lbl">Avg Confidence</div>
       <div class="ml-kpi-glow" style="background:#f97316;"></div>
     </div>

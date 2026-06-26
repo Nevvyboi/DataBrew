@@ -1,4 +1,4 @@
-"""Generate OG share images (1200x630) for DataBrew — one per accent color."""
+"""Generate OG share images (1200x630) for DataBrew -> one per accent color."""
 import os
 
 from PIL import Image, ImageDraw, ImageFont
@@ -93,4 +93,4 @@ def generate_og(accent_name, accent_info):
 if __name__ == "__main__":
     for name, info in ACCENTS.items():
         generate_og(name, info)
-    print("Done — all 5 accent OG images generated.")
+    print("Done -> all 5 accent OG images generated.")

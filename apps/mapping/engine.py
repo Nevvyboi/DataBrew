@@ -1,4 +1,4 @@
-#The mapping engine — applies rules to raw records.
+#The mapping engine -> applies rules to raw records.
 #
 #For each raw record, it:
 # 1. Checks ExclusionPatterns (skip garbage rows)

@@ -1,4 +1,4 @@
-#Tenant middleware — isolates data per request.
+#Tenant middleware -> isolates data per request.
 #
 #For every authenticated request:
 #  1. Read the user's tenant (or resolve from /c/<slug>/ URL)
@@ -68,7 +68,7 @@ class TenantMiddleware(MiddlewareMixin):
                 request.tenant = tenant
 
         elif hasattr(request, 'user') and request.user.is_authenticated:
-            #Internal views — tenant from user's assignment
+            #Internal views -> tenant from user's assignment
             request.tenant = getattr(request.user, 'tenant', None)
 
         #Store in thread-local for TenantManager
@@ -87,7 +87,7 @@ class TenantMiddleware(MiddlewareMixin):
                 if tenant_lang and tenant_lang in _VALID_LANGS:
                     language = tenant_lang
         else:
-            #Anonymous user — check cookie
+            #Anonymous user -> check cookie
             cookie_lang = request.COOKIES.get('databrew_language')
             if cookie_lang and cookie_lang in _VALID_LANGS:
                 language = cookie_lang

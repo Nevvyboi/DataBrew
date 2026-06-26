@@ -1,4 +1,4 @@
-# Config views — error pages and contact form.
+# Config views -> error pages and contact form.
 
 import json
 import logging
@@ -155,14 +155,14 @@ def build_contact_email_html(name, email, company, message, accent_color = '#e87
       <tr>
         <td style="padding: 16px 20px; border-bottom: 1px solid #e4e4e7;">
           <div style="font-size: 10px; font-weight: 600; color: #a1a1aa; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px;">Company</div>
-          <div style="font-size: 15px; color: #18181b; font-weight: 500;">{company or '—'}</div>
+          <div style="font-size: 15px; color: #18181b; font-weight: 500;">{company or '->'}</div>
         </td>
       </tr>
 
       <tr>
         <td style="padding: 16px 20px;">
           <div style="font-size: 10px; font-weight: 600; color: #a1a1aa; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px;">Message</div>
-          <div style="font-size: 15px; color: #3f3f46; line-height: 1.6;">{message or '—'}</div>
+          <div style="font-size: 15px; color: #3f3f46; line-height: 1.6;">{message or '->'}</div>
         </td>
       </tr>
 
@@ -249,7 +249,7 @@ def contact_submit(request):
                 f'Name:     {name}\n'
                 f'Email:    {email}\n'
                 f'Category: {category}\n'
-                f'Message:  {message or "—"}\n\n'
+                f'Message:  {message or "->"}\n\n'
                 f'Reply directly to {email} to follow up.'
             )
         else:
@@ -258,8 +258,8 @@ def contact_submit(request):
                 f'New "Get Started" submission from the homepage:\n\n'
                 f'Name:    {name}\n'
                 f'Email:   {email}\n'
-                f'Company: {company or "—"}\n'
-                f'Message: {message or "—"}\n\n'
+                f'Company: {company or "->"}\n'
+                f'Message: {message or "->"}\n\n'
                 f'Reply directly to {email} to follow up.'
             )
 

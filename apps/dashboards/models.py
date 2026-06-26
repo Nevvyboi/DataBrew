@@ -22,7 +22,7 @@ from apps.accounts.models import Tenant, User
 
 
 class DimDate(models.Model):
-    #Date dimension — one row per calendar day. Pre-populated.
+    #Date dimension -> one row per calendar day. Pre-populated.
 
     date = models.DateField(primary_key = True)
     year = models.SmallIntegerField()
@@ -44,7 +44,7 @@ class DimDate(models.Model):
 
 
 class DimProduct(models.Model):
-    #Product dimension — mirrors MasterProduct but denormalized
+    #Product dimension -> mirrors MasterProduct but denormalized
     #with category path for fast GROUP BY.
 
     id = models.UUIDField(primary_key = True, default = uuid.uuid4, editable = False)
@@ -71,7 +71,7 @@ class DimProduct(models.Model):
 
 
 class DimStore(models.Model):
-    #Store/location dimension — mirrors MappedLocation.
+    #Store/location dimension -> mirrors MappedLocation.
     #Denormalized for fast region/branch queries.
 
     id = models.UUIDField(primary_key = True, default = uuid.uuid4, editable = False)
@@ -96,7 +96,7 @@ class DimStore(models.Model):
 
 
 class FactSale(models.Model):
-    #Central fact table — one row per product x store x date x source.
+    #Central fact table -> one row per product x store x date x source.
     #This powers every chart in the client portal.
     #Aggregated daily from standard CSV imports.
 
@@ -108,7 +108,7 @@ class FactSale(models.Model):
     product = models.ForeignKey(DimProduct, on_delete = models.CASCADE)
     store = models.ForeignKey(DimStore, on_delete = models.CASCADE)
 
-    #Source — keeps rows from different data sources separate
+    #Source -> keeps rows from different data sources separate
     data_source = models.ForeignKey(
         'ingestion.DataSource', on_delete = models.CASCADE,
         null = True, blank = True, related_name = 'fact_sales',
@@ -151,7 +151,7 @@ class SharedSourceAccess(models.Model):
         'ingestion.DataSource', on_delete = models.CASCADE, related_name = 'share_access',
     )
 
-    #Visibility flags — what metrics the recipient can see
+    #Visibility flags -> what metrics the recipient can see
     show_revenue = models.BooleanField(default = True)
     show_quantity = models.BooleanField(default = True)
     show_volume = models.BooleanField(default = True)
@@ -159,7 +159,7 @@ class SharedSourceAccess(models.Model):
     show_locations = models.BooleanField(default = True)
     show_cost = models.BooleanField(default = False)
 
-    #Data filters — restrict WHICH products are visible (empty list = all)
+    #Data filters -> restrict WHICH products are visible (empty list = all)
     allowed_categories = models.JSONField(
         default = list, blank = True,
         help_text = "Category names to include (empty = all). E.g. ['Beer > Lager', 'Spirits']"

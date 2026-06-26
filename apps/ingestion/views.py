@@ -1,4 +1,4 @@
-#Ingestion views — source management, file upload, and import review.
+#Ingestion views -> source management, file upload, and import review.
 #
 #Source list: see all data sources at a glance
 #Source detail: upload files, see import history
@@ -39,7 +39,7 @@ def _is_write_privileged(user):
 
 @login_required
 def source_list(request):
-    """All data sources — the imports home page with source cards."""
+    """All data sources -> the imports home page with source cards."""
     from datetime import date
 
     from django.db.models import Avg
@@ -109,7 +109,7 @@ def source_list(request):
 
 @login_required
 def source_detail(request, source_id):
-    """Detail page for a single data source — upload zone + file history."""
+    """Detail page for a single data source -> upload zone + file history."""
     source = get_object_or_404(
         DataSource.objects.select_related('tenant'),
         id = source_id,
@@ -135,7 +135,7 @@ def source_detail(request, source_id):
         .order_by('month')
     )
 
-    # Jobs awaiting review — show commit container
+    # Jobs awaiting review -> show commit container
     review_jobs = list(
         ImportJob.objects.filter(data_source=source, status='review')
         .order_by('-created_at')[:5]
@@ -179,7 +179,7 @@ def source_detail(request, source_id):
         comparison = _build_comparison(rjob, prev_snapshot, locations,
                                        products, current_by_location)
 
-        # Mapping readiness — new vs existing products/locations
+        # Mapping readiness -> new vs existing products/locations
         from apps.mapping.models import MappedLocation, MappingRule
         known_products_lower = set(
             MappingRule.objects.filter(tenant=source.tenant, status='approved')
@@ -249,7 +249,7 @@ def source_detail(request, source_id):
             'standard_fields': STANDARD_FIELDS,
         })
 
-    # Quality trend — last 20 non-failed imports for sparkline
+    # Quality trend -> last 20 non-failed imports for sparkline
     import json as _json2
     quality_jobs = (
         ImportJob.objects.filter(
@@ -293,7 +293,7 @@ def upload_file(request, source_id):
     if not uploaded:
         return JsonResponse({'error': 'No file provided'}, status = 400)
 
-    #Validate filename — reject null bytes and path separators
+    #Validate filename -> reject null bytes and path separators
     import os
     if '\x00' in uploaded.name or '/' in uploaded.name or '\\' in uploaded.name:
         return JsonResponse({'error': 'Invalid filename'}, status=400)
@@ -306,7 +306,7 @@ def upload_file(request, source_id):
             'error': f'Unsupported file type "{ext}". Allowed: CSV, XLSX, TSV'
         }, status = 400)
 
-    #Read file content (no size limit — large client files are normal)
+    #Read file content (no size limit -> large client files are normal)
     file_content = uploaded.read()
     uploaded.seek(0)
 
@@ -358,10 +358,10 @@ def upload_file(request, source_id):
                 if extra and len(extra) > len(expected_cols):
                     warnings.append(
                         f'{len(extra)} extra columns found beyond the {len(expected_cols)} '
-                        f'mapped ones — they will be ignored.'
+                        f'mapped ones -> they will be ignored.'
                     )
         except Exception:
-            pass  # Sniffing failed — processing will catch real errors
+            pass  # Sniffing failed -> processing will catch real errors
 
     # Check 2: Empty file
     if len(file_content) == 0:
@@ -386,7 +386,7 @@ def upload_file(request, source_id):
     dupe_job = check_duplicate_file(source, file_content)
     if dupe_job:
         return JsonResponse({
-            'error': f'Duplicate file — already imported as {dupe_job.file_name}',
+            'error': f'Duplicate file -> already imported as {dupe_job.file_name}',
             'duplicate_job_id': str(dupe_job.pk),
         }, status = 409)
 
@@ -437,7 +437,7 @@ def upload_file(request, source_id):
 
 @login_required
 def import_review(request, job_id):
-    """Review a single import job — errors, anomalies, approve/reject."""
+    """Review a single import job -> errors, anomalies, approve/reject."""
     job = get_object_or_404(ImportJob, id = job_id)
     _check_tenant(request, job)
 
@@ -503,7 +503,7 @@ def import_action(request, job_id, action):
         from apps.notifications.dispatch import fire_event
         fire_event('import_failed', tenant = job.tenant, context = {
             'level': 'warning',
-            'title': f'Import rejected — {job.file_name}',
+            'title': f'Import rejected -> {job.file_name}',
             'body': f'Rejected by {request.user.get_full_name() or request.user.email}.',
             'link': f'/ingestion/source/{job.data_source_id}/',
         })
@@ -539,7 +539,7 @@ def delete_import(request, job_id):
                details={'file_name': file_name, 'status': job.status,
                         'total_rows': job.total_rows, 'revenue': str(job.total_revenue or 0)})
 
-    # Delete the job — cascades to RawRecord, StagingRecord,
+    # Delete the job -> cascades to RawRecord, StagingRecord,
     # AnalyticsRecord, ImportSnapshot, FileFingerprint
     job.delete()
 
@@ -587,7 +587,7 @@ def download_errors(request, job_id):
 
 @login_required
 def import_history(request, source_id):
-    """All imports for a data source — timeline view."""
+    """All imports for a data source -> timeline view."""
     from collections import Counter
 
     source = get_object_or_404(DataSource, id = source_id)
@@ -610,7 +610,7 @@ def import_history(request, source_id):
 
 @login_required
 def review_queue(request):
-    """All imports awaiting review across all sources — bulk triage."""
+    """All imports awaiting review across all sources -> bulk triage."""
     pending_jobs = (
         ImportJob.objects.filter(status = 'review')
         .select_related('data_source', 'data_source__tenant', 'uploaded_by')

@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Onboard New Client — Step 1{% endblock %}
+{% block title %}Onboard New Client -> Step 1{% endblock %}
 {% block toolbar_title %}Onboarding{% endblock %}
 {% block toolbar_crumb %}/ Client Details{% endblock %}
 
@@ -224,16 +224,16 @@
                             <input type="radio" name="sales_mode" value="incl"
                                    {% if session.sales_mode != 'excl' %}checked{% endif %}
                                    onchange="toggleSalesMode()">
-                            Yes — has revenue/price columns
+                            Yes -> has revenue/price columns
                         </label>
                         <label class="wz-radio{% if session.sales_mode == 'excl' %} selected{% endif %}" data-for="sales_excl">
                             <input type="radio" name="sales_mode" value="excl"
                                    {% if session.sales_mode == 'excl' %}checked{% endif %}
                                    onchange="toggleSalesMode()">
-                            No — quantity only (no R values)
+                            No -> quantity only (no R values)
                         </label>
                     </div>
-                    <small>If "No", we'll only track quantities sold — no financial data.</small>
+                    <small>If "No", we'll only track quantities sold -> no financial data.</small>
                 </div>
 
                 {# ── Spacer ── #}

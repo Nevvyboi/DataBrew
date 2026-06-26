@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static humanize %}
 
-{% block title %}{{ source.name }} — Mapping — DataBrew{% endblock %}
+{% block title %}{{ source.name }} -> Mapping -> DataBrew{% endblock %}
 {% block toolbar_title %}Mapping{% endblock %}
 {% block toolbar_crumb %}/ {{ source.name }}{% endblock %}
 
@@ -279,11 +279,11 @@
             <option value="{{ m|date:'Y-n' }}"{% if selected_month == m|date:'Y-n' %} selected{% endif %}>{{ m|date:'F Y' }}</option>
             {% endfor %}
         </select>
-        <button class="btn-v2" onclick="runAutoMapper()" title="Run auto-mapper — generate ML suggestions for unmapped products">
+        <button class="btn-v2" onclick="runAutoMapper()" title="Run auto-mapper -> generate ML suggestions for unmapped products">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
             Auto-Map
         </button>
-        <a href="{% url 'mapping:speed' tenant.slug %}" class="btn-v2 btn-ok" title="Speed Mapper — keyboard-first triage" style="text-decoration:none;display:inline-flex;align-items:center;gap:.35rem;">
+        <a href="{% url 'mapping:speed' tenant.slug %}" class="btn-v2 btn-ok" title="Speed Mapper -> keyboard-first triage" style="text-decoration:none;display:inline-flex;align-items:center;gap:.35rem;">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 10 10-12h-9l1-10z"/></svg>
             Speed Map
         </a>
@@ -561,7 +561,7 @@
 </div>
 
 {# ════════════════════════════════════════════════════════════ #}
-{# TAB 2: Master List — Category Tree                           #}
+{# TAB 2: Master List -> Category Tree                           #}
 {# ════════════════════════════════════════════════════════════ #}
 <div class="src-panel" id="srcP2">
     <div class="sg" style="margin-bottom:.85rem;">
@@ -1367,7 +1367,7 @@ function runAutoMapper() {
     })
     .then(function(r) { return r.json(); })
     .then(function(data) {
-        showToast('Auto-mapper running — suggestions will appear shortly', 'info');
+        showToast('Auto-mapper running -> suggestions will appear shortly', 'info');
         btn.disabled = false;
         btn.style.opacity = '1';
     })
@@ -2119,7 +2119,7 @@ document.getElementById('editProductForm').addEventListener('submit', function(e
 });
 
 /* ═══════════════════════════════════════ */
-/* Combo — Inline Expand in Tree          */
+/* Combo -> Inline Expand in Tree          */
 /* ═══════════════════════════════════════ */
 function toggleComboExpand(productId) {
     var el = document.getElementById('combo-expand-' + productId);
@@ -2162,7 +2162,7 @@ function renderComboExpand(el, components) {
 }
 
 /* ═══════════════════════════════════════ */
-/* Combo — Editor Modal                   */
+/* Combo -> Editor Modal                   */
 /* ═══════════════════════════════════════ */
 var comboSearchTimeout;
 
@@ -2334,7 +2334,7 @@ function removeComboComponent(componentId) {
 }
 
 /* ═══════════════════════════════════════ */
-/* Create Product — Combo Toggle          */
+/* Create Product -> Combo Toggle          */
 /* ═══════════════════════════════════════ */
 var cpComponents = [];
 var cpComboSearchTimeout;

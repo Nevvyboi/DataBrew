@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Users — DataBrew{% endblock %}
+{% block title %}Users -> DataBrew{% endblock %}
 {% block toolbar_title %}Users{% endblock %}
 {% block toolbar_crumb %}/ All{% endblock %}
 
@@ -67,9 +67,9 @@
                         <span class="sd"></span>{{ user.get_role_display }}
                     </span>
                 </td>
-                <td style="color:var(--brand);font-size:.76rem;">{{ user.job_title|default:"—" }}</td>
+                <td style="color:var(--brand);font-size:.76rem;">{{ user.job_title|default:"->" }}</td>
                 <td style="font-size:.76rem;">
-                    {% if user.line_manager %}{{ user.line_manager.get_full_name }}{% else %}<span style="color:var(--i3);">—</span>{% endif %}
+                    {% if user.line_manager %}{{ user.line_manager.get_full_name }}{% else %}<span style="color:var(--i3);">-></span>{% endif %}
                 </td>
                 <td>
                     {% if user.is_active %}

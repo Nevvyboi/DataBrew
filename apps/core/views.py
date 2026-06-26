@@ -22,7 +22,7 @@ _IMAGE_REGISTRY = {
 @login_required
 def serve_image(request, model_type, pk, field):
     """
-    GET /img/<model_type>/<pk>/<field>/ — serve binary image from DB.
+    GET /img/<model_type>/<pk>/<field>/ -> serve binary image from DB.
     Returns proper Content-Type, Cache-Control, and ETag headers.
     """
     key = (model_type, field)
@@ -66,7 +66,7 @@ def serve_image(request, model_type, pk, field):
 
 def health_check(request):
     """
-    GET /health/ — returns 200 if Django + DB are working.
+    GET /health/ -> returns 200 if Django + DB are working.
     Used by: Docker healthcheck, load balancers, UptimeRobot.
     No authentication required. In production, returns minimal info only.
     """

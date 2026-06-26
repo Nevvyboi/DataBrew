@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Onboard — Step 4: Confirm{% endblock %}
+{% block title %}Onboard -> Step 4: Confirm{% endblock %}
 {% block toolbar_title %}Onboarding{% endblock %}
 {% block toolbar_crumb %}/ Confirm{% endblock %}
 
@@ -201,7 +201,7 @@
             <div class="confirm-summary-title">This will create:</div>
             <ul class="confirm-checklist">
                 <li><span class="confirm-check"></span>Tenant: <strong>&nbsp;{{ session.company_name }}</strong>&nbsp;({{ session.get_tier_display|default:session.tier }}, {{ session.currency_code }})</li>
-                <li><span class="confirm-check"></span>Data Source: <strong>&nbsp;{{ session.company_name }} &mdash; File Upload</strong></li>
+                <li><span class="confirm-check"></span>Data Source: <strong>&nbsp;{{ session.company_name }} -> File Upload</strong></li>
                 <li><span class="confirm-check"></span>Column Map with {{ mapped_count }} mapped columns</li>
             </ul>
         </div>

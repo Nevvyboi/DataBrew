@@ -11,12 +11,12 @@
 
 /* ── Shared tokens (theme-independent) ── */
 :root {
-  /* Logo — ALWAYS orange/gold, never changes with accent presets */
+  /* Logo -> ALWAYS orange/gold, never changes with accent presets */
   --logo-from: #e8740c;
   --logo-to: #f58a22;
   --logo-glow: rgba(232,116,12,.25);
 
-  /* Brand — UI accent color (changes with accent presets) */
+  /* Brand -> UI accent color (changes with accent presets) */
   --brand: #e8740c;
   --brand-hover: #f58a22;
   --brand-soft: rgba(232,116,12,.12);

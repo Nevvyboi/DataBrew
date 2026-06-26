@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static humanize %}
 
-{% block title %}{{ source.name }} — Imports{% endblock %}
+{% block title %}{{ source.name }} -> Imports{% endblock %}
 {% block toolbar_title %}Imports{% endblock %}
 {% block toolbar_crumb %}/ {{ source.name }}{% endblock %}
 
@@ -36,19 +36,19 @@
     <div class="sc">
         {% with latest=jobs.0 %}
         <div class="sc-l">Latest Revenue</div>
-        <div class="sc-v">{% if latest.total_revenue %}R{{ latest.total_revenue|floatformat:0 }}{% else %}&mdash;{% endif %}</div>
+        <div class="sc-v">{% if latest.total_revenue %}R{{ latest.total_revenue|floatformat:0 }}{% else %}->{% endif %}</div>
         {% endwith %}
     </div>
     <div class="sc">
         {% with latest=jobs.0 %}
         <div class="sc-l">Quality Score</div>
-        <div class="sc-v">{{ latest.quality_score|floatformat:0|default:"—" }}{% if latest.quality_score %}%{% endif %}</div>
+        <div class="sc-v">{{ latest.quality_score|floatformat:0|default:"->" }}{% if latest.quality_score %}%{% endif %}</div>
         {% endwith %}
     </div>
 </div>
 {% endif %}
 
-{# ── Commit Container — files awaiting review ── #}
+{# ── Commit Container -> files awaiting review ── #}
 {% for rd in review_data %}
 <div class="cd commit-card" style="margin-bottom:.85rem;border-color:var(--brand);border-width:2px;">
     <div class="cd-h" style="background:var(--brand-soft, rgba(232,116,12,.08));border-bottom-color:var(--brand);">
@@ -137,7 +137,7 @@
                     </div>
                     {% if m.pct != None %}
                     <div style="font-size:.55rem;{% if m.delta > 0 %}color:#2cb67d;{% elif m.delta < 0 %}color:#f43f5e;{% else %}color:var(--i3);{% endif %}">
-                        {% if m.delta > 0 %}&#9650;{% elif m.delta < 0 %}&#9660;{% else %}&#8212;{% endif %} {{ m.pct|floatformat:1 }}%
+                        {% if m.delta > 0 %}&#9650;{% elif m.delta < 0 %}&#9660;{% else %}->{% endif %} {{ m.pct|floatformat:1 }}%
                     </div>
                     {% endif %}
                     <div style="font-size:.48rem;font-weight:600;text-transform:uppercase;color:var(--i3);margin-top:.1rem;">{{ m.label }}</div>
@@ -165,7 +165,7 @@
         <div class="cm-header">
             <div>
                 <div class="cm-title">Commit Import Data</div>
-                <div class="cm-sub">{{ rd.job.file_name }} — {{ rd.job.data_source.name }}</div>
+                <div class="cm-sub">{{ rd.job.file_name }} -> {{ rd.job.data_source.name }}</div>
             </div>
             <button onclick="closeCommitModal('{{ rd.job.pk }}')" class="cm-close">&times;</button>
         </div>
@@ -237,7 +237,7 @@
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.45rem;">
                     <div style="font-size:.62rem;font-weight:600;text-transform:uppercase;color:var(--i3);">Mapping Readiness</div>
                     {% if rd.all_mapped %}
-                    <span style="font-size:.65rem;font-weight:600;color:var(--accent);background:rgba(44,182,125,.08);padding:.15rem .5rem;border-radius:5px;">All mapped — ready to go</span>
+                    <span style="font-size:.65rem;font-weight:600;color:var(--accent);background:rgba(44,182,125,.08);padding:.15rem .5rem;border-radius:5px;">All mapped -> ready to go</span>
                     {% else %}
                     <span style="font-size:.65rem;font-weight:600;color:var(--brand);background:rgba(255,107,53,.08);padding:.15rem .5rem;border-radius:5px;">{{ rd.new_products|length }} new product{{ rd.new_products|length|pluralize }} · {{ rd.new_locations|length }} new location{{ rd.new_locations|length|pluralize }}</span>
                     {% endif %}
@@ -305,7 +305,7 @@
         <div class="cm-header">
             <div>
                 <div class="cm-title">Import Details</div>
-                <div class="cm-sub">{{ rd.job.file_name }} — {{ rd.job.data_source.name }} — Uploaded {{ rd.job.created_at|date:"Y-m-d H:i" }}</div>
+                <div class="cm-sub">{{ rd.job.file_name }} -> {{ rd.job.data_source.name }} -> Uploaded {{ rd.job.created_at|date:"Y-m-d H:i" }}</div>
             </div>
             <button onclick="closeDetailsModal('{{ rd.job.pk }}')" class="cm-close">&times;</button>
         </div>
@@ -396,7 +396,7 @@
                                 <td style="padding:.35rem .6rem;color:var(--i1);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ r.data.product_raw }}</td>
                                 <td style="padding:.35rem .6rem;text-align:right;font-family:var(--font-mono,monospace);">{{ r.data.quantity }}</td>
                                 <td style="padding:.35rem .6rem;text-align:right;font-family:var(--font-mono,monospace);">R{{ r.data.revenue }}</td>
-                                <td style="padding:.35rem .6rem;text-align:right;font-family:var(--font-mono,monospace);color:var(--i3);">{% if r.data.cost_price %}R{{ r.data.cost_price }}{% else %}&mdash;{% endif %}</td>
+                                <td style="padding:.35rem .6rem;text-align:right;font-family:var(--font-mono,monospace);color:var(--i3);">{% if r.data.cost_price %}R{{ r.data.cost_price }}{% else %}->{% endif %}</td>
                             </tr>
                         {% endfor %}
                         </tbody>
@@ -452,7 +452,7 @@
                         </div>
                         {% if m.pct != None %}
                         <div style="font-size:.55rem;margin-top:.1rem;{% if m.delta > 0 %}color:#2cb67d;{% elif m.delta < 0 %}color:#f43f5e;{% else %}color:var(--i3);{% endif %}">
-                            {% if m.delta > 0 %}&#9650;{% elif m.delta < 0 %}&#9660;{% else %}&#8212;{% endif %} {{ m.pct|floatformat:1 }}%
+                            {% if m.delta > 0 %}&#9650;{% elif m.delta < 0 %}&#9660;{% else %}->{% endif %} {{ m.pct|floatformat:1 }}%
                         </div>
                         {% endif %}
                         <div style="font-size:.48rem;font-weight:600;text-transform:uppercase;color:var(--i3);margin-top:.15rem;">{{ m.label }}</div>
@@ -484,10 +484,10 @@
                             <tr style="border-top:1px solid rgba(0,0,0,.04);">
                                 <td style="padding:.4rem .6rem;color:var(--i1);font-weight:500;">{{ lc.name }}</td>
                                 <td style="padding:.4rem .6rem;text-align:right;font-family:var(--font-mono,monospace);color:var(--i2);">
-                                    {% if lc.previous_rev %}R{{ lc.previous_rev|floatformat:0 }}{% else %}&mdash;{% endif %}
+                                    {% if lc.previous_rev %}R{{ lc.previous_rev|floatformat:0 }}{% else %}->{% endif %}
                                 </td>
                                 <td style="padding:.4rem .6rem;text-align:right;font-family:var(--font-mono,monospace);color:var(--i1);">
-                                    {% if lc.current_rev %}R{{ lc.current_rev|floatformat:0 }}{% else %}&mdash;{% endif %}
+                                    {% if lc.current_rev %}R{{ lc.current_rev|floatformat:0 }}{% else %}->{% endif %}
                                 </td>
                                 <td style="padding:.4rem .6rem;text-align:right;font-family:var(--font-mono,monospace);font-weight:600;{% if lc.delta_rev > 0 %}color:#2cb67d;{% elif lc.delta_rev < 0 %}color:#f43f5e;{% else %}color:var(--i3);{% endif %}">
                                     {% if lc.delta_rev > 0 %}+{% endif %}R{{ lc.delta_rev|floatformat:0 }}
@@ -503,7 +503,7 @@
                                     {% elif lc.status == 'down' %}
                                     <span style="color:#f43f5e;font-size:.75rem;">&#9660;</span>
                                     {% else %}
-                                    <span style="color:var(--i3);font-size:.7rem;">&#8212;</span>
+                                    <span style="color:var(--i3);font-size:.7rem;">-></span>
                                     {% endif %}
                                 </td>
                             </tr>
@@ -517,7 +517,7 @@
             <div style="border-top:1px solid var(--edge-0);padding-top:1rem;">
                 <div style="text-align:center;padding:.8rem;color:var(--i3);font-size:.75rem;">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--i3)" stroke-width="2" style="vertical-align:middle;margin-right:.3rem;"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
-                    No previous import to compare against &mdash; this is the first import for this source.
+                    No previous import to compare against -> this is the first import for this source.
                 </div>
             </div>
             {% endif %}
@@ -607,7 +607,7 @@
             {% endfor %}
         </div>
         {% else %}
-        <div style="font-size:.72rem;color:var(--i4);font-style:italic;">No column mapping configured — columns will be auto-detected on upload.</div>
+        <div style="font-size:.72rem;color:var(--i4);font-style:italic;">No column mapping configured -> columns will be auto-detected on upload.</div>
         {% endif %}
     </div>
 </div>
@@ -753,7 +753,7 @@
             {% if '.csv' in job.file_name %}CSV{% elif '.xls' in job.file_name %}XLS{% elif '.pdf' in job.file_name %}PDF{% else %}FILE{% endif %}
         </div>
         <div style="flex:1;min-width:0;">
-            <div class="fi-tx"><strong>{{ job.file_name|default:"—" }}</strong></div>
+            <div class="fi-tx"><strong>{{ job.file_name|default:"->" }}</strong></div>
             <div class="fi-tm">
                 {{ job.created_at|date:"Y-m-d H:i" }} &middot;
                 {{ job.total_rows }} rows
@@ -1054,7 +1054,7 @@
             }
             cmPreviewData = res.data;
             if (res.data.all_required_mapped && res.data.has_existing_map) {
-                /* All good — proceed directly to upload */
+                /* All good -> proceed directly to upload */
                 statusText.textContent = 'Columns matched! Uploading ' + file.name + '...';
                 doUpload(file);
             } else {
@@ -1099,7 +1099,7 @@
                 var resp = JSON.parse(xhr.responseText);
             } catch(e) {
                 progressBar.style.background = 'var(--danger)';
-                statusText.textContent = 'Upload failed — server error.';
+                statusText.textContent = 'Upload failed -> server error.';
                 showToast('Upload failed. Please try again.', 'error');
                 return;
             }
@@ -1112,7 +1112,7 @@
                 if (resp.status === 'ok' && resp.job_status === 'review') {
                     progressBar.style.background = 'var(--accent)';
                     statusText.textContent = 'Parsed ' + resp.total_rows + ' rows (' + resp.valid_rows + ' valid). Refreshing...';
-                    showToast('File processed — ' + resp.valid_rows + ' rows ready to commit!', 'success');
+                    showToast('File processed -> ' + resp.valid_rows + ' rows ready to commit!', 'success');
                 } else if (resp.status === 'error') {
                     progressBar.style.background = 'var(--danger)';
                     statusText.textContent = 'Processing failed: ' + (resp.error || 'Unknown error');
@@ -1228,7 +1228,7 @@
             sel.dataset.required = f.required ? '1' : '';
             var opt0 = document.createElement('option');
             opt0.value = '';
-            opt0.textContent = '— Not mapped —';
+            opt0.textContent = '-> Not mapped ->';
             sel.appendChild(opt0);
             (data.headers || []).forEach(function(h) {
                 var opt = document.createElement('option');

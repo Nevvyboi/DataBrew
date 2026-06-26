@@ -1,4 +1,4 @@
-"""End-to-end API tenant isolation — the DRF endpoints must not leak
+"""End-to-end API tenant isolation -> the DRF endpoints must not leak
 one tenant's data to another tenant's authenticated user."""
 from django.test import TestCase
 from rest_framework.test import APIClient

@@ -53,7 +53,7 @@ def curate_import(import_job_id, progress_callback=None):
     unknown_store, _ = DimStore.objects.get_or_create(
         tenant = tenant,
         code = 'UNKNOWN',
-        defaults = {'name': f'{tenant.name} — Unknown Location'},
+        defaults = {'name': f'{tenant.name} -> Unknown Location'},
     )
     dim_dates = {dd.date: dd for dd in DimDate.objects.all()}
 

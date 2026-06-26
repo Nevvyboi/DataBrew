@@ -1,1 +1,1 @@
-# Pipeline — ETL staging, analytics records, import snapshots
+# Pipeline -> ETL staging, analytics records, import snapshots

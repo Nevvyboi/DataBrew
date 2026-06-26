@@ -1,1 +1,1 @@
-# Sharing — cross-tenant shared data source access
+# Sharing -> cross-tenant shared data source access

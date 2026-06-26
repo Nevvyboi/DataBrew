@@ -1,4 +1,4 @@
-#Mapping models — master product catalog, mapping rules, locations,
+#Mapping models -> master product catalog, mapping rules, locations,
 #and all the edge cases that make real client data messy.
 #
 #Key concepts:
@@ -166,7 +166,7 @@ class MasterProduct(models.Model):
     sku = models.CharField(max_length = 50, blank = True, db_index = True)
     supplier_code = models.CharField(max_length = 50, blank = True)
 
-    #Pricing reference (not authoritative — for sanity checks)
+    #Pricing reference (not authoritative -> for sanity checks)
     reference_cost = models.DecimalField(
         max_digits = 10, decimal_places = 2, null = True, blank = True,
         help_text = "Approximate cost price for anomaly detection"
@@ -262,7 +262,7 @@ class MappingRule(models.Model):
     #mapping_type determines behaviour:
     #  'single'  -> maps to one master_product
     #  'combo'   -> maps to a master_product that has ComboComponents
-    #  'exclude' -> garbage row (totals, headers) — skip it
+    #  'exclude' -> garbage row (totals, headers) -> skip it
     #  'alias'   -> alias for another MappingRule (see alias_of)
 
     id = models.UUIDField(primary_key = True, default = uuid.uuid4, editable = False)
@@ -283,7 +283,7 @@ class MappingRule(models.Model):
         null = True, blank = True, related_name = 'mappings'
     )
 
-    #For alias type — points to the canonical rule
+    #For alias type -> points to the canonical rule
     alias_of = models.ForeignKey(
         'self', on_delete = models.SET_NULL,
         null = True, blank = True, related_name = 'aliases',
@@ -306,7 +306,7 @@ class MappingRule(models.Model):
     #Confidence and approval
     confidence = models.FloatField(
         default = 0.0,
-        help_text = "0.0 to 1.0 — how confident the auto-mapper is"
+        help_text = "0.0 to 1.0 -> how confident the auto-mapper is"
     )
     STATUS_CHOICES = [
         ('pending', 'Pending Review'),
@@ -319,7 +319,7 @@ class MappingRule(models.Model):
     )
     approved_at = models.DateTimeField(null = True, blank = True)
 
-    #Quantity override — some clients report in different pack sizes
+    #Quantity override -> some clients report in different pack sizes
     qty_divisor = models.DecimalField(
         max_digits = 8, decimal_places = 2, default = 1,
         help_text = "Divide raw quantity by this to get actual product units"
@@ -445,7 +445,7 @@ class MappingHistory(models.Model):
 
     def __str__(self):
         name = self.mapping_rule.raw_name if self.mapping_rule else '(deleted)'
-        return f"{name} — {self.action} by {self.user}"
+        return f"{name} -> {self.action} by {self.user}"
 
 
 class MappedLocation(models.Model):
@@ -653,7 +653,7 @@ class MappingSession(models.Model):
         ordering = ['-started_at']
 
     def __str__(self):
-        return f"{self.user.email} mapping {self.tenant.name} — {self.started_at.date()}"
+        return f"{self.user.email} mapping {self.tenant.name} -> {self.started_at.date()}"
 
 
 class MappingSuggestion(models.Model):
@@ -701,7 +701,7 @@ class MappingSuggestion(models.Model):
 
 
 class MappingLedger(models.Model):
-    #Mapping memory — records every confirmed product mapping by seed token.
+    #Mapping memory -> records every confirmed product mapping by seed token.
     #When a mapper approves a mapping, we write: seed_token -> mapped_product_id.
     #Next time the same seed_token appears, auto-maps instantly (method='seed').
     #

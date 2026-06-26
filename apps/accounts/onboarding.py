@@ -1,4 +1,4 @@
-#Client onboarding wizard — 4 steps from nothing to import-ready.
+#Client onboarding wizard -> 4 steps from nothing to import-ready.
 #
 #Step 1: Client details (name, type, VAT)
 #Step 2: Upload sample file, detect columns
@@ -161,7 +161,7 @@ def onboarding_step3(request, session_id):
         mappings = {}
         for std_col in STANDARD_HEADERS:
             source_col = request.POST.get(f'map_{std_col}', '').strip()
-            if source_col and source_col != '—':
+            if source_col and source_col != '->':
                 mappings[std_col] = source_col
 
         session.column_mappings = mappings
@@ -273,7 +273,7 @@ def onboarding_step4(request, session_id):
         #Create DataSource with specific settings from wizard
         source = DataSource.objects.create(
             tenant = tenant,
-            name = f'{session.company_name} — File Upload',
+            name = f'{session.company_name} -> File Upload',
             source_type = 'upload',
             business_type = session.business_type,
             vat_rate = session.vat_rate,
@@ -298,11 +298,11 @@ def onboarding_step4(request, session_id):
                        'columns_mapped': len(session.column_mappings),
                    })
 
-        # Notify — new client onboarded
+        # Notify -> new client onboarded
         from apps.notifications.dispatch import fire_event
         fire_event('client_onboarded', tenant = tenant, context = {
             'level': 'info',
-            'title': f'New client onboarded — {tenant.name}',
+            'title': f'New client onboarded -> {tenant.name}',
             'body': f'{session.business_type.replace("_", " ").title()} · '
                     f'{len(session.column_mappings)} columns mapped.',
             'link': f'/delivery/{tenant.slug}/',
@@ -376,7 +376,7 @@ def _detect_columns(uploaded_file, ext):
         try:
             import openpyxl
         except ImportError:
-            raise ValueError("openpyxl not installed — cannot read Excel files")
+            raise ValueError("openpyxl not installed -> cannot read Excel files")
 
         uploaded_file.seek(0)
         wb = openpyxl.load_workbook(uploaded_file, read_only = True, data_only = True)

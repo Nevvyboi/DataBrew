@@ -173,7 +173,7 @@ class Tenant(models.Model):
         help_text = "Data sources from other tenants this client can view (read-only)."
     )
 
-    #Analytics refresh tracking — when mapping is done and data is pushed to analytics/fact tables
+    #Analytics refresh tracking -> when mapping is done and data is pushed to analytics/fact tables
     analytics_refreshed_at = models.DateTimeField(
         null = True, blank = True,
         help_text = "When analytics were last refreshed (staging → analytics → fact tables)."
@@ -553,7 +553,7 @@ class ContactRequest(models.Model):
         ordering = ['-created_at']
 
     def __str__(self):
-        return f"{self.name} — {self.email} ({self.created_at:%Y-%m-%d})"
+        return f"{self.name} -> {self.email} ({self.created_at:%Y-%m-%d})"
 
 class OnboardingSession(models.Model):
     #Tracks an in-progress client onboarding.
@@ -695,4 +695,4 @@ class AuditLog(models.Model):
         ]
 
     def __str__(self) -> str:
-        return f"{self.user or 'System'} — {self.get_action_display()} — {self.target_label or self.resource}"
+        return f"{self.user or 'System'} -> {self.get_action_display()} -> {self.target_label or self.resource}"

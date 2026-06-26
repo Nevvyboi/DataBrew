@@ -26,7 +26,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    # No ports exposed — only accessible via Docker internal network
+    # No ports exposed -> only accessible via Docker internal network
 
 volumes:
   postgres_data:

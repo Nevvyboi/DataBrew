@@ -1,4 +1,4 @@
-{# ── Account Settings Modal — pre-populated from request.user ── #}
+{# ── Account Settings Modal -> pre-populated from request.user ── #}
 <div class="as-overlay" id="asOverlay" onclick="if(event.target===this)closeAcctSettings()">
   <div class="as-modal">
     <div class="as-top">
@@ -59,7 +59,7 @@
 
         <div class="as-field">
           <label>Line Manager</label>
-          <input type="text" value="{{ request.user.line_manager.get_full_name|default:'—' }}" disabled>
+          <input type="text" value="{{ request.user.line_manager.get_full_name|default:'->' }}" disabled>
           <div class="as-hint">Updated by your administrator</div>
         </div>
 

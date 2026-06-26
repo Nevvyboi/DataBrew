@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ═══════════════════════════════════════════════════════════════
-# DataBrew — Full Production Deployment Script
+# DataBrew -> Full Production Deployment Script
 # ═══════════════════════════════════════════════════════════════
 #
 # One-command setup on a fresh Ubuntu 22.04/24.04 Linux server.
@@ -22,7 +22,7 @@
 #   - Sets up daily backups via cron
 #   - Sets up automatic SSL renewal
 #
-# Re-running is safe — each step is idempotent.
+# Re-running is safe -> each step is idempotent.
 # ═══════════════════════════════════════════════════════════════
 
 set -euo pipefail
@@ -49,7 +49,7 @@ fail() { echo -e "${RED}  ✗ $*${NC}"; exit 1; }
 # ── Preflight ─────────────────────────────────────────────────
 echo ""
 echo -e "${BOLD}═══════════════════════════════════════════════════${NC}"
-echo -e "${BOLD}  ☕ DataBrew — Production Deployment${NC}"
+echo -e "${BOLD}  ☕ DataBrew -> Production Deployment${NC}"
 echo -e "${BOLD}═══════════════════════════════════════════════════${NC}"
 echo ""
 echo -e "  Domain:    ${BOLD}${DOMAIN}${NC}"
@@ -70,7 +70,7 @@ cd "${APP_DIR}"
 # ══════════════════════════════════════════════════════════════
 # STEP 1: Install system dependencies
 # ══════════════════════════════════════════════════════════════
-log "Step 1/9 — System dependencies"
+log "Step 1/9 -> System dependencies"
 
 apt-get update -qq
 
@@ -87,7 +87,7 @@ ok "System packages ready"
 # ══════════════════════════════════════════════════════════════
 # STEP 2: Install Docker
 # ══════════════════════════════════════════════════════════════
-log "Step 2/9 — Docker Engine"
+log "Step 2/9 -> Docker Engine"
 
 if command -v docker &>/dev/null; then
     ok "Docker already installed ($(docker --version | cut -d' ' -f3 | tr -d ','))"
@@ -121,7 +121,7 @@ fi
 # ══════════════════════════════════════════════════════════════
 # STEP 3: Firewall
 # ══════════════════════════════════════════════════════════════
-log "Step 3/9 — Firewall (UFW)"
+log "Step 3/9 -> Firewall (UFW)"
 
 if ufw status | grep -q "inactive"; then
     ufw default deny incoming
@@ -142,7 +142,7 @@ fi
 # ══════════════════════════════════════════════════════════════
 # STEP 4: Generate secrets and .env.prod
 # ══════════════════════════════════════════════════════════════
-log "Step 4/9 — Secrets & environment"
+log "Step 4/9 -> Secrets & environment"
 
 generate_secret() {
     python3 -c "import secrets; print(secrets.token_urlsafe(48))" 2>/dev/null || \
@@ -155,7 +155,7 @@ mkdir -p "${APP_DIR}/logs"
 if [ -f "${APP_DIR}/.env.prod" ]; then
     # Check if it still has placeholder values
     if grep -q "generate-a-64-char-random-string-here" "${APP_DIR}/.env.prod"; then
-        warn ".env.prod has placeholder secrets — regenerating"
+        warn ".env.prod has placeholder secrets -> regenerating"
         REGEN_ENV=true
     else
         ok ".env.prod already configured"
@@ -207,7 +207,7 @@ CONTACT_NOTIFY_EMAILS=admin@${DOMAIN}
 CSRF_TRUSTED_ORIGINS=https://${DOMAIN}
 CORS_ALLOWED_ORIGINS=https://${DOMAIN}
 
-# Sentry (optional — leave blank to disable)
+# Sentry (optional -> leave blank to disable)
 SENTRY_DSN=
 
 # File storage
@@ -232,7 +232,7 @@ REDIS_PASSWORD=$(grep '^REDIS_PASSWORD=' "${APP_DIR}/.env.prod" | cut -d= -f2)
 # ══════════════════════════════════════════════════════════════
 # STEP 5: SSL Certificate (Let's Encrypt)
 # ══════════════════════════════════════════════════════════════
-log "Step 5/9 — SSL Certificate"
+log "Step 5/9 -> SSL Certificate"
 
 CERT_PATH="/etc/letsencrypt/live/${DOMAIN}/fullchain.pem"
 
@@ -262,7 +262,7 @@ else
     if [ -f "$CERT_PATH" ]; then
         ok "SSL certificate obtained for ${DOMAIN}"
     else
-        warn "SSL certificate failed — will use HTTP only for now"
+        warn "SSL certificate failed -> will use HTTP only for now"
         warn "Fix DNS and re-run, or manually run certbot"
     fi
 fi
@@ -270,7 +270,7 @@ fi
 # ══════════════════════════════════════════════════════════════
 # STEP 6: Build & Start Containers
 # ══════════════════════════════════════════════════════════════
-log "Step 6/9 — Docker build & start"
+log "Step 6/9 -> Docker build & start"
 
 cd "${APP_DIR}"
 
@@ -320,7 +320,7 @@ ok "Redis is ready"
 # ══════════════════════════════════════════════════════════════
 # STEP 7: Django Setup (migrations, static, dimensions)
 # ══════════════════════════════════════════════════════════════
-log "Step 7/9 — Django setup"
+log "Step 7/9 -> Django setup"
 
 # Helper to run manage.py inside the web container
 djrun() {
@@ -355,7 +355,7 @@ ok "Security check complete"
 # ══════════════════════════════════════════════════════════════
 # STEP 8: Create Superadmin
 # ══════════════════════════════════════════════════════════════
-log "Step 8/9 — Superadmin account"
+log "Step 8/9 -> Superadmin account"
 
 HAS_SUPER=$(docker compose -f docker-compose.prod.yml exec -T web python manage.py shell -c "
 from django.contrib.auth import get_user_model
@@ -376,7 +376,7 @@ fi
 # ══════════════════════════════════════════════════════════════
 # STEP 9: Cron Jobs (backups + SSL renewal)
 # ══════════════════════════════════════════════════════════════
-log "Step 9/9 — Scheduled tasks"
+log "Step 9/9 -> Scheduled tasks"
 
 CRON_TAG="# databrew-managed"
 
@@ -392,7 +392,7 @@ PRUNE_CRON="0 4 * * 0 docker system prune -af --filter 'until=168h' ${CRON_TAG}"
 # Daily traffic aggregation at 02:30 (after DB backup)
 TRAFFIC_CRON="30 2 * * * /opt/DataBrew/scripts/aggregate_traffic.sh ${CRON_TAG}"
 
-# Install cron jobs (idempotent — remove old ones first)
+# Install cron jobs (idempotent -> remove old ones first)
 (crontab -l 2>/dev/null | grep -v "${CRON_TAG}"; echo "${BACKUP_CRON}"; echo "${SSL_CRON}"; echo "${PRUNE_CRON}"; echo "${TRAFFIC_CRON}") | crontab -
 ok "Cron jobs installed:"
 ok "  - Daily DB backup at 02:00 (30-day retention)"

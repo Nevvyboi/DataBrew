@@ -11,7 +11,7 @@ urlpatterns = [
     #Per-tenant mapping page (master list + sources + unmapped + locations)
     path('<slug:tenant_slug>/', views.ProductMappingView.as_view(), name = 'products'),
 
-    #Source detail — drill into a single data source
+    #Source detail -> drill into a single data source
     path('<slug:tenant_slug>/source/<uuid:source_id>/', views.SourceDetailView.as_view(), name = 'source_detail'),
 
     #HTMX endpoints for inline actions
@@ -46,7 +46,7 @@ urlpatterns = [
     #Bulk mapping
     path('<slug:tenant_slug>/bulk-map/', views.bulk_map, name = 'bulk_map'),
 
-    #Speed Mapper — keyboard-first triage UI
+    #Speed Mapper -> keyboard-first triage UI
     path('<slug:tenant_slug>/speed/', views.SpeedMapperView.as_view(), name = 'speed'),
     path('<slug:tenant_slug>/speed/next/', views.speed_next, name = 'speed_next'),
     path('<slug:tenant_slug>/speed/action/', views.speed_action, name = 'speed_action'),

@@ -1,4 +1,4 @@
-#File processing pipeline — parse uploaded files into RawRecords.
+#File processing pipeline -> parse uploaded files into RawRecords.
 #
 #process_import(job) is called after upload_file creates an ImportJob.
 #It reads the file, applies column mapping, creates RawRecords,
@@ -130,7 +130,7 @@ def process_import(job):
             raise ValueError(f'Unsupported file type: .{ext}')
 
         if not rows:
-            raise ValueError('File is empty — no data rows found.')
+            raise ValueError('File is empty -> no data rows found.')
 
         # Get column mapping
         col_map = _get_column_mapping(source, headers)
@@ -170,7 +170,7 @@ def process_import(job):
             for std_field, src_col in col_map.items():
                 raw_val = row_data.get(src_col, '')
                 # Keep native types for date and numeric fields (Excel gives us
-                # datetime objects and floats) — the parse functions handle them
+                # datetime objects and floats) -> the parse functions handle them
                 if std_field == 'transaction_date' and not isinstance(raw_val, str):
                     mapped[std_field] = raw_val  # pass through for _parse_date
                 elif std_field in NUMERIC_FIELDS and isinstance(raw_val, (int, float)):
@@ -254,7 +254,7 @@ def process_import(job):
                 validation_errors=row_errors,
             ))
 
-        # Clear any previous attempt and bulk create — inside transaction for safety
+        # Clear any previous attempt and bulk create -> inside transaction for safety
         with transaction.atomic():
             RawRecord.objects.filter(import_job=job).delete()
             RawRecord.objects.bulk_create(records_to_create, batch_size=1000)
@@ -276,7 +276,7 @@ def process_import(job):
         from apps.notifications.dispatch import fire_event
         fire_event('import_done', tenant = job.tenant, context = {
             'level': 'success',
-            'title': f'Import ready for review — {job.file_name}',
+            'title': f'Import ready for review -> {job.file_name}',
             'body': f'{valid:,} of {total:,} rows valid ({quality}% quality). '
                     f'{len(locations_seen)} locations, {len(products_seen)} products.',
             'link': f'/ingestion/review/{job.pk}/',
@@ -286,7 +286,7 @@ def process_import(job):
         if quality < 80:
             fire_event('quality_below_threshold', tenant = job.tenant, context = {
                 'level': 'warning',
-                'title': f'Low quality import — {job.file_name}',
+                'title': f'Low quality import -> {job.file_name}',
                 'body': f'Quality score {quality}% is below 80%. '
                         f'{errors_count:,} rows have errors.',
                 'link': f'/ingestion/review/{job.pk}/',
@@ -314,7 +314,7 @@ def process_import(job):
         from apps.notifications.dispatch import fire_event
         fire_event('import_failed', tenant = job.tenant, context = {
             'level': 'error',
-            'title': f'Import failed — {job.file_name}',
+            'title': f'Import failed -> {job.file_name}',
             'body': str(e),
             'link': f'/ingestion/review/{job.pk}/',
         })
@@ -400,7 +400,7 @@ def _read_csv_file(file_path, source):
 
 def _detect_delimiter(sample):
     """Detect CSV delimiter from a text sample. Supports comma, tab, pipe, semicolon."""
-    # Use Python's Sniffer first — handles quoted fields correctly
+    # Use Python's Sniffer first -> handles quoted fields correctly
     try:
         dialect = csv.Sniffer().sniff(sample, delimiters=',\t|;')
         return dialect.delimiter
@@ -502,7 +502,7 @@ def _read_excel_file(file_path, source):
         for i, h in enumerate(headers):
             if h and i < len(row_vals):
                 val = row_vals[i]
-                # Preserve native types (datetime, int, float) — _parse_date and
+                # Preserve native types (datetime, int, float) -> _parse_date and
                 # _parse_numeric handle them directly
                 row_dict[h] = val if val is not None else ''
         # Skip fully empty rows
@@ -646,7 +646,7 @@ def _parse_numeric(val):
             # US/SA format: commas are thousands, dot is decimal
             s = s.replace(',', '')
     elif ',' in s:
-        # Could be thousands separator or decimal — check position
+        # Could be thousands separator or decimal -> check position
         parts = s.split(',')
         if len(parts) == 2 and len(parts[1]) in (1, 2):
             # Likely decimal: 123,45 or 123,4

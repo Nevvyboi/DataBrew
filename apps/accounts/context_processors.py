@@ -47,7 +47,7 @@ def user_permissions(request) -> dict:
 
 def sidebar_counts(request) -> dict:
     #Inject sidebar badge counts into every template.
-    #Light queries only — these run on every request.
+    #Light queries only -> these run on every request.
     if not request.user.is_authenticated:
         return {}
 

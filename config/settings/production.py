@@ -1,4 +1,4 @@
-#DataBrew — Production settings.
+#DataBrew -> Production settings.
 #Usage: set DJANGO_SETTINGS_MODULE=config.settings.production
 
 from .base import *  # noqa
@@ -50,7 +50,7 @@ SESSION_SAVE_EVERY_REQUEST = True
 CSRF_COOKIE_SECURE = True
 CSRF_COOKIE_HTTPONLY = False  # Must be False so HTMX/JS can read the CSRF token
 CSRF_COOKIE_SAMESITE = 'Strict'
-CSRF_COOKIE_NAME = 'csrftoken'  # Keep default — custom names break JS cookie lookups
+CSRF_COOKIE_NAME = 'csrftoken'  # Keep default -> custom names break JS cookie lookups
 
 # ── CORS ──
 CORS_ALLOW_ALL_ORIGINS = False
@@ -69,7 +69,7 @@ CORS_ALLOW_CREDENTIALS = True
 #  object-src 'none';
 
 # ── File Upload Limits ──
-# No hard size cap — large client files are normal.
+# No hard size cap -> large client files are normal.
 FILE_UPLOAD_MAX_MEMORY_SIZE = 2621440              # 2.5MB in-memory threshold
 DATA_UPLOAD_MAX_MEMORY_SIZE = 104857600             # 100MB cap
 
@@ -101,7 +101,7 @@ LOGGING = {
     },
 }
 
-# ── Sentry (optional — only if configured) ──
+# ── Sentry (optional -> only if configured) ──
 from config.settings.sentry import init_sentry
 
 init_sentry()

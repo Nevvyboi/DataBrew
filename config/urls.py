@@ -50,7 +50,7 @@ handler404 = 'config.views.custom_404'
 handler500 = 'config.views.custom_500'
 
 urlpatterns = [
-    #Django admin disabled — all management is done via the app UI.
+    #Django admin disabled -> all management is done via the app UI.
     #path("admin/", admin.site.urls),
     #Home
     path("", HomeView.as_view(), name = "home"),

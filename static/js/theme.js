@@ -1,5 +1,5 @@
 // ==========================================================
-//   THEME — Shared across all DataBrew pages
+//   THEME -> Shared across all DataBrew pages
 //   Accent presets + favicon + settings panel
 // ==========================================================
 
@@ -102,7 +102,7 @@ function savePreference(key, value) {
     // Ignore non-JSON responses (e.g. redirects during forced password change)
     if (!r.ok || !r.headers.get('content-type')?.includes('json')) return;
     return r.json();
-  }).catch(function() {}); // Silent fail — localStorage still has it
+  }).catch(function() {}); // Silent fail -> localStorage still has it
 }
 
 function getCookie(name) {

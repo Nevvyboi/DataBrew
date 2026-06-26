@@ -1,4 +1,4 @@
-#Error monitoring middleware — catches unhandled exceptions and
+#Error monitoring middleware -> catches unhandled exceptions and
 #logs them to AuditLog (visible in DataBrew's audit log page).
 
 import logging

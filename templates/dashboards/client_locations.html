@@ -1,6 +1,6 @@
 {% extends 'base_client.html' %}
 {% load static humanize %}
-{% block title %}{{ tenant.name }} — Locations{% endblock %}
+{% block title %}{{ tenant.name }} -> Locations{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/leaflet.css' %}" />
@@ -171,9 +171,9 @@
       {% for loc in locations %}
       <tr>
         <td style="font-weight:600;font-size:.88rem;">{{ loc.name }}</td>
-        <td style="font-size:.82rem;color:var(--ink-2);">{{ loc.region|default:"—" }}</td>
+        <td style="font-size:.82rem;color:var(--ink-2);">{{ loc.region|default:"->" }}</td>
         <td style="font-size:.82rem;color:var(--ink-2);">{{ loc.get_location_type_display }}</td>
-        <td style="font-size:.82rem;color:var(--ink-2);">{{ loc.city|default:"—" }}</td>
+        <td style="font-size:.82rem;color:var(--ink-2);">{{ loc.city|default:"->" }}</td>
         <td>
           {% if loc.is_active %}
           <span class="badge badge-success" style="font-size:.7rem;">Active</span>

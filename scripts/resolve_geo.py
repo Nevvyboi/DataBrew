@@ -1,6 +1,6 @@
 """Resolve GeoIP from host and inject into TrafficDay in Docker.
 
-Called by aggregate_traffic.sh — runs on the HOST (not in Docker)
+Called by aggregate_traffic.sh -> runs on the HOST (not in Docker)
 because the Docker container can't make outbound HTTP connections.
 """
 

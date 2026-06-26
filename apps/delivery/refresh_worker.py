@@ -1,10 +1,10 @@
 #Background worker for analytics refresh.
 #
-#Runs inside a threading.Thread — updates RefreshTask progress in DB.
+#Runs inside a threading.Thread -> updates RefreshTask progress in DB.
 #The calling view spawns the thread and returns the task_id to the client.
 #
 #Flow: Delete old FactSale rows → curate_import() per job → snapshots → done.
-#No AnalyticsRecord involved — FactSale is built directly from StagingRecord.
+#No AnalyticsRecord involved -> FactSale is built directly from StagingRecord.
 
 import logging
 import threading
@@ -132,7 +132,7 @@ def _do_client_refresh(task_id, tenant_id, user_id):
             job.save(update_fields = ['status', 'completed_at'])
             new_status_jobs += 1
 
-        # Progress callback — updates bar during curation
+        # Progress callback -> updates bar during curation
         _base = records_before_job
         _count = staging_count
         _task = task
@@ -197,7 +197,7 @@ def _do_client_refresh(task_id, tenant_id, user_id):
         from apps.notifications.dispatch import fire_event
         fire_event('delivery_complete', tenant = tenant, context = {
             'level': 'success',
-            'title': f'Dashboard refreshed — {tenant.name}',
+            'title': f'Dashboard refreshed -> {tenant.name}',
             'body': (f'{jobs_refreshed} job{"s" if jobs_refreshed != 1 else ""} refreshed, '
                      f'{after_facts:,} fact rows in {elapsed}s.'),
             'link': f'/delivery/{tenant.slug}/',
@@ -298,7 +298,7 @@ def _do_source_refresh(task_id, tenant_id, source_id, user_id):
             job.completed_at = tz.now()
             job.save(update_fields = ['status', 'completed_at'])
 
-        # Progress callback — updates bar during curation
+        # Progress callback -> updates bar during curation
         _base = records_before_job
         _count = staging_count
         _task = task
@@ -361,7 +361,7 @@ def _do_source_refresh(task_id, tenant_id, source_id, user_id):
         from apps.notifications.dispatch import fire_event
         fire_event('delivery_complete', tenant = tenant, context = {
             'level': 'success',
-            'title': f'{source.name} refreshed — {tenant.name}',
+            'title': f'{source.name} refreshed -> {tenant.name}',
             'body': (f'{jobs_refreshed} job{"s" if jobs_refreshed != 1 else ""}, '
                      f'{after_facts:,} fact rows in {elapsed}s.'),
             'link': f'/delivery/{tenant.slug}/',

@@ -1,14 +1,14 @@
 {% extends 'base.html' %}
 {% load humanize %}
 
-{% block title %}{{ job.file_name }} — Import Review{% endblock %}
+{% block title %}{{ job.file_name }} -> Import Review{% endblock %}
 {% block toolbar_title %}Imports{% endblock %}
 {% block toolbar_crumb %}/ {{ job.data_source.name }} / {{ job.file_name|truncatechars:30 }}{% endblock %}
 
 {% block extra_css %}
 <style>
 /* ══════════════════════════════════════════════════════════════
-   IMPORT REVIEW — immersive design
+   IMPORT REVIEW -> immersive design
    ══════════════════════════════════════════════════════════════ */
 
 /* ── Animated dot-grid background ── */
