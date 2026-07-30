@@ -498,7 +498,7 @@ def _period_q(period_start, period_end, request, date_field='transaction_date'):
 
     When _parse_period stored per-month ranges on the request (non-contiguous
     month pill selections), returns an OR of each month's range instead of one
-    continuous start–end range.  For all other period types, returns a simple
+    continuous start-end range.  For all other period types, returns a simple
     gte/lte range Q object.
     """
     months = getattr(request, '_selected_months', None)

@@ -510,7 +510,7 @@ def build_msa():
     _bullet(doc, "Data processing: cleaning, standardisation, mapping, and categorisation of raw data into a structured analytics-ready format;")
     _bullet(doc, "Analytics and reporting: production and maintenance of interactive dashboards covering sales performance, product analysis, location comparisons, and trend insights;")
     _bullet(doc, "Platform access: provision of secure, web-based access to the DataBrew Platform for Authorised Users;")
-    _bullet(doc, "Support: email and platform-based support during business hours (Monday to Friday, 08:00–17:00 SAST, excluding South African public holidays).")
+    _bullet(doc, "Support: email and platform-based support during business hours (Monday to Friday, 08:00-17:00 SAST, excluding South African public holidays).")
 
     # ── Client Obligations ──
     _section_heading(doc, 4, "Client Obligations")
