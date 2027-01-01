@@ -739,6 +739,7 @@
     </div>
   </div>
 
+  <script src="{% static 'js/safe.js' %}?v=1"></script>
   <script src="{% static 'js/chart.min.js' %}"></script>
   <script src="{% static 'js/leaflet.js' %}"></script>
   <script>
@@ -780,7 +781,7 @@
 
     // ── 1. Revenue Trend Combo Chart ──
     {% if monthly_trend %}
-    var trendData = {{ monthly_trend|safe }};
+    var trendData = {{ monthly_trend|script_json }};
     if (trendData.length) {
       var tCtx = document.getElementById('trendChart');
       if (tCtx) {
@@ -867,7 +868,7 @@
 
     // ── 2. Category Doughnut ──
     {% if categories_json %}
-    var catData = {{ categories_json|safe }};
+    var catData = {{ categories_json|script_json }};
     if (catData.length) {
       var catCtx = document.getElementById('catDoughnut');
       if (catCtx) {
@@ -912,7 +913,6 @@
         // Custom legend
         var legEl = document.getElementById('catLegend');
         if (legEl) {
-          function escHtml(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
           var h = '';
           catData.forEach(function(c, i) {
             h += '<div class="cat-legend-item">';
@@ -971,7 +971,7 @@
 
     // ── 5. Location Mini-Map ──
     {% if has_coordinates and locations_json %}
-    var locData = {{ locations_json|safe }};
+    var locData = {{ locations_json|script_json }};
     var mapEl = document.getElementById('locMiniMap');
     if (mapEl && typeof L !== 'undefined' && locData.length) {
       var map = L.map('locMiniMap', {
@@ -991,9 +991,9 @@
             color: brand, weight: 2, opacity: .9
           }).addTo(map);
           marker.bindTooltip(
-            '<strong>' + loc.name + '</strong><br>' +
+            '<strong>' + esc(loc.name) + '</strong><br>' +
             fmtR(loc.total) + ' &middot; ' + loc.qty.toLocaleString() + ' units' +
-            (loc.region ? '<br><span style="color:#8888a0">' + loc.region + '</span>' : ''),
+            (loc.region ? '<br><span style="color:#8888a0">' + esc(loc.region) + '</span>' : ''),
             { className: 'leaflet-dark-tip', direction: 'top', offset: [0, -8] }
           );
           bounds.push([loc.lat, loc.lng]);
@@ -1010,7 +1010,7 @@
 
     // ── 6. Insights ──
     {% if insights %}
-    var insights = {{ insights|safe }};
+    var insights = {{ insights|script_json }};
     var insEl = document.getElementById('insightsSection');
     if (insEl && insights.top_rev_product) {
       var card = document.createElement('div');

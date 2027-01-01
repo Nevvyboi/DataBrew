@@ -24,7 +24,7 @@ class LogActionTests(TestCase):
 
     def test_log_with_request_sets_user_and_ip(self):
         rf = RequestFactory()
-        request = rf.get("/", HTTP_X_FORWARDED_FOR="203.0.113.5, 10.0.0.1")
+        request = rf.get("/", HTTP_X_REAL_IP="203.0.113.5", HTTP_X_FORWARDED_FOR="198.51.100.7")
         request.user = self.user
         request.tenant = self.tenant
         entry = log_action("user_login", request=request)
@@ -44,9 +44,9 @@ class LogActionTests(TestCase):
         entry = log_action("data_exported")
         self.assertEqual(entry.details, {})
 
-    def test_get_ip_prefers_forwarded_header(self):
+    def test_get_ip_uses_the_proxy_header_not_the_visitors_claim(self):
         rf = RequestFactory()
-        request = rf.get("/", HTTP_X_FORWARDED_FOR="198.51.100.7")
+        request = rf.get("/", HTTP_X_FORWARDED_FOR="203.0.113.5", HTTP_X_REAL_IP="198.51.100.7")
         self.assertEqual(_get_ip(request), "198.51.100.7")
 
     def test_get_ip_falls_back_to_remote_addr(self):

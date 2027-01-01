@@ -17,6 +17,7 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
 
 from apps.accounts.models import ContactRequest
+from apps.core.net import client_ip
 
 logger = logging.getLogger(__name__)
 
@@ -190,7 +191,7 @@ def contact_submit(request):
     """
     # Per-IP rate limiting: 5 submissions per hour
     from django.core.cache import cache as _cache
-    ip = request.META.get('HTTP_X_REAL_IP', request.META.get('REMOTE_ADDR', ''))
+    ip = client_ip(request)
     rl_key = f'contact_rl:{ip}'
     ip_count = _cache.get(rl_key, 0)
     if ip_count >= 5:

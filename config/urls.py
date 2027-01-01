@@ -20,16 +20,17 @@ from .views import contact_submit, legal, legal_documents, legal_dpa_download, l
 @_require_POST
 def _check_email(request):
     """AJAX endpoint: does a user with this email already exist?
-    Uses POST to prevent email enumeration via browser history/logs.
-    Rate-limited per IP to prevent brute-force enumeration."""
+    Staff only: to anyone else it would tell who has an account."""
+    if not (request.user.is_authenticated and request.user.is_internal):
+        return JsonResponse({'error': 'forbidden'}, status=403)
     import json as _json
 
     from django.core.cache import cache as _cache
 
     from apps.accounts.models import User
 
-    # Rate limit: 10 checks per minute per IP
-    ip = request.META.get('HTTP_X_REAL_IP', request.META.get('REMOTE_ADDR', ''))
+    # Rate limit: 10 checks per minute per person
+    ip = request.user.pk
     cache_key = f'check_email_rl:{ip}'
     attempts = _cache.get(cache_key, 0)
     if attempts >= 10:

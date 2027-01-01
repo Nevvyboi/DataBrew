@@ -589,7 +589,7 @@
 {% block extra_js %}
 <script>
 (function() {
-  var PREFS = {{ user_prefs_json|safe }};
+  var PREFS = {{ user_prefs_json|script_json }};
 
   /* ── Toggle a boolean setting ── */
   window.stToggle = function(el) {
@@ -739,7 +739,7 @@ function stVerifyMsg(msg, isErr) {
       html += metric('Active conns', db.active_connections);
       html += metric('Version', db.version);
     } else {
-      html += metric('Error', db.error || 'Connection failed');
+      html += metric('Error', esc(db.error || 'Connection failed'));
     }
     html += '</div>';
 
@@ -759,7 +759,7 @@ function stVerifyMsg(msg, isErr) {
       html += metric('Status', 'Not configured');
       html += '<p style="font-size:.75rem;color:var(--ink-3);margin:4px 0 0;">Using database cache. Redis available in production.</p>';
     } else {
-      html += metric('Error', r.error || 'Connection failed');
+      html += metric('Error', esc(r.error || 'Connection failed'));
     }
     html += '</div>';
 
@@ -779,7 +779,7 @@ function stVerifyMsg(msg, isErr) {
         html += metric('Latest', d.backup.file);
       }
     } else {
-      html += metric('Error', d.error || 'Check failed');
+      html += metric('Error', esc(d.error || 'Check failed'));
     }
     html += '</div>';
 
@@ -902,7 +902,7 @@ function stVerifyMsg(msg, isErr) {
     arr.forEach(function(email, idx) {
       var tag = document.createElement('span');
       tag.className = 'ec-tag';
-      tag.innerHTML = email + ' <span class="ec-tag-rm" data-field="' + field +
+      tag.innerHTML = esc(email) + ' <span class="ec-tag-rm" data-field="' + field +
                       '" data-idx="' + idx + '" onclick="ecRemoveTag(this)">\u00d7</span>';
       wrap.insertBefore(tag, input);
     });

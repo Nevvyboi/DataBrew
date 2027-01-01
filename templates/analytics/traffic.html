@@ -418,7 +418,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script id="geo-data" type="application/json">{{ geo_json|safe }}</script>
+<script id="geo-data" type="application/json">{{ geo_json|script_json }}</script>
 <script src="{% static 'js/chart.min.js' %}"></script>
 <script src="{% static 'js/leaflet.js' %}"></script>
 <script>
@@ -466,16 +466,16 @@
   new Chart(document.getElementById('hitsChart'), {
     type: 'line',
     data: {
-      labels: {{ trend_labels_json|safe }},
+      labels: {{ trend_labels_json|script_json }},
       datasets: [{
         label: 'Hits',
-        data: {{ trend_hits_json|safe }},
+        data: {{ trend_hits_json|script_json }},
         borderColor: brand,
         backgroundColor: brand + '1a',
         fill: true, tension: .3, borderWidth: 2,
       }, {
         label: 'Unique IPs',
-        data: {{ trend_unique_json|safe }},
+        data: {{ trend_unique_json|script_json }},
         borderColor: accent,
         backgroundColor: accent + '1a',
         fill: true, tension: .3, borderWidth: 2,
@@ -488,10 +488,10 @@
   new Chart(document.getElementById('botChart'), {
     type: 'bar',
     data: {
-      labels: {{ trend_labels_json|safe }},
+      labels: {{ trend_labels_json|script_json }},
       datasets: [{
         label: 'Bot Hits',
-        data: {{ trend_bots_json|safe }},
+        data: {{ trend_bots_json|script_json }},
         backgroundColor: danger + '55',
         borderColor: danger,
         borderWidth: 1, borderRadius: 3,
@@ -509,8 +509,7 @@
   /* ── Leaflet World Map ── */
   try {
     var geoData = JSON.parse(document.getElementById('geo-data').textContent || '[]');
-    function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
-
+    
     var map = L.map('trafficMap', {
       center: [20, 10], zoom: 2,
       scrollWheelZoom: false, attributionControl: false,

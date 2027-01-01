@@ -1464,7 +1464,7 @@ to { opacity: 1; transform: translateY(0); }
   <!-- Hero Carousel -->
   <div class = "hero-carousel" id = "heroCarousel">
     <div class = "hero-slide active">
-      <div class = "hero-badge"><div class = "dot"></div>{% if not hide_homepage_stats %}{% trans "Trusted by 120+ South African venues" %}{% else %}{% trans "Smarter decisions, faster" %}{% endif %}</div>
+      <div class = "hero-badge"><div class = "dot"></div>{% trans "Smarter decisions, faster" %}</div>
       <h1>{% trans "Turn raw data into" %}<br><em>{% trans "strategic foresight" %}</em></h1>
       <p class = "hero-sub">{% trans "DataBrew ingests messy PDFs, spreadsheets, and POS exports from your venues -> and transforms them into clean, actionable dashboards. Automatically." %}</p>
     </div>
@@ -1481,9 +1481,9 @@ to { opacity: 1; transform: translateY(0); }
 
   {% if not hide_homepage_stats %}
   <div class = "hero-counters">
-    <div class = "hero-counter"><div class = "hero-counter-val" data-target = "120" data-suffix = "+">0</div><div class = "hero-counter-label">{% trans "Active Venues" %}</div></div>
-    <div class = "hero-counter"><div class = "hero-counter-val" data-target = "2400000" data-suffix = "" data-format = "abbr">0</div><div class = "hero-counter-label">{% trans "Records Processed" %}</div></div>
-    <div class = "hero-counter"><div class = "hero-counter-val" data-target = "99.7" data-suffix = "%" data-decimal = "1">0</div><div class = "hero-counter-label">{% trans "Data Accuracy" %}</div></div>
+    <div class = "hero-counter"><div class = "hero-counter-val" data-target = "3" data-suffix = "">0</div><div class = "hero-counter-label">{% trans "Pipeline stages" %}</div></div>
+    <div class = "hero-counter"><div class = "hero-counter-val" data-target = "6" data-suffix = "">0</div><div class = "hero-counter-label">{% trans "User roles" %}</div></div>
+    <div class = "hero-counter"><div class = "hero-counter-val" data-target = "3" data-suffix = "">0</div><div class = "hero-counter-label">{% trans "Languages" %}</div></div>
   </div>
   {% endif %}
   <div class = "scroll-hint">{% trans "SCROLL" %}<div class = "scroll-arrow"></div></div>
@@ -1600,7 +1600,7 @@ to { opacity: 1; transform: translateY(0); }
 <!-- CTA -->
 <section class = "cta"><div class = "cta-inner reveal">
   <h2>{% trans "Ready to" %} <em>{% trans "brew" %}</em> {% trans "your data?" %}</h2>
-  <p>{% trans "Join 120+ South African venues already turning raw reports into revenue intelligence." %}</p>
+  <p>{% trans "Turn your raw reports into revenue intelligence." %}</p>
   <button class = "btn-cta-large" onclick = "openModal()">{% trans "Get Started" %}</button>
 </div></section>
 

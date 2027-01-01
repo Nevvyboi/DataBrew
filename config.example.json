@@ -33,8 +33,8 @@
         "use_tls": true,
         "host_user": "",
         "host_password": "",
-        "default_from": "DataBrew <noreply@databrew.co.za>",
-        "notify_emails": ["admin@databrew.co.za"]
+        "default_from": "DataBrew <noreply@example.com>",
+        "notify_emails": ["admin@example.com"]
     },
 
     "notifications": {

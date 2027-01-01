@@ -171,13 +171,6 @@
   var CS = '{{ currency_symbol }}';
   var SHOW_REV = {{ show_revenue|yesno:"true,false" }};
 
-  /* ── XSS-safe text escaping ── */
-  var _escEl = document.createElement('div');
-  function esc(s){
-    _escEl.textContent = s;
-    return _escEl.innerHTML;
-  }
-
   function fmtRev(v){
     v=+v||0;
     if(v>=1e6) return CS+(v/1e6).toFixed(1)+'M';
@@ -217,10 +210,10 @@
   /* ── Period Movers ── */
   {% if has_comparison %}
   (function(){
-    var gainers={{ gainers_json|safe }};
-    var losers={{ losers_json|safe }};
-    var newP={{ new_products_json|safe }};
-    var gone={{ disappeared_json|safe }};
+    var gainers={{ gainers_json|script_json }};
+    var losers={{ losers_json|script_json }};
+    var newP={{ new_products_json|script_json }};
+    var gone={{ disappeared_json|script_json }};
     var el=document.getElementById('intelMovers');
     if(!el) return;
 
@@ -253,7 +246,7 @@
 
   /* ── Branch Leaderboard ── */
   (function(){
-    var branches={{ branches_json|safe }};
+    var branches={{ branches_json|script_json }};
     var el=document.getElementById('intelBranches');
     if(!el) return;
     if(!branches.length){
@@ -299,7 +292,7 @@
   /* ── ABC / Pareto Chart ── */
   {% if show_revenue and total_products > 0 %}
   (function(){
-    var data={{ abc_chart_json|safe }};
+    var data={{ abc_chart_json|script_json }};
     var canvas=document.getElementById('intelParetoChart');
     if(!canvas||!data.length) return;
 
@@ -389,7 +382,7 @@
   /* ── Category Treemap ── */
   {% if show_revenue %}
   (function(){
-    var catData={{ cat_data_json|safe }};
+    var catData={{ cat_data_json|script_json }};
     var container=document.getElementById('intelTreemap');
     var breadcrumb=document.getElementById('intelBreadcrumb');
     if(!container) return;

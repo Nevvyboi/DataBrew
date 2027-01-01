@@ -335,11 +335,6 @@ try {
     rawData.forEach(function(e) { auditEntries[e.id] = e; });
 } catch(err) {}
 
-function esc(s) {
-    var d = document.createElement('div');
-    d.textContent = s == null ? '' : String(s);
-    return d.innerHTML;
-}
 
 function showAuditDetail(id) {
     var e = auditEntries[id];

@@ -335,9 +335,9 @@
 
 {% block extra_js %}
 <script>
-var colSamples = {{ col_samples_json|safe }};
+var colSamples = {{ col_samples_json|script_json }};
 var sourceCols = [{% for col in session.detected_columns %}'{{ col|escapejs }}'{% if not forloop.last %},{% endif %}{% endfor %}];
-var previewRows = {{ preview_json|safe }};
+var previewRows = {{ preview_json|script_json }};
 var totalCols = {{ total_columns }};
 
 /* Update sample values when mapping changes */
@@ -441,11 +441,6 @@ function togglePreview() {
     }
 }
 
-function escHtml(s) {
-    var d = document.createElement('div');
-    d.textContent = s;
-    return d.innerHTML;
-}
 
 /* Init */
 highlightPreviewCols();

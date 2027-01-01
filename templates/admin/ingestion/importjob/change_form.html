@@ -342,10 +342,10 @@
     var canvas = document.getElementById('dbTrendChart');
     if (!canvas) return;
 
-    var labels = {{ chart_labels|safe }};
-    var qtyData = {{ chart_qty|safe }};
-    var revData = {{ chart_revenue|safe }};
-    var rowsData = {{ chart_rows|safe }};
+    var labels = {{ chart_labels|script_json }};
+    var qtyData = {{ chart_qty|script_json }};
+    var revData = {{ chart_revenue|script_json }};
+    var rowsData = {{ chart_rows|script_json }};
 
     new Chart(canvas.getContext('2d'), {
         type: 'bar',

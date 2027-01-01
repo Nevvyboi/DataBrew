@@ -252,9 +252,9 @@
 
 {% block extra_js %}
 <script>
-var SHARE_PERIODS = {{ share_periods_json|safe }};
-var SOURCE_SALES = {{ source_sales_json|safe }};
-var SOURCE_FREQ = {{ source_freq_json|safe }};
+var SHARE_PERIODS = {{ share_periods_json|script_json }};
+var SOURCE_SALES = {{ source_sales_json|script_json }};
+var SOURCE_FREQ = {{ source_freq_json|script_json }};
 
 function onSourceChange() {
   var sel = document.getElementById('shareSource');
@@ -309,10 +309,10 @@ function onSourceChange() {
       hint.style.display = 'block';
       var tags = '';
       inclSources.forEach(function(n) {
-        tags += '<span class="rev-src-tag has-rev">' + n + ' -> ' + gettext('has revenue') + '</span> ';
+        tags += '<span class="rev-src-tag has-rev">' + esc(n) + ' -> ' + gettext('has revenue') + '</span> ';
       });
       exclSources.forEach(function(n) {
-        tags += '<span class="rev-src-tag no-rev">' + n + ' -> ' + gettext('qty only') + '</span> ';
+        tags += '<span class="rev-src-tag no-rev">' + esc(n) + ' -> ' + gettext('qty only') + '</span> ';
       });
       hint.innerHTML = tags;
     }
@@ -408,7 +408,7 @@ function createShareLink() {
     card.innerHTML =
       '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-3);">' +
         '<div style="flex:1;min-width:0;">' +
-          '<div style="font-weight:600;font-size:.85rem;color:var(--ink-0);margin-bottom:.2rem;">' + data.title + '</div>' +
+          '<div style="font-weight:600;font-size:.85rem;color:var(--ink-0);margin-bottom:.2rem;">' + esc(data.title) + '</div>' +
           '<div class="share-link" style="margin-top:.35rem;">' +
             '<span style="flex:1;">' + data.share_url + '</span>' +
             '<button onclick="navigator.clipboard.writeText(\'' + data.url + '\');showToast(gettext(\'Copied!\'),\'success\')">' + gettext('Copy') + '</button>' +

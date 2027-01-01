@@ -148,7 +148,7 @@
     <div style="padding:1rem 1.15rem;display:grid;grid-template-columns:1fr 1fr;gap:.65rem;font-size:.82rem;">
         <div style="display:flex;gap:.5rem;">
             <span style="color:var(--i2);min-width:120px;">Committed by</span>
-            <span class="tn">{{ job.committed_by.get_full_name|default:job.committed_by.email }}</span>
+            <span class="tn">{% if job.committed_by %}{{ job.committed_by.get_full_name|default:job.committed_by.email }}{% else %}&mdash;{% endif %}</span>
         </div>
         <div style="display:flex;gap:.5rem;">
             <span style="color:var(--i2);min-width:120px;">Committed at</span>

@@ -689,7 +689,7 @@
 </div>
 <script>
 (function() {
-    var data = {{ quality_trend_json|safe }};
+    var data = {{ quality_trend_json|script_json }};
     if (!data || data.length < 2) return;
     var svg = document.getElementById('qualitySparkline');
     var w = 400, h = 80, n = data.length;
@@ -1219,7 +1219,7 @@
 
             var label = document.createElement('span');
             label.className = 'cm-field-label';
-            label.innerHTML = f.label + (f.required ? ' <span class="cm-req">*</span>' : '');
+            label.innerHTML = esc(f.label) + (f.required ? ' <span class="cm-req">*</span>' : '');
             div.appendChild(label);
 
             var sel = document.createElement('select');

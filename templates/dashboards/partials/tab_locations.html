@@ -131,7 +131,7 @@
 
 <script>
 (function() {
-  var LOC = {{ locations_json|safe }};
+  var LOC = {{ locations_json|script_json }};
   var brand = getComputedStyle(document.documentElement).getPropertyValue('--brand').trim() || '#e8740c';
   var sym = '{{ currency_symbol }}';
   var showRev = {{ show_revenue|yesno:"true,false" }};
@@ -265,8 +265,8 @@
       h += '<div class="loc-sb-summary">';
       h += '<span class="loc-pin">' + (b.is_mapped ? '&#128205;' : '&#128204;') + '</span>';
       h += '<div style="flex:1;min-width:0">';
-      h += '<div class="loc-sb-name">' + b.name + (b.is_mapped ? '' : ' <span style="font-size:.5rem;font-weight:500;color:var(--ink-3);opacity:.7">' + gettext('unmapped') + '</span>') + '</div>';
-      if (b.region) h += '<div class="loc-sb-region">' + b.region + '</div>';
+      h += '<div class="loc-sb-name">' + esc(b.name) + (b.is_mapped ? '' : ' <span style="font-size:.5rem;font-weight:500;color:var(--ink-3);opacity:.7">' + gettext('unmapped') + '</span>') + '</div>';
+      if (b.region) h += '<div class="loc-sb-region">' + esc(b.region) + '</div>';
       h += '</div>';
       h += '<div class="loc-sb-stats">';
       if (showRev) h += '<span>' + fmt(b.revenue) + '</span>';
@@ -291,7 +291,7 @@
         b.monthly_rev.forEach(function(rv, mi) {
           var pct = mx > 0 ? Math.max(rv / mx * 100, 2) : 2;
           var title = (b.monthly_labels[mi] || '') + ': ' + fmt(rv);
-          h += '<div class="loc-monthly-bar" style="height:' + pct + '%;background:' + brand + ';opacity:' + (rv > 0 ? '.7' : '.15') + ';" title="' + title + '"></div>';
+          h += '<div class="loc-monthly-bar" style="height:' + pct + '%;background:' + brand + ';opacity:' + (rv > 0 ? '.7' : '.15') + ';" title="' + esc(title) + '"></div>';
         });
         h += '</div>';
       }
@@ -301,7 +301,7 @@
         h += '<div class="loc-detail-section">' + gettext('Top Products') + '</div>';
         b.top_products.forEach(function(p) {
           h += '<div class="loc-tp-row">';
-          h += '<span class="loc-tp-name">' + p.name + '</span>';
+          h += '<span class="loc-tp-name">' + esc(p.name) + '</span>';
           if (showRev) h += '<span class="loc-tp-val">' + fmt(p.revenue) + '</span>';
           else h += '<span class="loc-tp-val">' + p.qty + 'u</span>';
           h += '</div>';
@@ -439,7 +439,7 @@
 
 <script>
 (function() {
-  var LOC = {{ locations_json|safe }};
+  var LOC = {{ locations_json|script_json }};
   var brand = getComputedStyle(document.documentElement).getPropertyValue('--brand').trim() || '#e8740c';
   var sym = '{{ currency_symbol }}';
   var showRev = {{ show_revenue|yesno:"true,false" }};
@@ -485,13 +485,13 @@
       var isE = expandedIdx === i;
       h += '<tr class="loc-row'+(isE?' expanded':'')+'" onclick="locToggleRow('+i+')">';
       h += '<td style="font-size:.68rem;color:var(--ink-3);padding:.38rem .55rem;border-bottom:1px solid var(--edge-0);">'+(isE?'&#9662;':'&#9656;')+'</td>';
-      h += '<td style="font-weight:600;padding:.38rem .55rem;border-bottom:1px solid var(--edge-0);">'+b.name+(b.is_mapped?'':' <span style="font-size:.45rem;font-weight:500;padding:1px 4px;border-radius:4px;background:var(--bg-3,#e8e7e2);color:var(--ink-3);">'+gettext('unmapped')+'</span>')+'</td>';
-      h += '<td style="color:var(--ink-2);padding:.38rem .55rem;border-bottom:1px solid var(--edge-0);">'+(b.region||'->')+'</td>';
+      h += '<td style="font-weight:600;padding:.38rem .55rem;border-bottom:1px solid var(--edge-0);">'+esc(b.name)+(b.is_mapped?'':' <span style="font-size:.45rem;font-weight:500;padding:1px 4px;border-radius:4px;background:var(--bg-3,#e8e7e2);color:var(--ink-3);">'+gettext('unmapped')+'</span>')+'</td>';
+      h += '<td style="color:var(--ink-2);padding:.38rem .55rem;border-bottom:1px solid var(--edge-0);">'+(esc(b.region)||'->')+'</td>';
       if (showRev) h += '<td style="text-align:right;font-weight:600;font-family:var(--font-mono,monospace);padding:.38rem .55rem;border-bottom:1px solid var(--edge-0);">'+fmt(b.revenue)+'</td>';
       h += '<td style="text-align:right;font-family:var(--font-mono,monospace);padding:.38rem .55rem;border-bottom:1px solid var(--edge-0);">'+b.qty.toLocaleString()+'</td>';
       h += '<td style="padding:.38rem .55rem;border-bottom:1px solid var(--edge-0);">'+sparkSVG(b.sparkline,brand,65,16)+'</td>';
       if (b.is_mapped) {
-        h += '<td style="padding:.38rem .55rem;border-bottom:1px solid var(--edge-0);"><span style="font-size:.48rem;font-weight:600;padding:1px 5px;border-radius:99px;background:var(--brand-soft,rgba(232,116,12,.12));color:var(--brand);cursor:pointer;border:none;font-family:inherit;" onclick="event.stopPropagation();if(typeof openLocationModal===\'function\')openLocationModal(\''+b.id+'\',\''+b.name.replace(/'/g,"\\'")+'\')">'+gettext('View')+'</span></td>';
+        h += '<td style="padding:.38rem .55rem;border-bottom:1px solid var(--edge-0);"><span style="font-size:.48rem;font-weight:600;padding:1px 5px;border-radius:99px;background:var(--brand-soft,rgba(232,116,12,.12));color:var(--brand);cursor:pointer;border:none;font-family:inherit;" onclick="event.stopPropagation();if(typeof openLocationModal===\'function\')openLocationModal(\''+b.id+'\',\''+jsArg(b.name)+'\')">'+gettext('View')+'</span></td>';
       } else {
         h += '<td style="padding:.38rem .55rem;border-bottom:1px solid var(--edge-0);"></td>';
       }
@@ -500,7 +500,7 @@
       if (isE) {
         var cs = showRev ? 7 : 6;
         h += '<tr class="loc-expand-row"><td colspan="'+cs+'"><div class="loc-expand-inner">';
-        h += '<div style="font-size:.6rem;font-weight:600;color:var(--ink-2);margin-bottom:.35rem">' + gettext('Revenue History') + ' -> '+b.name+'</div>';
+        h += '<div style="font-size:.6rem;font-weight:600;color:var(--ink-2);margin-bottom:.35rem">' + gettext('Revenue History') + ' -> '+esc(b.name)+'</div>';
         h += '<div class="loc-month-grid">';
         b.monthly_labels.forEach(function(m, mi) {
           var rv = b.monthly_rev[mi];
@@ -513,7 +513,7 @@
           h += '<div style="font-size:.57rem;font-weight:600;color:var(--ink-2);margin-bottom:.25rem">' + gettext('Top Products') + '</div>';
           h += '<div class="loc-prod-grid">';
           b.top_products.forEach(function(p) {
-            h += '<div class="loc-prod-card"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+p.name+'</div>';
+            h += '<div class="loc-prod-card"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(p.name)+'</div>';
             if (showRev) h += '<div style="font-family:var(--font-mono,monospace);color:var(--brand)">'+fmt(p.revenue)+'</div>';
             h += '<div style="color:var(--ink-3)">'+p.qty+'u</div></div>';
           });
@@ -535,11 +535,11 @@
     }
     var h = '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem;">';
     locs.forEach(function(b) {
-      h += '<div class="loc-card"' + (b.is_mapped ? ' onclick="if(typeof openLocationModal===\'function\')openLocationModal(\''+b.id+'\',\''+b.name.replace(/'/g,"\\'")+'\');"' : '') + '>';
-      h += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.3rem"><span style="font-weight:600;font-size:.75rem">' + (b.is_mapped ? '&#128205;' : '&#128204;') + ' '+b.name+'</span>';
+      h += '<div class="loc-card"' + (b.is_mapped ? ' onclick="if(typeof openLocationModal===\'function\')openLocationModal(\''+b.id+'\',\''+jsArg(b.name)+'\');"' : '') + '>';
+      h += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.3rem"><span style="font-weight:600;font-size:.75rem">' + (b.is_mapped ? '&#128205;' : '&#128204;') + ' '+esc(b.name)+'</span>';
       if (!b.is_mapped) h += '<span style="font-size:.45rem;font-weight:500;padding:1px 4px;border-radius:4px;background:var(--bg-3,#e8e7e2);color:var(--ink-3);">' + gettext('unmapped') + '</span>';
       h += '</div>';
-      h += '<div style="font-size:.6rem;color:var(--ink-2);margin-bottom:.35rem">'+(b.region||'')+(b.opened?' &middot; '+b.opened:'')+'</div>';
+      h += '<div style="font-size:.6rem;color:var(--ink-2);margin-bottom:.35rem">'+esc(b.region)+(b.opened?' &middot; '+esc(b.opened):'')+'</div>';
       h += sparkSVG(b.sparkline, brand, 200, 20);
       h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.25rem;margin-top:.35rem">';
       if (showRev) {

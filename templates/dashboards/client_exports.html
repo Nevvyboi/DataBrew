@@ -487,10 +487,10 @@
 <script>
 (function() {
   var state = { fmt: 'csv', range: '3m', location: '', month: '', source: '' };
-  var locations = {{ locations_json|safe }};
-  var months = {{ months_json|safe }};
-  var sources = {{ sources_json|safe }};
-  var dataRange = {{ data_range_json|safe }};
+  var locations = {{ locations_json|script_json }};
+  var months = {{ months_json|script_json }};
+  var sources = {{ sources_json|script_json }};
+  var dataRange = {{ data_range_json|script_json }};
   var baseUrl = '/c/{{ tenant.slug }}/exports/download/';
   var filterUrl = '/c/{{ tenant.slug }}/dashboard/api/filter-options/';
 

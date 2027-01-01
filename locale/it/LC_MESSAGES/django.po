@@ -1743,3 +1743,15 @@ msgstr "Grazie per averci contattato. Ti risponderemo a breve."
 
 msgid "All rights reserved."
 msgstr "Tutti i diritti riservati."
+
+msgid "Pipeline stages"
+msgstr "Fasi della pipeline"
+
+msgid "User roles"
+msgstr "Ruoli utente"
+
+msgid "Languages"
+msgstr "Lingue"
+
+msgid "Turn your raw reports into revenue intelligence."
+msgstr "Trasforma i tuoi report grezzi in informazioni sui ricavi."

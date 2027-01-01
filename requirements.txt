@@ -4,7 +4,7 @@
 # ===============================================
 
 # ── Core Framework ──
-Django==5.1.4
+Django==5.2.20
 django-extensions==3.2.3
 django-environ==0.11.2
 
@@ -17,13 +17,11 @@ redis==5.2.1
 # ── Authentication & Security ──
 django-axes==7.0.1
 argon2-cffi==23.1.0
-PyJWT==2.10.1
 
 # ── File Processing ──
 numpy>=1.26,<3
 pandas==2.2.3
 openpyxl==3.1.5
-pdfplumber==0.11.4
 python-magic==0.4.27
 python-docx==1.2.0
 
@@ -32,12 +30,12 @@ rapidfuzz==3.10.1
 python-dateutil==2.9.0
 
 # ── API & Serialization ──
-djangorestframework==3.15.2
+djangorestframework==3.18.3
 django-cors-headers==4.6.0
 django-filter==24.3
 
 # ── Image Processing ──
-Pillow==11.1.0
+Pillow==13.0.0
 
 # ── HTMX Integration ──
 django-htmx==1.21.0

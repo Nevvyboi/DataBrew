@@ -25,6 +25,9 @@ from django.views import View
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_http_methods
 
+from apps.core.images import open_image
+from apps.core.net import client_ip
+
 logger = logging.getLogger(__name__)
 
 try:
@@ -143,7 +146,7 @@ class DataBrewPasswordResetView(PasswordResetView):
             return redirect('accounts:password_reset_done')
 
         # Per-IP rate limiting: 5 reset requests per hour (app-level backup for nginx)
-        ip = request.META.get('HTTP_X_REAL_IP', request.META.get('REMOTE_ADDR', ''))
+        ip = client_ip(request)
         rl_key = f'pw_reset_rl:{ip}'
         attempts = _cache.get(rl_key, 0)
         if attempts >= 5:
@@ -287,7 +290,7 @@ class ProfilePictureUploadView(LoginRequiredMixin, View):
             return JsonResponse({'error': 'Image processing not available'}, status = 500)
 
         try:
-            img = Image.open(file)
+            img = open_image(file)
             img = img.convert('RGB')
 
             #Resize (client sends pre-cropped image)
@@ -303,7 +306,8 @@ class ProfilePictureUploadView(LoginRequiredMixin, View):
             request.user.save(update_fields = ['avatar_data', 'avatar_content_type'])
 
         except Exception as e:
-            return JsonResponse({'error': f'Failed to process image: {e}'}, status = 400)
+            logger.warning('Avatar not read: %s', type(e).__name__)
+            return JsonResponse({'error': 'That picture could not be read. Try another.'}, status = 400)
 
         if request.headers.get('HX-Request'):
             return render(request, 'accounts/_avatar_preview.html', {
@@ -492,7 +496,7 @@ def profile_update(request):
             allowed = ['image/jpeg', 'image/png', 'image/webp']
             if avatar_file.content_type in allowed and avatar_file.size <= 5 * 1024 * 1024:
                 try:
-                    img = Image.open(avatar_file)
+                    img = open_image(avatar_file)
                     img = img.convert('RGB')
                     img = img.resize((200, 200), Image.LANCZOS)
                     buffer = BytesIO()

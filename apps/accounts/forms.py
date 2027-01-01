@@ -4,18 +4,32 @@ from django import forms
 from django.contrib.auth.password_validation import validate_password
 
 from apps.accounts.models import Tenant, User
+from apps.core.images import image_type
 
 
 def _save_image_field(instance, file, data_attr, ct_attr):
     """Read an uploaded file and store it as binary on the model instance."""
     if file:
-        instance.__dict__[data_attr] = file.read()
-        instance.__dict__[ct_attr] = file.content_type
+        file.seek(0)
+        data = file.read()
+        instance.__dict__[data_attr] = data
+        instance.__dict__[ct_attr] = image_type(data)     # from the file, never from the sender
+
+
+class PictureField(forms.ImageField):
+    #JPEG, PNG, WebP or GIF, checked before Django hands the file to any other reader.
+    def to_python(self, data):
+        if data:
+            data.seek(0)
+            if not image_type(data.read()):
+                raise forms.ValidationError('Use a JPEG, PNG, WebP or GIF picture.')
+            data.seek(0)
+        return super().to_python(data)
 
 
 class TenantForm(forms.ModelForm):
-    logo = forms.ImageField(required=False, label='Logo')
-    background_image = forms.ImageField(required=False, label='Background image')
+    logo = PictureField(required=False, label='Logo')
+    background_image = PictureField(required=False, label='Background image')
 
     class Meta:
         model = Tenant
@@ -57,8 +71,8 @@ class TenantForm(forms.ModelForm):
 
 class ClientTenantForm(forms.ModelForm):
     #Restricted form for client users -> only safe branding fields.
-    logo = forms.ImageField(required=False, label='Logo')
-    background_image = forms.ImageField(required=False, label='Background image')
+    logo = PictureField(required=False, label='Logo')
+    background_image = PictureField(required=False, label='Background image')
 
     class Meta:
         model = Tenant

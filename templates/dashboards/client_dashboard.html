@@ -453,7 +453,7 @@
 {% block extra_js %}
 <script src="{% static 'js/leaflet.js' %}"></script>
 <script src="{% static 'js/chart.min.js' %}"></script>
-<script src="{% static 'js/dashboard.js' %}?v=12"></script>
+<script src="{% static 'js/dashboard.js' %}?v=13"></script>
 <script>
 var _isAggregate = {% if is_aggregate %}true{% else %}false{% endif %};
 var _currencySymbol = '{{ currency_symbol|default:"R" }}';
@@ -548,7 +548,7 @@ function loadSavedViews() {
       var h = '';
       data.views.forEach(function(v) {
         h += '<div class="sv-card">';
-        h += '<div class="sv-card-main" onclick="applySavedView(\'' + esc(v.query_string) + '\')">';
+        h += '<div class="sv-card-main" onclick="applySavedView(\'' + jsArg(v.query_string) + '\')">';
         h += '<div class="sv-card-name">' + esc(v.name) + '</div>';
         h += '<div class="sv-card-meta">' + esc(v.filter_summary || '') + '</div>';
         h += '</div>';

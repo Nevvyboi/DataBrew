@@ -7,6 +7,8 @@ from django.db import connection
 from django.http import HttpResponse, HttpResponseNotFound, JsonResponse
 from django.shortcuts import get_object_or_404
 
+from apps.core.images import SERVED_TYPES
+
 # ── Image serve view (binary from DB) ─────────────────────────
 
 # Maps URL model_type → (app_label.ModelName, data_field, ct_field, updated_field)
@@ -52,6 +54,8 @@ def serve_image(request, model_type, pk, field):
         return HttpResponseNotFound()
 
     content_type = getattr(obj, ct_field) or 'image/png'
+    if content_type not in SERVED_TYPES:       # older rows hold what the sender claimed
+        content_type = 'application/octet-stream'
 
     # ETag for browser caching
     etag = hashlib.md5(bytes(data)).hexdigest()
@@ -60,6 +64,7 @@ def serve_image(request, model_type, pk, field):
 
     response = HttpResponse(bytes(data), content_type=content_type)
     response['ETag'] = etag
+    response['Content-Security-Policy'] = "default-src 'none'; sandbox"
     response['Cache-Control'] = 'private, max-age=3600'
     return response
 

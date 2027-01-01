@@ -2,6 +2,7 @@
 
 
 from django import template
+from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 
 register = template.Library()
@@ -95,9 +96,7 @@ def unit_badge(hint):
         'ml': ('ml', '#38bdf8'),
     }
     label, color = badge_map.get(hint, (hint.capitalize(), '#6b7280'))
-    return mark_safe(
-        f'<span class="unit-badge" style="--unit-color:{color}">{label}</span>'
-    )
+    return format_html('<span class="unit-badge" style="--unit-color:{}">{}</span>', color, label)
 
 
 @register.filter

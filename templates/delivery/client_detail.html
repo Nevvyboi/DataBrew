@@ -691,7 +691,7 @@
             if (d.status === 'done') cls = 'done';
             else if (d.status === 'running' || curPhase === p.key) { cls = 'running'; pastCurrent = true; }
             else if (!pastCurrent && curPhase !== 'starting' && curPhase !== 'finalizing') cls = 'done';
-            html += '<div class="rm-stage"><div class="rm-dot ' + cls + '"></div><span style="flex:1;">' + p.label + '</span>';
+            html += '<div class="rm-stage"><div class="rm-dot ' + cls + '"></div><span style="flex:1;">' + esc(p.label) + '</span>';
             if (d.status === 'done' && d.count !== undefined) {
                 html += '<span style="font-family:var(--mono);font-size:.68rem;color:var(--accent);">' + fmtN(d.count) + ' deleted</span>';
             } else if (d.status === 'done' && d.elapsed !== undefined) {

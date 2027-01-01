@@ -691,7 +691,7 @@
 
 {% block extra_js %}
 <script src="{% static 'js/leaflet.js' %}"></script>
-<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+<script src="{% static 'js/html2canvas.min.js' %}"></script>
 <script>
 var MAP_BASE = '/mapping/{{ tenant_slug }}';
 var LOC_DATA = JSON.parse(document.getElementById('loc-data').textContent);
@@ -816,7 +816,7 @@ function searchProducts(query) {
                     html = '<div style="padding:.6rem; color:var(--i4); font-size:.82rem;">No products found</div>';
                 }
                 data.results.forEach(function(p) {
-                    html += '<div class="search-result-item" onclick="selectProduct(\'' + p.id + '\', \'' + p.name.replace(/'/g, "\\'") + '\')">';
+                    html += '<div class="search-result-item" onclick="selectProduct(\'' + p.id + '\', \'' + jsArg(p.name) + '\')">';
                     html += '<div><div class="search-result-name">' + esc(p.name) + '</div>';
                     html += '<div class="search-result-meta">' + esc(p.brand) + ' &middot; ' + esc(p.category) + ' &middot; ' + esc(p.unit) + '</div></div>';
                     html += '<button class="btn-approve">Select</button>';
@@ -827,11 +827,6 @@ function searchProducts(query) {
     }, 300);
 }
 
-function esc(s) {
-    var d = document.createElement('div');
-    d.textContent = s;
-    return d.innerHTML;
-}
 
 function selectProduct(productId, productName) {
     document.getElementById('manualProductId').value = productId;

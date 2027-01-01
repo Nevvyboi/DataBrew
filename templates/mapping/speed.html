@@ -973,7 +973,7 @@
       const cls = i === searchFocusIdx ? ' focused' : '';
       return '<div class="sm-search-result' + cls + '" onclick="smMapToProduct(\'' + p.id + '\')">' +
         '<div><div class="sm-search-result-name">' + esc(p.name) + '</div>' +
-        '<div class="sm-search-result-meta">' + [p.brand, p.category, p.unit].filter(Boolean).join(' · ') + '</div></div>' +
+        '<div class="sm-search-result-meta">' + esc([p.brand, p.category, p.unit].filter(Boolean).join(' · ')) + '</div></div>' +
         '</div>';
     }).join('');
   }
@@ -1097,13 +1097,7 @@
     setTimeout(function() { t.classList.remove('show'); }, 2000);
   }
 
-  function esc(s) {
-    if (!s) return '';
-    const d = document.createElement('div');
-    d.textContent = s;
-    return d.innerHTML;
-  }
-
+  
   // ── Keyboard shortcuts ──
   document.addEventListener('keydown', function(e) {
     // Don't trigger if typing in an input/textarea/select

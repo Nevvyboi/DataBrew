@@ -545,9 +545,9 @@ function populateSelect(id, items) {
   }
   var h = '';
   items.forEach(function(item) {
-    h += '<label class="ms-item" data-val="' + item.replace(/"/g, '&quot;') + '">' +
-      '<input type="checkbox" onchange="msCheck(\'' + id + '\',\'' + item.replace(/'/g, "\\'") + '\',this)">' +
-      '<span>' + item + '</span></label>';
+    h += '<label class="ms-item" data-val="' + esc(item) + '">' +
+      '<input type="checkbox" onchange="msCheck(\'' + id + '\',\'' + jsArg(item) + '\',this)">' +
+      '<span>' + esc(item) + '</span></label>';
   });
   list.innerHTML = h;
   msUpdateLabel(id);

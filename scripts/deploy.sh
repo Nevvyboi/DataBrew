@@ -28,8 +28,8 @@
 set -euo pipefail
 
 # ── Configuration (override via environment) ──────────────────
-DOMAIN="${DOMAIN:-databrew.works}"
-EMAIL="${ADMIN_EMAIL:-admin@databrew.works}"
+DOMAIN="${DOMAIN:?Set DOMAIN to your own domain, e.g. DOMAIN=analytics.example.com}"
+EMAIL="${ADMIN_EMAIL:-admin@${DOMAIN}}"
 APP_DIR="${APP_DIR:-/opt/databrew}"
 BACKUP_DIR="${BACKUP_DIR:-/opt/databrew/backups}"
 

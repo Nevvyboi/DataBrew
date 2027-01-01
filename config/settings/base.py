@@ -27,8 +27,8 @@ env = environ.Env(
     EMAIL_USE_TLS=(bool, True),
     EMAIL_HOST_USER=(str, ''),
     EMAIL_HOST_PASSWORD=(str, ''),
-    DEFAULT_FROM_EMAIL=(str, 'DataBrew <noreply@databrew.works>'),
-    CONTACT_NOTIFY_EMAILS=(list, ['info@databrew.works']),
+    DEFAULT_FROM_EMAIL=(str, 'DataBrew <noreply@example.com>'),
+    CONTACT_NOTIFY_EMAILS=(list, ['admin@example.com']),
     TEAMS_WEBHOOK_URL=(str, ''),
     CSRF_TRUSTED_ORIGINS=(list, []),
     CORS_ALLOWED_ORIGINS=(list, []),
@@ -122,6 +122,7 @@ TEMPLATES = [
                 'apps.accounts.context_processors.sidebar_counts',
                 'apps.accounts.context_processors.tenant_context',
             ],
+            'builtins': ['apps.core.templatetags.safe_json'],   # |script_json
         },
     },
 ]
@@ -234,6 +235,8 @@ AXES_FAILURE_LIMIT = 5
 AXES_COOLOFF_TIME = 1  # hours
 AXES_LOCKOUT_TEMPLATE = 'accounts/locked_out.html'
 AXES_RESET_ON_SUCCESS = True
+# Without this every visitor looks like nginx, and 5 wrong passwords lock everybody out.
+AXES_CLIENT_IP_CALLABLE = 'apps.core.net.lock_ip'
 AUTHENTICATION_BACKENDS = [
     'axes.backends.AxesStandaloneBackend',
     'django.contrib.auth.backends.ModelBackend',

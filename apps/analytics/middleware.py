@@ -47,8 +47,8 @@ class TrafficLogMiddleware(MiddlewareMixin):
         start = getattr(request, '_traffic_start', None)
         elapsed_ms = round((time.monotonic() - start) * 1000) if start else 0
 
-        forwarded = request.META.get('HTTP_X_FORWARDED_FOR')
-        ip = forwarded.split(',')[0].strip()[:45] if forwarded else request.META.get('REMOTE_ADDR', '')[:45]
+        from apps.core.net import client_ip
+        ip = client_ip(request) or ''
 
         method = request.method
         status = response.status_code

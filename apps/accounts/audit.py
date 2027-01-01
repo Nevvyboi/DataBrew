@@ -33,5 +33,5 @@ def log_action(action, request = None, tenant = None, target = None, details = N
 
 
 def _get_ip(request):
-    forwarded = request.META.get('HTTP_X_FORWARDED_FOR')
-    return forwarded.split(',')[0].strip() if forwarded else request.META.get('REMOTE_ADDR')
+    from apps.core.net import client_ip
+    return client_ip(request)

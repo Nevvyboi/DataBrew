@@ -230,12 +230,12 @@
   var infoClr = style.getPropertyValue('--info').trim() || '#3b82f6';
   var PC = [brand,'#3b82f6','#2cb67d','#8b5cf6','#f43f5e','#f59e0b','#6b7280','#14b8a6'];
 
-  var labels = {{ chart_labels_json|safe }};
-  var revData = {{ chart_revenue_json|safe }};
-  var volData = {{ chart_volume_json|safe }};
-  var catData = {{ categories_json|safe }};
-  var topProducts = {{ top_products_json|safe }};
-  var branches = {{ branches_json|safe }};
+  var labels = {{ chart_labels_json|script_json }};
+  var revData = {{ chart_revenue_json|script_json }};
+  var volData = {{ chart_volume_json|script_json }};
+  var catData = {{ categories_json|script_json }};
+  var topProducts = {{ top_products_json|script_json }};
+  var branches = {{ branches_json|script_json }};
 
   // ── Area/bar chart defaults ──
   var lineOpts = {
@@ -379,7 +379,7 @@
       var rv = b.revenue >= 1e6 ? sym + (b.revenue/1e6).toFixed(1) + 'm' : b.revenue >= 1e3 ? sym + (b.revenue/1e3).toFixed(1) + 'k' : sym + b.revenue;
       // Build sparkline SVG
       var spark = buildSparkSVG(b.sparkline, brand, 55, 16);
-      h += '<div class="ov-branch" onclick="if(typeof openLocationModal===\'function\')openLocationModal(0,\'' + esc(b.name||'').replace(/'/g,"\\'") + '\')">';
+      h += '<div class="ov-branch" onclick="if(typeof openLocationModal===\'function\')openLocationModal(0,\'' + jsArg(b.name||'') + '\')">';
       var bGrowth = '';
       if (b.growth !== null && b.growth !== undefined) {
         var gc = b.growth > 0 ? 'var(--accent,#2cb67d)' : b.growth < 0 ? 'var(--danger,#f43f5e)' : ink3;
@@ -420,7 +420,7 @@
 
   // ── Budget Overlay ──
   {% if has_budget %}
-  var budgetData = {{ budget_data_json|safe }};
+  var budgetData = {{ budget_data_json|script_json }};
   window.toggleBudgetOverlay = function(btn) {
     btn.classList.toggle('on');
     if (!mainChart) return;
@@ -442,8 +442,8 @@
 
   // ── YoY Overlay ──
   {% if has_yoy %}
-  var yoyRevData = {{ yoy_revenue_json|safe }};
-  var yoyVolData = {{ yoy_volume_json|safe }};
+  var yoyRevData = {{ yoy_revenue_json|script_json }};
+  var yoyVolData = {{ yoy_volume_json|script_json }};
   window.toggleYoY = function(btn) {
     btn.classList.toggle('on');
     if (!mainChart) return;
@@ -466,10 +466,10 @@
 
   // ── Forecast Overlay ──
   {% if has_forecast %}
-  var fcLabels = {{ forecast_labels_json|safe }};
-  var fcRevenue = {{ forecast_revenue_json|safe }};
-  var fcUpper = {{ forecast_upper_json|safe }};
-  var fcLower = {{ forecast_lower_json|safe }};
+  var fcLabels = {{ forecast_labels_json|script_json }};
+  var fcRevenue = {{ forecast_revenue_json|script_json }};
+  var fcUpper = {{ forecast_upper_json|script_json }};
+  var fcLower = {{ forecast_lower_json|script_json }};
   var _origLabels = labels.slice();
   var _origRevData = revData.slice();
 
@@ -521,9 +521,9 @@
   {% endif %}
 
   // ── Month-over-Month Growth ──
-  var momLabels = {{ mom_labels_json|safe }};
-  var momRevPct = {{ mom_revenue_pct_json|safe }};
-  var momUnitPct = {{ mom_units_pct_json|safe }};
+  var momLabels = {{ mom_labels_json|script_json }};
+  var momRevPct = {{ mom_revenue_pct_json|script_json }};
+  var momUnitPct = {{ mom_units_pct_json|script_json }};
   var momChart = null;
 
   function buildMomChart(metric) {
@@ -578,8 +578,8 @@
   if (momLabels.length) buildMomChart('revenue');
 
   // ── Category Trends (Stacked Bar) ──
-  var catTrendLabels = {{ cat_trend_labels_json|safe }};
-  var catTrendDatasets = {{ cat_trend_datasets_json|safe }};
+  var catTrendLabels = {{ cat_trend_labels_json|script_json }};
+  var catTrendDatasets = {{ cat_trend_datasets_json|script_json }};
 
   if (catTrendLabels.length && catTrendDatasets.length) {
     var ctDatasets = catTrendDatasets.map(function(ds, i) {
@@ -612,15 +612,15 @@
       catTrendDatasets.forEach(function(ds, i) {
         lh += '<span style="font-size:.52rem;display:flex;align-items:center;gap:3px">';
         lh += '<span style="width:7px;height:7px;border-radius:2px;background:' + PC[i % PC.length] + '"></span>';
-        lh += ds.label + '</span>';
+        lh += esc(ds.label) + '</span>';
       });
       ctLeg.innerHTML = lh;
     }
   }
 
   // ── Top Movers ──
-  var moversUp = {{ top_movers_up_json|safe }};
-  var moversDown = {{ top_movers_down_json|safe }};
+  var moversUp = {{ top_movers_up_json|script_json }};
+  var moversDown = {{ top_movers_down_json|script_json }};
 
   function renderMovers(elId, data, isUp) {
     var el = document.getElementById(elId);

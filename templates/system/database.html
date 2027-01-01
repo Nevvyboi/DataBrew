@@ -613,7 +613,7 @@ function highlightTarget(tableId) {
 }
 
 /* ── SVG relationship lines ── */
-var RELS = {{ rels_json|safe }};
+var RELS = {{ rels_json|script_json }};
 
 function drawRelationLines(card) {
   clearRelLines();

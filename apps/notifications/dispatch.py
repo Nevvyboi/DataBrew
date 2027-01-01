@@ -172,6 +172,9 @@ def _send_slack_notification(webhook_url, context):
     #Send a Slack webhook message. Best-effort -> failures are logged.
     try:
         import requests
+        if not webhook_url.startswith('https://hooks.slack.com/'):
+            logger.warning('Slack notification skipped: not a Slack address')
+            return
         level_emoji = {
             'info': 'i', 'success': '+', 'warning': '!', 'error': 'X',
         }
@@ -179,7 +182,7 @@ def _send_slack_notification(webhook_url, context):
         payload = {
             'text': f"[{emoji}] *{context.get('title', 'Alert')}*\n{context.get('body', '')}",
         }
-        requests.post(webhook_url, json = payload, timeout = 5)
+        requests.post(webhook_url, json = payload, timeout = 5, allow_redirects = False)
     except Exception:
         logger.exception('Slack notification failed')
 

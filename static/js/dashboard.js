@@ -1,13 +1,7 @@
 //DataBrew Dashboard JS
 //Charts, filters, sidebar collapse, infinite scroll, tab management.
 
-//──── HTML Escaping (XSS prevention) ────
-function esc(str) {
-  if (!str) return '';
-  var d = document.createElement('div');
-  d.textContent = str;
-  return d.innerHTML;
-}
+//esc() and jsArg() come from safe.js, loaded by the base page.
 
 //──── Tab Management ────
 function activateTab(btn) {
@@ -797,7 +791,7 @@ function renderVolumeModal() {
         catsHtml += '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(p.name) + ' <span style="color:var(--ink-3);font-size:.6rem;">(' + esc(p.unit_desc) + ')</span></span>';
         catsHtml += '<span style="display:flex;gap:.6rem;flex-shrink:0;margin-left:.5rem;">';
         catsHtml += '<span style="color:var(--ink-2);font-size:.64rem;">' + p.qty.toLocaleString() + ' ' + gettext('units') + '</span>';
-        catsHtml += '<span style="font-family:var(--font-mono,monospace);font-weight:600;min-width:4.5rem;text-align:right;">' + p.converted.toFixed(1) + ' ' + unit + '</span>';
+        catsHtml += '<span style="font-family:var(--font-mono,monospace);font-weight:600;min-width:4.5rem;text-align:right;">' + p.converted.toFixed(1) + ' ' + esc(unit) + '</span>';
         catsHtml += '</span></div>';
       });
       catsHtml += '</div></div>';

@@ -1751,3 +1751,15 @@ msgstr "Merci de nous avoir contactés. Nous vous répondrons rapidement."
 msgid "All rights reserved."
 msgstr "Tous droits réservés."
 
+
+msgid "Pipeline stages"
+msgstr "Étapes du pipeline"
+
+msgid "User roles"
+msgstr "Rôles utilisateur"
+
+msgid "Languages"
+msgstr "Langues"
+
+msgid "Turn your raw reports into revenue intelligence."
+msgstr "Transformez vos rapports bruts en intelligence des revenus."

@@ -450,16 +450,16 @@
   new Chart(document.getElementById('trendRowsChart'), {
     type: 'line',
     data: {
-      labels: {{ trend_labels_json|safe }},
+      labels: {{ trend_labels_json|script_json }},
       datasets: [{
         label: 'Rows',
-        data: {{ trend_rows_json|safe }},
+        data: {{ trend_rows_json|script_json }},
         borderColor: brand,
         backgroundColor: brand + '1a',
         fill: true, tension: .3, borderWidth: 2,
       }, {
         label: 'Failed',
-        data: {{ trend_failed_json|safe }},
+        data: {{ trend_failed_json|script_json }},
         borderColor: danger,
         backgroundColor: danger + '33',
         fill: true, tension: .3, borderWidth: 1.5,
@@ -474,10 +474,10 @@
   new Chart(document.getElementById('dailyChart'), {
     type: 'bar',
     data: {
-      labels: {{ daily_labels_json|safe }},
+      labels: {{ daily_labels_json|script_json }},
       datasets: [{
         label: 'Rows',
-        data: {{ daily_data_json|safe }},
+        data: {{ daily_data_json|script_json }},
         backgroundColor: brand + '55',
         borderColor: brand,
         borderWidth: 1, borderRadius: 3,

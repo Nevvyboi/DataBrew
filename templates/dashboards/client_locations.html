@@ -217,8 +217,8 @@
 {% if has_coordinates and locations_json %}
 <script>
 (function() {
-  var LOC = {{ locations_json|safe }};
-  var SOURCES = {{ sources_json|safe }};
+  var LOC = {{ locations_json|script_json }};
+  var SOURCES = {{ sources_json|script_json }};
   var brand = getComputedStyle(document.documentElement).getPropertyValue('--brand').trim() || '#e8740c';
   var sym = '{{ currency_symbol }}';
   var showRev = {{ show_revenue|yesno:"true,false" }};
@@ -343,8 +343,8 @@
       h += '<div class="loc-sb-summary">';
       h += '<span class="loc-pin">' + (b.is_mapped ? '&#128205;' : '&#128204;') + '</span>';
       h += '<div style="flex:1;min-width:0">';
-      h += '<div class="loc-sb-name">' + b.name + (b.is_mapped ? '' : ' <span style="font-size:.5rem;font-weight:500;color:var(--ink-3);opacity:.7">unmapped</span>') + '</div>';
-      if (b.region) h += '<div class="loc-sb-region">' + b.region + '</div>';
+      h += '<div class="loc-sb-name">' + esc(b.name) + (b.is_mapped ? '' : ' <span style="font-size:.5rem;font-weight:500;color:var(--ink-3);opacity:.7">unmapped</span>') + '</div>';
+      if (b.region) h += '<div class="loc-sb-region">' + esc(b.region) + '</div>';
       h += '</div>';
       h += '<div class="loc-sb-stats">';
       if (showRev) h += '<span>' + fmt(b.revenue) + '</span>';
@@ -393,7 +393,7 @@
         trendRev.forEach(function(rv, mi) {
           var pct = mx > 0 ? Math.max(rv / mx * 100, 2) : 2;
           var title = (trendLabels[mi] || '') + ': ' + fmt(rv);
-          h += '<div class="loc-monthly-bar" style="height:' + pct + '%;background:' + brand + ';opacity:' + (rv > 0 ? '.7' : '.15') + ';" title="' + title + '"></div>';
+          h += '<div class="loc-monthly-bar" style="height:' + pct + '%;background:' + brand + ';opacity:' + (rv > 0 ? '.7' : '.15') + ';" title="' + esc(title) + '"></div>';
         });
         h += '</div>';
       }
@@ -402,7 +402,7 @@
         h += '<div class="loc-detail-section">Top Products</div>';
         b.top_products.forEach(function(p) {
           h += '<div class="loc-tp-row">';
-          h += '<span class="loc-tp-name">' + p.name + '</span>';
+          h += '<span class="loc-tp-name">' + esc(p.name) + '</span>';
           if (showRev) h += '<span class="loc-tp-val">' + fmt(p.revenue) + '</span>';
           else h += '<span class="loc-tp-val">' + p.qty + 'u</span>';
           h += '</div>';
@@ -430,7 +430,7 @@
     SOURCES.forEach(function(s) {
       var on = selectedSources.has(String(s.id));
       h += '<span class="loc-src-chip' + (on ? ' on' : '') + '" data-sid="' + s.id + '" onclick="locToggleSource(\'' + s.id + '\')">';
-      h += '<span class="loc-src-dot"></span>' + s.name;
+      h += '<span class="loc-src-dot"></span>' + esc(s.name);
       h += '</span>';
     });
     el.innerHTML = h;
@@ -500,7 +500,7 @@ function openDrillDown(locationId) {
         data.products.forEach(function(p, i) {
           html += '<div style="display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) 0;border-bottom:1px solid var(--edge-0);font-size:.85rem;">';
           html += '<span style="font-weight:700;color:var(--ink-3);width:2rem;">#' + (i+1) + '</span>';
-          html += '<span style="flex:1;">' + p.name + '</span>';
+          html += '<span style="flex:1;">' + esc(p.name) + '</span>';
           html += '<span style="color:var(--ink-2);">R' + Math.round(p.revenue).toLocaleString() + '</span>';
           html += '</div>';
         });

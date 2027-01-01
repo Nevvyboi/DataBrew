@@ -107,21 +107,21 @@ function renderClientList(clients, container) {
     var html = '';
     clients.forEach(function(c) {
         clientData[c.slug] = { loaded: false, sources: [] };
-        html += '<div class="cd" style="margin-bottom:.75rem;" id="client-' + c.slug + '">';
+        html += '<div class="cd" style="margin-bottom:.75rem;" id="client-' + esc(c.slug) + '">';
         /* Header -> clickable to expand */
-        html += '<div class="cd-h" style="cursor:pointer;" onclick="toggleClient(\'' + c.slug + '\')">';
+        html += '<div class="cd-h" style="cursor:pointer;" onclick="toggleClient(\'' + jsArg(c.slug) + '\')">';
         html += '<div style="display:flex;align-items:center;gap:.65rem;">';
-        html += '<svg id="arrow-' + c.slug + '" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--i3)" stroke-width="2.5" style="transition:transform .2s;transform:rotate(0deg);flex-shrink:0;"><polyline points="9 6 15 12 9 18"/></svg>';
+        html += '<svg id="arrow-' + esc(c.slug) + '" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--i3)" stroke-width="2.5" style="transition:transform .2s;transform:rotate(0deg);flex-shrink:0;"><polyline points="9 6 15 12 9 18"/></svg>';
         html += '<div>';
-        html += '<a href="/delivery/' + c.slug + '/" style="text-decoration:none;" onclick="event.stopPropagation();"><div class="cd-t" style="color:var(--i0);">' + c.name + '</div></a>';
-        html += '<div class="cd-s">' + c.source_count + ' source' + (c.source_count !== 1 ? 's' : '') + ' &middot; ' + (c.refreshed_ago ? 'Refreshed ' + c.refreshed_ago + (c.refreshed_by ? ' by ' + c.refreshed_by : '') : '<span style="color:var(--warning);">Never refreshed</span>') + '</div>';
+        html += '<a href="/delivery/' + esc(c.slug) + '/" style="text-decoration:none;" onclick="event.stopPropagation();"><div class="cd-t" style="color:var(--i0);">' + esc(c.name) + '</div></a>';
+        html += '<div class="cd-s">' + c.source_count + ' source' + (c.source_count !== 1 ? 's' : '') + ' &middot; ' + (c.refreshed_ago ? 'Refreshed ' + esc(c.refreshed_ago) + (c.refreshed_by ? ' by ' + esc(c.refreshed_by) : '') : '<span style="color:var(--warning);">Never refreshed</span>') + '</div>';
         html += '</div></div>';
-        html += '<a href="/delivery/' + c.slug + '/" class="btn-v2 btn-xs" onclick="event.stopPropagation();" style="text-decoration:none;">View &rarr;</a>';
+        html += '<a href="/delivery/' + esc(c.slug) + '/" class="btn-v2 btn-xs" onclick="event.stopPropagation();" style="text-decoration:none;">View &rarr;</a>';
         html += '</div>';
         /* Body -> hidden until expanded */
-        html += '<div id="body-' + c.slug + '" style="display:none;">';
-        html += '<div id="loading-' + c.slug + '" style="padding:1.25rem;text-align:center;font-size:.78rem;color:var(--i3);">Loading source stats&hellip;</div>';
-        html += '<div id="sources-' + c.slug + '"></div>';
+        html += '<div id="body-' + esc(c.slug) + '" style="display:none;">';
+        html += '<div id="loading-' + esc(c.slug) + '" style="padding:1.25rem;text-align:center;font-size:.78rem;color:var(--i3);">Loading source stats&hellip;</div>';
+        html += '<div id="sources-' + esc(c.slug) + '"></div>';
         html += '</div>';
         html += '</div>';
     });
@@ -183,7 +183,7 @@ function renderSources(slug, sources) {
     sources.forEach(function(s) {
         var rowId = 'src-' + s.id;
         html += '<tr id="' + rowId + '" style="transition:background .12s;" onmouseover="this.style.background=\'var(--brand-soft)\'" onmouseout="this.style.background=\'\'">';
-        html += '<td style="padding:.5rem .75rem;border-bottom:1px solid var(--e0);"><div style="font-weight:600;font-size:.8rem;color:var(--i0);">' + s.name + '</div></td>';
+        html += '<td style="padding:.5rem .75rem;border-bottom:1px solid var(--e0);"><div style="font-weight:600;font-size:.8rem;color:var(--i0);">' + esc(s.name) + '</div></td>';
         html += '<td style="padding:.5rem .75rem;border-bottom:1px solid var(--e0);text-align:center;font-family:var(--mono);font-size:.76rem;color:var(--i2);">' + s.staging_count.toLocaleString() + '</td>';
         /* Products */
         html += '<td style="padding:.5rem .75rem;border-bottom:1px solid var(--e0);text-align:center;">';
@@ -220,7 +220,7 @@ function renderSources(slug, sources) {
 function showToast(msg) {
     var toast = document.createElement('div');
     toast.style.cssText = 'position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;background:var(--bg-1);border:1px solid var(--accent);border-radius:var(--r2);padding:.65rem 1rem;font-size:.82rem;color:var(--i0);box-shadow:0 8px 30px rgba(0,0,0,.15);max-width:400px;animation:fadeIn .2s;';
-    toast.innerHTML = '<span style="color:var(--accent);font-weight:700;margin-right:.35rem;">&#10003;</span>' + msg;
+    toast.innerHTML = '<span style="color:var(--accent);font-weight:700;margin-right:.35rem;">&#10003;</span>' + esc(msg);
     document.body.appendChild(toast);
     setTimeout(function() {
         toast.style.transition = 'opacity .3s';

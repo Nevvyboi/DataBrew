@@ -1327,7 +1327,6 @@ var COMBO_DATA = JSON.parse(document.getElementById('combo-data').textContent);
 var activePanel = null;
 
 /* ── Helpers ── */
-function esc(s) { var d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
 
 /* ── Tab switching ── */
 function srcTab(n, el) {
@@ -1475,7 +1474,7 @@ function inlineSearchProducts(inputEl, resultsId) {
             h += '</tr></thead><tbody>';
             data.results.forEach(function(p) {
                 h += '<tr>';
-                h += '<td><button class="btn-match" onclick="matchProduct(\'' + p.id + '\',\'' + esc(rawName).replace(/'/g,"&#39;") + '\',this)">Match</button></td>';
+                h += '<td><button class="btn-match" onclick="matchProduct(\'' + p.id + '\',\'' + jsArg(rawName) + '\',this)">Match</button></td>';
                 h += '<td style="font-weight:600;">' + esc(p.name) + '</td>';
                 h += '<td>' + esc(p.brand) + '</td>';
                 h += '<td>' + esc(p.category) + '</td>';
@@ -1566,7 +1565,7 @@ function skipProduct(rawName, rowEl) {
         var sc = rowEl.querySelector('.status-cell');
         if (sc) sc.innerHTML = '<span class="st st-off"><span class="sd"></span> Skipped</span>';
         var ac = rowEl.querySelector('td:last-child');
-        if (ac) ac.innerHTML = '<button class="btn-skip" onclick="unskipProduct(\'' + esc(rawName).replace(/'/g,"&#39;") + '\',this.closest(\'tr\'))">Unskip</button>';
+        if (ac) ac.innerHTML = '<button class="btn-skip" onclick="unskipProduct(\'' + jsArg(rawName) + '\',this.closest(\'tr\'))">Unskip</button>';
         // Close panel if open
         var panel = rowEl.nextElementSibling;
         if (panel && panel.classList.contains('open')) {
@@ -1597,7 +1596,7 @@ function unskipProduct(rawName, rowEl) {
         var sc = rowEl.querySelector('.status-cell');
         if (sc) sc.innerHTML = '<span class="st st-d"><span class="sd"></span> Unmapped</span>';
         var ac = rowEl.querySelector('td:last-child');
-        if (ac) ac.innerHTML = '<button class="btn-map" onclick="toggleExpand(this.closest(\'tr\'),\'product\')">Map</button> <button class="btn-skip" onclick="skipProduct(\'' + esc(rawName).replace(/'/g,"&#39;") + '\',this.closest(\'tr\'))">Skip</button>';
+        if (ac) ac.innerHTML = '<button class="btn-map" onclick="toggleExpand(this.closest(\'tr\'),\'product\')">Map</button> <button class="btn-skip" onclick="skipProduct(\'' + jsArg(rawName) + '\',this.closest(\'tr\'))">Skip</button>';
         showToast('Unskipped: ' + rawName, 'info');
     })
     .catch(function() { showToast('Error unskipping product', 'error'); });
@@ -1635,7 +1634,7 @@ function inlineSearchLocations(inputEl, resultsId) {
             h += '</tr></thead><tbody>';
             data.results.forEach(function(loc) {
                 h += '<tr>';
-                h += '<td><button class="btn-match" onclick="matchLocation(\'' + loc.id + '\',\'' + esc(rawName).replace(/'/g,"&#39;") + '\',this)">Match</button></td>';
+                h += '<td><button class="btn-match" onclick="matchLocation(\'' + loc.id + '\',\'' + jsArg(rawName) + '\',this)">Match</button></td>';
                 h += '<td style="font-weight:600;">' + esc(loc.name) + '</td>';
                 h += '<td>' + esc(loc.type) + '</td>';
                 h += '<td>' + esc(loc.city) + '</td>';
@@ -2348,7 +2347,7 @@ function searchCreateComboComponents(q) {
             .then(function(data) {
                 var html = '';
                 data.results.forEach(function(p) {
-                    html += '<div class="search-result-item" onclick="addCreateComboComponent(\'' + p.id + '\',\'' + esc(p.name).replace(/'/g, "\\'") + '\')">';
+                    html += '<div class="search-result-item" onclick="addCreateComboComponent(\'' + p.id + '\',\'' + jsArg(p.name) + '\')">';
                     html += '<div><div class="search-result-name">' + esc(p.name) + '</div>';
                     html += '<div class="search-result-meta">' + esc(p.brand) + ' &middot; ' + esc(p.category) + '</div></div>';
                     html += '<button class="btn-approve" style="font-size:.66rem;">+ Add</button>';

@@ -348,7 +348,7 @@
           data.by_location.forEach(function(loc, i) {
             h += '<div class="prod-loc-row">';
             h += '<span style="color:var(--ink-3);font-size:.5rem;width:14px;">' + (i+1) + '</span>';
-            h += '<span class="prod-loc-name">' + loc.name + '</span>';
+            h += '<span class="prod-loc-name">' + esc(loc.name) + '</span>';
             h += '<span class="prod-loc-val">' + fmt(loc.revenue) + '</span>';
             h += '<span class="prod-loc-val" style="color:var(--ink-3);margin-left:.3rem;">' + Math.round(loc.qty).toLocaleString() + 'u</span>';
             h += '</div>';
