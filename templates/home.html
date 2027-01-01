@@ -4,7 +4,7 @@
 <head>
 <meta charset = "UTF-8">
 <meta name = "viewport" content = "width=device-width, initial-scale=1.0">
-<meta name = "description" content = "{% trans "DataBrew is an AI-powered data analytics platform that turns raw POS exports, spreadsheets, and PDFs into automated revenue intelligence dashboards for restaurants, hotels, retail, and businesses across South Africa." %}">
+<meta name = "description" content = "{% trans "DataBrew is an AI-powered data analytics platform that turns raw POS exports, spreadsheets and CSV files into automated revenue intelligence dashboards for restaurants, hotels, retail, and businesses across South Africa." %}">
 <meta property = "og:title" content = "{% trans "DataBrew | Turn Raw Data Into Revenue Intelligence" %}">
 <meta property = "og:description" content = "{% trans "AI-powered analytics platform that turns messy sales data into clear, automated dashboards for businesses across South Africa." %}">
 <meta property = "og:type" content = "website">
@@ -1358,7 +1358,7 @@ to { opacity: 1; transform: translateY(0); }
   "@type": "Organization",
   "name": "DataBrew",
   "url": "https://databrew.works",
-  "description": "AI-powered data analytics platform that turns raw POS exports, spreadsheets, and PDFs into automated revenue intelligence dashboards for businesses across South Africa.",
+  "description": "AI-powered data analytics platform that turns raw POS exports, spreadsheets and CSV files into automated revenue intelligence dashboards for businesses across South Africa.",
   "knowsAbout": ["AI analytics", "business intelligence", "data analytics", "automated reporting", "revenue dashboards", "POS data analytics"],
   "areaServed": {
     "@type": "Country",
@@ -1381,7 +1381,7 @@ to { opacity: 1; transform: translateY(0); }
       "name": "What is DataBrew?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "DataBrew is an AI-powered data analytics platform that turns raw POS exports, spreadsheets, and PDFs into automated revenue intelligence dashboards for restaurants, hotels, retail chains, and businesses across South Africa."
+        "text": "DataBrew is an AI-powered data analytics platform that turns raw POS exports, spreadsheets and CSV files into automated revenue intelligence dashboards for restaurants, hotels, retail chains, and businesses across South Africa."
       }
     },
     {
@@ -1389,7 +1389,7 @@ to { opacity: 1; transform: translateY(0); }
       "name": "What data formats does DataBrew accept?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Everything. PDFs, Excel spreadsheets, CSV exports, POS system dumps -> if it has numbers in it, DataBrew can work with it. Custom parsers are built for each client so you never have to change how you do things."
+        "text": "Excel spreadsheets (.xlsx), CSV and TSV files, including exports from your POS system. Custom parsers are built for each client so you never have to change how you do things."
       }
     },
     {
@@ -1466,7 +1466,7 @@ to { opacity: 1; transform: translateY(0); }
     <div class = "hero-slide active">
       <div class = "hero-badge"><div class = "dot"></div>{% trans "Smarter decisions, faster" %}</div>
       <h1>{% trans "Turn raw data into" %}<br><em>{% trans "strategic foresight" %}</em></h1>
-      <p class = "hero-sub">{% trans "DataBrew ingests messy PDFs, spreadsheets, and POS exports from your venues -> and transforms them into clean, actionable dashboards. Automatically." %}</p>
+      <p class = "hero-sub">{% trans "DataBrew ingests messy spreadsheets, CSV files and POS exports from your venues -> and transforms them into clean, actionable dashboards. Automatically." %}</p>
     </div>
     <div class = "hero-slide">
       <div class = "hero-badge"><div class = "dot"></div>{% trans "Smarter decisions, faster" %}</div>
@@ -1590,7 +1590,7 @@ to { opacity: 1; transform: translateY(0); }
 <section class = "faq-section" id = "faq">
   <div class = "section-label reveal">{% trans "Frequently Asked" %}</div>
   <h2 class = "section-title reveal" style = "margin-bottom: 2.5rem; ">{% trans "Got questions?" %} <em>{% trans "We've got answers." %}</em></h2>
-  <div class = "faq-item reveal"><div class = "faq-q" onclick = "toggleFaq(this)"><h4>{% trans "What data formats do you accept?" %}</h4><svg class = "faq-chevron" viewBox = "0 0 24 24" fill = "none" stroke = "currentColor" stroke-width = "2.5" stroke-linecap = "round"><polyline points = "6 9 12 15 18 9"/></svg></div><div class = "faq-a"><p>{% trans "Everything. PDFs, Excel spreadsheets, CSV exports, POS system dumps -> if it has numbers in it, we can work with it. We build custom parsers for each client so you never have to change how you do things." %}</p></div></div>
+  <div class = "faq-item reveal"><div class = "faq-q" onclick = "toggleFaq(this)"><h4>{% trans "What data formats do you accept?" %}</h4><svg class = "faq-chevron" viewBox = "0 0 24 24" fill = "none" stroke = "currentColor" stroke-width = "2.5" stroke-linecap = "round"><polyline points = "6 9 12 15 18 9"/></svg></div><div class = "faq-a"><p>{% trans "Excel spreadsheets (.xlsx), CSV and TSV files, including exports from your POS system. We build custom parsers for each client so you never have to change how you do things." %}</p></div></div>
   <div class = "faq-item reveal"><div class = "faq-q" onclick = "toggleFaq(this)"><h4>{% trans "How long does it take to get set up?" %}</h4><svg class = "faq-chevron" viewBox = "0 0 24 24" fill = "none" stroke = "currentColor" stroke-width = "2.5" stroke-linecap = "round"><polyline points = "6 9 12 15 18 9"/></svg></div><div class = "faq-a"><p>{% trans "Most clients are live within a week. We handle all the technical setup on our side -> connecting to your data sources, building your extraction logic, and configuring your dashboard. You just send us your files and we take it from there." %}</p></div></div>
   <div class = "faq-item reveal"><div class = "faq-q" onclick = "toggleFaq(this)"><h4>{% trans "Can my team access the dashboards?" %}</h4><svg class = "faq-chevron" viewBox = "0 0 24 24" fill = "none" stroke = "currentColor" stroke-width = "2.5" stroke-linecap = "round"><polyline points = "6 9 12 15 18 9"/></svg></div><div class = "faq-a"><p>{% trans "Absolutely. You get admin access to invite anyone on your team. You control who sees what -> give managers full access, or limit staff to specific locations or reports only." %}</p></div></div>
   <div class = "faq-item reveal"><div class = "faq-q" onclick = "toggleFaq(this)"><h4>{% trans "Is my data secure?" %}</h4><svg class = "faq-chevron" viewBox = "0 0 24 24" fill = "none" stroke = "currentColor" stroke-width = "2.5" stroke-linecap = "round"><polyline points = "6 9 12 15 18 9"/></svg></div><div class = "faq-a"><p>{% trans "Yes. Each client's data is completely isolated -> no other company can ever see your numbers. We use encrypted connections, role-based access controls, and full audit logging on every action." %}</p></div></div>

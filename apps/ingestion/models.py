@@ -26,7 +26,7 @@ class DataSource(models.Model):
     name = models.CharField(max_length = 200)
 
     SOURCE_TYPES = [
-        ('upload', 'File Upload (CSV, Excel, PDF)'),
+        ('upload', 'File Upload (CSV, TSV, Excel)'),
         ('email', 'Email Attachment'),
     ]
     source_type = models.CharField(max_length = 20, choices = SOURCE_TYPES)

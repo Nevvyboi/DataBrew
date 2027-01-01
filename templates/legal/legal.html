@@ -342,7 +342,7 @@ a{color:var(--brand);text-decoration:none;} a:hover{color:var(--brand-hover);}
           <p><strong>{% trans "You own your data." %}</strong> {% trans "Sales transactions, product catalogues, location information, and any other business data provided to DataBrew remain your property. We do not claim ownership of your data." %}</p>
           <p>{% trans "By providing your data to DataBrew (typically by sending files to our team, who then process and upload them on your behalf), you grant DataBrew a limited licence to process, transform, store, and display your data solely for the purpose of providing the service to you. This includes:" %}</p>
           <ul>
-            <li>{% trans "Receiving and ingesting data files sent by your team via email, SFTP, or other delivery methods. This includes CSV, TSV, Excel, PDF, POS exports, and any other structured data format." %}</li>
+            <li>{% trans "Receiving and ingesting data files sent by your team via email, SFTP, or other delivery methods. This includes CSV, TSV and Excel files, such as POS exports." %}</li>
             <li>{% trans "Mapping raw product names to a standardised master catalogue." %}</li>
             <li>{% trans "Aggregating transaction data for dashboard visualisation." %}</li>
             <li>{% trans "Generating analytics, trends, and insights from your data." %}</li>
@@ -480,7 +480,7 @@ a{color:var(--brand);text-decoration:none;} a:hover{color:var(--brand-hover);}
       <details class="accordion">
         <summary>{% trans "What file formats are supported?" %}<svg class="acc-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
         <div class="acc-body">
-          <p>{% trans "We accept virtually any structured data format: CSV, TSV, Excel, PDF, POS system exports, and more. You can send files via email, SFTP, or any method that works for your business. Our team handles the rest. The only formats we don't support are image-based files (photos, scanned receipts). If your data is in a format we haven't seen before, we'll work with you to get it processed." %}</p>
+          <p>{% trans "We accept CSV, TSV and Excel (.xlsx) files, including POS system exports. You can send files via email, SFTP, or any method that works for your business. Our team handles the rest. PDFs and images (photos, scanned receipts) are not supported. If your data is in a format we haven't seen before, we'll work with you to get it processed." %}</p>
         </div>
       </details>
 
